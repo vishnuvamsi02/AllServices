@@ -5,9 +5,10 @@ import { BusinessListing } from '@/data/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '../common/EnquiryModal';
+import { SmartImage } from '../common/SmartImage';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
   Phone,
-  MessageCircle,
   Star,
   ShieldCheck,
   MapPin,
@@ -41,7 +42,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
         
         {/* Card Header & Photo */}
         <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-          <img
+          <SmartImage
             src={business.image}
             alt={business.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -148,7 +149,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
             rel="noopener noreferrer"
             className="flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
           >
-            <MessageCircle className="w-4 h-4 fill-current shrink-0" />
+            <WhatsAppIcon className="w-4 h-4 shrink-0" />
             <span>{t('common.whatsapp')}</span>
           </a>
 

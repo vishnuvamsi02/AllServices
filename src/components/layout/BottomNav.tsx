@@ -200,8 +200,8 @@ export const BottomNav: React.FC = () => {
         activeGradient: 'from-slate-600 to-slate-800',
       },
     ];
-  } else if (isLoggedIn) {
-    // Standard Customer
+  } else if (isLoggedIn && role === 'customer') {
+    // Standard Customer (Exclusively has access to Monthly Free Rewards)
     navItems = [
       {
         id: 'home',
@@ -271,13 +271,13 @@ export const BottomNav: React.FC = () => {
         activeGradient: 'from-emerald-500 to-teal-600',
       },
       {
-        id: 'rewards',
-        href: '/rewards',
-        labelEn: 'Rewards',
-        labelTe: 'రివార్డులు',
-        icon: Gift,
-        isActive: pathname.startsWith('/rewards'),
-        activeGradient: 'from-amber-400 to-amber-600',
+        id: 'categories',
+        href: '/categories',
+        labelEn: 'Categories',
+        labelTe: 'విభాగాలు',
+        icon: Layers,
+        isActive: pathname.startsWith('/categories'),
+        activeGradient: 'from-indigo-500 to-blue-600',
       },
       {
         id: 'login',

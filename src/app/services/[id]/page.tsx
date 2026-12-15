@@ -5,9 +5,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '@/components/common/EnquiryModal';
+import { SmartImage } from '@/components/common/SmartImage';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import {
   Phone,
-  MessageCircle,
   Star,
   ShieldCheck,
   MapPin,
@@ -59,7 +60,7 @@ export default function ProviderDetailPage() {
             
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
               <div className="relative shrink-0">
-                <img
+                <SmartImage
                   src={provider.avatar}
                   alt={provider.name}
                   className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-4 border-slate-100 shadow-md"
@@ -150,7 +151,7 @@ export default function ProviderDetailPage() {
               rel="noopener noreferrer"
               className="py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm sm:text-base font-bold rounded-2xl shadow-md flex items-center justify-center gap-2.5 transition-all"
             >
-              <MessageCircle className="w-5 h-5 fill-current" />
+              <WhatsAppIcon className="w-5 h-5 shrink-0" />
               <span>{t('common.whatsapp')}</span>
             </a>
 
@@ -267,7 +268,7 @@ export default function ProviderDetailPage() {
                   rel="noopener noreferrer"
                   className="w-full py-3 bg-secondary text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-secondary-hover shadow-sm"
                 >
-                  <MessageCircle className="w-4 h-4 fill-current" />
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>{t('common.whatsapp')}</span>
                 </a>
 

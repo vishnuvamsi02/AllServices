@@ -5,6 +5,7 @@ import { PropertyListing } from '@/data/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '../common/EnquiryModal';
+import { SmartImage } from '../common/SmartImage';
 import {
   Phone,
   MapPin,
@@ -43,7 +44,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
         
         {/* Card Header & Photo */}
         <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-          <img
+          <SmartImage
             src={property.image}
             alt={property.title}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

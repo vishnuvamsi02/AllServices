@@ -208,17 +208,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
             </button>
           </div>
 
-          {/* Right Action: Rewards + Language + Auth (Always Compact Single Row) */}
+          {/* Right Action: Rewards (Customers Only) + Language + Auth (Always Compact Single Row) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <Link
-              href="/rewards"
-              className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
-              title="Monthly Loyalty Rewards"
-            >
-              <Gift className="w-3.5 h-3.5 fill-current shrink-0" />
-              <span className="hidden sm:inline">Rewards</span>
-              <span>🏆</span>
-            </Link>
+            {isLoggedIn && role === 'customer' && (
+              <Link
+                href="/rewards"
+                data-tooltip="View your Monthly Free Rewards progress"
+                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
+              >
+                <Gift className="w-3.5 h-3.5 fill-current shrink-0" />
+                <span className="hidden sm:inline">Rewards</span>
+                <span>🏆</span>
+              </Link>
+            )}
 
             <LanguageSelector compact />
 
@@ -261,14 +263,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               </div>
             </div>
 
-            <Link
-              href="/rewards"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 text-amber-900 font-extrabold text-[11px] shrink-0 transition-colors shadow-2xs whitespace-nowrap"
-            >
-              <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
-              <span>7/10 (70%)</span>
-              <span className="hidden xs:inline">🏆</span>
-            </Link>
+            {isLoggedIn && role === 'customer' ? (
+              <Link
+                href="/rewards"
+                data-tooltip="Track completed & pending services for your monthly free reward"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 text-amber-900 font-extrabold text-[11px] shrink-0 transition-colors shadow-2xs whitespace-nowrap"
+              >
+                <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
+                <span>7/10 (70%)</span>
+                <span className="hidden xs:inline">🏆</span>
+              </Link>
+            ) : (
+              <Link
+                href="/services"
+                data-tooltip="Explore verified local vehicle mechanics"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary font-extrabold text-[11px] shrink-0 transition-colors whitespace-nowrap"
+              >
+                <Wrench className="w-3.5 h-3.5 shrink-0" />
+                <span>{isTelugu ? 'సేవలు చూడండి' : 'Book Service'}</span>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Full-Width Vehicle Selector Row (No Dead Space) */}

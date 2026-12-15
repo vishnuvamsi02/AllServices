@@ -5,9 +5,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '@/components/common/EnquiryModal';
+import { SmartImage } from '@/components/common/SmartImage';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import {
   Phone,
-  MessageCircle,
   Star,
   ShieldCheck,
   MapPin,
@@ -53,7 +54,7 @@ export default function BusinessDetailPage() {
         {/* Hero Card */}
         <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-card mb-8">
           <div className="relative h-64 sm:h-80 w-full bg-slate-100">
-            <img
+            <SmartImage
               src={business.image}
               alt={business.name}
               className="w-full h-full object-cover"
@@ -145,7 +146,7 @@ export default function BusinessDetailPage() {
                 rel="noopener noreferrer"
                 className="py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all"
               >
-                <MessageCircle className="w-4 h-4 fill-current" />
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>{t('common.whatsapp')}</span>
               </a>
 

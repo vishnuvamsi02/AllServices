@@ -62,10 +62,14 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  const isCustomer = isLoggedIn && role === 'customer';
+
   const navLinks = [
     { href: '/', label: t('nav.home'), icon: Home, color: 'text-blue-500 bg-blue-50' },
     { href: '/services', label: t('nav.services'), icon: Briefcase, color: 'text-amber-500 bg-amber-50' },
-    { href: '/rewards', label: isTelugu ? 'నెలవారీ రివార్డులు' : 'Monthly Rewards', icon: Gift, color: 'text-amber-500 bg-amber-50' },
+    ...(isCustomer
+      ? [{ href: '/rewards', label: isTelugu ? 'నెలవారీ రివార్డులు' : 'Monthly Rewards', icon: Gift, color: 'text-amber-500 bg-amber-50' }]
+      : []),
     { href: '/categories', label: t('nav.categories'), icon: Briefcase, color: 'text-indigo-500 bg-indigo-50' },
     { href: '/properties', label: t('nav.properties'), icon: Building2, color: 'text-emerald-500 bg-emerald-50' },
     { href: '/businesses', label: t('nav.businesses'), icon: Store, color: 'text-purple-500 bg-purple-50' },
@@ -121,14 +125,16 @@ export const Navbar: React.FC = () => {
             </h1>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/rewards"
-              className="h-9 px-2.5 rounded-xl text-amber-900 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/80 hover:from-amber-200 hover:to-orange-200 transition-colors flex items-center gap-1 text-[11px] font-black"
-              title="Rewards"
-            >
-              <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
-              <span className="hidden xs:inline">7/10</span>
-            </Link>
+            {isCustomer && (
+              <Link
+                href="/rewards"
+                data-tooltip="View Monthly Loyalty Rewards"
+                className="h-9 px-2.5 rounded-xl text-amber-900 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/80 hover:from-amber-200 hover:to-orange-200 transition-colors flex items-center gap-1 text-[11px] font-black"
+              >
+                <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
+                <span className="hidden xs:inline">7/10</span>
+              </Link>
+            )}
             <LanguageSelector compact />
           </div>
         </div>

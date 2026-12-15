@@ -4,6 +4,7 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { SmartImage } from '@/components/common/SmartImage';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -83,7 +84,7 @@ export default function ShortlistedPropertiesPage() {
               className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-card flex flex-col group"
             >
               <div className="relative h-40 w-full bg-slate-100 overflow-hidden">
-                <img
+                <SmartImage
                   src={prop.image}
                   alt={prop.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

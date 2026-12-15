@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
 import {
   IndianRupee,
   ShieldCheck,
@@ -79,6 +80,8 @@ const RollingNumber: React.FC<RollingNumberProps> = ({
 
 export const MarketingValuePropsSection: React.FC = () => {
   const { isTelugu } = useLanguage();
+  const { isLoggedIn, role } = useAuth();
+  const isCustomer = isLoggedIn && role === 'customer';
   const [activePillar, setActivePillar] = useState<number>(0);
   const [rollTrigger, setRollTrigger] = useState<number>(1);
   const [hasEnteredView, setHasEnteredView] = useState<boolean>(false);
@@ -195,9 +198,11 @@ export const MarketingValuePropsSection: React.FC = () => {
       stats: 'Rapid response across 15+ AP Mandal hubs',
     },
     {
-      id: 'easy',
-      titleEn: 'Easy & Simple Experience',
-      titleTe: 'సులువైన & సులభతరమైన అనుభవం',
+      id: 'simple',
+      titleEn: 'Simple & Bilingual Experience',
+      titleTe: 'సులభతరమైన తెలుగు & ఇంగ్లీష్ అనుభవం',
+      shortLabelEn: 'Bilingual',
+      shortLabelTe: 'సులభమైనది',
       taglineEn: 'Bilingual Telugu & English platform designed specifically for rural citizens',
       taglineTe: 'గ్రామీణ ప్రజల కోసం ప్రత్యేకంగా రూపొందించిన తెలుగు & ఇంగ్లీష్ వేదిక',
       icon: Smartphone,
@@ -205,7 +210,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       badge: 'Zero Tech Barriers',
       highlightBadge: 'Bilingual in Telugu & English',
       perks: [
-        isTelugu ? 'సులువైన 3-దశల బుకింగ్ — సంక్లిష్టమైన ఫారాలు ఉండవు' : 'Effortless 3-step booking with zero complicated registration forms',
+        isTelugu ? 'సులభమైన 3-దశల బుకింగ్ — సంక్లిష్టమైన ఫారాలు ఉండవు' : 'Streamlined 3-step booking with zero complicated registration forms',
         isTelugu ? 'స్వచ్ఛమైన తెలుగు మరియు పెద్ద బటన్లతో కూడిన సులభ డిజైన్' : 'Simple village-friendly layout with large readable icons and buttons',
         isTelugu ? 'వాట్సాప్ లేదా నేరుగా కాల్ ద్వారా మెకానిక్‌తో మాట్లాడే సదుపాయం' : 'One-tap direct calling and WhatsApp connection with assigned technician',
         isTelugu ? 'మీ బైక్ లేదా కార్ నంబర్ ఒక్కసారి నమోదు చేస్తే చాలు' : 'One-click garage selector: save your vehicle plate once and book anytime',
@@ -214,10 +219,12 @@ export const MarketingValuePropsSection: React.FC = () => {
     },
     {
       id: 'rewards',
-      titleEn: 'Exciting Monthly Loyalty Rewards',
-      titleTe: 'ఆకర్షణీయమైన నెలవారీ ఉచిత రివార్డులు',
-      taglineEn: 'Complete 10 verified services in a month to unlock 1 Free Premium Reward',
-      taglineTe: 'నెలకు 10 సేవలు పూర్తి చేసి 1 ఉచిత ప్రీమియం రివార్డ్‌ను పొందండి',
+      titleEn: 'Monthly Loyalty Rewards',
+      titleTe: 'నెలవారీ ఉచిత రివార్డులు',
+      shortLabelEn: 'Rewards',
+      shortLabelTe: 'రివార్డులు',
+      taglineEn: 'Complete 10 verified services in a calendar month to unlock 1 Free Reward',
+      taglineTe: 'నెలకు 10 సేవలు పూర్తి చేసి 1 ఉచిత రివార్డ్‌ను పొందండి',
       icon: Gift,
       color: 'from-amber-400 to-orange-500',
       badge: '100% Free Benefit',
@@ -363,6 +370,7 @@ export const MarketingValuePropsSection: React.FC = () => {
             <button
               key={pillar.id}
               type="button"
+              data-tooltip={isTelugu ? pillar.titleTe : pillar.titleEn}
               onClick={() => setActivePillar(idx)}
               className={`px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 shrink-0 border ${
                 isSelected
@@ -371,7 +379,11 @@ export const MarketingValuePropsSection: React.FC = () => {
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
-              <span>{isTelugu ? pillar.titleTe.split(' ')[0] : pillar.titleEn.split(' ')[0]}</span>
+              <span>
+                {isTelugu
+                  ? (pillar as any).shortLabelTe || pillar.titleTe.split(' ')[0]
+                  : (pillar as any).shortLabelEn || pillar.titleEn.split(' ')[0]}
+              </span>
             </button>
           );
         })}
@@ -420,13 +432,16 @@ export const MarketingValuePropsSection: React.FC = () => {
                 <span>{isTelugu ? 'సేవను బుక్ చేయండి' : 'Book a Service Now'}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link
-                href="/rewards"
-                className="px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/15 transition-colors flex items-center gap-1.5"
-              >
-                <Gift className="w-4 h-4 text-amber-400" />
-                <span>{isTelugu ? 'రివార్డులను చూడండి' : 'Explore Free Rewards'}</span>
-              </Link>
+              {isCustomer && (
+                <Link
+                  href="/rewards"
+                  data-tooltip="View your Monthly Loyalty Rewards progress"
+                  className="px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/15 transition-colors flex items-center gap-1.5"
+                >
+                  <Gift className="w-4 h-4 text-amber-400" />
+                  <span>{isTelugu ? 'రివార్డులను చూడండి' : 'View Monthly Rewards'}</span>
+                </Link>
+              )}
             </div>
           </div>
 
@@ -481,35 +496,73 @@ export const MarketingValuePropsSection: React.FC = () => {
           </span>
         </div>
 
-        <div className="overflow-x-auto no-scrollbar scrollbar-none">
-          <table className="w-full text-left text-xs sm:text-sm min-w-[540px]">
-            <thead>
-              <tr className="border-b border-white/10 text-slate-400 uppercase text-[11px] font-bold">
-                <th className="py-2.5 px-3">Feature</th>
-                <th className="py-2.5 px-3 text-emerald-400 font-black">SevaSetu AutoCare</th>
-                <th className="py-2.5 px-3 text-slate-400">Distant Showrooms / Garages</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5 text-slate-200">
-              {comparisonRows.map((row, i) => (
-                <tr key={i} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3 px-3 font-bold text-white">{row.feature}</td>
-                  <td className="py-3 px-3 text-emerald-300 font-semibold">
-                    <div className="flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{row.sevaseu}</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3 text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                      <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                      <span>{row.traditional}</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* Mobile Zero-Scroll Side-by-Side Comparison Cards */}
+        <div className="md:hidden space-y-3">
+          {comparisonRows.map((row, i) => (
+            <div
+              key={i}
+              className="rounded-2xl bg-slate-950/75 border border-white/10 p-3.5 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                <span className="text-xs font-black text-white tracking-tight">
+                  {row.feature}
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Winner: SevaSetu
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 flex flex-col gap-1">
+                  <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>SevaSetu</span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-emerald-100 leading-snug">
+                    {row.sevaseu}
+                  </p>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-rose-500/5 border border-white/10 flex flex-col gap-1">
+                  <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-rose-400">
+                    <XCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Distant Shops</span>
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-400 leading-snug">
+                    {row.traditional}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Zero-Scroll Comparison Grid */}
+        <div className="hidden md:block">
+          <div className="grid grid-cols-12 gap-4 pb-3 border-b border-white/15 text-slate-400 uppercase text-[11px] font-black tracking-wider px-3">
+            <div className="col-span-3">Feature</div>
+            <div className="col-span-5 text-emerald-400">SevaSetu AutoCare</div>
+            <div className="col-span-4 text-slate-400">Distant Showrooms / Garages</div>
+          </div>
+
+          <div className="divide-y divide-white/10 text-sm">
+            {comparisonRows.map((row, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-12 gap-4 py-3.5 px-3 items-center hover:bg-white/5 rounded-xl transition-colors"
+              >
+                <div className="col-span-3 font-bold text-white">{row.feature}</div>
+                <div className="col-span-5 text-emerald-300 font-semibold flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>{row.sevaseu}</span>
+                </div>
+                <div className="col-span-4 text-slate-400 flex items-start gap-2">
+                  <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <span>{row.traditional}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

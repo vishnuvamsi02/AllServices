@@ -3,6 +3,7 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { MOCK_PROPERTY_CATEGORIES, MOCK_FEATURED_PROPERTIES } from '@/data/mockData';
+import { SmartImage } from '../common/SmartImage';
 import Link from 'next/link';
 import {
   Home,
@@ -64,7 +65,7 @@ export const PropertiesSectionView: React.FC<{ onOpenPostProperty: () => void }>
               className="rounded-3xl border border-slate-200 bg-white hover:border-secondary/50 shadow-sm hover:shadow-lift transition-all duration-300 overflow-hidden flex flex-col justify-between group block"
             >
               <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
-                <img
+                <SmartImage
                   src={prop.image}
                   alt={prop.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

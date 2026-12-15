@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -13,58 +13,82 @@ import {
   Snowflake,
   CheckCircle2,
   Clock,
-  ArrowRight,
-  ShieldCheck,
-  AlertCircle,
-  HelpCircle,
   Calendar,
-  Receipt,
   QrCode,
-  Tag,
-  Car,
-  ChevronRight,
   Check,
   Lock,
+  Timer,
+  AlertTriangle,
+  RotateCcw,
+  LogIn,
 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function MonthlyRewardsPage() {
   const { isTelugu } = useLanguage();
-  const { currentUser, role } = useAuth();
+  const { currentUser, role, isLoggedIn } = useAuth();
   const {
     getMonthlyRewardProgress,
-    claimMonthlyReward,
-    rewardDefinitions,
     rewardClaims,
-    completeBooking,
-    enquiries,
   } = useMarketplace();
 
   const customerId = currentUser?.id || 'cust_101';
   const [selectedMonth, setSelectedMonth] = useState<number>(11); // November 2026
-  const [selectedRewardId, setSelectedRewardId] = useState<string>('engine_oil_packet');
   const [showClaimSuccessModal, setShowClaimSuccessModal] = useState<string | null>(null);
+  const [countdown, setCountdown] = useState<{ days: number; hours: number }>({ days: 16, hours: 8 });
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+      const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
+      setCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+      });
+    };
+    update();
+    const id = setInterval(update, 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Customer-exclusive access guard: hide Free Rewards from non-customers & guests
+  if (!isLoggedIn || role !== 'customer') {
+    return (
+      <div className="bg-surface-bg min-h-[75vh] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl p-7 border border-slate-200/90 shadow-card text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto">
+            <Lock className="w-7 h-7" />
+          </div>
+          <h1 className="text-xl font-black text-slate-900">
+            {isTelugu ? 'కస్టమర్లకు మాత్రమే ప్రత్యేకమైన రివార్డులు' : 'Customer-Only Monthly Rewards'}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            {isTelugu
+              ? 'ఉచిత రివార్డులను పొందడానికి దయచేసి కస్టమర్ ఖాతాతో లాగిన్ అవ్వండి.'
+              : 'Monthly Free Rewards are exclusively available for Customer accounts.'}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <Link
+              href="/auth/login?role=customer"
+              className="flex-1 py-3 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-sm"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{isTelugu ? 'కస్టమర్ లాగిన్' : 'Sign In as Customer'}</span>
+            </Link>
+            <Link
+              href="/"
+              className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold flex items-center justify-center"
+            >
+              {isTelugu ? 'హోమ్‌కు వెళ్ళండి' : 'Go Home'}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const progress = getMonthlyRewardProgress(customerId, selectedMonth, 2026);
-
-  const handleClaim = (rewardId: string) => {
-    const result = claimMonthlyReward(customerId, rewardId);
-    if (result.success && result.claimId) {
-      setShowClaimSuccessModal(result.claimId);
-    }
-  };
-
-  const getRewardIcon = (id: string) => {
-    switch (id) {
-      case 'free_bike_wash':
-        return Sparkles;
-      case 'free_ac_cleaning':
-        return Snowflake;
-      case 'engine_oil_packet':
-      default:
-        return Droplets;
-    }
-  };
 
   // Filter claims for customer
   const myClaims = rewardClaims.filter((c) => c.customerId === customerId);
@@ -124,92 +148,136 @@ export default function MonthlyRewardsPage() {
         </div>
 
         {/* ======================================================== */}
-        {/* HERO PROGRESS CARD                                      */}
+        {/* COMPACT VISUAL MONTHLY PROGRESS & DEADLINE TRACKER       */}
         {/* ======================================================== */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card mb-8 relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-card mb-8 relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-gradient-to-br from-amber-400/15 via-emerald-400/10 to-transparent blur-2xl pointer-events-none" />
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/10 text-amber-900 border border-amber-300 mb-2">
-                <Award className="w-3.5 h-3.5 text-amber-600 fill-current" />
-                <span>{progress.monthName} 2026 Cycle</span>
-              </div>
-
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl sm:text-4xl font-black text-slate-900">
-                  {progress.eligibleServiceCount} / {progress.requiredCount}
-                </span>
-                <span className="text-sm font-bold text-slate-500 uppercase tracking-wide">
-                  {isTelugu ? 'సేవలు పూర్తయ్యాయి' : 'Services Completed'}
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-                {progress.rewardUnlocked ? (
-                  <span className="text-emerald-600 font-extrabold flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" />
-                    {isTelugu
-                      ? 'అభినందనలు! మీరు 10 సేవలను పూర్తి చేశారు. క్రింది నుండి మీ ఉచిత రివార్డును ఎంచుకోండి!'
-                      : 'Congratulations! You reached 10 completed services. Choose your free reward below!'}
-                  </span>
-                ) : (
-                  <span className="text-indigo-900 font-semibold">
-                    {progress.remainingCount} {isTelugu ? 'మరిన్ని పూర్తయిన సేవలతో ఉచిత రివార్డ్ అన్‌లాక్ అవుతుంది!' : 'more completed services to unlock your free reward!'}
-                  </span>
-                )}
-              </p>
+          {/* Top Bar: Cycle Name + Live Month-End Countdown */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-900 border border-amber-300">
+              <Award className="w-3.5 h-3.5 text-amber-600 fill-current" />
+              <span>{progress.monthName} 2026 Cycle</span>
             </div>
 
-            {/* Circular / Badge Metric */}
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border-2 border-indigo-200 flex flex-col items-center justify-center text-center p-2 shadow-xs">
-                <span className="text-xl sm:text-2xl font-black text-primary leading-none">
-                  {progress.progressPercent}%
-                </span>
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-1">
-                  Progress
-                </span>
-              </div>
+            <div
+              data-tooltip="Time remaining before this calendar month resets"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 tabular-nums"
+            >
+              <Timer className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
+              <span>
+                {countdown.days} {isTelugu ? 'రోజులు' : 'Days'} {countdown.hours}h {isTelugu ? 'మిగిలాయి' : 'Left'}
+              </span>
             </div>
           </div>
 
-          {/* Progress Bar with 10 Segment Nodes */}
-          <div className="pt-6">
-            <div className="flex justify-between text-xs font-bold text-slate-600 mb-2">
-              <span>Service Completion Journey</span>
-              <span>{progress.eligibleServiceCount} of 10 Completed</span>
+          {/* 4 Visual Stat Tiles: Completed, Pending, Days Left, Progress */}
+          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 py-5 border-b border-slate-100">
+            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-center">
+              <span className="text-2xl sm:text-3xl font-black text-emerald-700 block tabular-nums">
+                {progress.eligibleServiceCount}
+              </span>
+              <span className="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">
+                {isTelugu ? 'పూర్తయిన సేవలు' : 'Completed'}
+              </span>
             </div>
 
-            {/* Visual 10 Slots Bar */}
-            <div className="grid grid-cols-10 gap-1 sm:gap-2 mb-3">
+            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-center">
+              <span className="text-2xl sm:text-3xl font-black text-amber-700 block tabular-nums">
+                {progress.remainingCount}
+              </span>
+              <span className="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider">
+                {isTelugu ? 'పెండింగ్ సేవలు' : 'Pending'}
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-center">
+              <span className="text-2xl sm:text-3xl font-black text-rose-700 block tabular-nums">
+                {countdown.days}d
+              </span>
+              <span className="text-[11px] font-extrabold text-rose-900 uppercase tracking-wider">
+                {isTelugu ? 'మిగిలిన రోజులు' : 'Days Left'}
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-center">
+              <span className="text-2xl sm:text-3xl font-black text-primary block tabular-nums">
+                {progress.progressPercent}%
+              </span>
+              <span className="text-[11px] font-extrabold text-indigo-900 uppercase tracking-wider">
+                {progress.rewardUnlocked ? (isTelugu ? 'అన్‌లాక్ అయింది' : 'Unlocked!') : (isTelugu ? 'లక్ష్యం: 10' : 'Goal: 10')}
+              </span>
+            </div>
+          </div>
+
+          {/* Visual 10 Slots Bar */}
+          <div className="pt-5">
+            <div className="flex justify-between text-xs font-extrabold text-slate-700 mb-2">
+              <span>{isTelugu ? '10 సేవల పురోగతి' : '10-Service Monthly Tracker'}</span>
+              <span className="text-primary tabular-nums">{progress.eligibleServiceCount} / 10</span>
+            </div>
+
+            <div className="grid grid-cols-10 gap-1 sm:gap-2 mb-4">
               {Array.from({ length: 10 }).map((_, idx) => {
                 const isCompleted = idx < progress.eligibleServiceCount;
                 return (
                   <div
                     key={idx}
+                    data-tooltip={isCompleted ? `Service #${idx + 1}: Verified Complete` : `Service #${idx + 1}: Pending`}
                     className={`h-9 sm:h-11 rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm transition-all ${
                       isCompleted
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm'
                         : 'bg-slate-100 text-slate-400 border border-slate-200/80'
                     }`}
-                    title={isCompleted ? `Service #${idx + 1} Verified Complete` : `Service #${idx + 1} Locked`}
                   >
-                    {isCompleted ? <Check className="w-4 h-4 stroke-[3px]" /> : <Lock className="w-3.5 h-3.5 opacity-60" />}
+                    {isCompleted ? <Check className="w-4 h-4 stroke-[3px]" /> : <span className="text-[10px] font-black">{idx + 1}</span>}
                   </div>
                 );
               })}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
-              <div className="flex items-center justify-between sm:justify-start gap-3 text-slate-400 font-medium">
-                <span>Start: Nov 1, 2026</span>
-                <span>•</span>
-                <span>Month End: Nov 30, 2026</span>
+            {/* Minimal-Text Visual Rule Indicators (3 Crisp Cards) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50 border border-sky-200/80">
+                <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                  <Calendar className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-black text-slate-900 block">
+                    {isTelugu ? 'ఒకే క్యాలెండర్ నెల' : 'Same Month Only'}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-600 block">
+                    {isTelugu ? 'నెలలో 10 సేవలు పూర్తి చేయాలి' : 'Complete 10 in 1 month'}
+                  </span>
+                </div>
               </div>
-              <div className="inline-flex items-center gap-1.5 font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 self-start sm:self-auto">
-                <Gift className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>10th Service Unlocks Free Reward!</span>
+
+              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-amber-50 border border-amber-200/80">
+                <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-black text-slate-900 block">
+                    {isTelugu ? 'నెల దాటితే అర్హత కోల్పోతారు' : 'Expires at Month-End'}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-600 block">
+                    {isTelugu ? '10 పూర్తి కాకపోతే ఉచిత రివార్డ్ రాదు' : '<10 loses this month reward'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200/80">
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs font-black text-slate-900 block">
+                    {isTelugu ? 'తదుపరి నెలలో ఆటో రీసెట్' : 'Auto-Resets Next Month'}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-600 block">
+                    {isTelugu ? 'ప్రతి నెల 1న కౌంటర్ 0 నుండి' : 'Fresh 0/10 starts 1st'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

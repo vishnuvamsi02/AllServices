@@ -9,6 +9,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import { RewardClaim, SupportTicket } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import {
   Landmark,
   ShieldCheck,
@@ -947,7 +948,7 @@ function VillageAdminDashboardContent() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold transition-colors"
                         >
-                          <MessageCircle className="w-3 h-3 text-emerald-600" />
+                          <WhatsAppIcon className="w-3 h-3 text-emerald-600" />
                           WhatsApp
                         </a>
                       </div>

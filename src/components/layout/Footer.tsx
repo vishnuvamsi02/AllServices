@@ -3,10 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { ShieldCheck, Heart, Phone, HelpCircle, Sparkles, MapPin, ExternalLink } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { ShieldCheck, Phone, HelpCircle } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { t, isTelugu } = useLanguage();
+  const { isLoggedIn, role } = useAuth();
+  const isCustomer = isLoggedIn && role === 'customer';
 
   return (
     <footer
@@ -114,10 +117,18 @@ export const Footer: React.FC = () => {
           <Link href="/how-it-works" className="hover:text-white transition-colors">
             {isTelugu ? 'ఎలా పనిచేస్తుంది?' : 'How It Works'}
           </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/rewards" className="hover:text-amber-400 text-amber-300 transition-colors font-bold">
-            {isTelugu ? 'ఉచిత రివార్డులు (10 సర్వీసులు)' : 'Free Rewards (10 Services)'}
-          </Link>
+          {isCustomer && (
+            <>
+              <span className="text-slate-600">•</span>
+              <Link
+                href="/rewards"
+                data-tooltip="View your monthly completed services & free rewards"
+                className="hover:text-amber-400 text-amber-300 transition-colors font-bold"
+              >
+                {isTelugu ? 'ఉచిత రివార్డులు (10 సర్వీసులు)' : 'Free Rewards (10 Services)'}
+              </Link>
+            </>
+          )}
           <span className="text-slate-600">•</span>
           <Link href="/support" className="hover:text-white transition-colors">
             {isTelugu ? 'ఫిర్యాదులు & సహాయం' : 'Complaints & Support'}

@@ -3,7 +3,8 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { MOCK_LOCAL_ADS } from '@/data/mockData';
-import { Phone, MessageCircle, Star, Sparkles, MapPin } from 'lucide-react';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
+import { Phone, Star, MapPin } from 'lucide-react';
 
 export const SponsoredBannerCard: React.FC = () => {
   const { isTelugu } = useLanguage();
@@ -61,7 +62,7 @@ export const SponsoredBannerCard: React.FC = () => {
             rel="noopener noreferrer"
             className="flex-1 sm:flex-none px-6 py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
           >
-            <MessageCircle className="w-4 h-4 text-emerald-600 fill-current" />
+            <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
             <span>{isTelugu ? 'వాట్సాప్ మెసేజ్' : 'WhatsApp'}</span>
           </a>
         </div>

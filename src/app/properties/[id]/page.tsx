@@ -5,10 +5,11 @@ import { useParams, useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '@/components/common/EnquiryModal';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { SmartImage } from '@/components/common/SmartImage';
 import {
   Building2,
   Phone,
-  MessageCircle,
   MapPin,
   Heart,
   Send,
@@ -116,7 +117,7 @@ export default function PropertyDetailPage() {
         {/* Hero Card & Image */}
         <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-card mb-8">
           <div className="relative h-72 sm:h-96 w-full bg-slate-900">
-            <img
+            <SmartImage
               src={property.image}
               alt={property.title}
               className="w-full h-full object-cover"
@@ -303,7 +304,7 @@ export default function PropertyDetailPage() {
                       className="group border border-slate-200 rounded-2xl overflow-hidden hover:border-primary/50 transition-all block bg-white"
                     >
                       <div className="h-32 w-full overflow-hidden bg-slate-100">
-                        <img
+                        <SmartImage
                           src={sim.image}
                           alt={sim.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -370,7 +371,7 @@ export default function PropertyDetailPage() {
                   rel="noopener noreferrer"
                   className="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] min-h-[48px]"
                 >
-                  <MessageCircle className="w-4 h-4 fill-current" />
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>{isTelugu ? 'వాట్సాప్‌లో సందేశం పంపండి' : 'Chat on WhatsApp'}</span>
                 </a>
 

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { RewardDefinition, RewardClaim } from '@/data/types';
 import {
@@ -39,12 +40,18 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
   showTitle = true,
 }) => {
   const { isTelugu } = useLanguage();
+  const { isLoggedIn, role } = useAuth();
   const {
     rewardDefinitions,
     getMonthlyRewardProgress,
     claimMonthlyReward,
     showToast,
   } = useMarketplace();
+
+  // Only customers can view and claim rewards
+  if (!isLoggedIn || role !== 'customer') {
+    return null;
+  }
 
   const customerId = 'cust_101';
   const realProgress = getMonthlyRewardProgress(customerId, 11, 2026);

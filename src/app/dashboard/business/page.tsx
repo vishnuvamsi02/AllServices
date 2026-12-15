@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { SmartImage } from '@/components/common/SmartImage';
 import {
   Store,
   ShieldCheck,
@@ -11,7 +13,6 @@ import {
   MapPin,
   Star,
   Phone,
-  MessageCircle,
   Package,
   TrendingUp,
   Users,
@@ -91,7 +92,7 @@ export default function BusinessDashboardPage() {
         <div className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-card mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <img
+              <SmartImage
                 src={myBusiness.image}
                 alt={myBusiness.name}
                 className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/20 shadow-md shrink-0"
@@ -286,7 +287,7 @@ export default function BusinessDashboardPage() {
                             rel="noopener noreferrer"
                             className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
                           >
-                            <MessageCircle className="w-3.5 h-3.5" />
+                            <WhatsAppIcon className="w-3.5 h-3.5" />
                             <span>WhatsApp</span>
                           </a>
                         </div>

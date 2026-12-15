@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
-  MessageCircle,
   Youtube,
   Instagram,
   Facebook,
@@ -13,13 +13,10 @@ import {
   Gift,
   Tag,
   Bell,
-  CheckCircle2,
   Share2,
   Copy,
   ExternalLink,
   Users,
-  ShieldCheck,
-  Award,
 } from 'lucide-react';
 
 export const SocialMediaCommunitySection: React.FC = () => {
@@ -34,7 +31,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
       teluguName: 'వాట్సాప్ అధికారిక కమ్యూనిటీ',
       handle: '@SevaSetuAutoCare',
       members: '12,500+ Members',
-      icon: MessageCircle,
+      icon: WhatsAppIcon,
       bgGradient: 'from-emerald-600 via-teal-600 to-emerald-700',
       badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
       tag: 'Fastest Updates',
@@ -112,7 +109,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
     },
     {
       icon: Gift,
-      titleEn: 'Exciting Monthly Giveaways',
+      titleEn: 'Monthly Member Giveaways',
       titleTe: 'నెలవారీ ఉచిత బహుమతులు',
       descEn: 'Participate in monthly contests to win free helmets, genuine engine oil bottles, car wash kits, and accessories.',
       descTe: 'ఉచిత హెల్మెట్లు, ఇంజిన్ ఆయిల్ క్యాన్లు, కార్ వాష్ కిట్లు మరియు విలువైన ఉపకరణాలను గెలుచుకునే పోటీలు.',
@@ -149,19 +146,21 @@ export const SocialMediaCommunitySection: React.FC = () => {
 
       {/* Header */}
       <div className="relative z-10 text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black uppercase tracking-wider mb-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 border border-emerald-200 text-xs font-black uppercase tracking-wider mb-3 shadow-2xs">
           <Users className="w-4 h-4 text-emerald-600" />
-          <span>{isTelugu ? 'సోషల్ మీడియా కమ్యూనిటీ' : 'Connect With Us on Social Media'}</span>
+          <span>{isTelugu ? 'అధికారిక సోషల్ మీడియా హబ్' : '@SevaSetuAutoCare Official Hub'}</span>
         </div>
 
         <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-          {isTelugu ? 'మా అధికారిక సోషల్ మీడియా ఖాతాలను ఫాలో అవ్వండి' : 'Join 75,000+ Vehicle Owners in Our Social Community'}
+          {isTelugu
+            ? '@SevaSetuAutoCareతో కనెక్ట్ అవ్వండి — ప్రతి మైలు మరింత స్మార్ట్‌గా!'
+            : 'Ride Smart. Follow @SevaSetuAutoCare Live'}
         </h2>
 
         <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
           {isTelugu
-            ? 'తాజా సేవా ప్రకటనలు, ప్రత్యేక డిస్కౌంట్లు, ఉచిత బహుమతులు మరియు వాహన సంరక్షణ సలహాలను ఎప్పటికప్పుడు పొందడానికి మాతో చేరండి.'
-            : 'Stay connected for instant service announcements, secret flash promo codes, monthly giveaway contests, and daily automotive care tips.'}
+            ? 'తాజా సేవా ప్రకటనలు, ప్రత్యేక డిస్కౌంట్లు, బహుమతులు మరియు వాహన సంరక్షణ రీల్స్ ఎప్పటికప్పుడు పొందడానికి మాతో చేరండి.'
+            : 'Plug in for real-time garage launches, flash promo coupons, monthly prize drops, and hands-on auto maintenance reels.'}
         </p>
       </div>
 
@@ -271,9 +270,10 @@ export const SocialMediaCommunitySection: React.FC = () => {
         <button
           type="button"
           onClick={handleShareWhatsApp}
+          data-tooltip="Share SevaSetu AutoCare link via WhatsApp"
           className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md transition-transform hover:scale-105 flex items-center gap-2 shrink-0"
         >
-          <MessageCircle className="w-4 h-4 fill-slate-950" />
+          <WhatsAppIcon className="w-4 h-4 text-slate-950" />
           <span>{isTelugu ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share on WhatsApp'}</span>
         </button>
       </div>

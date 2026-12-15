@@ -5,9 +5,10 @@ import { ServiceProvider } from '@/data/types';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { EnquiryModal } from '../common/EnquiryModal';
+import { SmartImage } from '../common/SmartImage';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
   Phone,
-  MessageCircle,
   Star,
   ShieldCheck,
   MapPin,
@@ -44,7 +45,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3.5">
               <div className="relative shrink-0">
-                <img
+                <SmartImage
                   src={provider.avatar}
                   alt={provider.name}
                   className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl object-cover border-2 border-slate-100 shadow-sm group-hover:scale-105 transition-transform"
@@ -166,7 +167,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
             rel="noopener noreferrer"
             className="flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
           >
-            <MessageCircle className="w-4 h-4 fill-current shrink-0" />
+            <WhatsAppIcon className="w-4 h-4 shrink-0" />
             <span>{t('common.whatsapp')}</span>
           </a>
 

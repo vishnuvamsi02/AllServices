@@ -9,6 +9,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { ToastContainer } from '@/components/common/ToastContainer';
+import { GlobalHoverTooltip } from '@/components/common/GlobalHoverTooltip';
 
 export const metadata: Metadata = {
   title: 'SevaSetu | ఆంధ్రప్రదేశ్ గ్రామీణ సేవా వేదిక | Village Services & Marketplace',
@@ -41,6 +42,7 @@ export default function RootLayout({
                 <Footer />
                 <BottomNav />
                 <ToastContainer />
+                <GlobalHoverTooltip />
               </MarketplaceProvider>
             </AuthProvider>
           </LocationProvider>
