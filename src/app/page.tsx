@@ -17,12 +17,12 @@ import { SocialChannelsSection } from '@/components/home/SocialChannelsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { RegisterCTASection } from '@/components/home/RegisterCTASection';
 import { PostAdModal } from '@/components/common/PostAdModal';
-import { useRouter } from 'next/navigation';
+import { PostPropertyModal } from '@/components/common/PostPropertyModal';
 
 export default function HomePage() {
   const [mode, setMode] = useState<HomeMode>('services');
   const [showPostAdModal, setShowPostAdModal] = useState(false);
-  const router = useRouter();
+  const [showPostPropertyModal, setShowPostPropertyModal] = useState(false);
 
   return (
     <div>
@@ -61,8 +61,8 @@ export default function HomePage() {
           </>
         ) : (
           <>
-            {/* Dedicated Properties Section matching Scazo Screens */}
-            <PropertiesSectionView onOpenPostProperty={() => router.push('/auth/register?role=property_owner')} />
+            {/* Dedicated Properties Section */}
+            <PropertiesSectionView onOpenPostProperty={() => setShowPostPropertyModal(true)} />
           </>
         )}
 
@@ -84,6 +84,12 @@ export default function HomePage() {
       <PostAdModal
         isOpen={showPostAdModal}
         onClose={() => setShowPostAdModal(false)}
+      />
+
+      {/* Post Property Modal */}
+      <PostPropertyModal
+        isOpen={showPostPropertyModal}
+        onClose={() => setShowPostPropertyModal(false)}
       />
 
     </div>

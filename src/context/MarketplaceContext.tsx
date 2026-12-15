@@ -111,6 +111,7 @@ interface MarketplaceContextType {
     providerConfirmation?: boolean
   ) => void;
   submitBookingReview: (bookingId: string, rating: number, comment: string) => boolean;
+  addProperty: (property: Omit<PropertyListing, 'id' | 'status'>) => string;
   toggleFavorite: (type: 'providers' | 'businesses' | 'properties', id: string) => void;
   approvePendingItem: (id: string) => void;
   rejectPendingItem: (id: string) => void;
@@ -742,7 +743,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           if (p.id === booking.targetId) {
             const newReview = {
               id: `rev_${Date.now()}`,
-              author: booking.customerName || 'Verified Vehicle Owner',
+              author: booking.customerName || 'Verified SevaSetu Customer',
               rating,
               date: 'Just now',
               comment,
@@ -762,8 +763,20 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       );
     }
 
-    showToast('success', 'Verified Review Published / రేటింగ్ నమోదయింది!', 'Thank you for rating your automotive service experience.');
+    showToast('success', 'Verified Review Published / రేటింగ్ నమోదయింది!', 'Thank you for rating your service experience.');
     return true;
+  };
+
+  const addProperty = (property: Omit<PropertyListing, 'id' | 'status'>): string => {
+    const newId = `prop_${Date.now()}`;
+    const newListing: PropertyListing = {
+      ...property,
+      id: newId,
+      status: 'active',
+    };
+    setProperties((prev) => [newListing, ...prev]);
+    showToast('success', 'Property Published! / ప్రాపర్టీ పోస్ట్ చేయబడింది', 'Your local property listing is now live with zero brokerage.');
+    return newId;
   };
 
   const toggleFavorite = (type: 'providers' | 'businesses' | 'properties', id: string) => {
@@ -825,6 +838,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         startBooking,
         completeBooking,
         submitBookingReview,
+        addProperty,
         toggleFavorite,
         approvePendingItem,
         rejectPendingItem,

@@ -20,8 +20,8 @@ export const SocialMediaCommunitySection: React.FC = () => {
       icon: Bell,
       titleEn: 'Service Alerts',
       titleTe: 'తాజా అప్‌డేట్స్',
-      descEn: 'New garages & mobile vans launched near you.',
-      descTe: 'మీ మండలంలో కొత్త వర్క్‌షాప్ ప్రారంభ వివరాలు.',
+      descEn: 'New home, event & repair pros launched near you.',
+      descTe: 'మీ మండలంలో కొత్త సేవా నిపుణుల ప్రారంభ వివరాలు.',
       cardBg: 'bg-gradient-to-br from-blue-50/90 to-white border-blue-200/80',
       iconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/25',
     },
@@ -38,17 +38,17 @@ export const SocialMediaCommunitySection: React.FC = () => {
       icon: Gift,
       titleEn: 'Member Giveaways',
       titleTe: 'నెలవారీ బహుమతులు',
-      descEn: 'Monthly prizes: helmets, oil packs & wash kits.',
-      descTe: 'హెల్మెట్లు, ఇంజిన్ ఆయిల్ & వాష్ కిట్ల బహుమతులు.',
+      descEn: 'Monthly prizes: AC cleans, service kits & washes.',
+      descTe: 'ఏసీ క్లీనింగ్, సర్వీస్ కిట్లు & హోమ్ వాష్ బహుమతులు.',
       cardBg: 'bg-gradient-to-br from-amber-50/90 to-white border-amber-200/80',
       iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25',
     },
     {
       icon: Sparkles,
       titleEn: 'Care Reels & Tips',
-      titleTe: 'వాహన సంరక్షణ రీల్స్',
-      descEn: '60-sec tutorials for better mileage & battery life.',
-      descTe: 'మైలేజ్ & బ్యాటరీ సంరక్షణపై 60-సెకన్ల వీడియోలు.',
+      titleTe: 'హోమ్ & కేర్ రీల్స్',
+      descEn: '60-sec tutorials for appliance care, Vastu & upkeep.',
+      descTe: 'ఇంటి సంరక్షణ, ఏసీ & అప్లయెన్సెస్ చిట్కాల వీడియోలు.',
       cardBg: 'bg-gradient-to-br from-rose-50/90 to-white border-rose-200/80',
       iconBg: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/25',
     },
@@ -56,7 +56,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      'Follow SevaSetu AutoCare for trusted local mechanics across Andhra Pradesh: https://whatsapp.com/channel/sevaseuto-autocare'
+      'Follow SevaSetu for trusted local services & zero-brokerage properties across Andhra Pradesh: https://whatsapp.com/channel/sevasetu'
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
@@ -74,20 +74,20 @@ export const SocialMediaCommunitySection: React.FC = () => {
           </span>
           <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
             {isTelugu
-              ? 'సేవాసేతు ఆటోకేర్ సోషల్ హబ్'
-              : 'Why Join SevaSetu AutoCare Updates'}
+              ? 'సేవాసేతు సోషల్ అప్‌డేట్స్ హబ్'
+              : 'Why Join SevaSetu Community Updates'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {isTelugu
-              ? 'తాజా అప్‌డేట్స్, ప్రత్యేక ఆఫర్లు & వాహన సంరక్షణ చిట్కాలు.'
-              : 'Instant garage alerts, member discounts, giveaways & quick vehicle care reels.'}
+              ? 'తాజా అప్‌డేట్స్, ప్రత్యేక ఆఫర్లు & ఇంటి సంరక్షణ చిట్కాలు.'
+              : 'Instant local service alerts, member discounts, giveaways & quick care reels.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          data-tooltip="Share SevaSetu AutoCare link via WhatsApp"
+          data-tooltip="Share SevaSetu link via WhatsApp"
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white font-black text-xs rounded-xl shadow-sm transition-transform hover:scale-105 shrink-0 self-start sm:self-auto"
         >
           <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />

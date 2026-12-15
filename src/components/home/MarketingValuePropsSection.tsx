@@ -136,39 +136,39 @@ export const MarketingValuePropsSection: React.FC = () => {
       titleTe: 'అత్యంత సరసమైన & పారదర్శక ధరలు',
       shortLabelEn: 'Affordable',
       shortLabelTe: 'సరసమైనది',
-      taglineEn: 'Save 30% to 40% compared to expensive city showroom service centers',
-      taglineTe: 'ఖరీదైన కార్పొరేట్ షోరూమ్‌ల కంటే 30% నుండి 40% తక్కువ ఖర్చు',
+      taglineEn: 'Save 30% to 40% compared to external city agencies and commission middlemen',
+      taglineTe: 'బయటి ఏజెన్సీలు & మధ్యవర్తుల కంటే 30% నుండి 40% తక్కువ ఖర్చు',
       icon: IndianRupee,
       color: 'from-amber-500 to-yellow-600',
       badge: 'Maximum Savings',
       highlightBadge: 'Up to 40% Lower Cost',
       perks: [
         isTelugu ? 'ముందుగానే స్పష్టమైన ధరల అంచనా — దాగి ఉన్న ఖర్చులు లేవు' : 'Upfront job estimates with 100% price transparency — zero hidden charges',
-        isTelugu ? 'కార్పొరేట్ షోరూమ్ ఫీజులు, అనవసర లేబర్ ఛార్జీలు లేవు' : 'No corporate dealership overheads or inflated spare part surcharges',
-        isTelugu ? 'గ్రామీణ రైతులకు & వాహనదారులకు అనువైన బడ్జెట్ ప్యాకేజీలు' : 'Budget-friendly maintenance packages crafted for village & town vehicle owners',
-        isTelugu ? 'పని పూర్తయిన తర్వాతే నేరుగా మెకానిక్‌కు చెల్లింపు' : 'Direct payment to your trusted local mechanic only upon job completion',
+        isTelugu ? 'కార్పొరేట్ ఏజెన్సీ కమిషన్లు, అనవసర అదనపు ఛార్జీలు లేవు' : 'No middleman commissions or inflated aggregator surcharges',
+        isTelugu ? 'గ్రామీణ & పట్టణ కుటుంబాలకు అనువైన బడ్జెట్ సేవలు' : 'Budget-friendly packages for home, events, construction & vehicles',
+        isTelugu ? 'పని పూర్తయిన తర్వాతే నేరుగా నిపుణుడికి చెల్లింపు' : 'Direct payment to your verified local expert only upon job completion',
       ],
-      stats: 'Average ₹2,400 saved per vehicle yearly',
+      stats: 'Zero Brokerage & Transparent Local Rates',
     },
     {
       id: 'experienced',
-      titleEn: 'Experienced Certified Professionals',
-      titleTe: 'అనుభవజ్ఞులైన సర్టిఫైడ్ మెకానిక్‌లు',
+      titleEn: 'Experienced Verified Professionals',
+      titleTe: 'అనుభవజ్ఞులైన సర్టిఫైడ్ నిపుణులు',
       shortLabelEn: 'Experienced',
       shortLabelTe: 'అనుభవజ్ఞులు',
-      taglineEn: 'Skilled automotive technicians with minimum 5+ years of hands-on expertise',
-      taglineTe: 'కనీసం 5+ సంవత్సరాల అనుభవం ఉన్న నైపుణ్యం కలిగిన నిపుణులు',
+      taglineEn: 'Background-checked local experts across 24 categories with 5+ years expertise',
+      taglineTe: 'కనీసం 5+ సంవత్సరాల అనుభవం ఉన్న నైపుణ్యం కలిగిన స్థానిక నిపుణులు',
       icon: ShieldCheck,
       color: 'from-blue-600 to-indigo-600',
       badge: 'Verified & Vetted',
-      highlightBadge: '100% Verified Mechanics',
+      highlightBadge: '100% Verified Experts',
       perks: [
-        isTelugu ? 'ఆధార్ & వర్క్‌షాప్ లైసెన్స్ ధృవీకరించబడిన మెకానిక్‌లు' : 'Aadhaar, trade license & background verified mechanics',
-        isTelugu ? '100% ఒరిజినల్ స్పేర్ పార్ట్స్ & నాణ్యమైన ఇంజిన్ ఆయిల్స్' : '100% genuine OEM/OES spare parts and certified lubricants',
-        isTelugu ? 'మీ గ్రామంలోని నిజమైన కస్టమర్ రేటింగ్‌లు & సమీక్షలు' : 'Real verified ratings & reviews from local vehicle owners',
-        isTelugu ? 'టూ-వీలర్, కార్ మరియు వ్యవసాయ ఇంజిన్లలో విశేష నైపుణ్యం' : 'Specialized troubleshooting for bikes, cars & agricultural vehicle engines',
+        isTelugu ? 'ఆధార్ & లైసెన్స్ ధృవీకరించబడిన స్థానిక నిపుణులు' : 'Aadhaar, trade skill & village admin background verified',
+        isTelugu ? 'నాణ్యమైన సామాగ్రి, ఒరిజినల్ స్పేర్స్ & శుభ్రమైన పని విధానం' : 'Genuine spare parts, safe materials & reliable workmanship',
+        isTelugu ? 'మీ గ్రామంలోని నిజమైన కస్టమర్ రేటింగ్‌లు & సమీక్షలు' : 'Real verified ratings & reviews from neighbors in your village',
+        isTelugu ? 'ఇంటి రిపేర్లు, క్లీనింగ్, పురోహితులు, నిర్మాణం & వాహనాల నిపుణులు' : 'Specialists across home care, events, builders & auto servicing',
       ],
-      stats: '150+ Verified Garages across AP',
+      stats: '250+ Verified Local Experts across AP',
     },
     {
       id: 'quick',
@@ -176,17 +176,17 @@ export const MarketingValuePropsSection: React.FC = () => {
       titleTe: 'త్వరిత & సౌకర్యవంతమైన సేవా స్పందన',
       shortLabelEn: 'Quick',
       shortLabelTe: 'వేగవంతమైనది',
-      taglineEn: 'Prompt doorstep assistance and fast-track booking at nearby partner garages',
-      taglineTe: 'ఇంటి వద్దకే త్వరిత సేవ మరియు సమీప గ్యారేజీలలో ప్రాధాన్యత',
+      taglineEn: 'Prompt doorstep arrivals and fast-track booking from nearby village pros',
+      taglineTe: 'ఇంటి వద్దకే త్వరిత సేవ మరియు సమీప నిపుణుల నుండి వేగవంతమైన స్పందన',
       icon: Zap,
       color: 'from-emerald-500 to-teal-600',
       badge: 'Fast Dispatch',
-      highlightBadge: 'Zero Waiting Queues',
+      highlightBadge: 'Doorstep Convenience',
       perks: [
-        isTelugu ? 'గంటల కొద్దీ వేచి ఉండే అవసరం లేదు — నేరుగా ప్రాధాన్యత సర్వీసింగ్' : 'Skip the long workshop waiting lines with prioritized booking dispatch',
-        isTelugu ? 'ఇంటి వద్దకే లేదా పొలాల వద్దకే వేగవంతమైన డోర్‌స్టెప్ సేవ' : 'Doorstep servicing directly at your home, farm, or workplace',
-        isTelugu ? 'హైవే ఎమర్జెన్సీ బ్రేక్‌డౌన్ & పంక్చర్ సేవలకు త్వరిత స్పందన' : 'Rapid spot assistance for highway breakdowns, jumpstarts & flat tyres',
-        isTelugu ? 'లైవ్ అపాయింట్‌మెంట్ కన్ఫర్మేషన్ క్షణాల్లో లభిస్తుంది' : 'Instant appointment confirmation without back-and-forth delays',
+        isTelugu ? 'గంటల కొద్దీ వేచి ఉండే అవసరం లేదు — నేరుగా ప్రాధాన్యత సేవ' : 'Book your preferred morning, afternoon, or evening slot online',
+        isTelugu ? 'ఇంటి వద్దకే లేదా మీ పని ప్రదేశానికే నేరుగా సేవ' : 'Convenient doorstep visits for repairs, cleaning, pujas & shifting',
+        isTelugu ? 'అత్యవసర ప్లంబింగ్, ఎలక్ట్రికల్ & బ్రేక్‌డౌన్ పనులకు తక్షణ సహాయం' : 'Rapid response for urgent home electrical, plumbing & breakdown calls',
+        isTelugu ? 'లైవ్ అపాయింట్‌మెంట్ కన్ఫర్మేషన్ క్షణాల్లో లభిస్తుంది' : 'Instant appointment confirmation directly with local providers',
       ],
       stats: 'Rapid response across 15+ AP Mandal hubs',
     },
@@ -198,32 +198,32 @@ export const MarketingValuePropsSection: React.FC = () => {
   const comparisonRows = [
     {
       feature: isTelugu ? 'ధరల పారదర్శకత' : 'Service Pricing',
-      sevaseu: isTelugu ? 'సరసమైన ధరలు, 40% వరకు ఆదా' : '30-40% lower cost, upfront transparent rates',
-      traditional: isTelugu ? 'ఖరీదైన షోరూమ్ రేట్లు, అదనపు ఛార్జీలు' : 'Inflated dealer margins & hidden overheads',
+      sevaseu: isTelugu ? 'సరసమైన ధరలు, 40% వరకు ఆదా' : '30-40% lower cost, upfront local rates',
+      traditional: isTelugu ? 'ఖరీదైన నగర రేట్లు, కమిషన్లు' : 'High aggregator fees & middleman markups',
       win: true,
     },
     {
-      feature: isTelugu ? 'డోర్‌స్టెప్ సేవ' : 'Doorstep Convenience',
-      sevaseu: isTelugu ? 'ఇంటి వద్దకే మెకానిక్ సౌకర్యం' : 'Doorstep mechanic dispatch to your home or farm',
-      traditional: isTelugu ? 'వాహనాన్ని దూరం తీసుకెళ్లాలి' : 'Must drive to distant city centers and wait',
+      feature: isTelugu ? 'సౌలభ్యం' : 'All-in-One Access',
+      sevaseu: isTelugu ? '24 సేవలు & ప్రాపర్టీలు ఒకే చోట' : '24 service categories + zero-brokerage properties',
+      traditional: isTelugu ? 'ప్రతి పనికి వేర్వేరు మనుషులను వెతకాలి' : 'Hours wasted calling multiple distant agents',
       win: true,
     },
     {
       feature: isTelugu ? 'నెలవారీ ఉచిత రివార్డులు' : 'Monthly Rewards Program',
-      sevaseu: isTelugu ? 'ప్రతి 10 సేవలపై 1 ఉచిత రివార్డ్ (ఆయిల్/వాష్)' : 'Free Bike Wash, 1L Oil, or AC Clean every 10 services',
-      traditional: isTelugu ? 'ఎలాంటి లాయల్టీ ప్రయోజనాలు ఉండవు' : 'No complimentary rewards or fuel/oil perks',
+      sevaseu: isTelugu ? 'ప్రతి 10 సేవలపై 1 ఉచిత రివార్డ్' : 'Free Wash, Service Kit, or AC Clean every 10 services',
+      traditional: isTelugu ? 'ఎలాంటి లాయల్టీ ప్రయోజనాలు ఉండవు' : 'No complimentary monthly loyalty rewards',
       win: true,
     },
     {
       feature: isTelugu ? 'భాషా సౌలభ్యం' : 'Language Support',
-      sevaseu: isTelugu ? 'స్వచ్ఛమైన తెలుగు & సులువైన మొబైల్ డిజైన్' : '100% Telugu & English mobile-first interface',
-      traditional: isTelugu ? 'క్లిష్టమైన ఇంగ్లీష్ డాక్యుమెంట్లు' : 'Complex corporate English apps and paperwork',
+      sevaseu: isTelugu ? 'స్వచ్ఛమైన తెలుగు & సులువైన మొబైల్ డిజైన్' : '100% Telugu & English mobile-first experience',
+      traditional: isTelugu ? 'క్లిష్టమైన ఇంగ్లీష్ డాక్యుమెంట్లు' : 'Complex city-only apps lacking Telugu clarity',
       win: true,
     },
     {
       feature: isTelugu ? 'స్థానిక జవాబుదారీతనం' : 'Local Accountability',
-      sevaseu: isTelugu ? 'గ్రామ నిర్వాహకులు & ధృవీకరించబడిన నిపుణులు' : 'Village Admin verification & local garage trust',
-      traditional: isTelugu ? 'అపరిచిత సిబ్బంది, తక్కువ శ్రద్ధ' : 'Impersonal service with high turnaround disputes',
+      sevaseu: isTelugu ? 'గ్రామ నిర్వాహకులు & ధృవీకరించబడిన నిపుణులు' : 'Village Admin verification & trusted neighbors',
+      traditional: isTelugu ? 'అపరిచిత సిబ్బంది, తక్కువ శ్రద్ధ' : 'Unverified strangers with little accountability',
       win: true,
     },
   ];
@@ -242,17 +242,17 @@ export const MarketingValuePropsSection: React.FC = () => {
       <div className="relative z-10 text-center max-w-3xl mx-auto mb-7 sm:mb-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-black uppercase tracking-wider mb-3">
           <Award className="w-4 h-4 fill-current text-amber-400" />
-          <span>{isTelugu ? 'సేవాసేతు ఆటోకేర్ ప్రాధాన్యతలు' : 'Why Choose SevaSetu AutoCare'}</span>
+          <span>{isTelugu ? 'సేవాసేతు ప్రాధాన్యతలు' : 'Why Choose SevaSetu'}</span>
         </div>
 
         <h2 className="text-xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-          {isTelugu ? 'ఆంధ్రప్రదేశ్ వాహనదారుల మొదటి ఎంపిక' : 'The Smartest Way to Care for Your Bike & Car in Andhra Pradesh'}
+          {isTelugu ? 'ఆంధ్రప్రదేశ్ కుటుంబాల నమ్మకమైన సేవా వేదిక' : 'The Smartest Way to Book Trusted Home & Local Services'}
         </h2>
 
         <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
           {isTelugu
-            ? 'సరసమైన ధరలు, అనుభవజ్ఞులైన నిపుణులు, వేగవంతమైన సేవ, సులభమైన అనుభవం మరియు అద్భుతమైన ఉచిత రివార్డులు — అన్నీ ఒకే వేదికపై.'
-            : 'Combining budget-friendly rates, certified village mechanics, rapid doorstep attention, simple Telugu navigation, and monthly complimentary rewards.'}
+            ? 'సరసమైన ధరలు, అనుభవజ్ఞులైన నిపుణులు, వేగవంతమైన సేవ మరియు నెలవారీ ఉచిత రివార్డులు — అన్నీ ఒకే వేదికపై.'
+            : 'Budget-friendly rates, certified village experts across 24 categories, rapid doorstep service, and monthly rewards in one place.'}
         </p>
 
         {/* Month-End Days Left Snapshot Bar (Updates on scroll) */}
@@ -286,13 +286,13 @@ export const MarketingValuePropsSection: React.FC = () => {
             <span className="text-xl sm:text-2xl font-black text-amber-400 block">
               <RollingNumber target={5000} suffix="+" triggerKey={rollTrigger} durationMs={1600} />
             </span>
-            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'సంతృప్త కస్టమర్లు' : 'Happy Vehicle Owners'}</span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'సంతృప్త కుటుంబాలు' : 'Happy Families'}</span>
           </div>
           <div className="p-3 sm:p-3.5 bg-gradient-to-br from-emerald-500/10 to-white/5 rounded-2xl border border-emerald-400/25 text-center hover:border-emerald-400/50 transition-colors">
             <span className="text-xl sm:text-2xl font-black text-emerald-400 block">
-              <RollingNumber target={150} suffix="+" triggerKey={rollTrigger} durationMs={1400} />
+              <RollingNumber target={250} suffix="+" triggerKey={rollTrigger} durationMs={1400} />
             </span>
-            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'ధృవీకరించిన గ్యారేజీలు' : 'Verified Garages'}</span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'ధృవీకరించిన నిపుణులు' : 'Verified Experts'}</span>
           </div>
           <div className="p-3 sm:p-3.5 bg-gradient-to-br from-cyan-500/10 to-white/5 rounded-2xl border border-cyan-400/25 text-center hover:border-cyan-400/50 transition-colors">
             <span className="text-xl sm:text-2xl font-black text-cyan-400 block">
@@ -393,7 +393,7 @@ export const MarketingValuePropsSection: React.FC = () => {
               ) : (
                 <Link
                   href="/categories"
-                  data-tooltip="Explore all 12 automotive service categories"
+                  data-tooltip="Explore all 24 local service categories"
                   className="w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
@@ -442,7 +442,7 @@ export const MarketingValuePropsSection: React.FC = () => {
           <div>
             <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
-              <span>{isTelugu ? 'సేవాసేతు వర్సెస్ సంప్రదాయ నగర గ్యారేజీలు' : 'SevaSetu AutoCare vs. Traditional Distant Workshops'}</span>
+              <span>{isTelugu ? 'సేవాసేతు వర్సెస్ బయటి ఏజెన్సీలు' : 'SevaSetu vs. Traditional Distant Agencies'}</span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Clear side-by-side comparison of local transparency and customer convenience.
@@ -499,8 +499,8 @@ export const MarketingValuePropsSection: React.FC = () => {
         <div className="hidden md:block">
           <div className="grid grid-cols-12 gap-4 pb-3 border-b border-white/15 text-slate-400 uppercase text-[11px] font-black tracking-wider px-3">
             <div className="col-span-3">Feature</div>
-            <div className="col-span-5 text-emerald-400">SevaSetu AutoCare</div>
-            <div className="col-span-4 text-slate-400">Distant Showrooms / Garages</div>
+            <div className="col-span-5 text-emerald-400">SevaSetu Marketplace</div>
+            <div className="col-span-4 text-slate-400">Traditional Agents & Agencies</div>
           </div>
 
           <div className="divide-y divide-white/10 text-sm">

@@ -441,7 +441,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             {/* Voucher Box */}
             <div className="my-5 p-4 rounded-2xl bg-amber-50 border-2 border-dashed border-amber-300 text-center space-y-2">
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
-                Your AutoCare Voucher Code
+                Your SevaSetu Voucher Code
               </span>
 
               <div className="flex items-center justify-center gap-2">
@@ -463,7 +463,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
               )}
 
               <p className="text-[11px] text-amber-900/80 font-medium pt-1">
-                Valid for 60 days at all partner automobile workshops in your village & district.
+                Valid for 60 days across all partner service teams & centers in your village & district.
               </p>
             </div>
 

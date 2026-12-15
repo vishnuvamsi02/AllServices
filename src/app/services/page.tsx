@@ -40,11 +40,19 @@ function ServicesContent() {
         return false;
       }
 
-      // Category filter
+      // Category filter (supports exact category match & multi-service capability keyword match)
       if (selectedCategory !== 'all') {
         const catObj = MOCK_CATEGORIES.find((c) => c.slug === selectedCategory);
         if (catObj && p.category !== catObj.name) {
-          return false;
+          const keyword = catObj.name.split(' ')[0].toLowerCase();
+          const hasCapability =
+            keyword.length >= 2 &&
+            (p.name.toLowerCase().includes(keyword) ||
+              p.about.toLowerCase().includes(keyword) ||
+              p.services.some((s) => s.name.toLowerCase().includes(keyword)));
+          if (!hasCapability) {
+            return false;
+          }
         }
       }
 
@@ -85,15 +93,15 @@ function ServicesContent() {
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-1.5">
             <Wrench className="w-4 h-4" />
-            <span>{isTelugu ? 'గ్రామ సేవలు' : 'Village Services Directory'}</span>
+            <span>{isTelugu ? 'ఆల్-ఇన్-వన్ సేవా విభాగం' : 'All-in-One Services Directory'}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {isTelugu ? 'సేవా నిపుణులను కనుగొనండి' : 'Find Local Service Experts'}
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            {isTelugu ? 'స్థానిక సేవా నిపుణులను కనుగొనండి' : 'Find Verified Local Service Experts'}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-1">
+          <p className="text-xs sm:text-base text-slate-600 mt-1">
             {isTelugu 
-              ? 'మీ గ్రామంలో అందుబాటులో ఉన్న విశ్వసనీయ ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్స్' 
-              : 'Verified village technicians, repair workers, and agricultural specialists'}
+              ? 'మీ గ్రామంలో అందుబాటులో ఉన్న ఇంటి క్లీనింగ్, ఎలక్ట్రీషియన్లు, ప్లంబర్లు, ఏసీ, పెయింటింగ్, పురోహితులు & వాహన నిపుణులు' 
+              : 'Home cleaning, electricians, plumbers, AC repair, painters, builders, purohiths & mechanics near you'}
           </p>
         </div>
 

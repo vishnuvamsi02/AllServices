@@ -7,18 +7,11 @@ import { useAuth } from '@/context/AuthContext';
 import {
   X,
   Send,
-  Phone,
-  User,
   Wrench,
   AlertCircle,
   CheckCircle2,
   Car,
-  Bike,
-  Calendar,
-  Clock,
-  MapPin,
   Sparkles,
-  ShieldCheck,
 } from 'lucide-react';
 
 interface EnquiryModalProps {
@@ -35,21 +28,24 @@ interface EnquiryModalProps {
 }
 
 export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, target }) => {
-  const { t, isTelugu } = useLanguage();
+  const { isTelugu } = useLanguage();
   const { addEnquiry, vehicles, activeVehicle } = useMarketplace();
   const { currentUser } = useAuth();
+
+  const isVehicleService = /bike|car|mechanic|tyre|driver|travel|auto|towing|engine/i.test(
+    `${target.name} ${target.defaultService || ''}`
+  );
 
   const [customerName, setCustomerName] = useState(currentUser?.name || 'Ravi Teja');
   const [customerPhone, setCustomerPhone] = useState(currentUser?.phone || '9848111222');
   const [selectedVehicleId, setSelectedVehicleId] = useState(activeVehicle?.id || vehicles[0]?.id || 'veh_splendor');
-  const [customVehicle, setCustomVehicle] = useState('');
-  const [serviceRequested, setServiceRequested] = useState(target.defaultService || 'Standard Periodic Service');
+  const [serviceRequested, setServiceRequested] = useState(target.defaultService || 'Standard Service Request');
   const [bookingDate, setBookingDate] = useState('Tomorrow');
   const [preferredTime, setPreferredTime] = useState('Morning (9:00 AM - 12:00 PM)');
-  const [locationType, setLocationType] = useState<'workshop' | 'doorstep'>('workshop');
+  const [locationType, setLocationType] = useState<'workshop' | 'doorstep'>('doorstep');
   const [address, setAddress] = useState('Door 2-45, Main Road, Kaza');
   const [message, setMessage] = useState('');
-  const [urgent, setUrgent] = useState(false);
+  const [urgent] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [createdBookingId, setCreatedBookingId] = useState('');
@@ -57,7 +53,9 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
   if (!isOpen) return null;
 
   const currentVeh = vehicles.find((v) => v.id === selectedVehicleId);
-  const vehicleText = currentVeh ? `${currentVeh.make} ${currentVeh.model} (${currentVeh.regNumber})` : (customVehicle || 'Hero Splendor Plus (AP-39-ER-2024)');
+  const vehicleText = isVehicleService && currentVeh
+    ? `${currentVeh.make} ${currentVeh.model} (${currentVeh.regNumber})`
+    : undefined;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,15 +81,15 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
       targetName: target.name,
       villageId: target.villageId,
       villageName: target.villageName,
-      serviceRequested: serviceRequested || (isTelugu ? 'జనరల్ సర్వీస్' : 'General Vehicle Service'),
+      serviceRequested: serviceRequested || (isTelugu ? 'జనరల్ సర్వీస్' : 'General Local Service'),
       bookingDate,
       preferredTime,
-      location: locationType === 'doorstep' ? address : `At Workshop (${target.name})`,
-      message: message || (isTelugu ? 'వాహనం చెక్ చేసి సర్వీస్ చేయగలరు' : 'Please check vehicle condition and perform service'),
+      location: locationType === 'doorstep' ? address : `Visit Center (${target.name})`,
+      message: message || (isTelugu ? 'సరైన సమయానికి సేవ అందించగలరు' : 'Please inspect and complete the requested service'),
       urgent,
-      vehicleId: selectedVehicleId,
+      vehicleId: isVehicleService ? selectedVehicleId : undefined,
       vehicleDetails: vehicleText,
-      amount: '₹450 est.',
+      amount: 'Quote on inspection',
     });
 
     setCreatedBookingId(newId);
@@ -111,21 +109,21 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
-                Automotive Booking
+                Service Booking
               </span>
               <span className="text-xs text-white/80">{target.villageName}</span>
             </div>
             <h3 className="text-lg sm:text-xl font-black tracking-tight">
-              {isTelugu ? 'వాహన సర్వీస్ బుకింగ్' : 'Book Vehicle Service'}
+              {isTelugu ? 'సేవా బుకింగ్' : 'Book Local Service'}
             </h3>
-            <p className="text-white/80 text-xs mt-0.5 font-medium">
-              Workshop: {target.name}
+            <p className="text-white/80 text-xs mt-0.5 font-medium truncate max-w-[260px] sm:max-w-sm">
+              Expert: {target.name}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
+            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 transition-colors text-white flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -140,10 +138,10 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
               Booking ID: #{createdBookingId}
             </span>
             <h4 className="text-lg font-black text-slate-900">
-              {isTelugu ? 'సర్వీస్ బుకింగ్ విజయవంతమైంది!' : 'Vehicle Service Booked Successfully!'}
+              {isTelugu ? 'సర్వీస్ బుకింగ్ విజయవంతమైంది!' : 'Service Appointment Booked!'}
             </h4>
             <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
-              {target.name} has been notified and scheduled your appointment. Once completed by the provider, it will automatically count toward your **Monthly 10-Service Reward counter**!
+              {target.name} has been notified and scheduled your appointment. Once completed by the provider, it counts toward your <strong>Monthly 10-Service Reward</strong>!
             </p>
           </div>
         ) : (
@@ -155,36 +153,38 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
               </div>
             )}
 
-            {/* Step 1: Vehicle Selector */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                <Car className="w-3.5 h-3.5 text-primary" />
-                <span>{isTelugu ? 'వాహనం ఎంచుకోండి' : 'Select Vehicle'} *</span>
-              </label>
-              <select
-                value={selectedVehicleId}
-                onChange={(e) => setSelectedVehicleId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                {vehicles.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.type === 'car' ? '🚗' : '🏍️'} {v.make} {v.model} ({v.regNumber})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Conditional Vehicle Selector (Only for automotive/driver bookings) */}
+            {isVehicleService && vehicles.length > 0 && (
+              <div>
+                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <Car className="w-3.5 h-3.5 text-primary" />
+                  <span>{isTelugu ? 'వాహనం ఎంచుకోండి (ఐచ్ఛికం)' : 'Select Vehicle'}</span>
+                </label>
+                <select
+                  value={selectedVehicleId}
+                  onChange={(e) => setSelectedVehicleId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+                >
+                  {vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.make} {v.model} ({v.regNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Step 2: Service Selection */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 <Wrench className="w-3.5 h-3.5 text-primary" />
-                <span>{isTelugu ? 'సేవ రకం' : 'Service Requested'} *</span>
+                <span>{isTelugu ? 'అవసరమైన సేవ' : 'Service Requested'} *</span>
               </label>
               <input
                 type="text"
                 value={serviceRequested}
                 onChange={(e) => setServiceRequested(e.target.value)}
-                placeholder="Standard Periodic Service / Oil Change / Water Wash"
+                placeholder="e.g. House Deep Cleaning, Wiring Fix, Split AC Foam Clean"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20"
                 required
               />
@@ -224,30 +224,30 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
               </div>
             </div>
 
-            {/* Service Location: Workshop vs Doorstep */}
+            {/* Service Location: Doorstep vs Center */}
             <div>
               <div className="flex gap-2 mb-2">
                 <button
                   type="button"
-                  onClick={() => setLocationType('workshop')}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
-                    locationType === 'workshop'
-                      ? 'bg-primary text-white border-primary'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
-                  }`}
-                >
-                  Visit Workshop
-                </button>
-                <button
-                  type="button"
                   onClick={() => setLocationType('doorstep')}
-                  className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-colors ${
                     locationType === 'doorstep'
                       ? 'bg-primary text-white border-primary'
                       : 'bg-slate-50 text-slate-600 border-slate-200'
                   }`}
                 >
-                  Doorstep Pickup / Home
+                  Doorstep / On-Site Visit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocationType('workshop')}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                    locationType === 'workshop'
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                  }`}
+                >
+                  {isVehicleService ? 'Visit Workshop' : 'Visit Store / Center'}
                 </button>
               </div>
 
@@ -260,6 +260,17 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"
                 />
               )}
+            </div>
+
+            {/* Notes / Issue Details */}
+            <div>
+              <input
+                type="text"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={isTelugu ? 'ఏదైనా అదనపు వివరాలు ఉంటే రాయండి...' : 'Additional notes or instructions (optional)'}
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"
+              />
             </div>
 
             {/* Customer Details */}
@@ -291,7 +302,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
             <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                Completing this service counts towards your **Monthly 10-Service Reward Program** (unlock Free Bike Wash, 1L Engine Oil, or AC Clean).
+                Completing this service counts towards your <strong>Monthly 10-Service Reward</strong> (unlock Free Wash, ₹450 Service Kit, or AC Clean).
               </span>
             </div>
 

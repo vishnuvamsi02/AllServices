@@ -112,7 +112,7 @@
     "noEnquiries": "No inquiries yet. Search services to connect directly with experts."
   },
   "locationDialog": {
-    "title": "Allow GramaSeva to access this device's location?",
+    "title": "Allow SevaSetu to access this device's location?",
     "precise": "Precise",
     "approximate": "Approximate",
     "whileUsing": "While using the app",
@@ -164,7 +164,7 @@
     "businessesSubtitle": "Support local village merchants, agro-centres, hardware and groceries",
     "propertiesTitle": "Village Properties & Lands",
     "propertiesSubtitle": "Agricultural lands, residential plots, and independent village houses",
-    "howItWorksTitle": "How GramaSeva Works",
+    "howItWorksTitle": "How SevaSetu Works",
     "howItWorksSubtitle": "3 simple steps to connect with services in your village",
     "step1Title": "1. Search for Service",
     "step1Desc": "Select your village and type the service or shop you need.",
@@ -257,7 +257,7 @@
   },
   "auth": {
     "loginTitle": "Welcome Back",
-    "loginSubtitle": "Login to your GramaSeva account using your registered mobile number",
+    "loginSubtitle": "Login to your SevaSetu account using your registered mobile number",
     "phone": "Mobile Number",
     "password": "Password",
     "loginBtn": "Login Now",
@@ -276,12 +276,12 @@
     "alreadyHaveAccount": "Already registered?"
   },
   "footer": {
-    "about": "GramaSeva is Andhra Pradesh's dedicated village digital marketplace connecting rural citizens with verified electricians, mechanics, plumbers, agro-equipment, local stores, and properties.",
+    "about": "SevaSetu is Andhra Pradesh's dedicated all-in-one services & property marketplace connecting local citizens with verified electricians, cleaners, plumbers, builders, purohiths, mechanics, stores, and zero-brokerage properties.",
     "quickLinks": "Quick Links",
-    "forVillagers": "For Villagers",
+    "forVillagers": "For Citizens",
     "forProviders": "For Providers & Shops",
     "administration": "Administration",
-    "helpline": "Village Support Helpline: 1800-425-SEVA (Mon - Sat, 8 AM - 8 PM)",
-    "copyright": "© 2026 GramaSeva. Empowering Rural Andhra Pradesh. Built with pride for our villages."
+    "helpline": "Customer Support Helpline: 1800-425-SEVA (Mon - Sat, 8 AM - 8 PM)",
+    "copyright": "© 2026 SevaSetu. Empowering Communities Across Andhra Pradesh. Built with pride for our people."
   }
 }

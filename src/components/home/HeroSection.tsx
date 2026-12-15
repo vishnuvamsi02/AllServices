@@ -20,8 +20,9 @@ import {
   LogIn,
   X,
   Car,
-  Bike,
   Sparkles,
+  LayoutGrid,
+  Home,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -31,7 +32,7 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) => {
-  const { t, isTelugu } = useLanguage();
+  const { isTelugu } = useLanguage();
   const { selectedVillage, selectedVillageId, setSelectedVillageId, villages } = useLocation();
   const { currentUser, isLoggedIn, role } = useAuth();
   const { activeVehicle } = useMarketplace();
@@ -42,16 +43,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
   const [showVillagePicker, setShowVillagePicker] = useState(false);
   const [showVehicleModal, setShowVehicleModal] = useState(false);
 
-  // Dynamic automotive search placeholder
-  const placeholders = [
-    isTelugu ? 'బైక్ సర్వీసింగ్ & ట్యూనింగ్ వెతకండి...' : 'Search Bike Servicing & Tune-up...',
-    isTelugu ? 'కార్ ఇంజిన్ ఆయిల్ చేంజ్ (కాస్ట్రాల్, మోటుల్)...' : 'Search Engine Oil Change (Castrol, Motul)...',
-    isTelugu ? 'హై-ప్రెజర్ స్నో ఫోమ్ వాటర్ వాష్...' : 'Search High-Pressure Snow Foam Wash...',
-    isTelugu ? 'కార్ ఏసీ ఎవాపరేటర్ క్లీనింగ్ & గ్యాస్...' : 'Search Car AC Cleaning & Gas Refill...',
-    isTelugu ? 'బ్యాటరీ రీప్లేస్‌మెంట్ & జంప్‌స్టార్ట్...' : 'Search Battery Replacement & Jumpstart...',
-    isTelugu ? '3D వీల్ అలైన్‌మెంట్ & టైర్ పంక్చర్...' : 'Search 3D Wheel Alignment & Tyres...',
-    isTelugu ? '24/7 ఎమర్జెన్సీ బ్రేక్‌డౌన్ & టోయింగ్...' : 'Search 24/7 Highway Breakdown Towing...',
-  ];
+  // Dynamic multi-service & property search placeholders
+  const placeholders = mode === 'properties'
+    ? [
+        isTelugu ? 'అద్దె ఇళ్ళు (1BHK / 2BHK) వెతకండి...' : 'Search 1BHK / 2BHK House Rentals...',
+        isTelugu ? 'పీజీ & హాస్టల్ గదులు వెతకండి...' : 'Search PG & Executive Hostels...',
+        isTelugu ? 'ఆఫీస్, షాపు అద్దె & లీజు భూములు...' : 'Search Office Rentals, Shops & Leases...',
+        isTelugu ? 'స్థలాలు, ప్లాట్లు & ఇళ్ల అమ్మకం...' : 'Search Verified Plots & Direct Owner Sale...',
+      ]
+    : [
+        isTelugu ? 'ఇంటి శుభ్రత, వాటర్ ట్యాంక్ క్లీనింగ్ వెతకండి...' : 'Search House Cleaning & Water Tank Care...',
+        isTelugu ? 'ఎలక్ట్రీషియన్, ప్లంబర్ & ఏసీ రిపేర్...' : 'Search Electricians, Plumbers & AC Repair...',
+        isTelugu ? 'పెయింటింగ్, వడ్రంగి & నిర్మాణ సేవలు...' : 'Search Home Painters, Wood Works & Builders...',
+        isTelugu ? 'పురోహితులు, కేటరింగ్ & ఫోటోగ్రాఫర్లు...' : 'Search Vedic Purohith, Catering & Photographers...',
+        isTelugu ? 'ప్యాకర్స్, మూవర్స్ & క్యాబ్ ట్రావెల్స్...' : 'Search Packers & Movers, Car Drivers & Taxis...',
+        isTelugu ? 'బైక్ & కార్ మెకానిక్ సర్వీసింగ్...' : 'Search Bike & Car Mechanics Near You...',
+      ];
 
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
@@ -81,8 +88,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
   const vehicleLabel = activeVehicle
     ? `${activeVehicle.make} ${activeVehicle.model}`
     : 'Hero Splendor Plus';
-  const vehicleReg = activeVehicle ? activeVehicle.regNumber : 'AP-39-ER-2024';
-  const isCar = activeVehicle?.type === 'car';
 
   return (
     <div className="relative bg-gradient-to-b from-[#EBF3FB] via-[#F4F8FC] to-surface-bg pt-3.5 pb-6 sm:pt-5 sm:pb-8 border-b border-slate-200/60 overflow-hidden">
@@ -96,18 +101,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
         {/* Top Bar: Single-Line Space-Efficient Header */}
         <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3">
           
-          {/* Brand + Location (+ Vehicle Inline on Tablet/Desktop) */}
+          {/* Brand + Location */}
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Link href="/" className="flex items-center gap-2 group shrink-0" title="SevaSetu AutoCare">
+            <Link href="/" className="flex items-center gap-2 group shrink-0" title="SevaSetu All-in-One Marketplace">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-800 flex items-center justify-center text-white font-extrabold text-base shadow-xs group-hover:scale-105 transition-transform">
                 సే
               </div>
               <div className="hidden lg:block">
                 <span className="font-extrabold text-base text-primary tracking-tight block leading-tight">
-                  {isTelugu ? 'సేవాసేతు ఆటోకేర్' : 'SevaSetu AutoCare'}
+                  {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
                 </span>
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                  Vehicle Service Platform
+                  All-in-One Services & Properties
                 </span>
               </div>
             </Link>
@@ -186,22 +191,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               )}
             </div>
 
-            {/* Desktop/Tablet Inline Vehicle Selector Pill */}
-            <button
-              type="button"
-              onClick={() => setShowVehicleModal(true)}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
-              title="Select Active Vehicle"
-            >
-              {isCar ? (
+            {/* Desktop/Tablet Optional Saved Vehicle Pill (Shown when user has a saved vehicle) */}
+            {activeVehicle && (
+              <button
+                type="button"
+                onClick={() => setShowVehicleModal(true)}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
+                title="Manage Saved Vehicles for Auto Services"
+              >
                 <Car className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              ) : (
-                <Bike className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              )}
-              <span className="truncate max-w-[160px]">{vehicleLabel}</span>
-              <span className="hidden md:inline font-mono text-[10px] text-slate-500">({vehicleReg})</span>
-              <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-primary shrink-0" />
-            </button>
+                <span className="truncate max-w-[140px]">{vehicleLabel}</span>
+                <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-primary shrink-0" />
+              </button>
+            )}
           </div>
 
           {/* Right Action: Rewards (Customers Only) + Language + Auth (Always Compact Single Row) */}
@@ -240,7 +242,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
           </div>
         </div>
 
-        {/* Unified Dark Navy Welcome Portal Hero Card (Matching Customer Portal Design) */}
+        {/* Unified Dark Navy Welcome Portal Hero Card */}
         <div className="mb-4 bg-gradient-to-r from-slate-900 via-primary to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-card relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-white/5 blur-2xl pointer-events-none" />
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -248,18 +250,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white inline-block">
                   {isLoggedIn && role === 'customer'
-                    ? (isTelugu ? 'ఆటోకేర్ కస్టమర్ పోర్టల్' : 'AutoCare Customer Portal')
-                    : (isTelugu ? 'ఆటోకేర్ సేవా వేదిక' : 'AutoCare Service Portal')}
+                    ? (isTelugu ? 'సేవాసేతు కస్టమర్ పోర్టల్' : 'SevaSetu Customer Portal')
+                    : (isTelugu ? 'సేవాసేతు ఆల్-ఇన్-వన్ మార్కెట్‌ప్లేస్' : 'SevaSetu All-in-One Marketplace')}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setShowVehicleModal(true)}
-                  data-tooltip="Active vehicle selected — tap to switch vehicle"
-                  className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 inline-flex items-center gap-1.5 shadow-xs transition-colors max-w-full"
-                >
-                  {isCar ? <Car className="w-3.5 h-3.5 shrink-0" /> : <Bike className="w-3.5 h-3.5 shrink-0" />}
-                  <span className="truncate">{vehicleLabel} ({vehicleReg})</span>
-                </button>
+                <span className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950 inline-flex items-center gap-1.5 shadow-xs">
+                  {mode === 'properties' ? <Home className="w-3.5 h-3.5 shrink-0" /> : <LayoutGrid className="w-3.5 h-3.5 shrink-0" />}
+                  <span>
+                    {mode === 'properties'
+                      ? (isTelugu ? 'డైరెక్ట్ ఓనర్ ప్రాపర్టీలు • జీరో బ్రోకరేజ్' : 'Direct Owner Properties • Zero Brokerage')
+                      : (isTelugu ? '24+ గృహ, నిర్మాణ, ఈవెంట్ & వాహన సేవలు' : '24+ Home, Event, Construction & Auto Services')}
+                  </span>
+                </span>
               </div>
 
               <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-tight truncate">
@@ -269,27 +270,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
                 {isLoggedIn && role === 'customer'
                   ? (isTelugu
-                      ? 'మీ వాహన సర్వీసింగ్ బుకింగ్‌లు, నెలవారీ 10 సర్వీసుల రివార్డులు మరియు వాహన వివరాలు ఇక్కడ చూడండి.'
-                      : 'Track your vehicle service bookings, 10-service monthly loyalty rewards, and active garage vehicles.')
+                      ? 'ఇంటి రిపేర్లు, క్లీనింగ్, పురోహితులు, ప్రాపర్టీ అద్దెలు, మీ బుకింగ్‌లు మరియు నెలవారీ 10 సేవల రివార్డులను ఇక్కడ ట్రాక్ చేయండి.'
+                      : 'Book trusted electricians, cleaners, painters, purohiths & mechanics, browse rentals, and earn 10-service monthly loyalty rewards.')
                   : (isTelugu
-                      ? 'మీ సమీపంలోని ధృవీకరించబడిన మెకానిక్‌లు, గ్యారేజ్ సేవలు మరియు వాహన వివరాలు ఇక్కడ కనుగొనండి.'
-                      : 'Discover verified village mechanics, instant bookings, and active garage vehicles.')}
+                      ? 'మీ సమీపంలోని ధృవీకరించబడిన నిపుణులు, గృహ సేవలు మరియు బ్రోకరేజ్ లేని అద్దె ఇళ్లను సులభంగా కనుగొనండి.'
+                      : 'Discover verified village professionals across 24 service categories and zero-brokerage local properties in one place.')}
               </p>
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowVehicleModal(true)}
-                data-tooltip="Select or add a bike or car to your garage"
+              <Link
+                href={mode === 'properties' ? '/properties' : '/categories'}
+                data-tooltip={mode === 'properties' ? 'Browse all local properties' : 'Explore all 24 service categories'}
                 className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <Car className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>{isTelugu ? 'వాహనం మార్చు' : 'Switch Vehicle'}</span>
-              </button>
+                {mode === 'properties' ? <Home className="w-4 h-4 text-amber-300 shrink-0" /> : <LayoutGrid className="w-4 h-4 text-amber-300 shrink-0" />}
+                <span>
+                  {mode === 'properties'
+                    ? (isTelugu ? 'ప్రాపర్టీలు చూడండి' : 'All Properties')
+                    : (isTelugu ? 'అన్ని కేటగిరీలు' : 'All Categories')}
+                </span>
+              </Link>
               <Link
                 href="/services"
-                data-tooltip="Book vehicle maintenance with verified mechanics"
+                data-tooltip="Discover verified service experts nearby"
                 className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
@@ -299,7 +303,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
           </div>
         </div>
 
-        {/* Dynamic Animated Automotive Search Bar */}
+        {/* Dynamic Multi-Service Search Bar */}
         <form onSubmit={handleSearch} className="max-w-3xl mx-auto mb-5">
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="relative flex-1">

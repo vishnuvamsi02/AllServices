@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
-import { CategoryAutomotiveIcon } from '@/components/common/CategoryAutomotiveIcon';
+import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -13,39 +13,38 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-const categoryIconColors: Record<string, { iconGradient: string; iconShadow: string; cardBg: string; border: string }> = {
-  Bike: { iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600', iconShadow: 'shadow-md shadow-blue-500/25', cardBg: 'bg-gradient-to-br from-blue-50/70 via-white to-sky-50/50', border: 'border-blue-200/80 hover:border-blue-400' },
-  Car: { iconGradient: 'bg-gradient-to-br from-indigo-500 to-purple-600', iconShadow: 'shadow-md shadow-indigo-500/25', cardBg: 'bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50', border: 'border-indigo-200/80 hover:border-indigo-400' },
-  Droplets: { iconGradient: 'bg-gradient-to-br from-amber-500 to-orange-600', iconShadow: 'shadow-md shadow-amber-500/25', cardBg: 'bg-gradient-to-br from-amber-50/70 via-white to-orange-50/50', border: 'border-amber-200/80 hover:border-amber-400' },
-  Sparkles: { iconGradient: 'bg-gradient-to-br from-emerald-500 to-teal-600', iconShadow: 'shadow-md shadow-emerald-500/25', cardBg: 'bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50', border: 'border-emerald-200/80 hover:border-emerald-400' },
-  Snowflake: { iconGradient: 'bg-gradient-to-br from-cyan-500 to-sky-600', iconShadow: 'shadow-md shadow-cyan-500/25', cardBg: 'bg-gradient-to-br from-cyan-50/70 via-white to-sky-50/50', border: 'border-cyan-200/80 hover:border-cyan-400' },
-  BatteryCharging: { iconGradient: 'bg-gradient-to-br from-yellow-500 to-amber-600', iconShadow: 'shadow-md shadow-yellow-500/25', cardBg: 'bg-gradient-to-br from-yellow-50/70 via-white to-amber-50/50', border: 'border-yellow-200/80 hover:border-yellow-400' },
-  Disc: { iconGradient: 'bg-gradient-to-br from-rose-500 to-red-600', iconShadow: 'shadow-md shadow-rose-500/25', cardBg: 'bg-gradient-to-br from-rose-50/70 via-white to-red-50/50', border: 'border-rose-200/80 hover:border-rose-400' },
-  AlertCircle: { iconGradient: 'bg-gradient-to-br from-orange-500 to-rose-600', iconShadow: 'shadow-md shadow-orange-500/25', cardBg: 'bg-gradient-to-br from-orange-50/70 via-white to-rose-50/50', border: 'border-orange-200/80 hover:border-orange-400' },
-  Paintbrush: { iconGradient: 'bg-gradient-to-br from-pink-500 to-fuchsia-600', iconShadow: 'shadow-md shadow-pink-500/25', cardBg: 'bg-gradient-to-br from-pink-50/70 via-white to-fuchsia-50/50', border: 'border-pink-200/80 hover:border-pink-400' },
-  Wrench: { iconGradient: 'bg-gradient-to-br from-violet-600 to-indigo-700', iconShadow: 'shadow-md shadow-violet-500/25', cardBg: 'bg-gradient-to-br from-violet-50/70 via-white to-indigo-50/50', border: 'border-violet-200/80 hover:border-violet-400' },
-  ClipboardCheck: { iconGradient: 'bg-gradient-to-br from-teal-500 to-emerald-600', iconShadow: 'shadow-md shadow-teal-500/25', cardBg: 'bg-gradient-to-br from-teal-50/70 via-white to-emerald-50/50', border: 'border-teal-200/80 hover:border-teal-400' },
-  Truck: { iconGradient: 'bg-gradient-to-br from-red-600 to-rose-700', iconShadow: 'shadow-md shadow-red-500/25', cardBg: 'bg-gradient-to-br from-red-50/70 via-white to-orange-50/50', border: 'border-red-200/80 hover:border-red-400' },
-};
+const GROUP_FILTERS = [
+  { id: 'all', labelEn: 'All Categories', labelTe: 'అన్ని విభాగాలు' },
+  { id: 'home_repairs', labelEn: 'Home Repairs', labelTe: 'ఇంటి రిపేర్లు' },
+  { id: 'home_service', labelEn: 'Home Service', labelTe: 'హోమ్ సర్వీసులు' },
+  { id: 'builders', labelEn: 'Builders', labelTe: 'నిర్మాణం' },
+  { id: 'events', labelEn: 'Events & Pujas', labelTe: 'వేడుకలు & పూజలు' },
+  { id: 'personal', labelEn: 'Personal Care', labelTe: 'పర్సనల్ కేర్' },
+  { id: 'vehicles', labelEn: 'Vehicles', labelTe: 'వాహనాలు' },
+] as const;
 
 export default function CategoriesPage() {
   const { isTelugu } = useLanguage();
   const router = useRouter();
   const [search, setSearch] = useState('');
+  const [groupFilter, setGroupFilter] = useState<string>('all');
 
   const filteredCategories = useMemo(() => {
-    if (!search.trim()) return MOCK_CATEGORIES;
-    const q = search.toLowerCase();
-    return MOCK_CATEGORIES.filter((c) =>
-      c.name.toLowerCase().includes(q) ||
-      c.teluguName.includes(q) ||
-      c.description.toLowerCase().includes(q) ||
-      c.popularServices.some((p) => p.toLowerCase().includes(q))
-    );
-  }, [search]);
+    return MOCK_CATEGORIES.filter((c) => {
+      if (groupFilter !== 'all' && c.group !== groupFilter) return false;
+      if (!search.trim()) return true;
+      const q = search.toLowerCase();
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.teluguName.includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.popularServices.some((p) => p.toLowerCase().includes(q))
+      );
+    });
+  }, [search, groupFilter]);
 
   return (
-    <div className="bg-surface-bg min-h-screen pb-16">
+    <div className="bg-surface-bg min-h-screen pb-24">
       
       {/* Top Header */}
       <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3.5 shadow-xs">
@@ -61,10 +60,10 @@ export default function CategoriesPage() {
             </button>
             <div>
               <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                {isTelugu ? 'అన్ని వాహన సేవా విభాగాలు' : 'All Vehicle Service Categories'}
+                {isTelugu ? 'అన్ని సేవా విభాగాలు' : 'All Service Categories'}
               </h1>
               <span className="text-[11px] text-slate-500">
-                12 Certified Automotive Categories
+                {isTelugu ? '24 సర్టిఫైడ్ లోకల్ సేవా విభాగాలు' : '24 Certified All-in-One Service Categories'}
               </span>
             </div>
           </div>
@@ -74,13 +73,17 @@ export default function CategoriesPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
         
         {/* Search Input */}
-        <div className="relative mb-6">
+        <div className="relative mb-4">
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-3.5" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={isTelugu ? 'ఆయిల్ చేంజ్, వాటర్ వాష్, టైర్లు, బ్రేకులు వెతకండి...' : 'Search oil change, water wash, tyres, brakes...'}
+            placeholder={
+              isTelugu
+                ? 'ఎలక్ట్రీషియన్, ప్లంబర్, ఏసీ, క్లీనింగ్, పురోహితులు వెతకండి...'
+                : 'Search electrician, plumber, AC repair, house cleaning, painting...'
+            }
             className="w-full pl-11 pr-10 py-3 bg-white border border-slate-200/90 rounded-2xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary shadow-xs"
           />
           {search && (
@@ -94,15 +97,28 @@ export default function CategoriesPage() {
           )}
         </div>
 
+        {/* Group Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-4">
+          {GROUP_FILTERS.map((grp) => (
+            <button
+              key={grp.id}
+              type="button"
+              onClick={() => setGroupFilter(grp.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 border ${
+                groupFilter === grp.id
+                  ? 'bg-primary text-white border-primary shadow-xs'
+                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              {isTelugu ? grp.labelTe : grp.labelEn}
+            </button>
+          ))}
+        </div>
+
         {/* 2-Column Responsive Category Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           {filteredCategories.map((cat) => {
-            const style = categoryIconColors[cat.icon] || {
-              iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-              iconShadow: 'shadow-md shadow-blue-500/25',
-              cardBg: 'bg-white',
-              border: 'border-slate-200/90 hover:border-primary/40',
-            };
+            const style = getCategoryStyle(cat.icon);
 
             return (
               <Link
@@ -111,7 +127,7 @@ export default function CategoriesPage() {
                 className={`p-4 sm:p-5 rounded-3xl ${style.cardBg} border ${style.border} shadow-xs hover:shadow-card transition-all duration-300 flex items-start gap-4 group hover:-translate-y-0.5 active:scale-[0.99]`}
               >
                 <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                  <CategoryAutomotiveIcon iconName={cat.icon} className="w-8 h-8 sm:w-9 sm:h-9" />
+                  <CategoryServiceIcon iconName={cat.icon} className="w-8 h-8 sm:w-9 sm:h-9" />
                 </div>
 
                 <div className="flex-1 min-w-0">

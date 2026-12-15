@@ -188,7 +188,7 @@ export default function CustomerDashboardPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white inline-block">
-                  {isTelugu ? 'ఆటోకేర్ కస్టమర్ ఖాతా' : 'AutoCare Customer Portal'}
+                  {isTelugu ? 'సేవాసేతు కస్టమర్ ఖాతా' : 'SevaSetu Customer Portal'}
                 </span>
                 {activeVehicle && (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 inline-flex items-center gap-1 shadow-xs">
@@ -202,8 +202,8 @@ export default function CustomerDashboardPage() {
               </h1>
               <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl">
                 {isTelugu 
-                  ? 'మీ వాహన సర్వీసింగ్ బుకింగ్‌లు, నెలవారీ 10 సర్వీసుల లాయల్టీ రివార్డులు మరియు గ్యారేజ్ వివరాలు ఇక్కడ పరిశీలించండి.' 
-                  : 'Track your vehicle service bookings, 10-service monthly loyalty rewards, and active garage vehicles.'}
+                  ? 'మీ సర్వీసింగ్ బుకింగ్‌లు, నెలవారీ 10 సేవల లాయల్టీ రివార్డులు మరియు సేవ్ చేసిన వివరాలు ఇక్కడ పరిశీలించండి.' 
+                  : 'Track your service bookings, 10-service monthly loyalty rewards, and saved items in one place.'}
               </p>
             </div>
 

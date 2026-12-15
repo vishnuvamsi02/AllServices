@@ -124,7 +124,7 @@ function VillageAdminDashboardContent() {
   };
 
   const handleRedeem = (claimId: string) => {
-    markRewardRedeemed(claimId, `${village.name} AutoCare Hub`);
+    markRewardRedeemed(claimId, `${village.name} SevaSetu Hub`);
   };
 
   // Filter support tickets

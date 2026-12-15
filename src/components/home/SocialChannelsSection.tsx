@@ -30,10 +30,10 @@ export const SocialChannelsSection: React.FC = () => {
       icon: WhatsAppIcon,
       bgGradient: 'from-emerald-500 to-teal-600',
       cardTint: 'from-emerald-50/50 via-white to-white border-emerald-200/70 hover:border-emerald-400',
-      link: 'https://whatsapp.com/channel/sevaseuto-autocare',
+      link: 'https://whatsapp.com/channel/sevasetu-ap',
       perk: isTelugu
-        ? 'క్షణాల్లో హైవే సహాయం, ఫ్లాష్ ఆఫర్లు & అపాయింట్‌మెంట్ అప్‌డేట్స్'
-        : 'Instant emergency assistance, flash offers & priority workshop updates',
+        ? 'క్షణాల్లో సేవా సహాయం, ఫ్లాష్ ఆఫర్లు & అపాయింట్‌మెంట్ అప్‌డేట్స్'
+        : 'Instant booking assistance, flash offers & verified local service alerts',
     },
     {
       id: 'youtube',
@@ -44,10 +44,10 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Youtube,
       bgGradient: 'from-red-600 to-rose-600',
       cardTint: 'from-rose-50/50 via-white to-white border-rose-200/70 hover:border-rose-400',
-      link: 'https://youtube.com/@SevaSetuAutoCareAP',
+      link: 'https://youtube.com/@SevaSetuAP',
       perk: isTelugu
-        ? 'నిపుణుల బైక్ & కార్ మెయింటెనెన్స్ టిప్స్, ఇంజిన్ ఆయిల్ నాణ్యత పరీక్షలు'
-        : 'DIY vehicle maintenance tutorials, engine oil tests & garage spotlights',
+        ? 'నిపుణుల హోమ్ మెయింటెనెన్స్ టిప్స్, రిపేర్ గైడ్స్ & ప్రాపర్టీ టూర్లు'
+        : 'DIY home maintenance guides, appliance care tutorials & expert spotlights',
     },
     {
       id: 'instagram',
@@ -58,24 +58,24 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Instagram,
       bgGradient: 'from-fuchsia-600 to-pink-500',
       cardTint: 'from-pink-50/50 via-white to-white border-pink-200/70 hover:border-pink-400',
-      link: 'https://instagram.com/sevaseuto_autocare',
+      link: 'https://instagram.com/sevasetu_ap',
       perk: isTelugu
-        ? 'ఉచిత రివార్డుల విజేతల జాబితా, బైక్/కార్ మేకోవర్ రీల్స్ & వారపు పోటీలు'
-        : 'Monthly reward winner announcements, vehicle makeover reels & quizzes',
+        ? 'నెలవారీ రివార్డు విజేతలు, హోమ్ మేకోవర్ రీల్స్ & వారపు పోటీలు'
+        : 'Monthly reward winners, home makeover reels & festive community giveaways',
     },
     {
       id: 'facebook',
       name: 'Facebook Group',
       teluguName: 'ఫేస్‌బుక్ గ్రూప్',
-      tag: 'Owners Club',
+      tag: 'Local Club',
       badgeBg: 'bg-blue-100 text-blue-900 border-blue-200',
       icon: Facebook,
       bgGradient: 'from-blue-600 to-indigo-600',
       cardTint: 'from-blue-50/50 via-white to-white border-blue-200/70 hover:border-blue-400',
-      link: 'https://facebook.com/groups/sevaseuto.autocare.ap',
+      link: 'https://facebook.com/groups/sevasetu.ap',
       perk: isTelugu
-        ? 'ఆంధ్రప్రదేశ్ వాహనదారుల చర్చలు, మెకానిక్ సిఫార్సులు & అనుభవాలు'
-        : 'AP vehicle owners forum, local mechanic recommendations & questions',
+        ? 'ఆంధ్రప్రదేశ్ వినియోగదారుల చర్చలు, స్థానిక నిపుణుల సిఫార్సులు'
+        : 'AP community forum, trusted expert recommendations & local rentals',
     },
     {
       id: 'telegram',
@@ -86,10 +86,10 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Send,
       bgGradient: 'from-sky-500 to-blue-600',
       cardTint: 'from-sky-50/50 via-white to-white border-sky-200/70 hover:border-sky-400',
-      link: 'https://t.me/sevaseuto_autocare_deals',
+      link: 'https://t.me/sevasetu_deals',
       perk: isTelugu
         ? 'ప్రత్యేక డిస్కౌంట్ ప్రోమో కోడ్‌లు & కొత్త సేవల ప్రకటనలు'
-        : 'Daily discount promo coupons, festival offers & emergency hotline numbers',
+        : 'Daily discount coupons, festival service deals & verified local alerts',
     },
   ];
 
@@ -117,7 +117,7 @@ export const SocialChannelsSection: React.FC = () => {
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             {isTelugu
               ? 'తాజా సేవా వివరాలు, ఆఫర్లు & గైడ్స్ కోసం మీకు నచ్చిన ఛానెల్‌లో చేరండి.'
-              : 'Choose your preferred channel for instant garage alerts, deals & maintenance guides.'}
+              : 'Choose your preferred channel for instant local alerts, service deals & home guides.'}
           </p>
         </div>
       </div>
@@ -159,7 +159,7 @@ export const SocialChannelsSection: React.FC = () => {
                   href={ch.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-tooltip={`Follow SevaSetu AutoCare on ${ch.name}`}
+                  data-tooltip={`Follow SevaSetu on ${ch.name}`}
                   className={`flex-1 py-2 px-3 rounded-xl text-xs font-black text-center flex items-center justify-center gap-1.5 bg-gradient-to-r ${ch.bgGradient} text-white hover:opacity-95 transition-opacity shadow-xs`}
                 >
                   <span>{isTelugu ? 'చేరండి' : 'Follow'}</span>

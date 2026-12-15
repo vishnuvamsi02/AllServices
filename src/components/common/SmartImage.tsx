@@ -22,7 +22,7 @@ const FALLBACK_SVG =
         <circle cx="32" cy="108" r="12" fill="#FBBF24"/>
         <circle cx="88" cy="108" r="12" fill="#FBBF24"/>
       </g>
-      <text x="400" y="345" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" opacity="0.9">SevaSetu AutoCare</text>
+      <text x="400" y="345" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" opacity="0.9">SevaSetu Marketplace</text>
     </svg>`
   );
 

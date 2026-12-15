@@ -43,11 +43,11 @@ export const GlobalHoverTooltip: React.FC = () => {
         const href = el.getAttribute('href') || '';
         if (href.startsWith('tel:')) return `Call ${rawText || href.replace('tel:', '')}`;
         if (href.includes('wa.me') || href.includes('whatsapp')) return 'Chat or share directly on WhatsApp';
-        if (href.startsWith('/services')) return rawText ? `Browse ${rawText}` : 'Explore vehicle services';
-        if (href.startsWith('/categories')) return 'View all 12 automotive service categories';
+        if (href.startsWith('/services')) return rawText ? `Browse ${rawText}` : 'Explore all local services';
+        if (href.startsWith('/categories')) return 'View all 24 local service categories';
         if (href.startsWith('/rewards')) return 'View your Monthly Loyalty Rewards progress';
-        if (href.startsWith('/businesses')) return 'Explore verified local auto shops & spare dealers';
-        if (href.startsWith('/properties')) return 'Browse available garage & rural properties';
+        if (href.startsWith('/businesses')) return 'Explore verified local shops & hardware stores';
+        if (href.startsWith('/properties')) return 'Browse zero-brokerage rentals, PGs & plots';
         if (href.startsWith('/dashboard')) return rawText ? `Open ${rawText}` : 'Open your account dashboard';
         if (href.startsWith('/settings')) return 'Open app preferences & account settings';
         if (href.startsWith('/support')) return 'Submit feedback or report an issue';
