@@ -9,6 +9,7 @@ import { VehicleSelectorModal } from '@/components/common/VehicleSelectorModal';
 import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import {
   MessageSquare,
   Heart,
@@ -226,11 +227,11 @@ export default function CustomerDashboardPage() {
           </div>
         </div>
 
-        {/* Quick Loyalty Progress Banner */}
-        <div className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-slate-50 border border-amber-300/60 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Quick Loyalty Progress Banner (Synchronized Warm Amber Design with Colorful Reward Icon) */}
+        <div className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-slate-50 border border-amber-300/80 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-xs">
-              <Gift className="w-6 h-6" />
+            <div className="w-12 h-12 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shrink-0 shadow-xs">
+              <ColorfulRewardIcon className="w-7 h-7" />
             </div>
             <div>
               <div className="flex items-center gap-2">

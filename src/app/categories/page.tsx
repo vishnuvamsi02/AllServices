@@ -4,41 +4,14 @@ import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
+import { CategoryAutomotiveIcon } from '@/components/common/CategoryAutomotiveIcon';
 import Link from 'next/link';
 import {
   ArrowLeft,
   Search,
   X,
-  Bike,
-  Car,
-  Droplets,
-  Sparkles,
-  Snowflake,
-  BatteryCharging,
-  Disc,
-  AlertCircle,
-  Paintbrush,
-  Wrench,
-  ClipboardCheck,
-  Truck,
-  ShieldCheck,
   ChevronRight,
 } from 'lucide-react';
-
-const iconMap: Record<string, any> = {
-  Bike,
-  Car,
-  Droplets,
-  Sparkles,
-  Snowflake,
-  BatteryCharging,
-  Disc,
-  AlertCircle,
-  Paintbrush,
-  Wrench,
-  ClipboardCheck,
-  Truck,
-};
 
 const categoryIconColors: Record<string, { iconGradient: string; iconShadow: string; cardBg: string; border: string }> = {
   Bike: { iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600', iconShadow: 'shadow-md shadow-blue-500/25', cardBg: 'bg-gradient-to-br from-blue-50/70 via-white to-sky-50/50', border: 'border-blue-200/80 hover:border-blue-400' },
@@ -124,7 +97,6 @@ export default function CategoriesPage() {
         {/* 2-Column Responsive Category Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           {filteredCategories.map((cat) => {
-            const Icon = iconMap[cat.icon] || Wrench;
             const style = categoryIconColors[cat.icon] || {
               iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600',
               iconShadow: 'shadow-md shadow-blue-500/25',
@@ -138,8 +110,8 @@ export default function CategoriesPage() {
                 href={`/services?cat=${cat.slug}`}
                 className={`p-4 sm:p-5 rounded-3xl ${style.cardBg} border ${style.border} shadow-xs hover:shadow-card transition-all duration-300 flex items-start gap-4 group hover:-translate-y-0.5 active:scale-[0.99]`}
               >
-                <div className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                  <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2px]" />
+                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                  <CategoryAutomotiveIcon iconName={cat.icon} className="w-8 h-8 sm:w-9 sm:h-9" />
                 </div>
 
                 <div className="flex-1 min-w-0">

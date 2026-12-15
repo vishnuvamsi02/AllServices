@@ -27,160 +27,157 @@ export const SocialMediaCommunitySection: React.FC = () => {
   const channels = [
     {
       id: 'whatsapp',
-      name: 'WhatsApp Community',
-      teluguName: 'వాట్సాప్ అధికారిక కమ్యూనిటీ',
-      handle: '@SevaSetuAutoCare',
-      members: '12,500+ Members',
+      name: 'WhatsApp',
+      teluguName: 'వాట్సాప్',
+      members: '12.5k+ Members',
       icon: WhatsAppIcon,
-      bgGradient: 'from-emerald-600 via-teal-600 to-emerald-700',
-      badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-      tag: 'Fastest Updates',
+      bgGradient: 'from-emerald-500 to-teal-600',
       link: 'https://whatsapp.com/channel/sevaseuto-autocare',
-      perk: isTelugu ? 'క్షణాల్లో హైవే సహాయం, ఫ్లాష్ ఆఫర్లు & అపాయింట్‌మెంట్ అప్‌డేట్స్' : 'Instant emergency assistance, flash offers & priority workshop updates',
     },
     {
       id: 'youtube',
-      name: 'YouTube Channel',
-      teluguName: 'యూట్యూబ్ ఛానల్',
-      handle: '@SevaSetuAutoCareAP',
-      members: '28,000+ Subscribers',
+      name: 'YouTube',
+      teluguName: 'యూట్యూబ్',
+      members: '28k+ Subscribers',
       icon: Youtube,
-      bgGradient: 'from-red-600 via-rose-600 to-red-700',
-      badgeBg: 'bg-rose-100 text-rose-900 border-rose-300',
-      tag: 'Video Guides',
+      bgGradient: 'from-red-600 to-rose-600',
       link: 'https://youtube.com/@SevaSetuAutoCareAP',
-      perk: isTelugu ? 'నిపుణుల బైక్ & కార్ మెయింటెనెన్స్ టిప్స్, ఇంజిన్ ఆయిల్ నాణ్యత పరీక్షలు' : 'DIY vehicle maintenance tutorials, engine oil tests & garage spotlights',
     },
     {
       id: 'instagram',
       name: 'Instagram',
       teluguName: 'ఇన్‌స్టాగ్రామ్',
-      handle: '@sevaseuto_autocare',
-      members: '18,400+ Followers',
+      members: '18.4k+ Followers',
       icon: Instagram,
-      bgGradient: 'from-fuchsia-600 via-pink-600 to-rose-500',
-      badgeBg: 'bg-pink-100 text-pink-900 border-pink-300',
-      tag: 'Giveaways & Reels',
+      bgGradient: 'from-fuchsia-600 to-pink-500',
       link: 'https://instagram.com/sevaseuto_autocare',
-      perk: isTelugu ? 'ఉచిత రివార్డుల విజేతల జాబితా, బైక్/కార్ మేకోవర్ రీల్స్ & వారపు పోటీలు' : 'Monthly reward winner announcements, vehicle makeover reels & quizzes',
     },
     {
       id: 'facebook',
-      name: 'Facebook Group',
-      teluguName: 'ఫేస్‌బుక్ గ్రూప్',
-      handle: 'SevaSetu AutoCare AP Club',
-      members: '15,200+ Members',
+      name: 'Facebook',
+      teluguName: 'ఫేస్‌బుక్',
+      members: '15.2k+ Members',
       icon: Facebook,
-      bgGradient: 'from-blue-600 via-indigo-600 to-blue-700',
-      badgeBg: 'bg-blue-100 text-blue-900 border-blue-300',
-      tag: 'Vehicle Owners Club',
+      bgGradient: 'from-blue-600 to-indigo-600',
       link: 'https://facebook.com/groups/sevaseuto.autocare.ap',
-      perk: isTelugu ? 'ఆంధ్రప్రదేశ్ వాహనదారుల చర్చలు, మెకానిక్ సిఫార్సులు & అనుభవాలు' : 'AP vehicle owners forum, local mechanic recommendations & questions',
     },
     {
       id: 'telegram',
-      name: 'Telegram Channel',
-      teluguName: 'టెలిగ్రామ్ ఛానల్',
-      handle: '@SevaSetuDeals',
-      members: '9,800+ Members',
+      name: 'Telegram',
+      teluguName: 'టెలిగ్రామ్',
+      members: '9.8k+ Members',
       icon: Send,
-      bgGradient: 'from-cyan-600 via-sky-600 to-blue-600',
-      badgeBg: 'bg-cyan-100 text-cyan-900 border-cyan-300',
-      tag: 'Exclusive Coupons',
+      bgGradient: 'from-sky-500 to-blue-600',
       link: 'https://t.me/sevaseuto_autocare_deals',
-      perk: isTelugu ? 'ప్రత్యేక డిస్కౌంట్ ప్రోమో కోడ్‌లు & కొత్త సేవల ప్రకటనలు' : 'Daily discount promo coupons, festival offers & emergency hotline numbers',
     },
   ];
 
+  // Compact Bento Perks Redesign (Screenshot 3 Complete UI Upgrade)
   const benefits = [
     {
       icon: Bell,
-      titleEn: 'Latest Service Updates',
-      titleTe: 'తాజా సేవా అప్‌డేట్స్',
-      descEn: 'Be the first to know when new workshops, mobile tyre puncture vans, or doorstep mechanics launch in your mandal.',
-      descTe: 'మీ మండలంలో కొత్త వర్క్‌షాప్‌లు, మొబైల్ పంక్చర్ వ్యాన్లు లేదా డోర్‌స్టెప్ మెకానిక్‌లు ప్రారంభమైనప్పుడు ముందుగా తెలుసుకోండి.',
+      titleEn: 'Service Alerts',
+      titleTe: 'తాజా అప్‌డేట్స్',
+      descEn: 'New garages & mobile vans launched near you.',
+      descTe: 'మీ మండలంలో కొత్త వర్క్‌షాప్ ప్రారంభ వివరాలు.',
+      cardBg: 'bg-gradient-to-br from-blue-50/90 to-white border-blue-200/80',
+      iconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/25',
     },
     {
       icon: Tag,
-      titleEn: 'Exclusive Subscriber Discounts',
-      titleTe: 'ప్రత్యేక తగ్గింపు ఆఫర్లు',
-      descEn: 'Access secret promo codes, festival discount vouchers, and seasonal vehicle servicing deals up to 40% off.',
-      descTe: 'సోషల్ మీడియా అనుచరులకు మాత్రమే వర్తించే ప్రత్యేక కూపన్లు, పండుగ ఆఫర్లు మరియు 40% వరకు తగ్గింపులు.',
+      titleEn: 'Flash Discounts',
+      titleTe: 'ప్రత్యేక ఆఫర్లు',
+      descEn: 'Subscriber-only seasonal promo deals & savings.',
+      descTe: 'సోషల్ మీడియా ఫాలోయర్లకు ప్రత్యేక తగ్గింపులు.',
+      cardBg: 'bg-gradient-to-br from-emerald-50/90 to-white border-emerald-200/80',
+      iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/25',
     },
     {
       icon: Gift,
-      titleEn: 'Monthly Member Giveaways',
-      titleTe: 'నెలవారీ ఉచిత బహుమతులు',
-      descEn: 'Participate in monthly contests to win free helmets, genuine engine oil bottles, car wash kits, and accessories.',
-      descTe: 'ఉచిత హెల్మెట్లు, ఇంజిన్ ఆయిల్ క్యాన్లు, కార్ వాష్ కిట్లు మరియు విలువైన ఉపకరణాలను గెలుచుకునే పోటీలు.',
+      titleEn: 'Member Giveaways',
+      titleTe: 'నెలవారీ బహుమతులు',
+      descEn: 'Monthly prizes: helmets, oil packs & wash kits.',
+      descTe: 'హెల్మెట్లు, ఇంజిన్ ఆయిల్ & వాష్ కిట్ల బహుమతులు.',
+      cardBg: 'bg-gradient-to-br from-amber-50/90 to-white border-amber-200/80',
+      iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25',
     },
     {
       icon: Sparkles,
-      titleEn: 'Vehicle Care Tips & Reels',
-      titleTe: 'వాహన సంరక్షణ సలహాలు',
-      descEn: 'Watch quick 60-second video tips on increasing mileage, avoiding duplicate oil, and maintaining battery health.',
-      descTe: 'మైలేజ్ పెంచడం, డూప్లికేట్ ఆయిల్ గుర్తించడం మరియు బ్యాటరీ జీవితకాలాన్ని పెంచే సులభమైన వీడియో సలహాలు.',
+      titleEn: 'Care Reels & Tips',
+      titleTe: 'వాహన సంరక్షణ రీల్స్',
+      descEn: '60-sec tutorials for better mileage & battery life.',
+      descTe: 'మైలేజ్ & బ్యాటరీ సంరక్షణపై 60-సెకన్ల వీడియోలు.',
+      cardBg: 'bg-gradient-to-br from-rose-50/90 to-white border-rose-200/80',
+      iconBg: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/25',
     },
   ];
 
   const handleCopyLink = (channel: any) => {
     navigator.clipboard.writeText(channel.link);
     setCopiedChannel(channel.id);
-    showToast('info', 'Link Copied', `${channel.name} link copied to clipboard.`);
-    setTimeout(() => setCopiedChannel(null), 3000);
+    showToast('info', 'Link Copied', `${channel.name} link copied.`);
+    setTimeout(() => setCopiedChannel(null), 2500);
   };
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      'Join SevaSetu AutoCare official community on WhatsApp for vehicle maintenance tips, doorstep bookings & exclusive free rewards across Andhra Pradesh: https://whatsapp.com/channel/sevaseuto-autocare'
+      'Follow SevaSetu AutoCare for trusted local mechanics across Andhra Pradesh: https://whatsapp.com/channel/sevaseuto-autocare'
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
 
   return (
-    <section className="my-10 bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-card relative overflow-hidden">
-      
-      {/* Decorative Aura */}
-      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+    <section className="my-12 rounded-3xl bg-gradient-to-br from-indigo-50/70 via-white to-emerald-50/60 p-5 sm:p-7 border-2 border-indigo-100/90 shadow-lg relative overflow-hidden">
+      {/* Subtle Corner Accent */}
+      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-52 h-52 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
 
-      {/* Header */}
-      <div className="relative z-10 text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-800 border border-emerald-200 text-xs font-black uppercase tracking-wider mb-3 shadow-2xs">
-          <Users className="w-4 h-4 text-emerald-600" />
-          <span>{isTelugu ? 'అధికారిక సోషల్ మీడియా హబ్' : '@SevaSetuAutoCare Official Hub'}</span>
+      {/* Compact Separated Header */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200/70 mb-5">
+        <div>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase tracking-wider mb-1.5">
+            <Users className="w-3 h-3" />
+            <span>{isTelugu ? 'అధికారిక కమ్యూనిటీ' : 'Official Social Network'}</span>
+          </span>
+          <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+            {isTelugu
+              ? 'సేవాసేతు ఆటోకేర్ సోషల్ హబ్'
+              : 'Connect with SevaSetu AutoCare'}
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {isTelugu
+              ? 'తాజా అప్‌డేట్స్, ఆఫర్లు & మెయింటెనెన్స్ టిప్స్ కోసం మా ఛానెల్స్‌లో చేరండి.'
+              : 'Follow our official channels for flash garage alerts, care reels & giveaways.'}
+          </p>
         </div>
 
-        <h2 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-          {isTelugu
-            ? '@SevaSetuAutoCareతో కనెక్ట్ అవ్వండి — ప్రతి మైలు మరింత స్మార్ట్‌గా!'
-            : 'Ride Smart. Follow @SevaSetuAutoCare Live'}
-        </h2>
-
-        <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-          {isTelugu
-            ? 'తాజా సేవా ప్రకటనలు, ప్రత్యేక డిస్కౌంట్లు, బహుమతులు మరియు వాహన సంరక్షణ రీల్స్ ఎప్పటికప్పుడు పొందడానికి మాతో చేరండి.'
-            : 'Plug in for real-time garage launches, flash promo coupons, monthly prize drops, and hands-on auto maintenance reels.'}
-        </p>
+        <button
+          type="button"
+          onClick={handleShareWhatsApp}
+          data-tooltip="Share SevaSetu AutoCare link via WhatsApp"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white font-black text-xs rounded-xl shadow-sm transition-transform hover:scale-105 shrink-0 self-start sm:self-auto"
+        >
+          <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
+          <span>{isTelugu ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share on WhatsApp'}</span>
+        </button>
       </div>
 
-      {/* 5 Benefits Grid */}
-      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      {/* Compact Colorful 2x2 / 4-Col Bento Feature Tiles (Replaces Screenshot 3 Plain Tall Cards) */}
+      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {benefits.map((b, i) => {
           const Icon = b.icon;
           return (
             <div
               key={i}
-              className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 hover:bg-slate-50 transition-colors flex flex-col justify-between"
+              className={`p-3.5 sm:p-4 rounded-2xl border ${b.cardBg} shadow-2xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-3`}
             >
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h4 className="text-sm font-black text-slate-900 mb-1">
+              <div className={`w-10 h-10 rounded-xl ${b.iconBg} text-white shadow-md flex items-center justify-center shrink-0`}>
+                <Icon className="w-5 h-5 stroke-[2.2px]" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
                   {isTelugu ? b.titleTe : b.titleEn}
                 </h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-[11px] text-slate-600 mt-1 leading-snug line-clamp-2">
                   {isTelugu ? b.descTe : b.descEn}
                 </p>
               </div>
@@ -189,8 +186,8 @@ export const SocialMediaCommunitySection: React.FC = () => {
         })}
       </div>
 
-      {/* 5 Social Channels Cards */}
-      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      {/* Compact 5-Channel Follow Row */}
+      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         {channels.map((ch) => {
           const Icon = ch.icon;
           const isCopied = copiedChannel === ch.id;
@@ -198,50 +195,42 @@ export const SocialMediaCommunitySection: React.FC = () => {
           return (
             <div
               key={ch.id}
-              className="group rounded-3xl p-5 border border-slate-200 bg-white hover:border-slate-300 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between hover:-translate-y-1"
+              className="rounded-2xl p-3 border border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-2.5"
             >
-              <div>
-                {/* Channel Icon & Followers Count */}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${ch.bgGradient} text-white flex items-center justify-center shadow-md transition-transform group-hover:scale-110`}>
-                    <Icon className="w-6 h-6 stroke-[2.2px]" />
-                  </div>
-
-                  <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${ch.badgeBg}`}>
-                    {ch.tag}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${ch.bgGradient} text-white flex items-center justify-center shadow-xs shrink-0`}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-xs font-black text-slate-900 truncate">
+                    {isTelugu ? ch.teluguName : ch.name}
+                  </h3>
+                  <span className="text-[10px] font-bold text-slate-500 block truncate">
+                    {ch.members}
                   </span>
                 </div>
-
-                <h3 className="text-base font-black text-slate-900 group-hover:text-primary transition-colors">
-                  {isTelugu ? ch.teluguName : ch.name}
-                </h3>
-
-                <span className="text-[11px] font-bold text-slate-400 block mt-0.5">
-                  {ch.members}
-                </span>
-
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  {ch.perk}
-                </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <a
                   href={ch.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex-1 py-2 rounded-xl text-xs font-black text-center transition-all shadow-xs flex items-center justify-center gap-1.5 bg-gradient-to-r ${ch.bgGradient} text-white hover:opacity-95`}
+                  data-tooltip={`Follow SevaSetu on ${ch.name}`}
+                  className={`flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-black text-center flex items-center justify-center gap-1 bg-gradient-to-r ${ch.bgGradient} text-white hover:opacity-95 transition-opacity`}
                 >
                   <span>{isTelugu ? 'చేరండి' : 'Follow'}</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
-
                 <button
                   type="button"
                   onClick={() => handleCopyLink(ch)}
-                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
-                  title="Copy Channel Link"
+                  data-tooltip={isCopied ? 'Copied!' : `Copy ${ch.name} channel link`}
+                  className={`p-1.5 rounded-xl border text-xs transition-colors shrink-0 ${
+                    isCopied
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'
+                  }`}
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -250,34 +239,6 @@ export const SocialMediaCommunitySection: React.FC = () => {
           );
         })}
       </div>
-
-      {/* Viral Referral Banner */}
-      <div className="relative z-10 p-5 rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-700 to-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
-        <div className="flex items-center gap-3.5 text-center sm:text-left">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
-            <Share2 className="w-6 h-6" />
-          </div>
-          <div>
-            <h4 className="text-base font-black text-white">
-              {isTelugu ? 'స్నేహితులు & కుటుంబ సభ్యులతో వాట్సాప్‌లో షేర్ చేయండి' : 'Share SevaSetu AutoCare with Friends & Village Groups'}
-            </h4>
-            <p className="text-xs text-emerald-100 mt-0.5">
-              {isTelugu ? 'గ్రామంలోని ప్రతి ఒక్కరికీ సరసమైన వాహన సేవలు మరియు ఉచిత రివార్డుల సమాచారం చేరవేయండి.' : 'Help vehicle owners in your village discover transparent mechanic pricing and 100% free loyalty rewards.'}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleShareWhatsApp}
-          data-tooltip="Share SevaSetu AutoCare link via WhatsApp"
-          className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md transition-transform hover:scale-105 flex items-center gap-2 shrink-0"
-        >
-          <WhatsAppIcon className="w-4 h-4 text-slate-950" />
-          <span>{isTelugu ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share on WhatsApp'}</span>
-        </button>
-      </div>
-
     </section>
   );
 };

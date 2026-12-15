@@ -3,17 +3,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
+import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import {
   IndianRupee,
   ShieldCheck,
   Zap,
-  Smartphone,
-  Gift,
   CheckCircle2,
   XCircle,
   Sparkles,
   ArrowRight,
-  Clock,
   ThumbsUp,
   Award,
   Timer,
@@ -84,69 +82,60 @@ export const MarketingValuePropsSection: React.FC = () => {
   const isCustomer = isLoggedIn && role === 'customer';
   const [activePillar, setActivePillar] = useState<number>(0);
   const [rollTrigger, setRollTrigger] = useState<number>(1);
-  const [hasEnteredView, setHasEnteredView] = useState<boolean>(false);
+  const wasVisibleRef = useRef<boolean>(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Real-time live countdown to end of current calendar month
-  const [countdown, setCountdown] = useState<{ days: number; hours: number; mins: number; secs: number }>({
+  // Month-end countdown snapshot (updates cleanly when user scrolls near section — no continuous tick)
+  const [countdown, setCountdown] = useState<{ days: number; hours: number; mins: number }>({
     days: 16,
     hours: 8,
     mins: 4,
-    secs: 20,
   });
 
+  // Trigger counter & countdown update strictly when user scrolls near/into this section
   useEffect(() => {
     const updateCountdown = () => {
       const now = new Date();
       const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
       const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      setCountdown({ days, hours, mins, secs });
+      setCountdown({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        mins: Math.floor((diff / (1000 * 60)) % 60),
+      });
     };
 
-    updateCountdown();
-    const timer = setInterval(updateCountdown, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Trigger smooth counter animation when section enters viewport + periodic gentle re-roll every 12s
-  useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setHasEnteredView(true);
+      updateCountdown();
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setHasEnteredView(true);
+        const isIntersecting = !!entries[0]?.isIntersecting;
+        if (isIntersecting && !wasVisibleRef.current) {
+          wasVisibleRef.current = true;
+          updateCountdown();
           setRollTrigger((prev) => prev + 1);
+        } else if (!isIntersecting) {
+          wasVisibleRef.current = false;
         }
       },
-      { threshold: 0.2 }
+      { rootMargin: '80px', threshold: 0.15 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!hasEnteredView) return;
-    const cycle = setInterval(() => {
-      setRollTrigger((prev) => prev + 1);
-    }, 10000);
-    return () => clearInterval(cycle);
-  }, [hasEnteredView]);
-
   const pillars = [
     {
       id: 'affordable',
       titleEn: 'Affordable & Honest Pricing',
       titleTe: 'అత్యంత సరసమైన & పారదర్శక ధరలు',
+      shortLabelEn: 'Affordable',
+      shortLabelTe: 'సరసమైనది',
       taglineEn: 'Save 30% to 40% compared to expensive city showroom service centers',
       taglineTe: 'ఖరీదైన కార్పొరేట్ షోరూమ్‌ల కంటే 30% నుండి 40% తక్కువ ఖర్చు',
       icon: IndianRupee,
@@ -165,6 +154,8 @@ export const MarketingValuePropsSection: React.FC = () => {
       id: 'experienced',
       titleEn: 'Experienced Certified Professionals',
       titleTe: 'అనుభవజ్ఞులైన సర్టిఫైడ్ మెకానిక్‌లు',
+      shortLabelEn: 'Experienced',
+      shortLabelTe: 'అనుభవజ్ఞులు',
       taglineEn: 'Skilled automotive technicians with minimum 5+ years of hands-on expertise',
       taglineTe: 'కనీసం 5+ సంవత్సరాల అనుభవం ఉన్న నైపుణ్యం కలిగిన నిపుణులు',
       icon: ShieldCheck,
@@ -183,6 +174,8 @@ export const MarketingValuePropsSection: React.FC = () => {
       id: 'quick',
       titleEn: 'Quick & Prompt Service',
       titleTe: 'త్వరిత & సౌకర్యవంతమైన సేవా స్పందన',
+      shortLabelEn: 'Quick',
+      shortLabelTe: 'వేగవంతమైనది',
       taglineEn: 'Prompt doorstep assistance and fast-track booking at nearby partner garages',
       taglineTe: 'ఇంటి వద్దకే త్వరిత సేవ మరియు సమీప గ్యారేజీలలో ప్రాధాన్యత',
       icon: Zap,
@@ -196,46 +189,6 @@ export const MarketingValuePropsSection: React.FC = () => {
         isTelugu ? 'లైవ్ అపాయింట్‌మెంట్ కన్ఫర్మేషన్ క్షణాల్లో లభిస్తుంది' : 'Instant appointment confirmation without back-and-forth delays',
       ],
       stats: 'Rapid response across 15+ AP Mandal hubs',
-    },
-    {
-      id: 'simple',
-      titleEn: 'Simple & Bilingual Experience',
-      titleTe: 'సులభతరమైన తెలుగు & ఇంగ్లీష్ అనుభవం',
-      shortLabelEn: 'Bilingual',
-      shortLabelTe: 'సులభమైనది',
-      taglineEn: 'Bilingual Telugu & English platform designed specifically for rural citizens',
-      taglineTe: 'గ్రామీణ ప్రజల కోసం ప్రత్యేకంగా రూపొందించిన తెలుగు & ఇంగ్లీష్ వేదిక',
-      icon: Smartphone,
-      color: 'from-purple-600 to-pink-600',
-      badge: 'Zero Tech Barriers',
-      highlightBadge: 'Bilingual in Telugu & English',
-      perks: [
-        isTelugu ? 'సులభమైన 3-దశల బుకింగ్ — సంక్లిష్టమైన ఫారాలు ఉండవు' : 'Streamlined 3-step booking with zero complicated registration forms',
-        isTelugu ? 'స్వచ్ఛమైన తెలుగు మరియు పెద్ద బటన్లతో కూడిన సులభ డిజైన్' : 'Simple village-friendly layout with large readable icons and buttons',
-        isTelugu ? 'వాట్సాప్ లేదా నేరుగా కాల్ ద్వారా మెకానిక్‌తో మాట్లాడే సదుపాయం' : 'One-tap direct calling and WhatsApp connection with assigned technician',
-        isTelugu ? 'మీ బైక్ లేదా కార్ నంబర్ ఒక్కసారి నమోదు చేస్తే చాలు' : 'One-click garage selector: save your vehicle plate once and book anytime',
-      ],
-      stats: 'Book in under 45 seconds',
-    },
-    {
-      id: 'rewards',
-      titleEn: 'Monthly Loyalty Rewards',
-      titleTe: 'నెలవారీ ఉచిత రివార్డులు',
-      shortLabelEn: 'Rewards',
-      shortLabelTe: 'రివార్డులు',
-      taglineEn: 'Complete 10 verified services in a calendar month to unlock 1 Free Reward',
-      taglineTe: 'నెలకు 10 సేవలు పూర్తి చేసి 1 ఉచిత రివార్డ్‌ను పొందండి',
-      icon: Gift,
-      color: 'from-amber-400 to-orange-500',
-      badge: '100% Free Benefit',
-      highlightBadge: 'Earn Free Bike Wash or 1L Oil',
-      perks: [
-        isTelugu ? '10 సేవలు పూర్తయితే: ఉచిత బైక్ వాష్ (₹250 విలువ)' : 'Free Bike High-Pressure Wash & Polish (worth ₹250)',
-        isTelugu ? 'లేదా 1-లీటర్ జెన్యూన్ 4T ఇంజిన్ ఆయిల్ ప్యాకెట్ (₹450 విలువ)' : 'Or 1-Litre Genuine Sealed 4T Engine Oil Pack (worth ₹450)',
-        isTelugu ? 'లేదా ఉచిత వెహికల్ AC క్లీనింగ్ & శానిటైజేషన్ (₹600 విలువ)' : 'Or Free Vehicle AC Disinfection & Evaporator Clean (worth ₹600)',
-        isTelugu ? 'ప్రతి నెలా రివార్డులను క్లెయిమ్ చేసుకునే అద్భుత అవకాశం' : 'Monthly renewal: keep maintaining your vehicles and keep earning rewards',
-      ],
-      stats: 'Over ₹1.8 Lakhs in free rewards issued',
     },
   ];
 
@@ -302,27 +255,23 @@ export const MarketingValuePropsSection: React.FC = () => {
             : 'Combining budget-friendly rates, certified village mechanics, rapid doorstep attention, simple Telugu navigation, and monthly complimentary rewards.'}
         </p>
 
-        {/* Live Rolling Countdown Timer Bar for Monthly Loyalty Cycle */}
+        {/* Month-End Days Left Snapshot Bar (Updates on scroll) */}
         <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-rose-500/15 border border-amber-400/30 shadow-inner">
           <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-300 uppercase tracking-wider">
-            <Timer className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+            <Timer className="w-3.5 h-3.5 text-amber-400" />
             <span>{isTelugu ? 'నెలవారీ రివార్డ్ సైకిల్ ముగింపు:' : 'Monthly Reward Cycle Ends In:'}</span>
           </div>
           <div className="flex items-center gap-1 tabular-nums text-xs font-black">
             <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
-              {String(countdown.days).padStart(2, '0')}d
+              <RollingNumber target={countdown.days} suffix="d" triggerKey={rollTrigger} durationMs={900} />
             </span>
             <span className="text-amber-400">:</span>
             <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
-              {String(countdown.hours).padStart(2, '0')}h
+              <RollingNumber target={countdown.hours} suffix="h" triggerKey={rollTrigger} durationMs={900} />
             </span>
             <span className="text-amber-400">:</span>
-            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
-              {String(countdown.mins).padStart(2, '0')}m
-            </span>
-            <span className="text-amber-400">:</span>
-            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 shadow-sm min-w-[34px] text-center">
-              {String(countdown.secs).padStart(2, '0')}s
+            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 shadow-sm min-w-[38px] text-center">
+              <RollingNumber target={countdown.mins} suffix="m" triggerKey={rollTrigger} durationMs={900} />
             </span>
           </div>
         </div>
@@ -360,8 +309,8 @@ export const MarketingValuePropsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* 5 Interactive Value Pillar Buttons */}
-      <div className="relative z-10 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-4 mb-6 no-scrollbar scrollbar-none">
+      {/* 3 Core Feature Selector Buttons: Affordable, Experienced, Quick */}
+      <div className="relative z-10 grid grid-cols-3 gap-2 sm:flex sm:items-center sm:justify-center sm:gap-3 pb-5 mb-5 max-w-xl mx-auto">
         {pillars.map((pillar, idx) => {
           const Icon = pillar.icon;
           const isSelected = activePillar === idx;
@@ -372,17 +321,15 @@ export const MarketingValuePropsSection: React.FC = () => {
               type="button"
               data-tooltip={isTelugu ? pillar.titleTe : pillar.titleEn}
               onClick={() => setActivePillar(idx)}
-              className={`px-3.5 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 shrink-0 border ${
+              className={`px-2.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-1.5 sm:gap-2 border ${
                 isSelected
-                  ? `bg-gradient-to-r ${pillar.color} text-white border-white/30 shadow-lg scale-105`
+                  ? `bg-gradient-to-r ${pillar.color} text-white border-white/30 shadow-lg scale-[1.03]`
                   : 'bg-white/5 hover:bg-white/10 text-slate-300 border-white/10'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
-              <span>
-                {isTelugu
-                  ? (pillar as any).shortLabelTe || pillar.titleTe.split(' ')[0]
-                  : (pillar as any).shortLabelEn || pillar.titleEn.split(' ')[0]}
+              <span className="truncate">
+                {isTelugu ? pillar.shortLabelTe : pillar.shortLabelEn}
               </span>
             </button>
           );
@@ -390,7 +337,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       </div>
 
       {/* Active Pillar Featured Display Card */}
-      <div className="relative z-10 bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-white/15 shadow-xl backdrop-blur-md mb-8">
+      <div className="relative z-10 bg-slate-900/90 rounded-3xl p-5 sm:p-8 border border-white/15 shadow-xl backdrop-blur-md mb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           
           {/* Left Column: Details & Tagline */}
@@ -399,8 +346,8 @@ export const MarketingValuePropsSection: React.FC = () => {
               <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-400 text-slate-950">
                 {currentPillar.highlightBadge}
               </span>
-              <span className="text-xs text-slate-400 font-medium">
-                Pillar #{activePillar + 1} of 5
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200 border border-white/10">
+                {currentPillar.badge}
               </span>
             </div>
 
@@ -424,22 +371,33 @@ export const MarketingValuePropsSection: React.FC = () => {
               ))}
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-3">
+            {/* Properly Aligned Symmetrical Action Buttons */}
+            <div className={`pt-3 grid gap-3 w-full ${isCustomer ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
               <Link
                 href="/services"
-                className="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-lg transition-transform hover:scale-105 flex items-center gap-2"
+                data-tooltip="Browse verified village mechanics & book a service"
+                className="w-full min-h-[48px] px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 <span>{isTelugu ? 'సేవను బుక్ చేయండి' : 'Book a Service Now'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
-              {isCustomer && (
+              {isCustomer ? (
                 <Link
                   href="/rewards"
                   data-tooltip="View your Monthly Loyalty Rewards progress"
-                  className="px-4 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/15 transition-colors flex items-center gap-1.5"
+                  className="w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <Gift className="w-4 h-4 text-amber-400" />
+                  <ColorfulRewardIcon className="w-5 h-5 shrink-0" />
                   <span>{isTelugu ? 'రివార్డులను చూడండి' : 'View Monthly Rewards'}</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/categories"
+                  data-tooltip="Explore all 12 automotive service categories"
+                  className="w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>{isTelugu ? 'సేవా విభాగాలు చూడండి' : 'Browse Categories'}</span>
                 </Link>
               )}
             </div>

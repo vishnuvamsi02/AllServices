@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import {
   Gift,
   Award,
@@ -38,18 +39,13 @@ export default function MonthlyRewardsPage() {
   const [countdown, setCountdown] = useState<{ days: number; hours: number }>({ days: 16, hours: 8 });
 
   useEffect(() => {
-    const update = () => {
-      const now = new Date();
-      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-      const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
-      setCountdown({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-      });
-    };
-    update();
-    const id = setInterval(update, 60000);
-    return () => clearInterval(id);
+    const now = new Date();
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
+    setCountdown({
+      days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    });
   }, []);
 
   // Customer-exclusive access guard: hide Free Rewards from non-customers & guests
@@ -109,8 +105,8 @@ export default function MonthlyRewardsPage() {
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
               <span>{isTelugu ? 'నెలవారీ లాయల్టీ రివార్డులు' : 'Monthly Loyalty Rewards'}</span>
-              <span className="p-1 rounded-xl bg-amber-400 text-slate-950 shadow-xs">
-                <Gift className="w-5 h-5 fill-current" />
+              <span className="p-1.5 rounded-xl bg-white border border-amber-200 shadow-xs flex items-center justify-center">
+                <ColorfulRewardIcon className="w-6 h-6" />
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">

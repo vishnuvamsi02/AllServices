@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { LocationSelector } from '../common/LocationSelector';
+import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import {
   Menu,
   X,
@@ -129,9 +130,9 @@ export const Navbar: React.FC = () => {
               <Link
                 href="/rewards"
                 data-tooltip="View Monthly Loyalty Rewards"
-                className="h-9 px-2.5 rounded-xl text-amber-900 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/80 hover:from-amber-200 hover:to-orange-200 transition-colors flex items-center gap-1 text-[11px] font-black"
+                className="h-9 px-2.5 rounded-xl text-amber-950 bg-white border border-amber-300/90 hover:bg-amber-50 transition-colors flex items-center gap-1.5 text-[11px] font-black shadow-2xs"
               >
-                <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
+                <ColorfulRewardIcon className="w-4 h-4 shrink-0" />
                 <span className="hidden xs:inline">7/10</span>
               </Link>
             )}

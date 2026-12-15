@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { RewardDefinition, RewardClaim } from '@/data/types';
+import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import {
   Gift,
   Sparkles,
@@ -197,8 +198,8 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2 flex-wrap mb-1.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-xs">
-                <Gift className="w-3.5 h-3.5 fill-current" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-50 border border-amber-200 text-amber-950 shadow-2xs">
+                <ColorfulRewardIcon className="w-4 h-4 shrink-0" />
                 <span>{isTelugu ? 'నెలవారీ లాయల్టీ రివార్డులు' : 'Monthly Loyalty Rewards'}</span>
               </span>
 

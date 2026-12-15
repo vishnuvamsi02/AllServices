@@ -3,38 +3,9 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
+import { CategoryAutomotiveIcon } from '../common/CategoryAutomotiveIcon';
 import Link from 'next/link';
-import {
-  Bike,
-  Car,
-  Droplets,
-  Sparkles,
-  Snowflake,
-  BatteryCharging,
-  Disc,
-  AlertCircle,
-  Paintbrush,
-  Wrench,
-  ClipboardCheck,
-  Truck,
-  ArrowRight,
-  Zap,
-} from 'lucide-react';
-
-const iconMap: Record<string, any> = {
-  Bike,
-  Car,
-  Droplets,
-  Sparkles,
-  Snowflake,
-  BatteryCharging,
-  Disc,
-  AlertCircle,
-  Paintbrush,
-  Wrench,
-  ClipboardCheck,
-  Truck,
-};
+import { ArrowRight, Wrench, Zap } from 'lucide-react';
 
 const categoryStyles: Record<
   string,
@@ -198,10 +169,9 @@ export const TopCategoriesGrid: React.FC = () => {
         </div>
       </div>
 
-      {/* Vibrant Colorful Grid with Gradient Squircle Icons */}
+      {/* Vibrant Colorful Grid with Custom Automotive SVG Icons */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {MOCK_CATEGORIES.map((cat) => {
-          const Icon = iconMap[cat.icon] || Wrench;
           const style = categoryStyles[cat.icon] || {
             cardBg: 'bg-gradient-to-br from-blue-50/90 via-white to-slate-50',
             iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600',
@@ -216,15 +186,16 @@ export const TopCategoriesGrid: React.FC = () => {
             <Link
               key={cat.id}
               href={`/services?cat=${cat.slug}`}
+              data-tooltip={`Browse verified providers for ${cat.name}`}
               className={`relative overflow-hidden p-3.5 sm:p-4 rounded-2xl ${style.cardBg} border ${style.border} transition-all duration-300 flex flex-col items-center justify-center text-center group shadow-xs hover:shadow-card hover:-translate-y-1 active:scale-[0.97] min-h-[138px] sm:min-h-[148px]`}
             >
               {/* Colorful Top Micro-Accent Strip */}
               <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`} />
 
               <div
-                className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
+                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
               >
-                <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2px]" />
+                <CategoryAutomotiveIcon iconName={cat.icon} className="w-8 h-8 sm:w-9 sm:h-9" />
               </div>
 
               <span className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-primary transition-colors line-clamp-1 leading-snug">

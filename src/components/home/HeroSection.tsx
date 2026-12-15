@@ -11,21 +11,17 @@ import { ModeSwitcher } from './ModeSwitcher';
 import { LocationPermissionModal } from '../common/LocationPermissionModal';
 import { VehicleSelectorModal } from '../common/VehicleSelectorModal';
 import { LanguageSelector } from '../common/LanguageSelector';
+import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import {
   MapPin,
   Search,
   SlidersHorizontal,
   ChevronDown,
-  Sparkles,
-  User,
   LogIn,
   X,
-  ShieldCheck,
-  CheckCircle2,
   Car,
   Bike,
-  Wrench,
-  Gift,
+  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -214,11 +210,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               <Link
                 href="/rewards"
                 data-tooltip="View your Monthly Free Rewards progress"
-                className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-amber-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
               >
-                <Gift className="w-3.5 h-3.5 fill-current shrink-0" />
+                <ColorfulRewardIcon className="w-5 h-5 shrink-0" />
                 <span className="hidden sm:inline">Rewards</span>
-                <span>🏆</span>
               </Link>
             )}
 
@@ -245,66 +240,63 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
           </div>
         </div>
 
-        {/* Unified Citizen & Active Vehicle Bar (Space-Efficient Mobile Layout) */}
-        <div className="mb-4 bg-white/90 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
-          {/* Top/Left Row: Personalized Greeting + Rewards Progress Pill */}
-          <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/15 to-indigo-500/15 text-primary font-black text-xs flex items-center justify-center shrink-0 border border-primary/15">
-                {customerName.charAt(0)}
-              </div>
-              <div className="min-w-0">
-                <span className="font-extrabold text-slate-900 text-xs sm:text-sm block truncate">
-                  Namaskaram, {customerName} 👋
+        {/* Unified Dark Navy Welcome Portal Hero Card (Matching Customer Portal Design) */}
+        <div className="mb-4 bg-gradient-to-r from-slate-900 via-primary to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-card relative overflow-hidden">
+          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-white/5 blur-2xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap mb-2">
+                <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white inline-block">
+                  {isLoggedIn && role === 'customer'
+                    ? (isTelugu ? 'ఆటోకేర్ కస్టమర్ పోర్టల్' : 'AutoCare Customer Portal')
+                    : (isTelugu ? 'ఆటోకేర్ సేవా వేదిక' : 'AutoCare Service Portal')}
                 </span>
-                <span className="text-[10px] text-slate-500 hidden sm:block">
-                  {isTelugu ? 'మీ గ్రామ సేవా వేదిక' : 'Your Rural AP Vehicle Platform'}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowVehicleModal(true)}
+                  data-tooltip="Active vehicle selected — tap to switch vehicle"
+                  className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 inline-flex items-center gap-1.5 shadow-xs transition-colors max-w-full"
+                >
+                  {isCar ? <Car className="w-3.5 h-3.5 shrink-0" /> : <Bike className="w-3.5 h-3.5 shrink-0" />}
+                  <span className="truncate">{vehicleLabel} ({vehicleReg})</span>
+                </button>
               </div>
+
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-white leading-tight truncate">
+                {isTelugu ? `నమస్కారం, ${customerName}` : `Welcome, ${customerName}`}
+              </h1>
+
+              <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+                {isLoggedIn && role === 'customer'
+                  ? (isTelugu
+                      ? 'మీ వాహన సర్వీసింగ్ బుకింగ్‌లు, నెలవారీ 10 సర్వీసుల రివార్డులు మరియు వాహన వివరాలు ఇక్కడ చూడండి.'
+                      : 'Track your vehicle service bookings, 10-service monthly loyalty rewards, and active garage vehicles.')
+                  : (isTelugu
+                      ? 'మీ సమీపంలోని ధృవీకరించబడిన మెకానిక్‌లు, గ్యారేజ్ సేవలు మరియు వాహన వివరాలు ఇక్కడ కనుగొనండి.'
+                      : 'Discover verified village mechanics, instant bookings, and active garage vehicles.')}
+              </p>
             </div>
 
-            {isLoggedIn && role === 'customer' ? (
-              <Link
-                href="/rewards"
-                data-tooltip="Track completed & pending services for your monthly free reward"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 text-amber-900 font-extrabold text-[11px] shrink-0 transition-colors shadow-2xs whitespace-nowrap"
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowVehicleModal(true)}
+                data-tooltip="Select or add a bike or car to your garage"
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
-                <span>7/10 (70%)</span>
-                <span className="hidden xs:inline">🏆</span>
-              </Link>
-            ) : (
+                <Car className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>{isTelugu ? 'వాహనం మార్చు' : 'Switch Vehicle'}</span>
+              </button>
               <Link
                 href="/services"
-                data-tooltip="Explore verified local vehicle mechanics"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary font-extrabold text-[11px] shrink-0 transition-colors whitespace-nowrap"
+                data-tooltip="Book vehicle maintenance with verified mechanics"
+                className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <Wrench className="w-3.5 h-3.5 shrink-0" />
-                <span>{isTelugu ? 'సేవలు చూడండి' : 'Book Service'}</span>
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>{isTelugu ? 'సర్వీస్ బుక్ చేయి' : 'Book Service'}</span>
               </Link>
-            )}
-          </div>
-
-          {/* Mobile Full-Width Vehicle Selector Row (No Dead Space) */}
-          <button
-            type="button"
-            onClick={() => setShowVehicleModal(true)}
-            className="sm:hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 text-xs font-bold text-slate-800 transition-all active:scale-[0.99]"
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isCar ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}`}>
-                {isCar ? <Car className="w-3.5 h-3.5" /> : <Bike className="w-3.5 h-3.5" />}
-              </div>
-              <span className="truncate text-slate-900">{vehicleLabel}</span>
-              <span className="font-mono text-[10px] text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200/70 shrink-0">
-                {vehicleReg}
-              </span>
             </div>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-primary shrink-0">
-              <span>{isTelugu ? 'మార్చు' : 'Switch'}</span>
-              <ChevronDown className="w-3 h-3" />
-            </span>
-          </button>
+          </div>
         </div>
 
         {/* Dynamic Animated Automotive Search Bar */}
