@@ -5,6 +5,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { WriteReviewModal } from '@/components/common/WriteReviewModal';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Inbox,
   ArrowLeft,
@@ -27,11 +29,18 @@ export default function OrdersPage() {
   const { enquiries } = useMarketplace();
 
   const [reviewModalTarget, setReviewModalTarget] = useState<{ name: string; id: string } | null>(null);
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
+
+  // Filter enquiries by calendar month
+  const filteredEnquiries = enquiries.filter((e) =>
+    matchesCalendarMonth(selectedMonthKey, {
+      dateStrings: [e.completedAt, e.bookingDate, e.createdAt],
+    })
+  );
 
   // Stats calculation
-  const totalEnquiries = enquiries.length;
-  const todayEnquiries = enquiries.filter((e) => e.createdAt.includes('Today')).length;
-  const completedJobs = enquiries.filter((e) => e.status === 'completed').length;
+  const totalEnquiries = filteredEnquiries.length;
+  const completedJobs = filteredEnquiries.filter((e) => e.status === 'completed').length;
 
   return (
     <div className="bg-surface-bg pb-12">
@@ -52,14 +61,20 @@ export default function OrdersPage() {
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         
-        {/* Tab Header matching Screen 06 */}
-        <div className="flex border-b border-slate-200 mb-6">
+        {/* Tab Header & Calendar Month Filter */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-6">
           <button
             type="button"
-            className="pb-2.5 px-4 text-sm font-extrabold text-primary border-b-2 border-primary"
+            className="py-1.5 px-4 text-sm font-extrabold text-primary border-b-2 border-primary"
           >
             {t('ordersScreen.enquiriesTab')}
           </button>
+
+          <CalendarMonthFilter
+            value={selectedMonthKey}
+            onChange={setSelectedMonthKey}
+            isTelugu={isTelugu}
+          />
         </div>
 
         {/* Gradient Statistic Counter Cards matching Screen 06 */}
@@ -90,22 +105,34 @@ export default function OrdersPage() {
         </div>
 
         {/* Bookings & Enquiries List */}
-        {enquiries.length === 0 ? (
+        {filteredEnquiries.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/90 shadow-card">
             <Inbox className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <p className="text-sm font-semibold text-slate-600">
-              {t('ordersScreen.noEnquiries')}
+              {selectedMonthKey !== 'all'
+                ? (isTelugu ? 'ఎంచుకున్న నెలలో బుకింగ్‌లు లేవు.' : 'No cases or bookings found in the selected month.')
+                : t('ordersScreen.noEnquiries')}
             </p>
-            <Link
-              href="/services"
-              className="mt-4 inline-block px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl"
-            >
-              {isTelugu ? 'సేవలను అన్వేషించండి' : 'Browse Services'}
-            </Link>
+            {selectedMonthKey !== 'all' ? (
+              <button
+                type="button"
+                onClick={() => setSelectedMonthKey('all')}
+                className="mt-4 inline-block px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl"
+              >
+                {isTelugu ? 'అన్ని నెలలు చూడండి' : 'Show All Months'}
+              </button>
+            ) : (
+              <Link
+                href="/services"
+                className="mt-4 inline-block px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-xl"
+              >
+                {isTelugu ? 'సేవలను అన్వేషించండి' : 'Browse Services'}
+              </Link>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
-            {enquiries.map((enq) => {
+            {filteredEnquiries.map((enq) => {
               const isCompleted = enq.status === 'completed';
 
               return (

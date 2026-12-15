@@ -1,86 +1,205 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { Search, UserCheck, PhoneCall, CheckCircle } from 'lucide-react';
+import {
+  Search,
+  UserCheck,
+  Gift,
+  ArrowRight,
+  CheckCircle2,
+  Sparkles,
+  PhoneCall,
+} from 'lucide-react';
 
 export const HowItWorksSection: React.FC = () => {
-  const { t, isTelugu } = useLanguage();
+  const { isTelugu } = useLanguage();
+  const [activeStep, setActiveStep] = useState<number>(0);
 
   const steps = [
     {
-      num: '1',
-      title: t('sections.step1Title'),
-      desc: t('sections.step1Desc'),
+      num: '01',
+      titleEn: 'Pick Any Service or Property',
+      titleTe: 'సేవ లేదా ప్రాపర్టీ ఎంచుకోండి',
+      descEn: 'Choose from 24 local categories—cleaners, electricians, plumbers, painters, purohiths & rentals.',
+      descTe: '24 రకాల గృహ, ఈవెంట్, నిర్మాణ & వాహన సేవలు లేదా అద్దె ఇళ్లను ఎంచుకోండి.',
+      tagEn: '24+ Categories',
+      tagTe: '24+ విభాగాలు',
+      href: '/categories',
+      ctaEn: 'Browse Categories',
+      ctaTe: 'కేటగిరీలు చూడండి',
       icon: Search,
-      bg: 'bg-primary/10 text-primary',
+      gradient: 'from-blue-600 to-indigo-600',
+      tint: 'from-blue-50/90 via-white to-indigo-50/70 border-blue-200',
+      ring: 'ring-blue-500/20',
     },
     {
-      num: '2',
-      title: t('sections.step2Title'),
-      desc: t('sections.step2Desc'),
+      num: '02',
+      titleEn: 'Connect with Verified Pros',
+      titleTe: 'ధృవీకరించిన నిపుణులను ఎంచుకోండి',
+      descEn: 'Check ratings, local experience & neighborhood reviews. Call or book directly with zero middleman fees.',
+      descTe: 'రేటింగ్స్ & అనుభవం చూసి ఎలాంటి కమిషన్ లేకుండా నేరుగా బుక్ చేయండి.',
+      tagEn: '0% Brokerage',
+      tagTe: '0% కమిషన్',
+      href: '/services',
+      ctaEn: 'Find Local Experts',
+      ctaTe: 'నిపుణులను చూడండి',
       icon: UserCheck,
-      bg: 'bg-secondary/10 text-secondary',
+      gradient: 'from-emerald-500 to-teal-600',
+      tint: 'from-emerald-50/90 via-white to-teal-50/70 border-emerald-200',
+      ring: 'ring-emerald-500/20',
     },
     {
-      num: '3',
-      title: t('sections.step3Title'),
-      desc: t('sections.step3Desc'),
-      icon: PhoneCall,
-      bg: 'bg-amber-500/10 text-amber-600',
+      num: '03',
+      titleEn: 'Complete & Unlock Rewards',
+      titleTe: 'పూర్తి చేసి రివార్డ్ పొందండి',
+      descEn: 'Track job completion live, post verified feedback & unlock a FREE monthly reward every 10 services!',
+      descTe: 'పని పూర్తయిన తర్వాత నెలలో 10 సేవలపై 1 ఉచిత రివార్డును గెలుచుకోండి!',
+      tagEn: '10 Services = 1 Free',
+      tagTe: '10 సేవలు = 1 ఉచితం',
+      href: '/services',
+      ctaEn: 'Book Service Now',
+      ctaTe: 'ఇప్పుడే బుక్ చేయండి',
+      icon: Gift,
+      gradient: 'from-amber-500 to-orange-600',
+      tint: 'from-amber-50/90 via-white to-orange-50/70 border-amber-200',
+      ring: 'ring-amber-500/20',
     },
   ];
 
+  const currentStep = steps[activeStep];
+
   return (
-    <section className="py-16 sm:py-24 bg-gradient-to-b from-surface-bg to-white border-t border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
-          <CheckCircle className="w-4 h-4" />
-          <span>{isTelugu ? 'సరళమైన ప్రక్రియ' : 'Simple 3-Step Process'}</span>
+    <section className="my-8 sm:my-10 rounded-3xl bg-gradient-to-br from-white via-slate-50 to-indigo-50/40 p-5 sm:p-9 border border-slate-200/90 shadow-card relative overflow-hidden">
+      {/* Subtle Ambient Orbs */}
+      <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
+
+      <div className="relative z-10 max-w-6xl mx-auto">
+        {/* Top Centered Header */}
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-black uppercase tracking-wider mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+            <span>{isTelugu ? '3 సులభ దశలు' : '3 Simple Steps'}</span>
+          </div>
+
+          <h2 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            {isTelugu ? 'సేవాసేతు ఎలా పనిచేస్తుంది?' : 'How SevaSetu Works'}
+          </h2>
+
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
+            {isTelugu
+              ? 'మీ అవసరమైన సేవను క్షణాల్లో పొందడానికి సులభమైన విధానం'
+              : 'From discovery to doorstep completion and monthly rewards — tap any step to preview.'}
+          </p>
         </div>
 
-        <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          {t('sections.howItWorksTitle')}
-        </h2>
-        
-        <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
-          {t('sections.howItWorksSubtitle')}
-        </p>
+        {/* Interactive 3-Step Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 relative">
+          {/* Desktop Gradient Connector Beam */}
+          <div className="hidden md:block absolute top-14 left-[18%] right-[18%] h-1 rounded-full bg-gradient-to-r from-blue-200 via-emerald-200 to-amber-200 z-0" />
 
-        {/* 3 Steps Grid */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          
-          {/* Connector Line for Desktop */}
-          <div className="hidden md:block absolute top-20 left-1/6 right-1/6 h-0.5 bg-dashed bg-slate-200 z-0" />
-
-          {steps.map((step) => {
+          {steps.map((step, idx) => {
             const Icon = step.icon;
+            const isSelected = activeStep === idx;
+
             return (
               <div
                 key={step.num}
-                className="relative z-10 bg-white rounded-3xl p-8 border border-slate-200/90 shadow-card hover:shadow-lift transition-all duration-300 flex flex-col items-center text-center group"
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveStep(idx)}
+                onKeyDown={(e) => e.key === 'Enter' && setActiveStep(idx)}
+                className={`relative z-10 cursor-pointer rounded-3xl p-5 sm:p-6 border bg-gradient-to-br transition-all duration-300 flex flex-col justify-between text-left group ${
+                  step.tint
+                } ${
+                  isSelected
+                    ? `shadow-xl -translate-y-1 ring-4 ${step.ring}`
+                    : 'shadow-xs hover:shadow-lg hover:-translate-y-0.5'
+                }`}
               >
-                <div className={`w-20 h-20 rounded-3xl ${step.bg} flex items-center justify-center mb-6 shadow-sm group-hover:scale-110 transition-transform`}>
-                  <Icon className="w-10 h-10" />
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div
+                      className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${step.gradient} text-white flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${
+                        isSelected ? 'scale-105' : ''
+                      }`}
+                    >
+                      <Icon className="w-7 h-7 stroke-[2.2px]" />
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-white/95 text-slate-700 border border-slate-200/80 shadow-2xs">
+                        {isTelugu ? step.tagTe : step.tagEn}
+                      </span>
+                      <span
+                        className={`w-8 h-8 rounded-full font-black text-xs flex items-center justify-center transition-colors ${
+                          isSelected
+                            ? `bg-gradient-to-br ${step.gradient} text-white shadow-sm`
+                            : 'bg-slate-900 text-white'
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-snug">
+                    {isTelugu ? step.titleTe : step.titleEn}
+                  </h3>
+
+                  <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+                    {isTelugu ? step.descTe : step.descEn}
+                  </p>
                 </div>
 
-                <div className="w-8 h-8 rounded-full bg-slate-900 text-white font-extrabold text-sm flex items-center justify-center mb-3">
-                  {step.num}
+                <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>{isSelected ? (isTelugu ? 'ఎంచుకున్న దశ' : 'Active Step') : (isTelugu ? 'వివరాలు చూడండి' : 'Tap to Highlight')}</span>
+                  </span>
+
+                  <Link
+                    href={step.href}
+                    onClick={(e) => e.stopPropagation()}
+                    className={`btn-cta-glow inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-black bg-gradient-to-r ${step.gradient} text-white shadow-xs`}
+                  >
+                    <span>{isTelugu ? step.ctaTe : step.ctaEn}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
-
-                <h3 className="text-xl font-bold text-slate-900 tracking-tight">
-                  {step.title}
-                </h3>
-
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  {step.desc}
-                </p>
               </div>
             );
           })}
         </div>
 
+        {/* Bottom Quick Action Bar */}
+        <div className="mt-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+          <div className="flex items-center gap-2.5 text-center sm:text-left">
+            <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+              <PhoneCall className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-xs sm:text-sm font-black block">
+                {isTelugu ? currentStep.titleTe : currentStep.titleEn}
+              </span>
+              <span className="text-[11px] text-slate-300 block">
+                {isTelugu
+                  ? 'నేరుగా స్థానిక నిపుణులతో మాట్లాడండి • మధ్యవర్తులు లేరు'
+                  : 'Connect directly with verified village experts — zero middlemen'}
+              </span>
+            </div>
+          </div>
+
+          <Link
+            href="/services"
+            className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md shrink-0"
+          >
+            <span>{isTelugu ? 'సేవను బుక్ చేయండి' : 'Start Booking Now'}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );

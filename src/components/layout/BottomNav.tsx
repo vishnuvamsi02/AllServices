@@ -302,10 +302,10 @@ export const BottomNav: React.FC = () => {
 
   return (
     <div
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pointer-events-none flex justify-center px-3"
-      style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 text-white border-t border-white/15 backdrop-blur-xl shadow-[0_-10px_30px_rgba(15,23,42,0.35)]"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <nav className="pointer-events-auto w-full max-w-md bg-slate-900/95 text-white shadow-2xl px-3 py-2 flex items-center justify-around border border-white/15 rounded-2xl backdrop-blur-xl">
+      <nav className="w-full px-1.5 sm:px-3 py-1.5 flex items-center justify-around">
         {navItems.map((item) => {
           const Icon = item.icon;
 
@@ -314,7 +314,7 @@ export const BottomNav: React.FC = () => {
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r ${item.activeGradient} text-white font-black text-xs shadow-md transition-all scale-105`}
+                className={`flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r ${item.activeGradient} text-white font-black text-[11px] sm:text-xs shadow-md transition-all duration-200 scale-[1.03] active:scale-95`}
               >
                 <Icon className="w-4 h-4 text-white stroke-[2.5px] shrink-0" />
                 <span className="truncate">{isTelugu ? item.labelTe : item.labelEn}</span>
@@ -326,11 +326,13 @@ export const BottomNav: React.FC = () => {
             <Link
               key={item.id}
               href={item.href}
-              className="flex flex-col items-center justify-center p-2 rounded-xl text-slate-400 hover:text-white transition-colors gap-0.5 group"
+              className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition-all duration-200 gap-0.5 group active:scale-95"
               title={isTelugu ? item.labelTe : item.labelEn}
             >
               <Icon className="w-5 h-5 stroke-[2px] group-hover:scale-110 transition-transform" />
-              <span className="text-[10px] font-medium hidden xs:inline">{isTelugu ? item.labelTe : item.labelEn}</span>
+              <span className="text-[10px] font-semibold leading-tight truncate max-w-full">
+                {isTelugu ? item.labelTe : item.labelEn}
+              </span>
             </Link>
           );
         })}

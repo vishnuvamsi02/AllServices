@@ -14,41 +14,41 @@ import {
 export const SocialMediaCommunitySection: React.FC = () => {
   const { isTelugu } = useLanguage();
 
-  // Compact Bento Perks Showcase
+  // Ultra-concise mobile-friendly benefit tiles (no ellipsis truncation)
   const benefits = [
     {
       icon: Bell,
-      titleEn: 'Service Alerts',
+      titleEn: 'Live Alerts',
       titleTe: 'తాజా అప్‌డేట్స్',
-      descEn: 'New home, event & repair pros launched near you.',
-      descTe: 'మీ మండలంలో కొత్త సేవా నిపుణుల ప్రారంభ వివరాలు.',
+      descEn: 'New local pros & updates.',
+      descTe: 'కొత్త నిపుణులు & సేవలు.',
       cardBg: 'bg-gradient-to-br from-blue-50/90 to-white border-blue-200/80',
       iconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/25',
     },
     {
       icon: Tag,
-      titleEn: 'Flash Discounts',
+      titleEn: 'Flash Deals',
       titleTe: 'ప్రత్యేక ఆఫర్లు',
-      descEn: 'Subscriber-only seasonal promo deals & savings.',
-      descTe: 'సోషల్ మీడియా ఫాలోయర్లకు ప్రత్యేక తగ్గింపులు.',
+      descEn: 'Member-only discount coupons.',
+      descTe: 'సభ్యులకు ప్రత్యేక తగ్గింపులు.',
       cardBg: 'bg-gradient-to-br from-emerald-50/90 to-white border-emerald-200/80',
       iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/25',
     },
     {
       icon: Gift,
-      titleEn: 'Member Giveaways',
-      titleTe: 'నెలవారీ బహుమతులు',
-      descEn: 'Monthly prizes: AC cleans, service kits & washes.',
-      descTe: 'ఏసీ క్లీనింగ్, సర్వీస్ కిట్లు & హోమ్ వాష్ బహుమతులు.',
+      titleEn: 'Giveaways',
+      titleTe: 'ఉచిత బహుమతులు',
+      descEn: 'Win free washes & kits.',
+      descTe: 'ఉచిత వాష్ & సర్వీస్ కిట్లు.',
       cardBg: 'bg-gradient-to-br from-amber-50/90 to-white border-amber-200/80',
       iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25',
     },
     {
       icon: Sparkles,
-      titleEn: 'Care Reels & Tips',
-      titleTe: 'హోమ్ & కేర్ రీల్స్',
-      descEn: '60-sec tutorials for appliance care, Vastu & upkeep.',
-      descTe: 'ఇంటి సంరక్షణ, ఏసీ & అప్లయెన్సెస్ చిట్కాల వీడియోలు.',
+      titleEn: 'Care Reels',
+      titleTe: 'త్వరిత చిట్కాలు',
+      descEn: 'Quick 60s home care tips.',
+      descTe: 'ఇంటి సంరక్షణపై 60s వీడియోలు.',
       cardBg: 'bg-gradient-to-br from-rose-50/90 to-white border-rose-200/80',
       iconBg: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/25',
     },
@@ -77,10 +77,10 @@ export const SocialMediaCommunitySection: React.FC = () => {
               ? 'సేవాసేతు సోషల్ అప్‌డేట్స్ హబ్'
               : 'Why Join SevaSetu Community Updates'}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
             {isTelugu
-              ? 'తాజా అప్‌డేట్స్, ప్రత్యేక ఆఫర్లు & ఇంటి సంరక్షణ చిట్కాలు.'
-              : 'Instant local service alerts, member discounts, giveaways & quick care reels.'}
+              ? 'తాజా అప్‌డేట్స్, ఆఫర్లు & సంరక్షణ చిట్కాలు.'
+              : 'Local alerts, deals, giveaways & 60s tips.'}
           </p>
         </div>
 
@@ -88,30 +88,30 @@ export const SocialMediaCommunitySection: React.FC = () => {
           type="button"
           onClick={handleShareWhatsApp}
           data-tooltip="Share SevaSetu link via WhatsApp"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white font-black text-xs rounded-xl shadow-sm transition-transform hover:scale-105 shrink-0 self-start sm:self-auto"
+          className="btn-shimmer btn-cta-glow inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white font-black text-xs rounded-full shadow-sm shrink-0 self-start sm:self-auto"
         >
           <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
-          <span>{isTelugu ? 'వాట్సాప్‌లో షేర్ చేయండి' : 'Share on WhatsApp'}</span>
+          <span>{isTelugu ? 'షేర్ చేయండి' : 'Share'}</span>
         </button>
       </div>
 
-      {/* Compact Colorful 2x2 / 4-Col Bento Feature Tiles */}
-      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Responsive 2x2 / 4-Col Bento Feature Tiles (Zero Text Clipping on Mobile) */}
+      <div className="relative z-10 grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
         {benefits.map((b, i) => {
           const Icon = b.icon;
           return (
             <div
               key={i}
-              className={`p-3.5 sm:p-4 rounded-2xl border ${b.cardBg} shadow-2xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-3`}
+              className={`p-3.5 sm:p-4 rounded-2xl border ${b.cardBg} shadow-2xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-3`}
             >
               <div className={`w-10 h-10 rounded-xl ${b.iconBg} text-white shadow-md flex items-center justify-center shrink-0`}>
                 <Icon className="w-5 h-5 stroke-[2.2px]" />
               </div>
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+              <div className="min-w-0 flex-1">
+                <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
                   {isTelugu ? b.titleTe : b.titleEn}
                 </h4>
-                <p className="text-[11px] text-slate-600 mt-1 leading-snug line-clamp-2">
+                <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-snug font-medium">
                   {isTelugu ? b.descTe : b.descEn}
                 </p>
               </div>

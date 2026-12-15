@@ -81,7 +81,8 @@ interface MarketplaceContextType {
   notifications: AppNotification[];
 
   getMonthlyRewardProgress: (customerId: string, month?: number, year?: number) => MonthlyProgressResult;
-  claimMonthlyReward: (customerId: string, rewardId: string) => { success: boolean; claimId?: string; error?: string };
+  claimMonthlyReward: (customerId: string, rewardId: string, allowDemoClaim?: boolean) => { success: boolean; claimId?: string; voucherCode?: string; error?: string };
+  lastCompletionEvent: { bookingId: string; customerId: string; newCount: number; requiredCount: number; timestamp: number } | null;
   adminApproveRewardClaim: (claimId: string, adminId?: string, adminName?: string) => void;
   adminRejectRewardClaim: (claimId: string, reason: string, adminId?: string, adminName?: string) => void;
   markRewardRedeemed: (claimId: string, fulfilledBy?: string) => void;
@@ -145,6 +146,13 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [rewardAuditLogs, setRewardAuditLogs] = useState<RewardAuditLog[]>(MOCK_REWARD_AUDIT_LOGS);
   const [notifications, setNotifications] = useState<AppNotification[]>(MOCK_NOTIFICATIONS);
   const [supportTickets, setSupportTickets] = useState<SupportTicket[]>(MOCK_SUPPORT_TICKETS);
+  const [lastCompletionEvent, setLastCompletionEvent] = useState<{
+    bookingId: string;
+    customerId: string;
+    newCount: number;
+    requiredCount: number;
+    timestamp: number;
+  } | null>(null);
 
   const [favorites, setFavorites] = useState<{
     providers: string[];
@@ -256,20 +264,24 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Customer Claims 1 of 3 Rewards
-  const claimMonthlyReward = (customerId: string, rewardId: string): { success: boolean; claimId?: string; error?: string } => {
+  const claimMonthlyReward = (
+    customerId: string,
+    rewardId: string,
+    allowDemoClaim = false
+  ): { success: boolean; claimId?: string; voucherCode?: string; error?: string } => {
     const progress = getMonthlyRewardProgress(customerId);
 
-    if (!progress.rewardUnlocked) {
+    if (!progress.rewardUnlocked && !allowDemoClaim) {
       showToast('error', 'Eligibility Not Met', `You need 10 completed services this month to unlock a reward. Current: ${progress.eligibleServiceCount}/10.`);
       return { success: false, error: 'Ineligible' };
     }
 
-    if (progress.claimed) {
+    if (progress.claimed && !allowDemoClaim) {
       showToast('info', 'Reward Already Claimed', `You have already claimed your reward for ${progress.monthName} ${progress.year} (Claim ID: ${progress.activeClaim?.uniqueClaimId}).`);
       return { success: false, error: 'Already claimed' };
     }
 
-    const rewardDef = rewardDefinitions.find((r) => r.id === rewardId);
+    const rewardDef = rewardDefinitions.find((r) => r.id === rewardId) || rewardDefinitions[0];
     if (!rewardDef || !rewardDef.active) {
       showToast('error', 'Reward Unavailable', 'Selected reward is currently out of stock or inactive.');
       return { success: false, error: 'Invalid reward' };
@@ -277,6 +289,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const claimCounter = rewardClaims.length + 1;
     const uniqueClaimId = `CLM-${progress.year}${String(progress.month).padStart(2, '0')}-${String(claimCounter).padStart(3, '0')}`;
+    const voucherCode = `SEVA-${Math.floor(10000 + Math.random() * 89999)}`;
     const totalAmount = progress.completions.reduce((acc, c) => acc + c.actualAmount, 0);
     const contributingIds = progress.completions.map((c) => c.bookingId);
 
@@ -290,9 +303,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       year: progress.year,
       rewardId: rewardDef.id,
       rewardName: rewardDef.name,
+      rewardTitle: rewardDef.name,
+      voucherCode,
+      redemptionCode: voucherCode,
       status: rewardConfig.approvalRequired ? 'pending_admin_approval' : 'approved',
       requestedAt: `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
-      contributingBookingsCount: progress.eligibleServiceCount,
+      contributingBookingsCount: allowDemoClaim ? 10 : progress.eligibleServiceCount,
       totalServiceAmount: totalAmount,
       contributingBookingIds: contributingIds,
     };
@@ -308,7 +324,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       action: 'CLAIM_SUBMITTED',
       entityId: uniqueClaimId,
       newStatus: newClaim.status,
-      notes: `Claim submitted for ${rewardDef.name}. 10/10 services verified. Total services value: ₹${totalAmount.toLocaleString('en-IN')}`,
+      notes: `Claim submitted for ${rewardDef.name}. Services verified. Total services value: ₹${totalAmount.toLocaleString('en-IN')}`,
       timestamp: newClaim.requestedAt,
     };
     setRewardAuditLogs((prev) => [audit, ...prev]);
@@ -329,11 +345,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     showToast(
       'success',
-      '🎉 Reward Claim Submitted / రివార్డ్ క్లెయిమ్ విజయవంతం!',
-      `Claim #${uniqueClaimId} for "${rewardDef.name}" submitted! Status: Pending Admin Approval.`
+      '🎉 Free Reward Claimed! / రివార్డ్ క్లెయిమ్ విజయవంతం!',
+      `Voucher ${voucherCode} issued for "${rewardDef.name}" (Claim #${uniqueClaimId}).`
     );
 
-    return { success: true, claimId: uniqueClaimId };
+    return { success: true, claimId: uniqueClaimId, voucherCode };
   };
 
   // Admin Approves Claim
@@ -674,8 +690,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setServiceCompletions((prev) => [newCompletion, ...prev]);
 
       // Calculate new monthly progress to check if reward milestone (10) was just reached!
-      const currentProgress = getMonthlyRewardProgress(completedBooking.customerId || 'cust_101');
+      const cid = completedBooking.customerId || 'cust_101';
+      const currentProgress = getMonthlyRewardProgress(cid);
       const newCount = currentProgress.eligibleServiceCount + 1;
+
+      setLastCompletionEvent({
+        bookingId: completedBooking.id,
+        customerId: cid,
+        newCount,
+        requiredCount: rewardConfig.requiredCompletedServices,
+        timestamp: Date.now(),
+      });
 
       if (newCount >= rewardConfig.requiredCompletedServices) {
         // Dispatch reward milestone notification
@@ -824,6 +849,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateSupportTicket,
         getMonthlyRewardProgress,
         claimMonthlyReward,
+        lastCompletionEvent,
         adminApproveRewardClaim,
         adminRejectRewardClaim,
         markRewardRedeemed,

@@ -70,3 +70,142 @@ button, a, input, select, textarea {
     background: #94a3b8;
   }
 }
+
+/* Lightweight Hardware-Accelerated UI Animations */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes popCelebrate {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes floatUpFade {
+  0% {
+    transform: translateY(8px) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    transform: translateY(0px) scale(1.06);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-10px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-18px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-14px) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(150px) rotate(260deg) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes toastDrain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: shimmerSweep 3.4s infinite ease-in-out;
+  pointer-events: none;
+}
+
+.btn-shimmer:hover {
+  transform: translateY(-2px);
+}
+
+.btn-shimmer:active {
+  transform: scale(0.96);
+}
+
+.btn-cta-glow {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, filter 220ms ease;
+}
+
+.btn-cta-glow:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.04);
+}
+
+.btn-cta-glow:active {
+  transform: scale(0.96);
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+.animate-pop-celebrate {
+  animation: popCelebrate 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-up-badge {
+  animation: floatUpFade 2.2s ease-out forwards;
+}
+
+.animate-toast-progress {
+  transform-origin: left;
+  animation: toastDrain 4.2s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-shimmer::after,
+  .animate-float-gentle,
+  .animate-pop-celebrate,
+  .animate-float-up-badge {
+    animation: none !important;
+  }
+}

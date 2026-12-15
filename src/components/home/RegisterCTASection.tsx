@@ -49,9 +49,9 @@ export const RegisterCTASection: React.FC = () => {
                 ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌లు, మేస్త్రీలు గ్రామ ప్రజలకు నేరుగా సేవలు అందించండి.' 
                 : 'Technicians, electricians, mechanics, and skilled village workers.'}
             </p>
-            <div className="w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
+            <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 
@@ -71,9 +71,9 @@ export const RegisterCTASection: React.FC = () => {
                 ? 'గ్రామ కిరాణా, ఎరువుల దుకాణాలు, మందుల షాపులు, వర్క్‌షాపులు సులభంగా నమోదు చేసుకోండి.' 
                 : 'Local village shops, agro seed stores, fertilizer dealers, pharmacies, hardware.'}
             </p>
-            <div className="w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
+            <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 
@@ -93,9 +93,9 @@ export const RegisterCTASection: React.FC = () => {
                 ? 'వ్యవసాయ భూములు, రెసిడెన్షియల్ ప్లాట్లు, అద్దెకు లేదా అమ్మకానికి ఉన్న గ్రామ ఇళ్ళు లిస్ట్ చేయండి.' 
                 : 'Agricultural farm lands, village houses, residential plots for rent or sale.'}
             </p>
-            <div className="w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
+            <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
 

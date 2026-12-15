@@ -72,7 +72,7 @@ export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOp
             type="button"
             onClick={onOpenPostAd}
             data-tooltip="Launch a sponsored village banner ad for your business"
-            className="px-7 py-4 bg-primary hover:bg-primary-hover text-white text-sm sm:text-base font-black rounded-2xl shadow-xl flex items-center gap-2.5 transition-transform hover:scale-105 active:scale-95 group"
+            className="btn-shimmer btn-cta-glow px-7 py-4 bg-primary hover:bg-primary-hover text-white text-sm sm:text-base font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
           >
             <Megaphone className="w-5 h-5 text-amber-300 group-hover:rotate-12 transition-transform" />
             <span>{t('promoBanner.postAdBtn')}</span>

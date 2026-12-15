@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -10,6 +10,8 @@ import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   MessageSquare,
   Heart,
@@ -57,13 +59,17 @@ export default function CustomerDashboardPage() {
     rewardClaims,
     getMonthlyRewardProgress,
     claimMonthlyReward,
+    lastCompletionEvent,
   } = useMarketplace();
 
   const [activeTab, setActiveTab] = useState<'bookings' | 'rewards' | 'vehicles' | 'favorites' | 'profile' | 'recommendations'>('bookings');
   const [bookingFilter, setBookingFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
+  const [countBumped, setCountBumped] = useState(false);
+  const prevCountRef = useRef<number | null>(null);
   const [reviewModalTarget, setReviewModalTarget] = useState<{ id: string; targetName: string } | null>(null);
   const [showVehicleModal, setShowVehicleModal] = useState(false);
-  const [selectedRewardId, setSelectedRewardId] = useState<string>('rew_oil_change');
+  const [selectedRewardId, setSelectedRewardId] = useState<string>('engine_oil_packet');
   const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
 
   const isGuest = !isLoggedIn || role === 'guest';
@@ -73,10 +79,23 @@ export default function CustomerDashboardPage() {
   const progress = getMonthlyRewardProgress(customerId, 11, 2026);
   const customerClaims = rewardClaims.filter(c => c.customerId === customerId);
 
-  // Customer's enquiries / bookings
+  useEffect(() => {
+    if (prevCountRef.current !== null && progress.eligibleServiceCount > prevCountRef.current) {
+      setCountBumped(true);
+      const timer = setTimeout(() => setCountBumped(false), 2800);
+      prevCountRef.current = progress.eligibleServiceCount;
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = progress.eligibleServiceCount;
+  }, [progress.eligibleServiceCount, lastCompletionEvent]);
+
+  // Customer's enquiries / bookings filtered by status & calendar month
   const myBookings = enquiries;
 
   const filteredBookings = myBookings.filter((b) => {
+    if (!matchesCalendarMonth(selectedMonthKey, { dateStrings: [b.completedAt, b.bookingDate, b.createdAt] })) {
+      return false;
+    }
     if (bookingFilter === 'active') {
       return b.status === 'new' || b.status === 'accepted' || b.status === 'in_progress';
     }
@@ -227,10 +246,23 @@ export default function CustomerDashboardPage() {
           </div>
         </div>
 
-        {/* Quick Loyalty Progress Banner (Synchronized Warm Amber Design with Colorful Reward Icon) */}
-        <div className="mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-slate-50 border border-amber-300/80 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+        {/* Quick Loyalty Progress Banner (with Service Count Increase Celebration Animation) */}
+        <div
+          className={`mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-slate-50 border rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm relative transition-all duration-500 ${
+            countBumped
+              ? 'border-emerald-400 ring-4 ring-emerald-400/20'
+              : 'border-amber-300/80'
+          }`}
+        >
+          {countBumped && (
+            <div className="animate-float-up-badge absolute -top-3 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>{isTelugu ? '+1 సేవ పూర్తయింది!' : '+1 Service Verified!'}</span>
+            </div>
+          )}
+
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shrink-0 shadow-xs">
+            <div className={`w-12 h-12 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shrink-0 shadow-xs ${countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''}`}>
               <ColorfulRewardIcon className="w-7 h-7" />
             </div>
             <div>
@@ -238,12 +270,14 @@ export default function CustomerDashboardPage() {
                 <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">
                   {progress.monthName} 2026 {isTelugu ? 'రివార్డ్ స్థితి' : 'Loyalty Status'}
                 </span>
-                <span className="text-xs font-bold text-slate-500">
+                <span className="text-xs font-bold text-slate-500 tabular-nums">
                   {progress.progressPercent}% {isTelugu ? 'పూర్తయింది' : 'Completed'}
                 </span>
               </div>
               <h3 className="text-base font-black text-slate-900 mt-0.5">
-                {progress.eligibleServiceCount} / {progress.requiredCount} {isTelugu ? 'సేవలు పూర్తయ్యాయి' : 'Services Verified'} 
+                <span className={countBumped ? 'animate-pop-celebrate text-emerald-700 inline-block' : ''}>
+                  {progress.eligibleServiceCount} / {progress.requiredCount} {isTelugu ? 'సేవలు పూర్తయ్యాయి' : 'Services Verified'}
+                </span>
                 <span className="text-amber-800 font-bold ml-1.5">
                   ({progress.remainingCount} {isTelugu ? 'సేవలు మిగిలి ఉన్నాయి' : 'more to unlock 1 Free Reward!'})
                 </span>
@@ -254,14 +288,14 @@ export default function CustomerDashboardPage() {
           <div className="flex items-center gap-3">
             <div className="w-36 sm:w-44 bg-slate-200 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-700"
                 style={{ width: `${progress.progressPercent}%` }}
               />
             </div>
             <button
               type="button"
               onClick={() => setActiveTab('rewards')}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 shrink-0"
+              className="btn-shimmer btn-cta-glow px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 shrink-0"
             >
               <span>{isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards'}</span>
               <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
@@ -664,8 +698,8 @@ export default function CustomerDashboardPage() {
         {activeTab === 'bookings' && (
           <div className="space-y-4">
             
-            {/* Sub-Filter Pills */}
-            <div className="flex items-center justify-between flex-wrap gap-2 pb-2">
+            {/* Sub-Filter Pills & Calendar Month Filter */}
+            <div className="flex items-center justify-between flex-wrap gap-2.5 pb-2">
               <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
                 <button
                   type="button"
@@ -696,9 +730,11 @@ export default function CustomerDashboardPage() {
                 </button>
               </div>
 
-              <span className="text-xs text-slate-500 font-medium">
-                {isTelugu ? 'పూర్తయిన సేవలకే సమీక్ష రాసే అవకాశం ఉంటుంది' : 'Verified reviews available for completed services'}
-              </span>
+              <CalendarMonthFilter
+                value={selectedMonthKey}
+                onChange={setSelectedMonthKey}
+                isTelugu={isTelugu}
+              />
             </div>
 
             {filteredBookings.length === 0 ? (

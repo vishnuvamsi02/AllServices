@@ -85,12 +85,8 @@ export const MarketingValuePropsSection: React.FC = () => {
   const wasVisibleRef = useRef<boolean>(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  // Month-end countdown snapshot (updates cleanly when user scrolls near section — no continuous tick)
-  const [countdown, setCountdown] = useState<{ days: number; hours: number; mins: number }>({
-    days: 16,
-    hours: 8,
-    mins: 4,
-  });
+  // Month-end remaining days snapshot (updates cleanly on scroll — displays days only)
+  const [daysLeft, setDaysLeft] = useState<number>(16);
 
   // Trigger counter & countdown update strictly when user scrolls near/into this section
   useEffect(() => {
@@ -98,11 +94,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       const now = new Date();
       const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
       const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
-      setCountdown({
-        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-        mins: Math.floor((diff / (1000 * 60)) % 60),
-      });
+      setDaysLeft(Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24))));
     };
 
     const el = sectionRef.current;
@@ -255,25 +247,15 @@ export const MarketingValuePropsSection: React.FC = () => {
             : 'Budget-friendly rates, certified village experts across 24 categories, rapid doorstep service, and monthly rewards in one place.'}
         </p>
 
-        {/* Month-End Days Left Snapshot Bar (Updates on scroll) */}
-        <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-rose-500/15 border border-amber-400/30 shadow-inner">
+        {/* Month-End Days Left Snapshot Bar (Days Only, Updates on Scroll) */}
+        <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-rose-500/15 border border-amber-400/30 shadow-inner">
           <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-300 uppercase tracking-wider">
             <Timer className="w-3.5 h-3.5 text-amber-400" />
-            <span>{isTelugu ? 'నెలవారీ రివార్డ్ సైకిల్ ముగింపు:' : 'Monthly Reward Cycle Ends In:'}</span>
+            <span>{isTelugu ? 'నెలవారీ రివార్డ్ సైకిల్:' : 'Monthly Reward Cycle:'}</span>
           </div>
-          <div className="flex items-center gap-1 tabular-nums text-xs font-black">
-            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
-              <RollingNumber target={countdown.days} suffix="d" triggerKey={rollTrigger} durationMs={900} />
-            </span>
-            <span className="text-amber-400">:</span>
-            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
-              <RollingNumber target={countdown.hours} suffix="h" triggerKey={rollTrigger} durationMs={900} />
-            </span>
-            <span className="text-amber-400">:</span>
-            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 shadow-sm min-w-[38px] text-center">
-              <RollingNumber target={countdown.mins} suffix="m" triggerKey={rollTrigger} durationMs={900} />
-            </span>
-          </div>
+          <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow-sm tabular-nums">
+            <RollingNumber target={daysLeft} suffix={isTelugu ? ' రోజులు మిగిలాయి' : ' Days Left'} triggerKey={rollTrigger} durationMs={900} />
+          </span>
         </div>
 
         {/* 4 Animated Rolling Trust Metrics Counter Pills (Tap to Replay) */}

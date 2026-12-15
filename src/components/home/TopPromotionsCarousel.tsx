@@ -284,7 +284,7 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
                   <a
                     href={`tel:${ad.phone}`}
                     data-tooltip={`Call ${ad.titleEn} directly`}
-                    className="flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
+                    className="btn-shimmer btn-cta-glow flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2"
                   >
                     <Phone className="w-4 h-4 fill-current" />
                     <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Provider'}</span>
@@ -299,7 +299,7 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
                     target="_blank"
                     rel="noopener noreferrer"
                     data-tooltip={`Message ${ad.titleEn} on WhatsApp`}
-                    className="flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
+                    className="btn-cta-glow flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2"
                   >
                     <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
                     <span>{isTelugu ? 'వాట్సాప్' : 'WhatsApp'}</span>

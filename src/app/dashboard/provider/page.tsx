@@ -7,6 +7,8 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { CompleteJobModal } from '@/components/common/CompleteJobModal';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Wrench,
   Users,
@@ -52,6 +54,7 @@ export default function ProviderDashboardPage() {
   );
 
   const [bookingTab, setBookingTab] = useState<'all' | 'new' | 'accepted' | 'in_progress' | 'completed'>('all');
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
   const [completeModalTarget, setCompleteModalTarget] = useState<{
     id: string;
     customerName: string;
@@ -60,6 +63,9 @@ export default function ProviderDashboardPage() {
   } | null>(null);
 
   const filteredBookings = myBookings.filter((b) => {
+    if (!matchesCalendarMonth(selectedMonthKey, { dateStrings: [b.completedAt, b.bookingDate, b.createdAt] })) {
+      return false;
+    }
     if (bookingTab === 'all') return true;
     return b.status === bookingTab;
   });
@@ -235,8 +241,14 @@ export default function ProviderDashboardPage() {
               </p>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-slate-200/90 text-xs font-bold overflow-x-auto no-scrollbar scrollbar-none">
+            {/* Filter Tabs & Calendar Month Filter */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <CalendarMonthFilter
+                value={selectedMonthKey}
+                onChange={setSelectedMonthKey}
+                isTelugu={isTelugu}
+              />
+              <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-slate-200/90 text-xs font-bold overflow-x-auto no-scrollbar scrollbar-none">
               <button
                 type="button"
                 onClick={() => setBookingTab('all')}
@@ -282,6 +294,7 @@ export default function ProviderDashboardPage() {
               >
                 {isTelugu ? 'పూర్తయినవి' : 'Completed'} ({myBookings.filter((b) => b.status === 'completed').length})
               </button>
+              </div>
             </div>
           </div>
 

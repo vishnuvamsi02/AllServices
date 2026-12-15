@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { RewardDefinition, RewardClaim } from '@/data/types';
+import { RewardClaim } from '@/data/types';
 import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import {
   Gift,
@@ -17,17 +17,14 @@ import {
   ShieldCheck,
   Check,
   Flame,
-  Award,
   Zap,
   ChevronDown,
   ChevronUp,
-  QrCode,
   Copy,
-  Clock,
-  Car,
-  Bike,
   PackageCheck,
   Info,
+  Trophy,
+  PartyPopper,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -36,12 +33,22 @@ interface ChooseRewardSectionProps {
   showTitle?: boolean;
 }
 
+const CONFETTI_PIECES = [
+  { left: '10%', delay: '0ms', color: 'bg-amber-400' },
+  { left: '22%', delay: '120ms', color: 'bg-emerald-400' },
+  { left: '35%', delay: '60ms', color: 'bg-rose-400' },
+  { left: '48%', delay: '180ms', color: 'bg-sky-400' },
+  { left: '62%', delay: '90ms', color: 'bg-purple-400' },
+  { left: '75%', delay: '150ms', color: 'bg-amber-300' },
+  { left: '88%', delay: '40ms', color: 'bg-teal-400' },
+];
+
 export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
   onClaimSuccess,
   showTitle = true,
 }) => {
   const { isTelugu } = useLanguage();
-  const { isLoggedIn, role } = useAuth();
+  const { isLoggedIn, role, currentUser } = useAuth();
   const {
     rewardDefinitions,
     getMonthlyRewardProgress,
@@ -49,65 +56,63 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
     showToast,
   } = useMarketplace();
 
+  const [demoUnlocked, setDemoUnlocked] = useState(false);
+  const [selectedRewardId, setSelectedRewardId] = useState<string>('engine_oil_packet');
+  const [expandedDetailsId, setExpandedDetailsId] = useState<string | null>(null);
+  const [activeClaimModal, setActiveClaimModal] = useState<RewardClaim | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+
   // Only customers can view and claim rewards
   if (!isLoggedIn || role !== 'customer') {
     return null;
   }
 
-  const customerId = 'cust_101';
+  const customerId = currentUser?.id || 'cust_101';
   const realProgress = getMonthlyRewardProgress(customerId, 11, 2026);
-
-  // Interactive Demo Toggle allowing users to preview the 10/10 unlocked celebratory experience!
-  const [demoUnlocked, setDemoUnlocked] = useState(false);
   const isUnlocked = demoUnlocked || realProgress.rewardUnlocked;
   const isClaimed = !demoUnlocked && realProgress.claimed;
 
-  const [selectedRewardId, setSelectedRewardId] = useState<string>('rew_oil_change');
-  const [expandedDetailsId, setExpandedDetailsId] = useState<string | null>(null);
-  const [activeClaimModal, setActiveClaimModal] = useState<RewardClaim | null>(null);
-  const [copiedCode, setCopiedCode] = useState(false);
-
-  // Detailed perk bullets for each reward
-  const rewardPerksMap: Record<string, { perks: string[]; workshopText: string; highlight: string }> = {
-    rew_bike_wash: {
-      highlight: 'Deep Snow Foam Detailing & Mirror Polish',
+  // Detailed perk bullets matching MOCK_REWARD_DEFINITIONS IDs
+  const rewardPerksMap: Record<string, { perks: string[]; partnerText: string; highlight: string }> = {
+    free_bike_wash: {
+      highlight: 'Overhead Water Tank or Vehicle Foam Wash',
       perks: [
-        'High-Pressure Snow Foam Pre-Soak & Rinse',
-        'Drive Chain Degreasing, Tension Check & Lubrication',
-        'Anti-Static Tyre Dressing & Mirror Chrome Glaze',
-        'Applicable for any Two-Wheeler (Hero, Honda, Bajaj, Yamaha, EV)',
+        'High-Pressure Hygienic Foam & Sanitization Rinse',
+        'Safe for overhead home tanks, balconies, or two-wheelers',
+        'Anti-static detailing & spot-free chrome/tile finish',
+        'Redeemable with verified SevaSetu home & auto teams',
       ],
-      workshopText: 'Available at 45+ Authorized Village Water Wash Centers in AP',
+      partnerText: 'Available with 45+ Authorized SevaSetu Service Partners in AP',
     },
-    rew_oil_change: {
-      highlight: '100% Genuine Sealed 4T Engine Oil Pack',
+    engine_oil_packet: {
+      highlight: 'Free Service Kit / RO & Electrical Checkup',
       perks: [
-        '1-Litre Sealed Pack from Castrol, Motul, or Servo',
-        'High-Temperature Sludge Protection & Thermal Stability',
-        'Complimentary Drain Plug Gasket & Sump Cleaning',
-        'Compatible with all 100cc to 350cc Two-Wheelers',
+        'Complimentary RO sediment pre-filter cartridge or MCB safety check',
+        'Includes 1L genuine sealed 4T engine oil option for bike riders',
+        'Free full home socket & earthing voltage diagnostic',
+        'Handled exclusively by Aadhaar-verified village technicians',
       ],
-      workshopText: 'Available at 60+ Registered Auto Care Workshops across Godavari & Guntur',
+      partnerText: 'Available with 60+ Verified Technicians across Godavari & Guntur',
     },
-    rew_ac_cleaning: {
-      highlight: 'Evaporator Antibacterial Foam Flush & Disinfection',
+    free_ac_cleaning: {
+      highlight: 'Deep Antibacterial AC Foam Jet Sanitization',
       perks: [
-        'Antimicrobial Foam Cleanse of AC Cooling Coil & Fins',
-        'Cabin Pollen Filter Dust Extraction & Odor Treatment',
-        'R134a Compressor Gas Pressure & Cooling Diagnostic Check',
-        'Applicable for Hatchback, Sedan, and SUV Vehicles',
+        'Antimicrobial Foam Cleanse of Indoor AC Evaporator & Fins',
+        'Filter Mesh Wash, Drain Line Flush & Cooling Pressure Check',
+        'Works for Home Split/Window AC or Car Cabin AC',
+        'Reduces dust allergens and lowers summer power usage',
       ],
-      workshopText: 'Available at 30+ Certified Car Care Garages with specialized AC rigs',
+      partnerText: 'Available with 30+ Certified Cooling Specialists nearby',
     },
   };
 
   const getRewardIcon = (id: string) => {
     switch (id) {
-      case 'rew_bike_wash':
+      case 'free_bike_wash':
         return Sparkles;
-      case 'rew_oil_change':
+      case 'engine_oil_packet':
         return Droplets;
-      case 'rew_ac_cleaning':
+      case 'free_ac_cleaning':
       default:
         return Snowflake;
     }
@@ -115,47 +120,45 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
 
   const getRewardColorThemes = (id: string, isSelected: boolean) => {
     switch (id) {
-      case 'rew_bike_wash':
+      case 'free_bike_wash':
         return {
           gradient: 'from-blue-600/10 via-cyan-500/10 to-indigo-600/5',
           border: isSelected ? 'border-cyan-500 ring-4 ring-cyan-500/20 shadow-cyan-500/10' : 'border-slate-200 hover:border-cyan-300',
           badgeBg: 'bg-cyan-100 text-cyan-900 border-cyan-200',
           iconBg: 'bg-gradient-to-br from-blue-500 to-cyan-500 text-white shadow-blue-500/25',
-          accentColor: 'text-cyan-700',
           btnBg: 'bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white',
         };
-      case 'rew_oil_change':
+      case 'engine_oil_packet':
         return {
           gradient: 'from-amber-500/15 via-yellow-500/10 to-orange-600/5',
           border: isSelected ? 'border-amber-500 ring-4 ring-amber-500/20 shadow-amber-500/10' : 'border-slate-200 hover:border-amber-300',
           badgeBg: 'bg-amber-100 text-amber-950 border-amber-300',
           iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-amber-500/25',
-          accentColor: 'text-amber-800',
           btnBg: 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black',
         };
-      case 'rew_ac_cleaning':
+      case 'free_ac_cleaning':
       default:
         return {
           gradient: 'from-emerald-500/15 via-teal-500/10 to-cyan-600/5',
           border: isSelected ? 'border-emerald-500 ring-4 ring-emerald-500/20 shadow-emerald-500/10' : 'border-slate-200 hover:border-emerald-300',
           badgeBg: 'bg-emerald-100 text-emerald-900 border-emerald-300',
           iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/25',
-          accentColor: 'text-emerald-800',
           btnBg: 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white',
         };
     }
   };
 
   const handleClaim = (rewardId: string) => {
-    const res = claimMonthlyReward(customerId, rewardId);
+    const res = claimMonthlyReward(customerId, rewardId, demoUnlocked);
     if (res.success) {
-      const rewardObj = rewardDefinitions.find((r) => r.id === rewardId);
+      const rewardObj = rewardDefinitions.find((r) => r.id === rewardId) || rewardDefinitions[0];
+      const vCode = res.voucherCode || `SEVA-${Math.floor(10000 + Math.random() * 89999)}`;
       const claimRecord: RewardClaim = {
         id: res.claimId || `claim_${Date.now()}`,
-        uniqueClaimId: `CLM-202611-${Math.floor(100 + Math.random() * 899)}`,
+        uniqueClaimId: res.claimId || `CLM-202611-${Math.floor(100 + Math.random() * 899)}`,
         customerId,
-        customerName: 'K. Srinivasa Rao (Ravi Teja)',
-        customerPhone: '9848111222',
+        customerName: currentUser?.name || 'Ravi Teja',
+        customerPhone: currentUser?.phone || '9848111222',
         month: 11,
         year: 2026,
         rewardId,
@@ -163,8 +166,8 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
         rewardTitle: rewardObj?.name || 'Complimentary Reward',
         status: 'pending_admin_approval',
         requestedAt: 'Just now',
-        redemptionCode: `RW-${Math.floor(10000 + Math.random() * 89999)}`,
-        voucherCode: `RW-${Math.floor(10000 + Math.random() * 89999)}`,
+        redemptionCode: vCode,
+        voucherCode: vCode,
         contributingBookingsCount: 10,
         totalServiceAmount: 5400,
         contributingBookingIds: ['BK-101', 'BK-102', 'BK-103', 'BK-104', 'BK-105', 'BK-106', 'BK-107', 'BK-108', 'BK-109', 'BK-110'],
@@ -172,7 +175,6 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
 
       setActiveClaimModal(claimRecord);
       if (onClaimSuccess) onClaimSuccess(claimRecord);
-      showToast('success', 'Reward Claim Submitted!', 'Village Admin has received your 10 verified services for voucher approval.');
     } else {
       showToast('error', 'Claim Request Error', res.error || 'Complete 10 verified services first.');
     }
@@ -181,7 +183,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
   const copyVoucherToClipboard = (code: string) => {
     navigator.clipboard.writeText(code);
     setCopiedCode(true);
-    showToast('info', 'Code Copied', `Voucher ${code} copied to clipboard.`);
+    showToast('success', 'Voucher Copied!', `Code ${code} copied cleanly to your clipboard.`);
     setTimeout(() => setCopiedCode(false), 3000);
   };
 
@@ -227,24 +229,24 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
               {isUnlocked
                 ? (isTelugu
                     ? 'అభినందనలు! ఈ నెలలో 10 సేవలు పూర్తయ్యాయి. కింద ఉన్న 3 విలువైన రివార్డులలో ఒకదాన్ని ఉచితంగా ఎంచుకోండి.'
-                    : 'Congratulations! You have verified vehicle service milestones. Pick 1 complimentary reward below to receive your workshop voucher code.')
+                    : 'Congratulations! Pick 1 complimentary reward below to unlock your animated voucher confirmation.')
                 : (isTelugu
-                    ? 'ప్రతి క్యాలెండర్ నెలలో 10 ధృవీకరించబడిన సేవలను పూర్తి చేయండి మరియు 100% ఉచితంగా ప్రీమియం సేవను పొందండి.'
-                    : 'Complete 10 verified vehicle services in a single calendar month to unlock any 1 of these 3 premium rewards 100% free.')}
+                    ? 'ప్రతి క్యాలెండర్ నెలలో 10 ధృవీకరించబడిన సేవలను పూర్తి చేసి 100% ఉచిత రివార్డ్ పొందండి.'
+                    : 'Complete 10 verified services in one calendar month to unlock any 1 of these 3 complimentary rewards.')}
             </p>
           </div>
 
-          {/* Interactive Test / Simulation Button for Demo Testing */}
+          {/* Interactive Test Unlock Switch */}
           <div className="flex items-center gap-2.5 shrink-0 self-start md:self-auto">
             <button
               type="button"
               onClick={() => setDemoUnlocked(!demoUnlocked)}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-1.5 border shadow-xs ${
+              className={`btn-cta-glow px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 border shadow-xs ${
                 demoUnlocked
-                  ? 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-300 animate-pulse'
+                  ? 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-300'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
               }`}
-              title="Toggle 10/10 milestone simulation"
+              title="Preview 10/10 unlocked reward claim experience"
             >
               <Zap className="w-3.5 h-3.5 text-amber-400 fill-current" />
               <span>{demoUnlocked ? 'Demo: 10/10 Unlocked' : 'Test Unlock (Demo)'}</span>
@@ -252,7 +254,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
           </div>
         </div>
 
-        {/* 3 Luxury Visual Reward Cards */}
+        {/* 3 Visual Reward Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-6">
           {rewardDefinitions.map((reward) => {
             const Icon = getRewardIcon(reward.id);
@@ -269,7 +271,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
               >
                 {/* Active Selection Pin Indicator */}
                 {isSelected && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-md border border-white/20 z-10 animate-in fade-in zoom-in-95">
+                  <div className="animate-pop-celebrate absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-md border border-white/20 z-10">
                     <Check className="w-3 h-3 text-amber-400 stroke-[3px]" />
                     <span>{isTelugu ? 'ఎంచుకున్న రివార్డ్' : 'Selected Choice'}</span>
                   </div>
@@ -278,7 +280,11 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                 <div>
                   {/* Top Row: Icon + Value Badge */}
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className={`w-14 h-14 rounded-2xl ${theme.iconBg} flex items-center justify-center transition-transform group-hover:scale-110 shadow-lg`}>
+                    <div
+                      className={`w-14 h-14 rounded-2xl ${theme.iconBg} flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-lg ${
+                        isSelected ? 'scale-105' : ''
+                      }`}
+                    >
                       <Icon className="w-7 h-7 stroke-[2.2px]" />
                     </div>
 
@@ -337,7 +343,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                             </div>
                           ))}
                           <p className="text-[10px] font-bold text-slate-400 pt-1.5 border-t border-slate-100">
-                            {details.workshopText}
+                            {details.partnerText}
                           </p>
                         </div>
                       )}
@@ -355,9 +361,9 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                         setSelectedRewardId(reward.id);
                         handleClaim(reward.id);
                       }}
-                      className={`w-full py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md transition-all flex items-center justify-center gap-2 ${
+                      className={`btn-shimmer btn-cta-glow w-full py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 ${
                         isSelected
-                          ? `${theme.btnBg} shadow-lg scale-[1.02] ring-2 ring-white/50`
+                          ? `${theme.btnBg} shadow-lg ring-2 ring-white/50`
                           : 'bg-slate-900 hover:bg-slate-800 text-white'
                       }`}
                     >
@@ -378,14 +384,14 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                           e.stopPropagation();
                           setSelectedRewardId(reward.id);
                         }}
-                        className={`w-full py-2.5 rounded-2xl text-xs font-bold transition-all border flex items-center justify-center gap-1.5 ${
+                        className={`btn-cta-glow w-full py-2.5 rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 ${
                           isSelected
-                            ? 'bg-slate-900 text-white border-slate-900'
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                             : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
                         }`}
                       >
-                        {isSelected ? <Check className="w-3.5 h-3.5" /> : null}
-                        <span>{isSelected ? 'Selected Preference' : 'Select This Reward'}</span>
+                        {isSelected ? <Check className="w-3.5 h-3.5 text-amber-400" /> : null}
+                        <span>{isSelected ? (isTelugu ? 'ఎంచుకోబడింది' : 'Selected Preference') : (isTelugu ? 'దీనిని ఎంచుకోండి' : 'Select This Reward')}</span>
                       </button>
                       <div className="flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
                         <Lock className="w-3 h-3 text-slate-400" />
@@ -405,8 +411,8 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
               {isTelugu
-                ? '100% స్వచ్ఛమైన లాయల్టీ రివార్డులు • దళారులు లేరు • అధికారిక వర్క్‌షాప్‌లలో చెల్లుబాటు అవుతుంది'
-                : '100% Free Loyalty Benefit • Verified by Village Admin • Redeemable at all partner garages'}
+                ? '100% స్వచ్ఛమైన లాయల్టీ రివార్డులు • దళారులు లేరు • అధికారిక భాగస్వాముల వద్ద చెల్లుబాటు అవుతుంది'
+                : '100% Free Loyalty Benefit • Verified by Village Admin • Redeemable at all partner centers'}
             </span>
           </div>
 
@@ -414,33 +420,56 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             href="/rewards"
             className="text-primary font-bold hover:underline flex items-center gap-1 ml-auto text-xs"
           >
-            <span>{isTelugu ? 'పూర్తి నిబంధనలు & రికార్డులు చూడండి' : 'View Full Rewards & Terms'}</span>
+            <span>{isTelugu ? 'పూర్తి నిబంధనలు & రికార్డులు చూడండి' : 'View Full Rewards & History'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
       </div>
 
-      {/* CLAIM SUCCESS VOUCHER POPUP MODAL */}
+      {/* CELEBRATORY REWARD SELECTION SUCCESS MODAL WITH CONFETTI */}
       {activeClaimModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 relative text-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="animate-pop-celebrate relative overflow-hidden bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-emerald-200 text-center">
             
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-sm animate-bounce">
-              <Gift className="w-8 h-8" />
+            {/* Celebratory Falling Confetti Ribbon Pieces */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 overflow-hidden">
+              {CONFETTI_PIECES.map((piece, idx) => (
+                <span
+                  key={idx}
+                  className={`absolute top-0 w-2.5 h-4 rounded-sm ${piece.color}`}
+                  style={{
+                    left: piece.left,
+                    animation: `confettiFall 2.2s ease-out ${piece.delay} infinite`,
+                  }}
+                />
+              ))}
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {isTelugu ? 'రివార్డ్ క్లెయిమ్ నమోదైంది!' : 'Reward Claim Submitted!'}
+            {/* Golden Trophy Burst Emblem */}
+            <div className="relative z-10 w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white flex items-center justify-center mx-auto mb-4 shadow-xl shadow-amber-500/30 animate-float-gentle">
+              <Trophy className="w-10 h-10 stroke-[2.2px]" />
+              <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-4 ring-white shadow-sm">
+                <Check className="w-4 h-4 stroke-[3px]" />
+              </span>
+            </div>
+
+            <div className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase tracking-wider mb-2">
+              <PartyPopper className="w-3.5 h-3.5" />
+              <span>{isTelugu ? 'రివార్డ్ విజయవంతం' : 'Reward Claim Confirmed!'}</span>
+            </div>
+
+            <h3 className="relative z-10 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              {isTelugu ? 'మీ ఉచిత రివార్డ్ సిద్ధమైంది!' : 'Your Free Reward Is On The Way!'}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-sm mx-auto">
-              Your claim for <span className="font-bold text-slate-900">{activeClaimModal.rewardName}</span> has been logged under ID <span className="font-mono font-bold text-primary">{activeClaimModal.uniqueClaimId}</span>.
+            <p className="relative z-10 text-xs sm:text-sm text-slate-600 mt-1.5 max-w-sm mx-auto leading-relaxed">
+              Your selection for <span className="font-bold text-slate-900">{activeClaimModal.rewardName}</span> has been submitted under ID <span className="font-mono font-bold text-primary">{activeClaimModal.uniqueClaimId}</span>.
             </p>
 
-            {/* Voucher Box */}
-            <div className="my-5 p-4 rounded-2xl bg-amber-50 border-2 border-dashed border-amber-300 text-center space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
+            {/* Animated Dashed Voucher Box */}
+            <div className="relative z-10 my-5 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-dashed border-amber-300 text-center space-y-2 shadow-inner">
+              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
                 Your SevaSetu Voucher Code
               </span>
 
@@ -451,7 +480,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => copyVoucherToClipboard(activeClaimModal.voucherCode || activeClaimModal.redemptionCode || '')}
-                  className="p-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 transition-colors"
+                  className="p-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 transition-colors active:scale-90"
                   title="Copy Code"
                 >
                   <Copy className="w-4 h-4" />
@@ -467,13 +496,13 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
               </p>
             </div>
 
-            <div className="flex gap-2">
+            <div className="relative z-10 flex gap-2">
               <button
                 type="button"
                 onClick={() => setActiveClaimModal(null)}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm rounded-2xl shadow-xs transition-colors"
+                className="btn-shimmer btn-cta-glow w-full py-3.5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white font-black text-xs sm:text-sm rounded-2xl shadow-lg"
               >
-                {isTelugu ? 'ధన్యవాదాలు / పూర్తి చేయండి' : 'Done & Close'}
+                {isTelugu ? 'ధన్యవాదాలు / పూర్తి చేయండి' : 'Done & Celebrate'}
               </button>
             </div>
 

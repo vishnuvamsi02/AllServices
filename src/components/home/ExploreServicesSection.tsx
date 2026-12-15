@@ -408,7 +408,7 @@ export const ExploreServicesSection: React.FC = () => {
 
               <div className="px-4 pb-4 sm:px-5 sm:pb-5">
                 <div
-                  className={`w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r ${item.ctaGradient} text-white flex items-center justify-between text-xs font-black shadow-sm group-hover:shadow-md transition-all`}
+                  className={`btn-shimmer w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r ${item.ctaGradient} text-white flex items-center justify-between text-xs font-black shadow-sm group-hover:shadow-lg transition-all`}
                 >
                   <span>{isTelugu ? 'వివరాలు & బుకింగ్' : 'View Details & Book'}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth, parseMonthKeyParts } from '@/utils/dateFilter';
 import {
   Gift,
   Award,
   Sparkles,
-  Droplets,
-  Snowflake,
   CheckCircle2,
   Clock,
   Calendar,
@@ -31,22 +31,35 @@ export default function MonthlyRewardsPage() {
   const {
     getMonthlyRewardProgress,
     rewardClaims,
+    lastCompletionEvent,
   } = useMarketplace();
 
   const customerId = currentUser?.id || 'cust_101';
-  const [selectedMonth, setSelectedMonth] = useState<number>(11); // November 2026
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('2026-11'); // Nov 2026
   const [showClaimSuccessModal, setShowClaimSuccessModal] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState<{ days: number; hours: number }>({ days: 16, hours: 8 });
+  const [daysLeft, setDaysLeft] = useState<number>(16);
+  const [countBumped, setCountBumped] = useState(false);
+  const prevCountRef = useRef<number | null>(null);
 
   useEffect(() => {
     const now = new Date();
     const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
     const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
-    setCountdown({
-      days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    });
+    setDaysLeft(Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24))));
   }, []);
+
+  const { month: selectedMonth, year: selectedYear } = parseMonthKeyParts(selectedMonthKey);
+  const progress = getMonthlyRewardProgress(customerId, selectedMonth, selectedYear);
+
+  useEffect(() => {
+    if (prevCountRef.current !== null && progress.eligibleServiceCount > prevCountRef.current) {
+      setCountBumped(true);
+      const timer = setTimeout(() => setCountBumped(false), 2800);
+      prevCountRef.current = progress.eligibleServiceCount;
+      return () => clearTimeout(timer);
+    }
+    prevCountRef.current = progress.eligibleServiceCount;
+  }, [progress.eligibleServiceCount, lastCompletionEvent]);
 
   // Customer-exclusive access guard: hide Free Rewards from non-customers & guests
   if (!isLoggedIn || role !== 'customer') {
@@ -84,10 +97,12 @@ export default function MonthlyRewardsPage() {
     );
   }
 
-  const progress = getMonthlyRewardProgress(customerId, selectedMonth, 2026);
-
-  // Filter claims for customer
-  const myClaims = rewardClaims.filter((c) => c.customerId === customerId);
+  // Filter claims for customer and selected calendar month
+  const myClaims = rewardClaims.filter(
+    (c) =>
+      c.customerId === customerId &&
+      matchesCalendarMonth(selectedMonthKey, { month: c.month, year: c.year, dateStrings: [c.requestedAt] })
+  );
 
   return (
     <div className="bg-surface-bg pb-16 pt-4 sm:pt-6 min-h-screen">
@@ -111,65 +126,60 @@ export default function MonthlyRewardsPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               {isTelugu
-                ? 'క్యాలెండర్ నెలలో 10 వాహన సేవలు పూర్తి చేసి, 1 ఉచిత రివార్డ్ క్లెయిమ్ చేయండి!'
-                : 'Complete 10 verified vehicle services within a calendar month to claim ONE free reward!'}
+                ? 'క్యాలెండర్ నెలలో 10 సేవలు పూర్తి చేసి, 1 ఉచిత రివార్డ్ క్లెయిమ్ చేయండి!'
+                : 'Complete 10 verified services within a calendar month to claim ONE free reward!'}
             </p>
           </div>
 
-          {/* Month Selector */}
-          <div className="flex items-center gap-2 bg-white border border-slate-200/90 rounded-2xl p-1 shadow-xs shrink-0 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => setSelectedMonth(11)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                selectedMonth === 11
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              November 2026 (Active)
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedMonth(10)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                selectedMonth === 10
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              October 2026
-            </button>
+          {/* Calendar Month Picker */}
+          <div className="shrink-0 self-start sm:self-auto">
+            <CalendarMonthFilter
+              value={selectedMonthKey}
+              onChange={(key) => setSelectedMonthKey(key)}
+              allowAll={false}
+              isTelugu={isTelugu}
+            />
           </div>
         </div>
 
         {/* ======================================================== */}
         {/* COMPACT VISUAL MONTHLY PROGRESS & DEADLINE TRACKER       */}
         {/* ======================================================== */}
-        <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-card mb-8 relative overflow-hidden">
+        <div
+          className={`bg-white rounded-3xl p-5 sm:p-8 border shadow-card mb-8 relative overflow-hidden transition-all duration-500 ${
+            countBumped ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-200/90'
+          }`}
+        >
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-gradient-to-br from-amber-400/15 via-emerald-400/10 to-transparent blur-2xl pointer-events-none" />
 
-          {/* Top Bar: Cycle Name + Live Month-End Countdown */}
+          {countBumped && (
+            <div className="animate-float-up-badge absolute top-4 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>{isTelugu ? '+1 సేవ నమోదైంది!' : '+1 Service Verified!'}</span>
+            </div>
+          )}
+
+          {/* Top Bar: Cycle Name + Live Month-End Days-Only Countdown */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-900 border border-amber-300">
               <Award className="w-3.5 h-3.5 text-amber-600 fill-current" />
-              <span>{progress.monthName} 2026 Cycle</span>
+              <span>{progress.monthName} {progress.year} Cycle</span>
             </div>
 
             <div
-              data-tooltip="Time remaining before this calendar month resets"
+              data-tooltip="Days remaining before this calendar month resets"
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 tabular-nums"
             >
-              <Timer className="w-3.5 h-3.5 text-rose-500 animate-pulse" />
+              <Timer className="w-3.5 h-3.5 text-rose-500" />
               <span>
-                {countdown.days} {isTelugu ? 'రోజులు' : 'Days'} {countdown.hours}h {isTelugu ? 'మిగిలాయి' : 'Left'}
+                {daysLeft} {isTelugu ? 'రోజులు మిగిలాయి' : 'Days Left'}
               </span>
             </div>
           </div>
 
           {/* 4 Visual Stat Tiles: Completed, Pending, Days Left, Progress */}
           <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 py-5 border-b border-slate-100">
-            <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-center">
+            <div className={`p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-center ${countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''}`}>
               <span className="text-2xl sm:text-3xl font-black text-emerald-700 block tabular-nums">
                 {progress.eligibleServiceCount}
               </span>
@@ -189,10 +199,10 @@ export default function MonthlyRewardsPage() {
 
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-center">
               <span className="text-2xl sm:text-3xl font-black text-rose-700 block tabular-nums">
-                {countdown.days}d
+                {daysLeft} {isTelugu ? 'రో.' : 'Days'}
               </span>
               <span className="text-[11px] font-extrabold text-rose-900 uppercase tracking-wider">
-                {isTelugu ? 'మిగిలిన రోజులు' : 'Days Left'}
+                {isTelugu ? 'మిగిలిన రోజులు' : 'Remaining'}
               </span>
             </div>
 
@@ -292,7 +302,7 @@ export default function MonthlyRewardsPage() {
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
             <div>
               <h3 className="text-base font-black text-slate-900 tracking-tight">
-                {progress.monthName} 2026 Contributing Services ({progress.completions.length} verified)
+                {progress.monthName} {progress.year} Contributing Services ({progress.completions.length} verified)
               </h3>
               <p className="text-xs text-slate-500">
                 Every service confirmed complete by the provider with actual amount charged

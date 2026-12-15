@@ -282,7 +282,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               <Link
                 href={mode === 'properties' ? '/properties' : '/categories'}
                 data-tooltip={mode === 'properties' ? 'Browse all local properties' : 'Explore all 24 service categories'}
-                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="btn-cta-glow px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 {mode === 'properties' ? <Home className="w-4 h-4 text-amber-300 shrink-0" /> : <LayoutGrid className="w-4 h-4 text-amber-300 shrink-0" />}
                 <span>
@@ -294,7 +294,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               <Link
                 href="/services"
                 data-tooltip="Discover verified service experts nearby"
-                className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="btn-shimmer btn-cta-glow px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>{isTelugu ? 'సర్వీస్ బుక్ చేయి' : 'Book Service'}</span>

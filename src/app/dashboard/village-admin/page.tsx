@@ -10,6 +10,8 @@ import { MOCK_VILLAGES } from '@/data/mockData';
 import { RewardClaim, SupportTicket } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Landmark,
   ShieldCheck,
@@ -79,6 +81,7 @@ function VillageAdminDashboardContent() {
   const assignedVillageId = currentUser?.villageId || 'v_kaza';
   const village = MOCK_VILLAGES.find((v) => v.id === assignedVillageId) || MOCK_VILLAGES[0];
   const [rewardFilter, setRewardFilter] = useState<'all' | 'pending_admin_approval' | 'approved' | 'redeemed'>('all');
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
 
   // Support tickets filter & resolution modal state
   const [ticketFilter, setTicketFilter] = useState<'all' | 'submitted' | 'in_progress' | 'resolved'>('all');
@@ -97,11 +100,18 @@ function VillageAdminDashboardContent() {
   // Only show pending approvals strictly for this village
   const villageApprovals = pendingApprovals.filter((a) => a.villageId === village.id);
 
-  // Only show enquiries strictly for this village
-  const villageEnquiries = enquiries.filter((e) => e.villageId === village.id);
+  // Only show enquiries strictly for this village filtered by calendar month
+  const villageEnquiries = enquiries.filter(
+    (e) =>
+      e.villageId === village.id &&
+      matchesCalendarMonth(selectedMonthKey, { dateStrings: [e.completedAt, e.bookingDate, e.createdAt] })
+  );
 
-  // Filter reward claims
+  // Filter reward claims by status & calendar month
   const filteredClaims = rewardClaims.filter((claim) => {
+    if (!matchesCalendarMonth(selectedMonthKey, { month: claim.month, year: claim.year, dateStrings: [claim.requestedAt] })) {
+      return false;
+    }
     if (rewardFilter === 'all') return true;
     return claim.status === rewardFilter;
   });
@@ -481,6 +491,12 @@ function VillageAdminDashboardContent() {
                 </button>
               </div>
 
+              <CalendarMonthFilter
+                value={selectedMonthKey}
+                onChange={setSelectedMonthKey}
+                isTelugu={isTelugu}
+              />
+
               <span className="text-xs text-slate-500 font-medium">
                 Admin must verify all 10 provider confirmations before voucher approval.
               </span>
@@ -693,16 +709,23 @@ function VillageAdminDashboardContent() {
         {/* TAB 3: VILLAGE BOOKINGS & ENQUIRIES */}
         {adminTab === 'enquiries' && (
           <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-primary" />
                 <h2 className="text-lg font-bold text-slate-900 tracking-tight">
                   {t('dashboards.villageAdmin.activeEnquiries')}
                 </h2>
               </div>
-              <span className="text-xs font-bold text-slate-500">
-                {villageEnquiries.length} {isTelugu ? 'నమోదయ్యాయి' : 'Total'}
-              </span>
+              <div className="flex items-center gap-3 flex-wrap">
+                <CalendarMonthFilter
+                  value={selectedMonthKey}
+                  onChange={setSelectedMonthKey}
+                  isTelugu={isTelugu}
+                />
+                <span className="text-xs font-bold text-slate-500">
+                  {villageEnquiries.length} {isTelugu ? 'నమోదయ్యాయి' : 'Total'}
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

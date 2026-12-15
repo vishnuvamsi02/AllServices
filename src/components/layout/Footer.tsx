@@ -1,166 +1,102 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAuth } from '@/context/AuthContext';
-import { ShieldCheck, Phone, HelpCircle } from 'lucide-react';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
+import { Youtube, Instagram, Facebook, Send } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { t, isTelugu } = useLanguage();
-  const { isLoggedIn, role } = useAuth();
-  const isCustomer = isLoggedIn && role === 'customer';
+  const { isTelugu } = useLanguage();
+
+  const socialIcons = [
+    {
+      id: 'whatsapp',
+      href: 'https://whatsapp.com/channel/sevasetu-ap',
+      label: 'WhatsApp',
+      bg: 'bg-[#25D366] hover:bg-[#1fb857]',
+      icon: WhatsAppIcon,
+    },
+    {
+      id: 'youtube',
+      href: 'https://youtube.com/@SevaSetuAP',
+      label: 'YouTube',
+      bg: 'bg-gradient-to-br from-red-600 to-rose-600',
+      icon: Youtube,
+    },
+    {
+      id: 'instagram',
+      href: 'https://instagram.com/sevasetu_ap',
+      label: 'Instagram',
+      bg: 'bg-gradient-to-br from-fuchsia-600 to-pink-500',
+      icon: Instagram,
+    },
+    {
+      id: 'facebook',
+      href: 'https://facebook.com/groups/sevasetu.ap',
+      label: 'Facebook',
+      bg: 'bg-gradient-to-br from-blue-600 to-indigo-600',
+      icon: Facebook,
+    },
+    {
+      id: 'telegram',
+      href: 'https://t.me/sevasetu_deals',
+      label: 'Telegram',
+      bg: 'bg-gradient-to-br from-sky-500 to-blue-600',
+      icon: Send,
+    },
+  ];
 
   return (
     <footer
-      className="w-full mt-8 sm:mt-12 px-4 pb-28 sm:pb-12"
-      style={{ paddingBottom: 'calc(6.5rem + env(safe-area-inset-bottom, 0px))' }}
+      className="w-full mt-6 sm:mt-8 px-4 pb-20 sm:pb-8"
+      style={{ paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))' }}
     >
-      <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-slate-300 p-6 sm:p-8 text-center space-y-5 shadow-2xl border border-slate-800/90 relative overflow-hidden">
+      <div className="max-w-3xl mx-auto rounded-3xl bg-slate-900 text-slate-300 px-5 py-5 sm:px-7 sm:py-6 text-center space-y-3.5 shadow-xl border border-slate-800/90 relative overflow-hidden">
         
         {/* Subtle decorative glow */}
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-primary/20 blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
+        <div className="absolute top-0 right-0 -mr-14 -mt-14 w-36 h-36 rounded-full bg-primary/20 blur-2xl pointer-events-none" />
 
-        {/* Brand Header */}
-        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary via-indigo-600 to-indigo-800 text-white flex items-center justify-center font-black text-xl shadow-md border border-white/20">
+        {/* Compact Brand Identity */}
+        <div className="relative z-10 flex items-center justify-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary via-indigo-600 to-indigo-800 text-white flex items-center justify-center font-black text-base shadow-sm border border-white/20">
             సే
           </div>
-          <div className="text-center sm:text-left">
-            <div className="flex items-center justify-center sm:justify-start gap-2">
-              <span className="font-black text-lg text-white tracking-tight">
-                {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                v2.5
-              </span>
-            </div>
-            <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">
-              {isTelugu ? 'ఆంధ్రప్రదేశ్ గ్రామీణ సేవా & వ్యాపార వేదిక' : 'Rural AP Marketplace & Services Platform'}
-            </span>
-          </div>
+          <span className="font-black text-base sm:text-lg text-white tracking-tight">
+            {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
+          </span>
+          <span className="text-[11px] font-bold text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
+            {isTelugu ? 'ఆల్-ఇన్-వన్ సేవలు' : 'All-in-One Services'}
+          </span>
         </div>
 
-        <p className="relative z-10 text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+        <p className="relative z-10 text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
           {isTelugu
-            ? 'ఆంధ్రప్రదేశ్ గ్రామాల్లోని నైపుణ్యం కలిగిన నిపుణులు, చిన్న వ్యాపారాలు మరియు వ్యవసాయ సేవలను నేరుగా అనుసంధానించే 100% ఉచిత వేదిక. దళారులు లేరు • కమీషన్ లేదు.'
-            : 'Connecting rural citizens directly with verified village technicians, farm equipment, merchants, and local lands. Zero Middlemen • 0% Commission.'}
+            ? 'మీ ప్రాంతంలో నమ్మకమైన నిపుణులు & బ్రోకరేజ్ లేని ఆస్తులు — నేరుగా ఒకే చోట.'
+            : 'Trusted local experts & zero-brokerage properties across Andhra Pradesh.'}
         </p>
 
-        {/* Helpline Pill & Verified Trust Badge & Support Pill */}
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 pt-1">
-          <a
-            href="tel:18004257382"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-xs font-bold text-emerald-300 shadow-sm transition-colors"
-          >
-            <Phone className="w-3.5 h-3.5 fill-current text-emerald-400" />
-            <span>{isTelugu ? 'ఉచిత టోల్‌ఫ్రీ సహాయవాణి:' : 'Toll-Free Helpline:'} 1800-425-SEVA</span>
-          </a>
-
-          <Link
-            href="/support"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300 shadow-sm transition-colors"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-rose-400" />
-            <span>{isTelugu ? 'ఫిర్యాదులు & సహాయ కేంద్రం' : 'Customer Grievances & Help'}</span>
-          </Link>
-
-          <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-300">
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-            <span>{isTelugu ? '100% ధృవీకరించబడిన ప్రొఫైల్స్' : '100% Verified Profiles'}</span>
-          </div>
-        </div>
-
-        {/* Official Social Channels Pills */}
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 pt-1 text-[11px] font-bold">
-          <a
-            href="https://chat.whatsapp.com/sample-sevasetu-ap"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors"
-          >
-            💬 WhatsApp Community
-          </a>
-          <a
-            href="https://youtube.com/@sevasetu_ap"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition-colors"
-          >
-            ▶️ YouTube Channel
-          </a>
-          <a
-            href="https://instagram.com/sevasetu_ap"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1 rounded-full bg-pink-500/10 text-pink-400 border border-pink-500/20 hover:bg-pink-500/20 transition-colors"
-          >
-            📸 Instagram
-          </a>
-          <a
-            href="https://facebook.com/groups/sevasetu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
-          >
-            👥 Facebook Group
-          </a>
-        </div>
-
-        {/* Quick App Links */}
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-400 pt-3 border-t border-slate-800">
-          <Link href="/about" className="hover:text-white transition-colors">
-            {isTelugu ? 'మా గురించి' : 'About Us'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/how-it-works" className="hover:text-white transition-colors">
-            {isTelugu ? 'ఎలా పనిచేస్తుంది?' : 'How It Works'}
-          </Link>
-          {isCustomer && (
-            <>
-              <span className="text-slate-600">•</span>
-              <Link
-                href="/rewards"
-                data-tooltip="View your monthly completed services & free rewards"
-                className="hover:text-amber-400 text-amber-300 transition-colors font-bold"
+        {/* Social Media Icons Only (No Platform Names) */}
+        <div className="relative z-10 flex items-center justify-center gap-3 pt-0.5">
+          {socialIcons.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                data-tooltip={`Follow on ${item.label}`}
+                className={`w-9 h-9 rounded-full ${item.bg} text-white flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform`}
               >
-                {isTelugu ? 'ఉచిత రివార్డులు (10 సర్వీసులు)' : 'Free Rewards (10 Services)'}
-              </Link>
-            </>
-          )}
-          <span className="text-slate-600">•</span>
-          <Link href="/support" className="hover:text-white transition-colors">
-            {isTelugu ? 'ఫిర్యాదులు & సహాయం' : 'Complaints & Support'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/services" className="hover:text-white transition-colors">
-            {isTelugu ? 'సేవలు' : 'Services'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/businesses" className="hover:text-white transition-colors">
-            {isTelugu ? 'దుకాణాలు' : 'Businesses'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/properties" className="hover:text-white transition-colors">
-            {isTelugu ? 'ఆస్తులు' : 'Properties'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/privacy" className="hover:text-white transition-colors">
-            {isTelugu ? 'గోప్యత' : 'Privacy'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/terms" className="hover:text-white transition-colors">
-            {isTelugu ? 'నిబంధనలు' : 'Terms'}
-          </Link>
-          <span className="text-slate-600">•</span>
-          <Link href="/contact" className="hover:text-white transition-colors">
-            {isTelugu ? 'సంప్రదించండి' : 'Contact'}
-          </Link>
+                <Icon className="w-4 h-4 stroke-[2.2px]" />
+              </a>
+            );
+          })}
         </div>
 
-        <div className="relative z-10 text-[11px] text-slate-500 pt-2 border-t border-slate-800/60">
-          © {new Date().getFullYear()} SevaSetu • Made with ❤️ for Andhra Pradesh Villages • చించినాడ, కాజా, పాలకొల్లు & భీమవరం
+        <div className="relative z-10 text-[11px] text-slate-500 pt-2.5 border-t border-slate-800/70">
+          © {new Date().getFullYear()} SevaSetu • Andhra Pradesh
         </div>
 
       </div>

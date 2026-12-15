@@ -10,6 +10,9 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES, MOCK_CATEGORIES } from '@/data/mockData';
 import { Village } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
+import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
+import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Crown,
   Landmark,
@@ -71,6 +74,7 @@ function SuperAdminDashboardContent() {
   }, [searchParams]);
 
   const [showAddVillageModal, setShowAddVillageModal] = useState(false);
+  const [auditMonthKey, setAuditMonthKey] = useState<string>('all');
 
   // Reward Config Form State
   const [servicesThreshold, setServicesThreshold] = useState(rewardConfig?.servicesRequiredCount || 10);
@@ -647,18 +651,22 @@ function SuperAdminDashboardContent() {
                 <span>Rewards Catalog & Partner Workshop Fulfillment Inventory</span>
               </h3>
               <p className="text-xs text-slate-500 mb-6">
-                Active loyalty catalog offerings unlocked once 10 completed automotive services are verified.
+                Active loyalty catalog offerings unlocked once 10 completed services are verified.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {rewardDefinitions.map((reward) => (
+                {rewardDefinitions.map((reward) => {
+                  const iconStyle = getCategoryStyle(reward.icon);
+                  return (
                   <div
                     key={reward.id}
                     className="p-5 rounded-3xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-3xl">{reward.icon}</span>
+                        <div className={`w-12 h-12 rounded-2xl ${iconStyle.iconGradient} text-white flex items-center justify-center shadow-md`}>
+                          <CategoryServiceIcon iconName={reward.icon} className="w-7 h-7" />
+                        </div>
                         <span className={`px-2.5 py-1 rounded-full text-xs font-black ${
                           reward.active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                         }`}>
@@ -694,13 +702,14 @@ function SuperAdminDashboardContent() {
                       </button>
                     </div>
                   </div>
-                ))}
+                );
+                })}
               </div>
             </div>
 
             {/* Audit Trail Log */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
                 <div>
                   <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-indigo-600" />
@@ -710,9 +719,16 @@ function SuperAdminDashboardContent() {
                     Immutable event log capturing all claim creations, admin approvals, rejections, and redemptions.
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  {rewardAuditLogs.length} Events Logged
-                </span>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <CalendarMonthFilter
+                    value={auditMonthKey}
+                    onChange={setAuditMonthKey}
+                    isTelugu={isTelugu}
+                  />
+                  <span className="px-2.5 py-1 rounded-full text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    {rewardAuditLogs.filter((l) => matchesCalendarMonth(auditMonthKey, { dateStrings: [l.timestamp] })).length} Events
+                  </span>
+                </div>
               </div>
 
               <div className="overflow-x-auto">
@@ -727,7 +743,9 @@ function SuperAdminDashboardContent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                    {rewardAuditLogs.map((log) => (
+                    {rewardAuditLogs
+                      .filter((log) => matchesCalendarMonth(auditMonthKey, { dateStrings: [log.timestamp] }))
+                      .map((log) => (
                       <tr key={log.id} className="hover:bg-slate-50">
                         <td className="py-3 px-3 font-mono text-slate-500">{log.timestamp}</td>
                         <td className="py-3 px-3">
