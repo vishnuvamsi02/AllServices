@@ -40,19 +40,19 @@ const iconMap: Record<string, any> = {
   Truck,
 };
 
-const categoryIconColors: Record<string, { iconColor: string; bg: string }> = {
-  Bike: { iconColor: 'text-blue-600', bg: 'bg-blue-50' },
-  Car: { iconColor: 'text-indigo-600', bg: 'bg-indigo-50' },
-  Droplets: { iconColor: 'text-amber-600', bg: 'bg-amber-50' },
-  Sparkles: { iconColor: 'text-emerald-600', bg: 'bg-emerald-50' },
-  Snowflake: { iconColor: 'text-teal-600', bg: 'bg-teal-50' },
-  BatteryCharging: { iconColor: 'text-yellow-600', bg: 'bg-yellow-50' },
-  Disc: { iconColor: 'text-rose-600', bg: 'bg-rose-50' },
-  AlertCircle: { iconColor: 'text-orange-600', bg: 'bg-orange-50' },
-  Paintbrush: { iconColor: 'text-pink-600', bg: 'bg-pink-50' },
-  Wrench: { iconColor: 'text-slate-700', bg: 'bg-slate-100' },
-  ClipboardCheck: { iconColor: 'text-cyan-600', bg: 'bg-cyan-50' },
-  Truck: { iconColor: 'text-red-600', bg: 'bg-red-50' },
+const categoryIconColors: Record<string, { iconGradient: string; iconShadow: string; cardBg: string; border: string }> = {
+  Bike: { iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600', iconShadow: 'shadow-md shadow-blue-500/25', cardBg: 'bg-gradient-to-br from-blue-50/70 via-white to-sky-50/50', border: 'border-blue-200/80 hover:border-blue-400' },
+  Car: { iconGradient: 'bg-gradient-to-br from-indigo-500 to-purple-600', iconShadow: 'shadow-md shadow-indigo-500/25', cardBg: 'bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/50', border: 'border-indigo-200/80 hover:border-indigo-400' },
+  Droplets: { iconGradient: 'bg-gradient-to-br from-amber-500 to-orange-600', iconShadow: 'shadow-md shadow-amber-500/25', cardBg: 'bg-gradient-to-br from-amber-50/70 via-white to-orange-50/50', border: 'border-amber-200/80 hover:border-amber-400' },
+  Sparkles: { iconGradient: 'bg-gradient-to-br from-emerald-500 to-teal-600', iconShadow: 'shadow-md shadow-emerald-500/25', cardBg: 'bg-gradient-to-br from-emerald-50/70 via-white to-teal-50/50', border: 'border-emerald-200/80 hover:border-emerald-400' },
+  Snowflake: { iconGradient: 'bg-gradient-to-br from-cyan-500 to-sky-600', iconShadow: 'shadow-md shadow-cyan-500/25', cardBg: 'bg-gradient-to-br from-cyan-50/70 via-white to-sky-50/50', border: 'border-cyan-200/80 hover:border-cyan-400' },
+  BatteryCharging: { iconGradient: 'bg-gradient-to-br from-yellow-500 to-amber-600', iconShadow: 'shadow-md shadow-yellow-500/25', cardBg: 'bg-gradient-to-br from-yellow-50/70 via-white to-amber-50/50', border: 'border-yellow-200/80 hover:border-yellow-400' },
+  Disc: { iconGradient: 'bg-gradient-to-br from-rose-500 to-red-600', iconShadow: 'shadow-md shadow-rose-500/25', cardBg: 'bg-gradient-to-br from-rose-50/70 via-white to-red-50/50', border: 'border-rose-200/80 hover:border-rose-400' },
+  AlertCircle: { iconGradient: 'bg-gradient-to-br from-orange-500 to-rose-600', iconShadow: 'shadow-md shadow-orange-500/25', cardBg: 'bg-gradient-to-br from-orange-50/70 via-white to-rose-50/50', border: 'border-orange-200/80 hover:border-orange-400' },
+  Paintbrush: { iconGradient: 'bg-gradient-to-br from-pink-500 to-fuchsia-600', iconShadow: 'shadow-md shadow-pink-500/25', cardBg: 'bg-gradient-to-br from-pink-50/70 via-white to-fuchsia-50/50', border: 'border-pink-200/80 hover:border-pink-400' },
+  Wrench: { iconGradient: 'bg-gradient-to-br from-violet-600 to-indigo-700', iconShadow: 'shadow-md shadow-violet-500/25', cardBg: 'bg-gradient-to-br from-violet-50/70 via-white to-indigo-50/50', border: 'border-violet-200/80 hover:border-violet-400' },
+  ClipboardCheck: { iconGradient: 'bg-gradient-to-br from-teal-500 to-emerald-600', iconShadow: 'shadow-md shadow-teal-500/25', cardBg: 'bg-gradient-to-br from-teal-50/70 via-white to-emerald-50/50', border: 'border-teal-200/80 hover:border-teal-400' },
+  Truck: { iconGradient: 'bg-gradient-to-br from-red-600 to-rose-700', iconShadow: 'shadow-md shadow-red-500/25', cardBg: 'bg-gradient-to-br from-red-50/70 via-white to-orange-50/50', border: 'border-red-200/80 hover:border-red-400' },
 };
 
 export default function CategoriesPage() {
@@ -126,17 +126,19 @@ export default function CategoriesPage() {
           {filteredCategories.map((cat) => {
             const Icon = iconMap[cat.icon] || Wrench;
             const style = categoryIconColors[cat.icon] || {
-              iconColor: 'text-primary',
-              bg: 'bg-blue-50',
+              iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+              iconShadow: 'shadow-md shadow-blue-500/25',
+              cardBg: 'bg-white',
+              border: 'border-slate-200/90 hover:border-primary/40',
             };
 
             return (
               <Link
                 key={cat.id}
                 href={`/services?cat=${cat.slug}`}
-                className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 hover:border-primary/40 shadow-xs hover:shadow-card transition-all duration-300 flex items-start gap-4 group hover:-translate-y-0.5"
+                className={`p-4 sm:p-5 rounded-3xl ${style.cardBg} border ${style.border} shadow-xs hover:shadow-card transition-all duration-300 flex items-start gap-4 group hover:-translate-y-0.5 active:scale-[0.99]`}
               >
-                <div className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${style.bg} ${style.iconColor} flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform`}>
+                <div className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
                   <Icon className="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.2px]" />
                 </div>
 

@@ -10,8 +10,13 @@ import {
   Truck,
   ArrowRight,
   ShieldCheck,
-  CheckCircle,
-  Clock,
+  Wrench,
+  Droplets,
+  Snowflake,
+  Disc,
+  BatteryCharging,
+  Zap,
+  Tag,
 } from 'lucide-react';
 
 interface ServiceItemData {
@@ -21,7 +26,13 @@ interface ServiceItemData {
   image: string;
   catSlug: string;
   priceNote: string;
+  startingPrice: string;
   badge: string;
+  badgeColor: string;
+  icon: any;
+  iconBg: string;
+  cardTint: string;
+  ctaGradient: string;
 }
 
 export const ExploreServicesSection: React.FC = () => {
@@ -34,32 +45,36 @@ export const ExploreServicesSection: React.FC = () => {
       labelEn: 'Two-Wheeler Care',
       labelTe: 'టూ-వీలర్ సర్వీసింగ్',
       icon: Bike,
-      selectedClass: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600 shadow-md shadow-blue-600/20',
-      hoverBorder: 'hover:border-blue-300',
+      selectedClass: 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white border-blue-500 shadow-lg shadow-blue-600/25',
+      unselectedClass: 'bg-gradient-to-br from-blue-50/90 to-white border-blue-200/80 text-slate-800 hover:border-blue-400',
+      unselectedIconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25',
     },
     {
       key: 'four_wheeler',
       labelEn: 'Four-Wheeler Care',
       labelTe: 'కార్ మెయింటెనెన్స్',
       icon: Car,
-      selectedClass: 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20',
-      hoverBorder: 'hover:border-indigo-300',
+      selectedClass: 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/25',
+      unselectedClass: 'bg-gradient-to-br from-indigo-50/90 to-white border-indigo-200/80 text-slate-800 hover:border-indigo-400',
+      unselectedIconBg: 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/25',
     },
     {
       key: 'wash_detail',
       labelEn: 'Washing & Spa',
       labelTe: 'వాటర్ వాష్ & స్పా',
       icon: Sparkles,
-      selectedClass: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-600 shadow-md shadow-emerald-600/20',
-      hoverBorder: 'hover:border-emerald-300',
+      selectedClass: 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white border-emerald-500 shadow-lg shadow-emerald-600/25',
+      unselectedClass: 'bg-gradient-to-br from-emerald-50/90 to-white border-emerald-200/80 text-slate-800 hover:border-emerald-400',
+      unselectedIconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25',
     },
     {
       key: 'breakdown',
-      labelEn: '24/7 Breakdown Rescue',
+      labelEn: '24/7 Rescue',
       labelTe: '24/7 ఎమర్జెన్సీ టోయింగ్',
       icon: Truck,
-      selectedClass: 'bg-gradient-to-r from-rose-600 to-orange-600 text-white border-rose-600 shadow-md shadow-rose-600/20',
-      hoverBorder: 'hover:border-rose-300',
+      selectedClass: 'bg-gradient-to-br from-rose-600 to-orange-600 text-white border-rose-500 shadow-lg shadow-rose-600/25',
+      unselectedClass: 'bg-gradient-to-br from-rose-50/90 to-white border-rose-200/80 text-slate-800 hover:border-rose-400',
+      unselectedIconBg: 'bg-gradient-to-br from-rose-500 to-orange-600 text-white shadow-md shadow-rose-500/25',
     },
   ];
 
@@ -71,8 +86,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'కంప్లీట్ బైక్ పీరియాడిక్ సర్వీసింగ్',
         image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&q=80&w=600',
         catSlug: 'bike-servicing',
-        priceNote: 'Starting from ₹299 • Includes 18-point check',
+        priceNote: 'Includes 18-point safety & tuning check',
+        startingPrice: '₹299',
         badge: 'Top Booked',
+        badgeColor: 'bg-blue-600 text-white',
+        icon: Bike,
+        iconBg: 'from-blue-500 to-indigo-600',
+        cardTint: 'from-blue-50/70 via-white to-indigo-50/40 border-blue-200/80 hover:border-blue-400',
+        ctaGradient: 'from-blue-600 to-indigo-600',
       },
       {
         id: 'es2',
@@ -80,8 +101,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'జెన్యూన్ ఇంజిన్ ఆయిల్ చేంజ్ (Castrol/Motul)',
         image: 'https://images.unsplash.com/photo-1486006920555-c77dce18193b?auto=format&fit=crop&q=80&w=600',
         catSlug: 'engine-oil-change',
-        priceNote: 'Sealed pack starting from ₹350',
-        badge: 'Loyalty Count +1',
+        priceNote: 'Sealed brand oil pack + filter cleaning',
+        startingPrice: '₹350',
+        badge: 'Loyalty +1 🏆',
+        badgeColor: 'bg-amber-500 text-slate-950',
+        icon: Droplets,
+        iconBg: 'from-amber-500 to-orange-600',
+        cardTint: 'from-amber-50/70 via-white to-orange-50/40 border-amber-200/80 hover:border-amber-400',
+        ctaGradient: 'from-amber-500 to-orange-600',
       },
       {
         id: 'es3',
@@ -89,8 +116,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'డిస్క్ బ్రేక్ ప్యాడ్లు & లీవర్ ట్యూనింగ్',
         image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&q=80&w=600',
         catSlug: 'brake-services',
-        priceNote: 'Front & Rear setup from ₹249',
+        priceNote: 'Front & Rear caliper setup + bleed',
+        startingPrice: '₹249',
         badge: 'Safety Critical',
+        badgeColor: 'bg-rose-600 text-white',
+        icon: Disc,
+        iconBg: 'from-rose-500 to-red-600',
+        cardTint: 'from-rose-50/70 via-white to-red-50/40 border-rose-200/80 hover:border-rose-400',
+        ctaGradient: 'from-rose-600 to-red-600',
       },
     ],
     four_wheeler: [
@@ -100,8 +133,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'కార్ పీరియాడిక్ సర్వీస్ & ఇంజిన్ చెకప్',
         image: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&q=80&w=600',
         catSlug: 'car-servicing',
-        priceNote: 'Packages from ₹1,499 (Hatchback/Sedan)',
+        priceNote: 'Packages for Hatchback, Sedan & SUV',
+        startingPrice: '₹1,499',
         badge: 'Best Value',
+        badgeColor: 'bg-indigo-600 text-white',
+        icon: Car,
+        iconBg: 'from-indigo-500 to-purple-600',
+        cardTint: 'from-indigo-50/70 via-white to-purple-50/40 border-indigo-200/80 hover:border-indigo-400',
+        ctaGradient: 'from-indigo-600 to-purple-600',
       },
       {
         id: 'es5',
@@ -109,8 +148,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'కార్ ఏసీ ఎవాపరేటర్ ఫోమ్ క్లీనింగ్ & గ్యాస్',
         image: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80&w=600',
         catSlug: 'ac-cleaning',
-        priceNote: 'Deep cabin disinfection from ₹599',
+        priceNote: 'Deep cabin disinfection & cooling test',
+        startingPrice: '₹599',
         badge: 'Cooling Guarantee',
+        badgeColor: 'bg-cyan-600 text-white',
+        icon: Snowflake,
+        iconBg: 'from-cyan-500 to-sky-600',
+        cardTint: 'from-cyan-50/70 via-white to-sky-50/40 border-cyan-200/80 hover:border-cyan-400',
+        ctaGradient: 'from-cyan-600 to-sky-600',
       },
       {
         id: 'es6',
@@ -118,8 +163,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: '3D వీల్ అలైన్‌మెంట్ & టైర్ బ్యాలెన్సింగ్',
         image: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&q=80&w=600',
         catSlug: 'tyre-services',
-        priceNote: 'Laser sensor computer setup @ ₹399',
+        priceNote: 'Laser sensor computer calibration setup',
+        startingPrice: '₹399',
         badge: 'Fuel Saver',
+        badgeColor: 'bg-emerald-600 text-white',
+        icon: Wrench,
+        iconBg: 'from-emerald-500 to-teal-600',
+        cardTint: 'from-emerald-50/70 via-white to-teal-50/40 border-emerald-200/80 hover:border-emerald-400',
+        ctaGradient: 'from-emerald-600 to-teal-600',
       },
     ],
     wash_detail: [
@@ -129,8 +180,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'హై-ప్రెజర్ స్నో ఫోమ్ బాత్ & వాటర్ వాష్',
         image: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&q=80&w=600',
         catSlug: 'water-wash',
-        priceNote: 'Two-Wheeler ₹149 • Car ₹349',
+        priceNote: 'Two-Wheeler ₹149 • Car Foam Bath ₹349',
+        startingPrice: '₹149',
         badge: 'Popular',
+        badgeColor: 'bg-emerald-600 text-white',
+        icon: Sparkles,
+        iconBg: 'from-emerald-500 to-teal-600',
+        cardTint: 'from-emerald-50/70 via-white to-teal-50/40 border-emerald-200/80 hover:border-emerald-400',
+        ctaGradient: 'from-emerald-600 to-teal-600',
       },
       {
         id: 'es8',
@@ -138,8 +195,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'టెఫ్లాన్ కోటింగ్ & స్క్రాచ్ రిమూవల్ పాలిష్',
         image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&q=80&w=600',
         catSlug: 'denting-painting',
-        priceNote: 'UV mirror protection from ₹699',
+        priceNote: 'UV mirror protection & swirl removal',
+        startingPrice: '₹699',
         badge: 'Showroom Gloss',
+        badgeColor: 'bg-pink-600 text-white',
+        icon: Sparkles,
+        iconBg: 'from-pink-500 to-fuchsia-600',
+        cardTint: 'from-pink-50/70 via-white to-fuchsia-50/40 border-pink-200/80 hover:border-pink-400',
+        ctaGradient: 'from-pink-600 to-fuchsia-600',
       },
       {
         id: 'es9',
@@ -147,8 +210,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'డీప్ ఇంటీరియర్ వాక్యూమ్ & సీట్ షాంపూ',
         image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&q=80&w=600',
         catSlug: 'car-servicing',
-        priceNote: 'Complete dust & stain removal ₹799',
+        priceNote: 'Complete dust, odour & stain removal',
+        startingPrice: '₹799',
         badge: 'Hygienic',
+        badgeColor: 'bg-cyan-600 text-white',
+        icon: Car,
+        iconBg: 'from-cyan-500 to-blue-600',
+        cardTint: 'from-cyan-50/70 via-white to-blue-50/40 border-cyan-200/80 hover:border-cyan-400',
+        ctaGradient: 'from-cyan-600 to-blue-600',
       },
     ],
     breakdown: [
@@ -158,8 +227,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: '24/7 హైవే ఫ్లాట్‌బెడ్ రెస్క్యూ & టోయింగ్',
         image: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&q=80&w=600',
         catSlug: 'emergency-assistance',
-        priceNote: 'Rapid dispatch within 15-20 mins',
+        priceNote: 'Rapid dispatch across mandal highways',
+        startingPrice: '₹499',
         badge: '24/7 Emergency',
+        badgeColor: 'bg-rose-600 text-white',
+        icon: Truck,
+        iconBg: 'from-rose-600 to-orange-600',
+        cardTint: 'from-rose-50/70 via-white to-orange-50/40 border-rose-200/80 hover:border-rose-400',
+        ctaGradient: 'from-rose-600 to-orange-600',
       },
       {
         id: 'es11',
@@ -168,7 +243,13 @@ export const ExploreServicesSection: React.FC = () => {
         image: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80&w=600',
         catSlug: 'battery-replacement',
         priceNote: 'Exide & Amaron units delivered to spot',
+        startingPrice: '₹249',
         badge: 'Fast Assist',
+        badgeColor: 'bg-amber-500 text-slate-950',
+        icon: BatteryCharging,
+        iconBg: 'from-yellow-500 to-amber-600',
+        cardTint: 'from-yellow-50/70 via-white to-amber-50/40 border-yellow-200/80 hover:border-yellow-400',
+        ctaGradient: 'from-amber-500 to-orange-600',
       },
       {
         id: 'es12',
@@ -176,8 +257,14 @@ export const ExploreServicesSection: React.FC = () => {
         titleTe: 'ట్యూబ్‌లెస్ పంక్చర్ రిపేర్ & ఎయిర్ ఫిల్',
         image: 'https://images.unsplash.com/photo-1578844251758-2f71da64c96f?auto=format&fit=crop&q=80&w=600',
         catSlug: 'tyre-services',
-        priceNote: 'Doorstep mobile puncture fix @ ₹149',
+        priceNote: 'Doorstep mobile puncture fix + air',
+        startingPrice: '₹149',
         badge: 'At Your Location',
+        badgeColor: 'bg-orange-600 text-white',
+        icon: Disc,
+        iconBg: 'from-orange-500 to-red-600',
+        cardTint: 'from-orange-50/70 via-white to-red-50/40 border-orange-200/80 hover:border-orange-400',
+        ctaGradient: 'from-orange-600 to-red-600',
       },
     ],
   };
@@ -185,36 +272,44 @@ export const ExploreServicesSection: React.FC = () => {
   const activeServices = servicesData[activeTab] || servicesData.two_wheeler;
 
   return (
-    <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card my-8">
+    <section className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-card my-6 sm:my-8">
       
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
-              Verified AutoCare
-            </span>
-            <span className="text-xs text-slate-400">Doorstep & Workshop Available</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            {isTelugu ? 'జనాదరణ పొందిన వాహన సేవలు' : 'Popular Vehicle Maintenance Services'}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            {isTelugu ? 'పారదర్శక ధరలు • ధృవీకరించబడిన మెకానిక్‌లు • ప్రతి సేవపై లాయల్టీ క్రెడిట్' : 'Transparent pricing, verified local mechanics, and loyalty reward credits on every job'}
-          </p>
+      {/* Mobile-First Header (Zero Line-Break Squishing) */}
+      <div className="pb-4 border-b border-slate-100 mb-5">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800 border border-emerald-200/80 whitespace-nowrap">
+            <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
+            <span>{isTelugu ? 'ధృవీకరించిన ఆటోకేర్' : 'Verified AutoCare'}</span>
+          </span>
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
+            Doorstep & Workshop
+          </span>
         </div>
 
-        <Link
-          href="/services"
-          className="text-xs sm:text-sm font-extrabold text-primary hover:underline flex items-center gap-1 shrink-0 self-start sm:self-auto"
-        >
-          <span>{isTelugu ? 'అన్ని సేవలు చూడండి' : 'Explore All Services'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
+              {isTelugu ? 'జనాదరణ పొందిన వాహన సేవలు' : 'Popular Vehicle Maintenance Services'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
+              {isTelugu
+                ? 'పారదర్శక ధరలు • ధృవీకరించబడిన మెకానిక్‌లు • ప్రతి సేవపై లాయల్టీ క్రెడిట్'
+                : 'Transparent pricing, verified local mechanics, and loyalty reward credits on every job'}
+            </p>
+          </div>
+
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-black transition-all whitespace-nowrap shrink-0 self-start sm:self-auto shadow-2xs"
+          >
+            <span>{isTelugu ? 'అన్ని సేవలు చూడండి' : 'Explore All Services'}</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </Link>
+        </div>
       </div>
 
-      {/* 4 Interactive Category Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6">
+      {/* 4 Colorful Interactive Category Tabs */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-6">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isSelected = activeTab === tab.key;
@@ -224,18 +319,20 @@ export const ExploreServicesSection: React.FC = () => {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key as any)}
-              className={`p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 flex flex-col items-center text-center group ${
-                isSelected
-                  ? `${tab.selectedClass} scale-[1.02]`
-                  : `bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100 ${tab.hoverBorder}`
+              className={`p-3 sm:p-4 rounded-2xl border transition-all duration-200 flex flex-col items-center text-center group active:scale-[0.97] ${
+                isSelected ? `${tab.selectedClass} scale-[1.01]` : tab.unselectedClass
               }`}
             >
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-1.5 transition-transform group-hover:scale-110 ${
-                isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-              }`}>
-                <Icon className="w-5 h-5" />
+              <div
+                className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
+                  isSelected
+                    ? 'bg-white/25 text-white ring-2 ring-white/40'
+                    : tab.unselectedIconBg
+                }`}
+              >
+                <Icon className="w-5 h-5 stroke-[2.3px]" />
               </div>
-              <span className="text-xs sm:text-sm font-extrabold leading-snug">
+              <span className="text-xs sm:text-sm font-black leading-snug">
                 {isTelugu ? tab.labelTe : tab.labelEn}
               </span>
             </button>
@@ -243,45 +340,68 @@ export const ExploreServicesSection: React.FC = () => {
         })}
       </div>
 
-      {/* 3 Visual Service Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {activeServices.map((item) => (
-          <Link
-            key={item.id}
-            href={`/services?cat=${item.catSlug}`}
-            className="group rounded-3xl overflow-hidden border border-slate-200 bg-white hover:border-primary/50 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-          >
-            <div>
-              <div className="relative h-44 w-full overflow-hidden bg-slate-100">
-                <img
-                  src={item.image}
-                  alt={item.titleEn}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute top-3 left-3 bg-slate-900/90 text-white backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
-                  <span>{item.badge}</span>
+      {/* 3 Colorful Visual Service Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        {activeServices.map((item) => {
+          const ServiceIcon = item.icon;
+          return (
+            <Link
+              key={item.id}
+              href={`/services?cat=${item.catSlug}`}
+              className={`group rounded-3xl overflow-hidden border bg-gradient-to-br ${item.cardTint} shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between active:scale-[0.99]`}
+            >
+              <div>
+                <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={item.image}
+                    alt={item.titleEn}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-black/20 pointer-events-none" />
+
+                  {/* Top Left Status Pill */}
+                  <div
+                    className={`absolute top-3 left-3 ${item.badgeColor} px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-md flex items-center gap-1`}
+                  >
+                    <Zap className="w-3 h-3 shrink-0" />
+                    <span>{item.badge}</span>
+                  </div>
+
+                  {/* Top Right Colorful Category Icon Squircle */}
+                  <div
+                    className={`absolute top-3 right-3 w-10 h-10 rounded-2xl bg-gradient-to-br ${item.iconBg} text-white shadow-lg flex items-center justify-center ring-2 ring-white/70 group-hover:scale-110 transition-transform`}
+                  >
+                    <ServiceIcon className="w-5 h-5 stroke-[2.2px]" />
+                  </div>
+
+                  {/* Bottom Left Starting Price Chip */}
+                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 backdrop-blur-md text-slate-900 text-xs font-black shadow-md">
+                    <Tag className="w-3 h-3 text-emerald-600" />
+                    <span>From {item.startingPrice}</span>
+                  </div>
+                </div>
+
+                <div className="p-4 sm:p-5">
+                  <h3 className="text-base font-black text-slate-900 tracking-tight group-hover:text-primary transition-colors leading-snug">
+                    {isTelugu ? item.titleTe : item.titleEn}
+                  </h3>
+                  <p className="text-xs text-slate-600 font-semibold mt-1.5 leading-relaxed">
+                    {item.priceNote}
+                  </p>
                 </div>
               </div>
 
-              <div className="p-4 sm:p-5">
-                <h3 className="text-base font-black text-slate-900 tracking-tight group-hover:text-primary transition-colors leading-snug">
-                  {isTelugu ? item.titleTe : item.titleEn}
-                </h3>
-                <p className="text-xs text-slate-500 font-medium mt-1">
-                  {item.priceNote}
-                </p>
+              <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                <div
+                  className={`w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r ${item.ctaGradient} text-white flex items-center justify-between text-xs font-black shadow-sm group-hover:shadow-md transition-all`}
+                >
+                  <span>{isTelugu ? 'వివరాలు & బుకింగ్' : 'View Details & Book'}</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
               </div>
-            </div>
-
-            <div className="px-4 pb-4 sm:px-5 sm:pb-5">
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-primary group-hover:translate-x-1 transition-transform">
-                <span>{isTelugu ? 'వివరాలు & బుకింగ్' : 'View Details & Book'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
     </section>

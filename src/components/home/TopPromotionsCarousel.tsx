@@ -165,15 +165,15 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
     <section className="mb-6 pt-3 sm:pt-4">
       
       {/* Top Header Row for Advertisement Section */}
-      <div className="flex items-center justify-between gap-3 mb-2.5 px-1">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-500 flex items-center justify-center">
+      <div className="flex items-center justify-between gap-2 mb-2.5 px-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0">
             <Megaphone className="w-3.5 h-3.5" />
           </div>
-          <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700">
+          <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700 truncate">
             {isTelugu ? 'ప్రధాన ప్రాయోజిత ప్రకటనలు & ఆఫర్లు' : 'Featured Village Ads & Offers'}
           </h2>
-          <span className="hidden xs:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0 whitespace-nowrap">
             <Sparkles className="w-2.5 h-2.5" />
             {isTelugu ? 'ధృవీకరించబడినవి' : 'Verified'}
           </span>
@@ -183,9 +183,9 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
           <button
             type="button"
             onClick={onOpenPostAd}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold transition-colors"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-extrabold transition-colors whitespace-nowrap shrink-0 active:scale-95"
           >
-            <PlusCircle className="w-3 h-3" />
+            <PlusCircle className="w-3.5 h-3.5 shrink-0" />
             <span>{isTelugu ? 'మీ ప్రకటన వేయండి' : 'Post Ad'}</span>
           </button>
         )}
@@ -200,29 +200,50 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className={`relative bg-gradient-to-br ${current.gradient} text-white p-5 sm:p-7 border-2 ${current.borderAccent} rounded-3xl transition-all duration-500`}
+          className={`relative bg-gradient-to-br ${current.gradient} text-white p-4 pb-8 sm:p-7 sm:pb-9 border-2 ${current.borderAccent} rounded-3xl transition-all duration-500`}
         >
           {/* Subtle Ambient Glow */}
           <div className="absolute top-0 right-0 -mr-16 -mt-16 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-56 h-56 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
 
-          {/* Top Row: Tag, Rating, Slide Counter */}
-          <div className="relative z-10 flex items-center justify-between gap-3 mb-3">
-            <div className="flex items-center gap-2 flex-wrap">
+          {/* Top Row: Tag, Rating on Left + Non-Wrapping Mobile-Friendly Slide Counter on Right */}
+          <div className="relative z-10 flex items-start justify-between gap-2.5 mb-3">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 flex-1">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wide border ${current.badgeBg}`}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wide border whitespace-nowrap ${current.badgeBg}`}
               >
                 {isTelugu ? current.tagTe : current.tagEn}
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md text-[11px] font-bold text-amber-300">
-                <Star className="w-3 h-3 fill-current text-amber-400" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-md text-[10px] sm:text-[11px] font-bold text-amber-300 whitespace-nowrap">
+                <Star className="w-3 h-3 fill-current text-amber-400 shrink-0" />
                 <span>{current.rating}</span>
               </span>
             </div>
 
-            <span className="text-[11px] font-extrabold text-white/70 bg-black/30 px-2 py-0.5 rounded-full">
-              {currentIndex + 1} / {PROMO_ADS.length}
-            </span>
+            {/* Sleek Non-Wrapping Slide Counter Pill + Quick Mobile Arrows */}
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous slide"
+                className="sm:hidden w-6 h-6 rounded-full bg-black/35 border border-white/15 text-white/90 flex items-center justify-center active:scale-90 transition-transform"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="inline-flex items-center justify-center gap-0.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-black text-white whitespace-nowrap shrink-0 tabular-nums shadow-sm">
+                <span className="text-amber-300">{currentIndex + 1}</span>
+                <span className="text-white/60 mx-0.5">/</span>
+                <span className="text-white/90">{PROMO_ADS.length}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next slide"
+                className="sm:hidden w-6 h-6 rounded-full bg-black/35 border border-white/15 text-white/90 flex items-center justify-center active:scale-90 transition-transform"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Content Row: Title, Subtitle, Location & Contact */}

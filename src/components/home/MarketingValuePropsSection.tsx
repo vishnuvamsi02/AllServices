@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   IndianRupee,
@@ -10,22 +10,134 @@ import {
   Gift,
   CheckCircle2,
   XCircle,
-  Star,
-  Users,
-  Wrench,
   Sparkles,
   ArrowRight,
-  TrendingDown,
   Clock,
   ThumbsUp,
   Award,
+  Timer,
 } from 'lucide-react';
 import Link from 'next/link';
+
+interface RollingNumberProps {
+  target: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  triggerKey?: number;
+  startFrom?: number;
+  durationMs?: number;
+}
+
+const RollingNumber: React.FC<RollingNumberProps> = ({
+  target,
+  decimals = 0,
+  prefix = '',
+  suffix = '',
+  triggerKey = 0,
+  startFrom = 0,
+  durationMs = 1500,
+}) => {
+  const [displayValue, setDisplayValue] = useState<number>(startFrom);
+
+  useEffect(() => {
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / durationMs, 1);
+      // Smooth cubic ease-out
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = startFrom + (target - startFrom) * eased;
+      setDisplayValue(current);
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        setDisplayValue(target);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [target, startFrom, durationMs, triggerKey]);
+
+  const formatted =
+    decimals > 0
+      ? displayValue.toFixed(decimals)
+      : Math.round(displayValue).toLocaleString('en-IN');
+
+  return (
+    <span className="tabular-nums">
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
+  );
+};
 
 export const MarketingValuePropsSection: React.FC = () => {
   const { isTelugu } = useLanguage();
   const [activePillar, setActivePillar] = useState<number>(0);
-  const [comparisonTab, setComparisonTab] = useState<'table' | 'benefits'>('benefits');
+  const [rollTrigger, setRollTrigger] = useState<number>(1);
+  const [hasEnteredView, setHasEnteredView] = useState<boolean>(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Real-time live countdown to end of current calendar month
+  const [countdown, setCountdown] = useState<{ days: number; hours: number; mins: number; secs: number }>({
+    days: 16,
+    hours: 8,
+    mins: 4,
+    secs: 20,
+  });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+      const diff = Math.max(0, endOfMonth.getTime() - now.getTime());
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      setCountdown({ days, hours, mins, secs });
+    };
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Trigger smooth counter animation when section enters viewport + periodic gentle re-roll every 12s
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setHasEnteredView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHasEnteredView(true);
+          setRollTrigger((prev) => prev + 1);
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!hasEnteredView) return;
+    const cycle = setInterval(() => {
+      setRollTrigger((prev) => prev + 1);
+    }, 10000);
+    return () => clearInterval(cycle);
+  }, [hasEnteredView]);
 
   const pillars = [
     {
@@ -157,20 +269,23 @@ export const MarketingValuePropsSection: React.FC = () => {
   ];
 
   return (
-    <section className="my-10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-2xl border border-slate-800 relative overflow-hidden">
+    <section
+      ref={sectionRef}
+      className="my-8 sm:my-10 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 text-white rounded-3xl p-5 sm:p-10 shadow-2xl border border-slate-800 relative overflow-hidden"
+    >
       
       {/* Ambient Radial Lighting */}
       <div className="absolute top-0 right-1/4 -mt-20 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 -mb-20 w-80 h-80 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
 
       {/* Section Header */}
-      <div className="relative z-10 text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+      <div className="relative z-10 text-center max-w-3xl mx-auto mb-7 sm:mb-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-black uppercase tracking-wider mb-3">
           <Award className="w-4 h-4 fill-current text-amber-400" />
           <span>{isTelugu ? 'సేవాసేతు ఆటోకేర్ ప్రాధాన్యతలు' : 'Why Choose SevaSetu AutoCare'}</span>
         </div>
 
-        <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
+        <h2 className="text-xl sm:text-4xl font-black text-white tracking-tight leading-tight">
           {isTelugu ? 'ఆంధ్రప్రదేశ్ వాహనదారుల మొదటి ఎంపిక' : 'The Smartest Way to Care for Your Bike & Car in Andhra Pradesh'}
         </h2>
 
@@ -180,23 +295,60 @@ export const MarketingValuePropsSection: React.FC = () => {
             : 'Combining budget-friendly rates, certified village mechanics, rapid doorstep attention, simple Telugu navigation, and monthly complimentary rewards.'}
         </p>
 
-        {/* 4 Trust Metrics Counter Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 mt-6">
-          <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <span className="text-lg sm:text-2xl font-black text-amber-400 block">5,000+</span>
-            <span className="text-[11px] text-slate-400 font-medium">{isTelugu ? 'సంతృప్త కస్టమర్లు' : 'Happy Vehicle Owners'}</span>
+        {/* Live Rolling Countdown Timer Bar for Monthly Loyalty Cycle */}
+        <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-rose-500/15 border border-amber-400/30 shadow-inner">
+          <div className="flex items-center gap-1.5 text-[11px] font-black text-amber-300 uppercase tracking-wider">
+            <Timer className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+            <span>{isTelugu ? 'నెలవారీ రివార్డ్ సైకిల్ ముగింపు:' : 'Monthly Reward Cycle Ends In:'}</span>
           </div>
-          <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <span className="text-lg sm:text-2xl font-black text-emerald-400 block">150+</span>
-            <span className="text-[11px] text-slate-400 font-medium">{isTelugu ? 'ధృవీకరించిన గ్యారేజీలు' : 'Verified Garages'}</span>
+          <div className="flex items-center gap-1 tabular-nums text-xs font-black">
+            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
+              {String(countdown.days).padStart(2, '0')}d
+            </span>
+            <span className="text-amber-400">:</span>
+            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
+              {String(countdown.hours).padStart(2, '0')}h
+            </span>
+            <span className="text-amber-400">:</span>
+            <span className="px-2 py-0.5 rounded-lg bg-slate-900/90 border border-amber-400/30 text-white">
+              {String(countdown.mins).padStart(2, '0')}m
+            </span>
+            <span className="text-amber-400">:</span>
+            <span className="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 shadow-sm min-w-[34px] text-center">
+              {String(countdown.secs).padStart(2, '0')}s
+            </span>
           </div>
-          <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <span className="text-lg sm:text-2xl font-black text-cyan-400 block">4.9 ★</span>
-            <span className="text-[11px] text-slate-400 font-medium">{isTelugu ? 'సగటు రేటింగ్' : 'Average Rating'}</span>
+        </div>
+
+        {/* 4 Animated Rolling Trust Metrics Counter Pills (Tap to Replay) */}
+        <div
+          onClick={() => setRollTrigger((prev) => prev + 1)}
+          title="Tap to replay live stats"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 mt-5 cursor-pointer"
+        >
+          <div className="p-3 sm:p-3.5 bg-gradient-to-br from-amber-500/10 to-white/5 rounded-2xl border border-amber-400/25 text-center hover:border-amber-400/50 transition-colors">
+            <span className="text-xl sm:text-2xl font-black text-amber-400 block">
+              <RollingNumber target={5000} suffix="+" triggerKey={rollTrigger} durationMs={1600} />
+            </span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'సంతృప్త కస్టమర్లు' : 'Happy Vehicle Owners'}</span>
           </div>
-          <div className="p-3 bg-white/5 rounded-2xl border border-white/10 text-center">
-            <span className="text-lg sm:text-2xl font-black text-purple-400 block">35-40%</span>
-            <span className="text-[11px] text-slate-400 font-medium">{isTelugu ? 'ఖర్చు ఆదా' : 'Average Savings'}</span>
+          <div className="p-3 sm:p-3.5 bg-gradient-to-br from-emerald-500/10 to-white/5 rounded-2xl border border-emerald-400/25 text-center hover:border-emerald-400/50 transition-colors">
+            <span className="text-xl sm:text-2xl font-black text-emerald-400 block">
+              <RollingNumber target={150} suffix="+" triggerKey={rollTrigger} durationMs={1400} />
+            </span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'ధృవీకరించిన గ్యారేజీలు' : 'Verified Garages'}</span>
+          </div>
+          <div className="p-3 sm:p-3.5 bg-gradient-to-br from-cyan-500/10 to-white/5 rounded-2xl border border-cyan-400/25 text-center hover:border-cyan-400/50 transition-colors">
+            <span className="text-xl sm:text-2xl font-black text-cyan-400 block">
+              <RollingNumber target={4.9} decimals={1} suffix=" ★" triggerKey={rollTrigger} durationMs={1300} />
+            </span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'సగటు రేటింగ్' : 'Average Rating'}</span>
+          </div>
+          <div className="p-3 sm:p-3.5 bg-gradient-to-br from-purple-500/10 to-white/5 rounded-2xl border border-purple-400/25 text-center hover:border-purple-400/50 transition-colors">
+            <span className="text-xl sm:text-2xl font-black text-purple-400 block tabular-nums">
+              <RollingNumber target={35} triggerKey={rollTrigger} durationMs={1200} />–<RollingNumber target={40} suffix="%" triggerKey={rollTrigger} durationMs={1400} />
+            </span>
+            <span className="text-[11px] text-slate-300 font-semibold">{isTelugu ? 'ఖర్చు ఆదా' : 'Average Savings'}</span>
           </div>
         </div>
       </div>
@@ -297,8 +449,14 @@ export const MarketingValuePropsSection: React.FC = () => {
             </div>
 
             <div className="w-full p-3 rounded-2xl bg-white/5 border border-white/10 text-xs text-slate-300 flex items-center justify-center gap-2">
-              <ThumbsUp className="w-4 h-4 text-emerald-400" />
-              <span>Recommended by 98% of Andhra Pradesh users</span>
+              <ThumbsUp className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>
+                Recommended by{' '}
+                <strong className="text-emerald-300 font-black">
+                  <RollingNumber target={98} suffix="%" triggerKey={activePillar + rollTrigger} durationMs={900} />
+                </strong>{' '}
+                of Andhra Pradesh users
+              </span>
             </div>
           </div>
 
@@ -306,25 +464,25 @@ export const MarketingValuePropsSection: React.FC = () => {
       </div>
 
       {/* Comparison Toggle & Matrix: SevaSetu vs. Distant City Showrooms */}
-      <div className="relative z-10 bg-slate-900/60 rounded-3xl p-5 sm:p-7 border border-white/10">
+      <div className="relative z-10 bg-slate-900/60 rounded-3xl p-4 sm:p-7 border border-white/10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
             <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
+              <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
               <span>{isTelugu ? 'సేవాసేతు వర్సెస్ సంప్రదాయ నగర గ్యారేజీలు' : 'SevaSetu AutoCare vs. Traditional Distant Workshops'}</span>
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 mt-0.5">
               Clear side-by-side comparison of local transparency and customer convenience.
             </p>
           </div>
 
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start sm:self-auto">
-            100% Guaranteed Advantage
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 self-start sm:self-auto whitespace-nowrap">
+            <RollingNumber target={100} suffix="%" triggerKey={rollTrigger} durationMs={1100} /> Guaranteed Advantage
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
+        <div className="overflow-x-auto no-scrollbar scrollbar-none">
+          <table className="w-full text-left text-xs sm:text-sm min-w-[540px]">
             <thead>
               <tr className="border-b border-white/10 text-slate-400 uppercase text-[11px] font-bold">
                 <th className="py-2.5 px-3">Feature</th>

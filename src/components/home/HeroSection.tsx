@@ -97,17 +97,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Top Bar: Brand + Location + Vehicle Selector on Left + User Auth on Right */}
-        <div className="flex items-center justify-between gap-2 sm:gap-4 mb-4">
+        {/* Top Bar: Single-Line Space-Efficient Header */}
+        <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3">
           
-          {/* Brand & Location & Vehicle Trigger on Left */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-wrap">
-            <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group shrink-0" title="SevaSetu AutoCare">
+          {/* Brand + Location (+ Vehicle Inline on Tablet/Desktop) */}
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Link href="/" className="flex items-center gap-2 group shrink-0" title="SevaSetu AutoCare">
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-800 flex items-center justify-center text-white font-extrabold text-base shadow-xs group-hover:scale-105 transition-transform">
                 సే
               </div>
-              <div className="hidden sm:block">
-                <span className="font-extrabold text-base sm:text-lg text-primary tracking-tight block leading-tight">
+              <div className="hidden lg:block">
+                <span className="font-extrabold text-base text-primary tracking-tight block leading-tight">
                   {isTelugu ? 'సేవాసేతు ఆటోకేర్' : 'SevaSetu AutoCare'}
                 </span>
                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
@@ -117,14 +117,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
             </Link>
 
             {/* Village Location Trigger */}
-            <div className="relative">
+            <div className="relative min-w-0">
               <button
                 type="button"
                 onClick={() => setShowVillagePicker(!showVillagePicker)}
-                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[36px] group"
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[36px] max-w-full group"
               >
                 <MapPin className="w-3.5 h-3.5 text-primary fill-primary/10 shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="truncate max-w-[105px] xs:max-w-[130px] sm:max-w-xs">{displayName}</span>
+                <span className="truncate max-w-[125px] xs:max-w-[160px] sm:max-w-xs">{displayName}</span>
                 <ChevronDown className="w-3 h-3 text-slate-500 shrink-0" />
               </button>
 
@@ -190,11 +190,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               )}
             </div>
 
-            {/* Active Vehicle Selector Button */}
+            {/* Desktop/Tablet Inline Vehicle Selector Pill */}
             <button
               type="button"
               onClick={() => setShowVehicleModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
               title="Select Active Vehicle"
             >
               {isCar ? (
@@ -202,29 +202,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
               ) : (
                 <Bike className="w-3.5 h-3.5 text-blue-600 shrink-0" />
               )}
-              <span className="truncate max-w-[120px] xs:max-w-[160px]">{vehicleLabel}</span>
+              <span className="truncate max-w-[160px]">{vehicleLabel}</span>
               <span className="hidden md:inline font-mono text-[10px] text-slate-500">({vehicleReg})</span>
               <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-primary shrink-0" />
             </button>
           </div>
 
-          {/* Right Action: Rewards Shortcut + Language Selector + Auth Action */}
+          {/* Right Action: Rewards + Language + Auth (Always Compact Single Row) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/rewards"
-              className="hidden xs:flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-black text-xs shadow-xs transition-transform hover:scale-105"
+              className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
               title="Monthly Loyalty Rewards"
             >
-              <Gift className="w-3.5 h-3.5 fill-current" />
-              <span>Rewards 🏆</span>
+              <Gift className="w-3.5 h-3.5 fill-current shrink-0" />
+              <span className="hidden sm:inline">Rewards</span>
+              <span>🏆</span>
             </Link>
 
             <LanguageSelector compact />
 
             {isLoggedIn && role !== 'guest' ? (
               <Link
-                href={role === 'provider' ? '/dashboard/provider' : role === 'business' ? '/dashboard/business' : '/dashboard/customer'}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center text-primary font-black text-sm hover:scale-105 hover:border-primary transition-all"
+                href={role === 'provider' ? '/dashboard/provider' : role === 'business' ? '/dashboard/business' : role === 'village_admin' ? '/dashboard/village-admin' : role === 'super_admin' ? '/dashboard/super-admin' : '/dashboard/customer'}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center text-primary font-black text-sm hover:scale-105 hover:border-primary transition-all shrink-0"
                 title={`${currentUser?.name || 'Account'} (${role.replace('_', ' ')})`}
               >
                 {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
@@ -232,40 +233,64 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode, onModeChange }) 
             ) : (
               <Link
                 href="/auth/login"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-all min-h-[36px]"
+                className="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs transition-all min-h-[36px] shrink-0"
                 title="Login / Sign Up"
               >
-                <LogIn className="w-3.5 h-3.5" />
-                <span className="hidden xs:inline">{isTelugu ? 'లాగిన్' : 'Login'}</span>
+                <LogIn className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span className="hidden sm:inline">{isTelugu ? 'లాగిన్' : 'Login'}</span>
               </Link>
             )}
           </div>
         </div>
 
-        {/* Personalized Welcome Banner */}
-        <div className="mb-4 flex flex-col xs:flex-row xs:items-center justify-between gap-2 bg-white/70 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0">
-              {customerName.charAt(0)}
+        {/* Unified Citizen & Active Vehicle Bar (Space-Efficient Mobile Layout) */}
+        <div className="mb-4 bg-white/90 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs space-y-2 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3">
+          {/* Top/Left Row: Personalized Greeting + Rewards Progress Pill */}
+          <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/15 to-indigo-500/15 text-primary font-black text-xs flex items-center justify-center shrink-0 border border-primary/15">
+                {customerName.charAt(0)}
+              </div>
+              <div className="min-w-0">
+                <span className="font-extrabold text-slate-900 text-xs sm:text-sm block truncate">
+                  Namaskaram, {customerName} 👋
+                </span>
+                <span className="text-[10px] text-slate-500 hidden sm:block">
+                  {isTelugu ? 'మీ గ్రామ సేవా వేదిక' : 'Your Rural AP Vehicle Platform'}
+                </span>
+              </div>
             </div>
-            <div className="truncate">
-              <span className="font-extrabold text-slate-900 text-xs sm:text-sm block truncate">
-                Namaskaram, {customerName} 👋
-              </span>
-              <span className="text-[10px] text-slate-500 hidden xs:block">
-                {isTelugu ? 'మీ గ్రామ సేవా వేదిక' : 'Your Rural AP Vehicle Platform'}
-              </span>
-            </div>
+
+            <Link
+              href="/rewards"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200/90 text-amber-900 font-extrabold text-[11px] shrink-0 transition-colors shadow-2xs whitespace-nowrap"
+            >
+              <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
+              <span>7/10 (70%)</span>
+              <span className="hidden xs:inline">🏆</span>
+            </Link>
           </div>
 
-          <Link
-            href="/rewards"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-[11px] shrink-0 transition-colors shadow-xs"
+          {/* Mobile Full-Width Vehicle Selector Row (No Dead Space) */}
+          <button
+            type="button"
+            onClick={() => setShowVehicleModal(true)}
+            className="sm:hidden w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 text-xs font-bold text-slate-800 transition-all active:scale-[0.99]"
           >
-            <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400" />
-            <span>7/10 Services (70%)</span>
-            <span className="text-amber-700 font-black">🏆</span>
-          </Link>
+            <div className="flex items-center gap-2 min-w-0">
+              <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isCar ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}`}>
+                {isCar ? <Car className="w-3.5 h-3.5" /> : <Bike className="w-3.5 h-3.5" />}
+              </div>
+              <span className="truncate text-slate-900">{vehicleLabel}</span>
+              <span className="font-mono text-[10px] text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200/70 shrink-0">
+                {vehicleReg}
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-extrabold text-primary shrink-0">
+              <span>{isTelugu ? 'మార్చు' : 'Switch'}</span>
+              <ChevronDown className="w-3 h-3" />
+            </span>
+          </button>
         </div>
 
         {/* Dynamic Animated Automotive Search Bar */}

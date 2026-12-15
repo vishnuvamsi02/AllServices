@@ -99,25 +99,35 @@ export const Navbar: React.FC = () => {
     <>
       {/* Mobile App Header for sub-pages (hidden on categories where categories page renders its own search header) */}
       {!isCategoriesPage && (
-        <div className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between shadow-xs">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="p-2 -ml-1 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors"
-            title="Go back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-base font-black text-slate-900 tracking-tight truncate max-w-[200px]">
-            {getPageTitle()}
-          </h1>
-          <div className="flex items-center gap-1.5">
+        <div className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2 shadow-xs">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="w-9 h-9 rounded-xl bg-slate-100/80 text-slate-700 hover:bg-slate-200 flex items-center justify-center shrink-0 transition-colors active:scale-95"
+              title="Go back"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <Link
+              href="/"
+              className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-800 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs"
+              title="Home"
+            >
+              సే
+            </Link>
+            <h1 className="text-sm font-black text-slate-900 tracking-tight truncate">
+              {getPageTitle()}
+            </h1>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/rewards"
-              className="p-2 rounded-xl text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors"
+              className="h-9 px-2.5 rounded-xl text-amber-900 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200/80 hover:from-amber-200 hover:to-orange-200 transition-colors flex items-center gap-1 text-[11px] font-black"
               title="Rewards"
             >
-              <Gift className="w-4 h-4 fill-amber-400" />
+              <Gift className="w-3.5 h-3.5 text-amber-600 fill-amber-400 shrink-0" />
+              <span className="hidden xs:inline">7/10</span>
             </Link>
             <LanguageSelector compact />
           </div>
