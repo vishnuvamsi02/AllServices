@@ -13,6 +13,7 @@ import { FeaturedProviders } from '@/components/home/FeaturedProviders';
 import { LocalBusinesses } from '@/components/home/LocalBusinesses';
 import { MarketingValuePropsSection } from '@/components/home/MarketingValuePropsSection';
 import { SocialMediaCommunitySection } from '@/components/home/SocialMediaCommunitySection';
+import { SocialChannelsSection } from '@/components/home/SocialChannelsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { RegisterCTASection } from '@/components/home/RegisterCTASection';
 import { PostAdModal } from '@/components/common/PostAdModal';
@@ -68,8 +69,11 @@ export default function HomePage() {
         {/* How It Works 3-Step Process */}
         <HowItWorksSection />
 
-        {/* Official Social Media Community, Channels & Helpline */}
+        {/* Official Social Media Benefits Showcase */}
         <SocialMediaCommunitySection />
+
+        {/* Separate Official Social Channels Directory */}
+        <SocialChannelsSection />
 
         {/* Free Registration Call to Action */}
         <RegisterCTASection />

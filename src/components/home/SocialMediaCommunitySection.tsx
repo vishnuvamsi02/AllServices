@@ -1,78 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { useMarketplace } from '@/context/MarketplaceContext';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
-  Youtube,
-  Instagram,
-  Facebook,
-  Send,
   Sparkles,
   Gift,
   Tag,
   Bell,
-  Share2,
-  Copy,
-  ExternalLink,
   Users,
 } from 'lucide-react';
 
 export const SocialMediaCommunitySection: React.FC = () => {
   const { isTelugu } = useLanguage();
-  const { showToast } = useMarketplace();
-  const [copiedChannel, setCopiedChannel] = useState<string | null>(null);
 
-  const channels = [
-    {
-      id: 'whatsapp',
-      name: 'WhatsApp',
-      teluguName: 'వాట్సాప్',
-      members: '12.5k+ Members',
-      icon: WhatsAppIcon,
-      bgGradient: 'from-emerald-500 to-teal-600',
-      link: 'https://whatsapp.com/channel/sevaseuto-autocare',
-    },
-    {
-      id: 'youtube',
-      name: 'YouTube',
-      teluguName: 'యూట్యూబ్',
-      members: '28k+ Subscribers',
-      icon: Youtube,
-      bgGradient: 'from-red-600 to-rose-600',
-      link: 'https://youtube.com/@SevaSetuAutoCareAP',
-    },
-    {
-      id: 'instagram',
-      name: 'Instagram',
-      teluguName: 'ఇన్‌స్టాగ్రామ్',
-      members: '18.4k+ Followers',
-      icon: Instagram,
-      bgGradient: 'from-fuchsia-600 to-pink-500',
-      link: 'https://instagram.com/sevaseuto_autocare',
-    },
-    {
-      id: 'facebook',
-      name: 'Facebook',
-      teluguName: 'ఫేస్‌బుక్',
-      members: '15.2k+ Members',
-      icon: Facebook,
-      bgGradient: 'from-blue-600 to-indigo-600',
-      link: 'https://facebook.com/groups/sevaseuto.autocare.ap',
-    },
-    {
-      id: 'telegram',
-      name: 'Telegram',
-      teluguName: 'టెలిగ్రామ్',
-      members: '9.8k+ Members',
-      icon: Send,
-      bgGradient: 'from-sky-500 to-blue-600',
-      link: 'https://t.me/sevaseuto_autocare_deals',
-    },
-  ];
-
-  // Compact Bento Perks Redesign (Screenshot 3 Complete UI Upgrade)
+  // Compact Bento Perks Showcase
   const benefits = [
     {
       icon: Bell,
@@ -112,13 +54,6 @@ export const SocialMediaCommunitySection: React.FC = () => {
     },
   ];
 
-  const handleCopyLink = (channel: any) => {
-    navigator.clipboard.writeText(channel.link);
-    setCopiedChannel(channel.id);
-    showToast('info', 'Link Copied', `${channel.name} link copied.`);
-    setTimeout(() => setCopiedChannel(null), 2500);
-  };
-
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
       'Follow SevaSetu AutoCare for trusted local mechanics across Andhra Pradesh: https://whatsapp.com/channel/sevaseuto-autocare'
@@ -127,8 +62,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
   };
 
   return (
-    <section className="my-12 rounded-3xl bg-gradient-to-br from-indigo-50/70 via-white to-emerald-50/60 p-5 sm:p-7 border-2 border-indigo-100/90 shadow-lg relative overflow-hidden">
-      {/* Subtle Corner Accent */}
+    <section className="my-10 rounded-3xl bg-gradient-to-br from-indigo-50/70 via-white to-emerald-50/60 p-5 sm:p-7 border-2 border-indigo-100/90 shadow-lg relative overflow-hidden">
       <div className="absolute top-0 right-0 -mr-16 -mt-16 w-52 h-52 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
 
       {/* Compact Separated Header */}
@@ -136,17 +70,17 @@ export const SocialMediaCommunitySection: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[10px] font-black uppercase tracking-wider mb-1.5">
             <Users className="w-3 h-3" />
-            <span>{isTelugu ? 'అధికారిక కమ్యూనిటీ' : 'Official Social Network'}</span>
+            <span>{isTelugu ? 'కమ్యూనిటీ ప్రయోజనాలు' : 'Community Perks'}</span>
           </span>
           <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
             {isTelugu
               ? 'సేవాసేతు ఆటోకేర్ సోషల్ హబ్'
-              : 'Connect with SevaSetu AutoCare'}
+              : 'Why Join SevaSetu AutoCare Updates'}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             {isTelugu
-              ? 'తాజా అప్‌డేట్స్, ఆఫర్లు & మెయింటెనెన్స్ టిప్స్ కోసం మా ఛానెల్స్‌లో చేరండి.'
-              : 'Follow our official channels for flash garage alerts, care reels & giveaways.'}
+              ? 'తాజా అప్‌డేట్స్, ప్రత్యేక ఆఫర్లు & వాహన సంరక్షణ చిట్కాలు.'
+              : 'Instant garage alerts, member discounts, giveaways & quick vehicle care reels.'}
           </p>
         </div>
 
@@ -161,8 +95,8 @@ export const SocialMediaCommunitySection: React.FC = () => {
         </button>
       </div>
 
-      {/* Compact Colorful 2x2 / 4-Col Bento Feature Tiles (Replaces Screenshot 3 Plain Tall Cards) */}
-      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      {/* Compact Colorful 2x2 / 4-Col Bento Feature Tiles */}
+      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3">
         {benefits.map((b, i) => {
           const Icon = b.icon;
           return (
@@ -180,60 +114,6 @@ export const SocialMediaCommunitySection: React.FC = () => {
                 <p className="text-[11px] text-slate-600 mt-1 leading-snug line-clamp-2">
                   {isTelugu ? b.descTe : b.descEn}
                 </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Compact 5-Channel Follow Row */}
-      <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-        {channels.map((ch) => {
-          const Icon = ch.icon;
-          const isCopied = copiedChannel === ch.id;
-
-          return (
-            <div
-              key={ch.id}
-              className="rounded-2xl p-3 border border-slate-200/90 bg-white hover:border-slate-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-2.5"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${ch.bgGradient} text-white flex items-center justify-center shadow-xs shrink-0`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-xs font-black text-slate-900 truncate">
-                    {isTelugu ? ch.teluguName : ch.name}
-                  </h3>
-                  <span className="text-[10px] font-bold text-slate-500 block truncate">
-                    {ch.members}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <a
-                  href={ch.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-tooltip={`Follow SevaSetu on ${ch.name}`}
-                  className={`flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-black text-center flex items-center justify-center gap-1 bg-gradient-to-r ${ch.bgGradient} text-white hover:opacity-95 transition-opacity`}
-                >
-                  <span>{isTelugu ? 'చేరండి' : 'Follow'}</span>
-                  <ExternalLink className="w-3 h-3 shrink-0" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => handleCopyLink(ch)}
-                  data-tooltip={isCopied ? 'Copied!' : `Copy ${ch.name} channel link`}
-                  className={`p-1.5 rounded-xl border text-xs transition-colors shrink-0 ${
-                    isCopied
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'
-                  }`}
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
           );
