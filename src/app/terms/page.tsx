@@ -17,8 +17,8 @@ export default function TermsPage() {
 
           <p>
             {isTelugu
-              ? 'గ్రామసేవ వేదికను ఉపయోగించడం ద్వారా మీరు ఈ క్రింది సాధారణ నిబంధనలను అంగీకరిస్తున్నారు.'
-              : 'By accessing and using SevaSetu, you agree to these standard terms of service.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ వేదికను ఉపయోగించడం ద్వారా మీరు ఈ క్రింది సాధారణ నిబంధనలను అంగీకరిస్తున్నారు.'
+              : 'By accessing and using A to Z Services, you agree to these standard terms of service.'}
           </p>
 
           <h2 className="font-bold text-base text-slate-900 pt-2">
@@ -26,17 +26,17 @@ export default function TermsPage() {
           </h2>
           <p>
             {isTelugu
-              ? 'గ్రామసేవ అనేది గ్రామీణ ప్రజలు మరియు నిపుణుల మధ్య అనుసంధాన వేదిక మాత్రమే. సేవా రుసుములు మరియు పనుల ఒప్పందాలు నేరుగా వినియోగదారుడు మరియు నిపుణుడి మధ్య మాత్రమే జరుగుతాయి.'
-              : 'SevaSetu functions purely as a discovery and communication bridge between villagers and service providers. Work agreements and remuneration are handled directly between the two parties.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ అనేది స్థానిక ప్రజలు మరియు నిపుణుల మధ్య అనుసంధాన వేదిక మాత్రమే. సేవా రుసుములు మరియు పనుల ఒప్పందాలు నేరుగా వినియోగదారుడు మరియు నిపుణుడి మధ్య మాత్రమే జరుగుతాయి.'
+              : 'A to Z Services functions purely as a discovery and communication bridge between local residents and service providers. Work agreements and remuneration are handled directly between the two parties.'}
           </p>
 
           <h2 className="font-bold text-base text-slate-900 pt-2">
-            {isTelugu ? '2. గ్రామ నిర్వాహకుల పాత్ర' : '2. Village Administrator Role'}
+            {isTelugu ? '2. లోకల్ నిర్వాహకుల పాత్ర' : '2. Local Administrator Role'}
           </h2>
           <p>
             {isTelugu
-              ? 'గ్రామ నిర్వాహకులు స్థానిక సమాచారాన్ని ధృవీకరించడానికి మరియు గ్రామస్తులకు సహకరించడానికి బాధ్యత వహిస్తారు.'
-              : 'Village Administrators monitor local listings and facilitate verified onboarding in their respective jurisdictions.'}
+              ? 'లోకల్ నిర్వాహకులు స్థానిక సమాచారాన్ని ధృవీకరించడానికి మరియు ప్రజలకు సహకరించడానికి బాధ్యత వహిస్తారు.'
+              : 'Local Administrators monitor local listings and facilitate verified onboarding in their respective jurisdictions.'}
           </p>
         </div>
       </div>

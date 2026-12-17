@@ -42,7 +42,7 @@ export const FeaturedProviders: React.FC = () => {
 
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover transition-colors shrink-0"
+            className="btn-shimmer inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover transition-colors shrink-0 px-3 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10"
           >
             <span>{t('common.viewAll')}</span>
             <ArrowRight className="w-4 h-4" />

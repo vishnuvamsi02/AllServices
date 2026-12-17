@@ -80,9 +80,9 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
         'High-Pressure Hygienic Foam & Sanitization Rinse',
         'Safe for overhead home tanks, balconies, or two-wheelers',
         'Anti-static detailing & spot-free chrome/tile finish',
-        'Redeemable with verified SevaSetu home & auto teams',
+        'Redeemable with verified A to Z Services home & auto teams',
       ],
-      partnerText: 'Available with 45+ Authorized SevaSetu Service Partners in AP',
+      partnerText: 'Available with 45+ Authorized A to Z Services Partners in AP',
     },
     engine_oil_packet: {
       highlight: 'Free Service Kit / RO & Electrical Checkup',
@@ -90,7 +90,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
         'Complimentary RO sediment pre-filter cartridge or MCB safety check',
         'Includes 1L genuine sealed 4T engine oil option for bike riders',
         'Free full home socket & earthing voltage diagnostic',
-        'Handled exclusively by Aadhaar-verified village technicians',
+        'Handled exclusively by Aadhaar-verified local technicians',
       ],
       partnerText: 'Available with 60+ Verified Technicians across Godavari & Guntur',
     },
@@ -412,7 +412,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             <span>
               {isTelugu
                 ? '100% స్వచ్ఛమైన లాయల్టీ రివార్డులు • దళారులు లేరు • అధికారిక భాగస్వాముల వద్ద చెల్లుబాటు అవుతుంది'
-                : '100% Free Loyalty Benefit • Verified by Village Admin • Redeemable at all partner centers'}
+                : '100% Free Loyalty Benefit • Verified by Local Admin • Redeemable at all partner centers'}
             </span>
           </div>
 
@@ -470,7 +470,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             {/* Animated Dashed Voucher Box */}
             <div className="relative z-10 my-5 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-dashed border-amber-300 text-center space-y-2 shadow-inner">
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                Your SevaSetu Voucher Code
+                Your A to Z Services Voucher Code
               </span>
 
               <div className="flex items-center justify-center gap-2">
@@ -492,7 +492,7 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
               )}
 
               <p className="text-[11px] text-amber-900/80 font-medium pt-1">
-                Valid for 60 days across all partner service teams & centers in your village & district.
+                Valid for 60 days across all partner service teams & centers in your local area & district.
               </p>
             </div>
 

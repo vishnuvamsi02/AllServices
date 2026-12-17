@@ -17,8 +17,8 @@ export default function PrivacyPage() {
 
           <p>
             {isTelugu
-              ? 'గ్రామసేవ మీ వ్యక్తిగత సమాచారాన్ని భద్రంగా ఉంచడానికి కట్టుబడి ఉంది. మేము మీ మొబైల్ నంబర్ మరియు వివరాలను కేవలం మీరు కోరిన సేవా నిపుణులతో మాత్రమే పంచుకుంటాము.'
-              : 'SevaSetu is committed to protecting your privacy and personal data. We only use your mobile number to connect you with the specific service provider or business you choose to contact.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ మీ వ్యక్తిగత సమాచారాన్ని భద్రంగా ఉంచడానికి కట్టుబడి ఉంది. మేము మీ మొబైల్ నంబర్ మరియు వివరాలను కేవలం మీరు కోరిన సేవా నిపుణులతో మాత్రమే పంచుకుంటాము.'
+              : 'A to Z Services is committed to protecting your privacy and personal data. We only use your mobile number to connect you with the specific service provider or business you choose to contact.'}
           </p>
 
           <h2 className="font-bold text-base text-slate-900 pt-2">
@@ -26,8 +26,8 @@ export default function PrivacyPage() {
           </h2>
           <p>
             {isTelugu
-              ? 'మీ పేరు, మొబైల్ నంబర్, గ్రామం పేరు మరియు మీరు కోరిన సేవల వివరాలు మాత్రమే మేము సేకరిస్తాము.'
-              : 'We only collect your name, phone number, village selection, and inquiry details to facilitate direct communication with local providers.'}
+              ? 'మీ పేరు, మొబైల్ నంబర్, స్థానిక ప్రాంతం పేరు మరియు మీరు కోరిన సేవల వివరాలు మాత్రమే మేము సేకరిస్తాము.'
+              : 'We only collect your name, phone number, local area selection, and inquiry details to facilitate direct communication with local providers.'}
           </p>
 
           <h2 className="font-bold text-base text-slate-900 pt-2">

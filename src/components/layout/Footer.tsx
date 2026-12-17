@@ -11,35 +11,35 @@ export const Footer: React.FC = () => {
   const socialIcons = [
     {
       id: 'whatsapp',
-      href: 'https://whatsapp.com/channel/sevasetu-ap',
+      href: 'https://whatsapp.com/channel/atozservices-ap',
       label: 'WhatsApp',
       bg: 'bg-[#25D366] hover:bg-[#1fb857]',
       icon: WhatsAppIcon,
     },
     {
       id: 'youtube',
-      href: 'https://youtube.com/@SevaSetuAP',
+      href: 'https://youtube.com/@AtoZServicesAP',
       label: 'YouTube',
       bg: 'bg-gradient-to-br from-red-600 to-rose-600',
       icon: Youtube,
     },
     {
       id: 'instagram',
-      href: 'https://instagram.com/sevasetu_ap',
+      href: 'https://instagram.com/atozservices_ap',
       label: 'Instagram',
       bg: 'bg-gradient-to-br from-fuchsia-600 to-pink-500',
       icon: Instagram,
     },
     {
       id: 'facebook',
-      href: 'https://facebook.com/groups/sevasetu.ap',
+      href: 'https://facebook.com/groups/atozservices.ap',
       label: 'Facebook',
       bg: 'bg-gradient-to-br from-blue-600 to-indigo-600',
       icon: Facebook,
     },
     {
       id: 'telegram',
-      href: 'https://t.me/sevasetu_deals',
+      href: 'https://t.me/atozservices_deals',
       label: 'Telegram',
       bg: 'bg-gradient-to-br from-sky-500 to-blue-600',
       icon: Send,
@@ -58,11 +58,11 @@ export const Footer: React.FC = () => {
 
         {/* Compact Brand Identity */}
         <div className="relative z-10 flex items-center justify-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary via-indigo-600 to-indigo-800 text-white flex items-center justify-center font-black text-base shadow-sm border border-white/20">
-            సే
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary via-indigo-600 to-indigo-800 text-white flex items-center justify-center font-black text-[11px] tracking-tighter shadow-sm border border-white/20">
+            A2Z
           </div>
           <span className="font-black text-base sm:text-lg text-white tracking-tight">
-            {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
+            {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services'}
           </span>
           <span className="text-[11px] font-bold text-amber-300 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
             {isTelugu ? 'ఆల్-ఇన్-వన్ సేవలు' : 'All-in-One Services'}
@@ -96,7 +96,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="relative z-10 text-[11px] text-slate-500 pt-2.5 border-t border-slate-800/70">
-          © {new Date().getFullYear()} SevaSetu • Andhra Pradesh
+          © {new Date().getFullYear()} A to Z Services • Andhra Pradesh
         </div>
 
       </div>

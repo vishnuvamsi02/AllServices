@@ -34,10 +34,10 @@ export default function PropertiesGuidelinesPage() {
     },
     {
       num: '04',
-      titleEn: 'Village Admin Physical Verification',
-      titleTe: 'గ్రామ అడ్మిన్ ప్రత్యక్ష పరిశీలన',
-      descEn: 'Assigned Village Admins verify boundaries with local revenue records before granting the "Verified" badge.',
-      descTe: 'గ్రామ అడ్మిన్ స్థానిక సరిహద్దులు మరియు రికార్డులను ప్రత్యక్షంగా పరిశీలించిన తర్వాతే "ధృవీకృతం" బ్యాడ్జ్ ఇస్తారు.',
+      titleEn: 'Local Admin Physical Verification',
+      titleTe: 'లోకల్ అడ్మిన్ ప్రత్యక్ష పరిశీలన',
+      descEn: 'Assigned Local Admins verify boundaries with local records before granting the "Verified" badge.',
+      descTe: 'లోకల్ అడ్మిన్ స్థానిక సరిహద్దులు మరియు రికార్డులను ప్రత్యక్షంగా పరిశీలించిన తర్వాతే "ధృవీకృతం" బ్యాడ్జ్ ఇస్తారు.',
     },
     {
       num: '05',
@@ -74,7 +74,7 @@ export default function PropertiesGuidelinesPage() {
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              {isTelugu ? 'సురక్షిత గ్రామ ఆస్తుల ప్రమాణాలు' : 'Village Property Trust Standards'}
+              {isTelugu ? 'సురక్షిత స్థానిక ఆస్తుల ప్రమాణాలు' : 'Local Property Trust Standards'}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
               {isTelugu ? 'ప్రజల నమ్మకం మరియు పారదర్శకత కోసం ఈ నియమాలను పాటించండి' : 'Mandatory verification rules for landowners and builders'}

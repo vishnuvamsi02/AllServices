@@ -19,7 +19,7 @@ export const RegisterCTASection: React.FC = () => {
         
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4 border border-white/10">
           <Sparkles className="w-4 h-4 text-accent fill-current" />
-          <span>{isTelugu ? 'ఉచిత గ్రామ నమోదు' : 'Free Village Registration'}</span>
+          <span>{isTelugu ? 'ఉచిత స్థానిక నమోదు' : 'Free Local Registration'}</span>
         </div>
 
         <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight max-w-3xl mx-auto">
@@ -46,8 +46,8 @@ export const RegisterCTASection: React.FC = () => {
             </h3>
             <p className="text-xs sm:text-sm text-white/80 mb-6 leading-relaxed">
               {isTelugu 
-                ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌లు, మేస్త్రీలు గ్రామ ప్రజలకు నేరుగా సేవలు అందించండి.' 
-                : 'Technicians, electricians, mechanics, and skilled village workers.'}
+                ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మెకానిక్‌లు, మేస్త్రీలు స్థానిక ప్రజలకు నేరుగా సేవలు అందించండి.' 
+                : 'Technicians, electricians, mechanics, and skilled local workers.'}
             </p>
             <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>
@@ -68,8 +68,8 @@ export const RegisterCTASection: React.FC = () => {
             </h3>
             <p className="text-xs sm:text-sm text-white/80 mb-6 leading-relaxed">
               {isTelugu 
-                ? 'గ్రామ కిరాణా, ఎరువుల దుకాణాలు, మందుల షాపులు, వర్క్‌షాపులు సులభంగా నమోదు చేసుకోండి.' 
-                : 'Local village shops, agro seed stores, fertilizer dealers, pharmacies, hardware.'}
+                ? 'స్థానిక కిరాణా, ఎరువుల దుకాణాలు, మందుల షాపులు, వర్క్‌షాపులు సులభంగా నమోదు చేసుకోండి.' 
+                : 'Local shops, agro seed stores, fertilizer dealers, pharmacies, hardware.'}
             </p>
             <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>
@@ -90,8 +90,8 @@ export const RegisterCTASection: React.FC = () => {
             </h3>
             <p className="text-xs sm:text-sm text-white/80 mb-6 leading-relaxed">
               {isTelugu 
-                ? 'వ్యవసాయ భూములు, రెసిడెన్షియల్ ప్లాట్లు, అద్దెకు లేదా అమ్మకానికి ఉన్న గ్రామ ఇళ్ళు లిస్ట్ చేయండి.' 
-                : 'Agricultural farm lands, village houses, residential plots for rent or sale.'}
+                ? 'వ్యవసాయ భూములు, రెసిడెన్షియల్ ప్లాట్లు, అద్దెకు లేదా అమ్మకానికి ఉన్న స్థానిక ఇళ్ళు లిస్ట్ చేయండి.' 
+                : 'Agricultural farm lands, local houses, residential plots for rent or sale.'}
             </p>
             <div className="btn-shimmer w-full py-3 bg-white text-primary font-bold text-sm rounded-xl shadow group-hover:bg-primary-light transition-colors flex items-center justify-center gap-2">
               <span>{isTelugu ? 'ఇప్పుడే నమోదు చేయండి' : 'Register Now'}</span>

@@ -85,8 +85,8 @@ export default function SupportFeedbackPage() {
       id: 'suggestion' as SupportCategory,
       titleEn: 'Suggestions for Improvement',
       titleTe: 'మెరుగుపరచడానికి సలహాలు',
-      descEn: 'New service categories, app features, village garage requests',
-      descTe: 'కొత్త సేవల ఆలోచనలు, యాప్ ఫీచర్లు లేదా గ్రామ గ్యారేజ్ సిఫార్సులు',
+      descEn: 'New service categories, app features, local garage requests',
+      descTe: 'కొత్త సేవల ఆలోచనలు, యాప్ ఫీచర్లు లేదా స్థానిక గ్యారేజ్ సిఫార్సులు',
       icon: ThumbsUp,
       badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
     },
@@ -215,7 +215,7 @@ export default function SupportFeedbackPage() {
                   <span>{isTelugu ? 'కస్టమర్ కేర్ & గ్రీవెన్స్ పోర్టల్' : 'Customer Support & Grievance Redressal'}</span>
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-slate-950">
-                  {isTelugu ? 'శీఘ్ర ప్రతిస్పందన' : 'Direct Village Admin Action'}
+                  {isTelugu ? 'శీఘ్ర ప్రతిస్పందన' : 'Direct Local Admin Action'}
                 </span>
               </div>
 
@@ -225,7 +225,7 @@ export default function SupportFeedbackPage() {
 
               <p className="text-xs sm:text-sm text-white/80 mt-1 max-w-2xl leading-relaxed">
                 {isTelugu
-                  ? 'మీ సందేహాలు, ఫిర్యాదులు, సేవా సమస్యలు లేదా సలహాలను ఇక్కడ సులభంగా పంచుకోండి. మా గ్రామ పరిపాలనా బృందం ప్రతి అంశాన్ని ప్రత్యక్షంగా సమీక్షించి పరిష్కరిస్తుంది.'
+                  ? 'మీ సందేహాలు, ఫిర్యాదులు, సేవా సమస్యలు లేదా సలహాలను ఇక్కడ సులభంగా పంచుకోండి. మా స్థానిక పరిపాలనా బృందం ప్రతి అంశాన్ని ప్రత్యక్షంగా సమీక్షించి పరిష్కరిస్తుంది.'
                   : 'Share your complaints, queries, vehicle service issues, or suggestions. Every submission is assigned a unique reference ticket and audited directly by the administration team.'}
               </p>
             </div>
@@ -236,7 +236,7 @@ export default function SupportFeedbackPage() {
                 className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
               >
                 <Phone className="w-4 h-4" />
-                <span>1800-425-SEVA</span>
+                <span>1800-425-A2ZS</span>
               </a>
             </div>
           </div>
@@ -643,7 +643,7 @@ export default function SupportFeedbackPage() {
                         </p>
 
                         <div className="pt-1 text-[11px] text-emerald-800 font-bold">
-                          — {t.resolvedBy || 'Village Administration Team'}
+                          — {t.resolvedBy || 'Local Administration Team'}
                         </div>
                       </div>
                     )}
@@ -652,7 +652,7 @@ export default function SupportFeedbackPage() {
                     <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-100">
                       <span>Customer: {t.customerName} ({t.customerPhone})</span>
                       <span className="text-slate-500 font-medium">
-                        Village: {t.villageName || 'Andhra Pradesh'}
+                        Area: {t.villageName || 'Andhra Pradesh'}
                       </span>
                     </div>
 

@@ -65,10 +65,10 @@ function RegisterContent() {
           
           <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-800 text-white flex items-center justify-center font-extrabold text-base">
-                సే
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-800 text-white flex items-center justify-center font-black text-xs tracking-tighter">
+                A2Z
               </div>
-              <span className="font-extrabold text-lg text-primary">{isTelugu ? 'సేవాసేతు' : 'SevaSetu'}</span>
+              <span className="font-extrabold text-lg text-primary">{isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services'}</span>
             </div>
             <LanguageSelector />
           </div>

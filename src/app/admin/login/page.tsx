@@ -45,8 +45,8 @@ function AdminLoginContent() {
   const [panchayatConsent, setPanchayatConsent] = useState(true);
 
   // Super Admin state
-  const [superEmail, setSuperEmail] = useState('admin@sevasetu.ap.gov.in');
-  const [superPassword, setSuperPassword] = useState('SevaSetuMaster#AP2026');
+  const [superEmail, setSuperEmail] = useState('admin@atozservices.in');
+  const [superPassword, setSuperPassword] = useState('A2ZMaster#AP2026');
   const [showSuperPass, setShowSuperPass] = useState(false);
   const [totpCode, setTotpCode] = useState('849201');
 
@@ -90,7 +90,7 @@ function AdminLoginContent() {
 
       setIsLoading(false);
       if (res.success) {
-        setSuccessMessage(isTelugu ? 'ధృవీకరణ విజయవంతమైంది! గ్రామ అడ్మిన్ డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'Authorization verified! Redirecting to Village Admin Dashboard...');
+        setSuccessMessage(isTelugu ? 'ధృవీకరణ విజయవంతమైంది! లోకల్ అడ్మిన్ డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'Authorization verified! Redirecting to Local Admin Dashboard...');
         setTimeout(() => {
           router.push('/dashboard/village-admin');
         }, 500);
@@ -160,8 +160,8 @@ function AdminLoginContent() {
     setIsLoading(true);
     setTimeout(() => {
       adminLogin('super_admin', {
-        phoneOrEmail: 'admin@sevasetu.ap.gov.in',
-        passkeyOrPin: 'SevaSetuMaster#AP2026',
+        phoneOrEmail: 'admin@atozservices.in',
+        passkeyOrPin: 'A2ZMaster#AP2026',
         totpToken: '849201',
       });
       setIsLoading(false);
@@ -181,12 +181,12 @@ function AdminLoginContent() {
 
           <div className="relative z-10 flex items-center justify-between pb-4 border-b border-white/10 mb-4">
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-black text-xl shadow-md group-hover:scale-105 transition-transform">
-                సే
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-black text-xs tracking-tighter shadow-md group-hover:scale-105 transition-transform">
+                A2Z
               </div>
               <div>
                 <span className="font-extrabold text-base sm:text-lg text-white block leading-tight">
-                  {isTelugu ? 'సేవాసేతు అడ్మిన్ పోర్టల్' : 'SevaSetu Admin Command'}
+                  {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ అడ్మిన్ పోర్టల్' : 'A to Z Services Admin Command'}
                 </span>
                 <span className="text-[10px] font-bold text-amber-300 uppercase tracking-wider block">
                   Andhra Pradesh Administration
@@ -209,8 +209,8 @@ function AdminLoginContent() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
               {isTelugu
-                ? 'గ్రామ పంచాయతీ అడ్మిన్ లేదా ఆంధ్రప్రదేశ్ రాష్ట్ర స్థాయి సూపర్ అడ్మిన్ లాగిన్ ఎంచుకోండి.'
-                : 'Access village management controls, citizen grievance resolution, and statewide performance analytics.'}
+                ? 'లోకల్ అడ్మిన్ లేదా ఆంధ్రప్రదేశ్ రాష్ట్ర స్థాయి సూపర్ అడ్మిన్ లాగిన్ ఎంచుకోండి.'
+                : 'Access local management controls, citizen grievance resolution, and statewide performance analytics.'}
             </p>
           </div>
         </div>
@@ -224,7 +224,7 @@ function AdminLoginContent() {
               </div>
               <div>
                 <span className="text-xs font-black block">
-                  Already Logged In as {role === 'village_admin' ? 'Village Admin' : 'Super Admin'}
+                  Already Logged In as {role === 'village_admin' ? 'Local Admin' : 'Super Admin'}
                 </span>
                 <span className="text-[11px] text-emerald-800">
                   You have full administrative privileges active.
@@ -260,7 +260,7 @@ function AdminLoginContent() {
               }`}
             >
               <Landmark className={`w-4 h-4 ${adminType === 'village_admin' ? 'text-indigo-600' : 'text-slate-400'}`} />
-              <span>{isTelugu ? 'గ్రామ అడ్మిన్' : 'Village Admin'}</span>
+              <span>{isTelugu ? 'లోకల్ అడ్మిన్' : 'Local Admin'}</span>
             </button>
 
             <button
@@ -303,16 +303,16 @@ function AdminLoginContent() {
                 <Landmark className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <p>
                   {isTelugu
-                    ? 'గ్రామ పరిధిలోని మెకానిక్స్, స్థానిక దుకాణాలు, సేవా బుకింగ్‌లు మరియు రివార్డులను ధృవీకరించే పోర్టల్.'
-                    : 'Authorized portal for Grama Panchayat officers to verify local technicians, inspect reward claims, and resolve citizen grievances.'}
+                    ? 'స్థానిక పరిధిలోని మెకానిక్స్, స్థానిక దుకాణాలు, సేవా బుకింగ్‌లు మరియు రివార్డులను ధృవీకరించే పోర్టల్.'
+                    : 'Authorized portal for Local Administrators to verify local technicians, inspect reward claims, and resolve citizen grievances.'}
                 </p>
               </div>
 
-              {/* Village Jurisdiction Selector */}
+              {/* Local Jurisdiction Selector */}
               <div className="space-y-1.5">
                 <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
-                  <span>{isTelugu ? 'గ్రామ పరిధిని ఎంచుకోండి (Jurisdiction)' : 'Assigned Village Jurisdiction'}</span>
+                  <span>{isTelugu ? 'స్థానిక పరిధిని ఎంచుకోండి (Jurisdiction)' : 'Assigned Local Jurisdiction'}</span>
                 </label>
                 <select
                   value={selectedVillageId}
@@ -352,7 +352,7 @@ function AdminLoginContent() {
               <div className="space-y-1.5">
                 <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5 text-primary" />
-                  <span>{isTelugu ? 'పంచాయతీ అడ్మిన్ పాస్‌కోడ్ / ఎం-పిన్' : 'Panchayat Security Passcode / PIN'}</span>
+                  <span>{isTelugu ? 'లోకల్ అడ్మిన్ పాస్‌కోడ్ / ఎం-పిన్' : 'Local Admin Passcode / PIN'}</span>
                 </label>
                 <div className="relative">
                   <input
@@ -382,8 +382,8 @@ function AdminLoginContent() {
                 />
                 <span className="text-[11px] text-slate-600 leading-snug">
                   {isTelugu
-                    ? 'నేను ధృవీకరించబడిన గ్రామ పంచాయతీ ప్రతినిధిని అని ధృవీకరిస్తున్నాను.'
-                    : 'I certify that I am an authorized Grama Panchayat officer with jurisdiction rights.'}
+                    ? 'నేను ధృవీకరించబడిన లోకల్ అడ్మిన్ ప్రతినిధిని అని ధృవీకరిస్తున్నాను.'
+                    : 'I certify that I am an authorized Local Administrator with jurisdiction rights.'}
                 </span>
               </label>
 
@@ -398,7 +398,7 @@ function AdminLoginContent() {
                 ) : (
                   <>
                     <Landmark className="w-4 h-4" />
-                    <span>{isTelugu ? 'గ్రామ అడ్మిన్ పోర్టల్‌లోకి ప్రవేశించండి' : 'Enter Village Admin Dashboard'}</span>
+                    <span>{isTelugu ? 'లోకల్ అడ్మిన్ పోర్టల్‌లోకి ప్రవేశించండి' : 'Enter Local Admin Dashboard'}</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
@@ -441,8 +441,8 @@ function AdminLoginContent() {
                 <Crown className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <p>
                   {isTelugu
-                    ? 'ఆంధ్రప్రదేశ్ రాష్ట్ర స్థాయి కేంద్ర కార్యాలయ అడ్మినిస్ట్రేషన్. అన్ని గ్రామాలు, విశ్లేషణలు మరియు సిస్టమ్ కాన్ఫిగరేషన్.'
-                    : 'Andhra Pradesh State Command Center. Oversee statewide analytics, all village clusters, global loyalty policies, and platform revenue.'}
+                    ? 'ఆంధ్రప్రదేశ్ రాష్ట్ర స్థాయి కేంద్ర కార్యాలయ అడ్మినిస్ట్రేషన్. అన్ని ప్రాంతాలు, విశ్లేషణలు మరియు సిస్టమ్ కాన్ఫిగరేషన్.'
+                    : 'Andhra Pradesh State Command Center. Oversee statewide analytics, all local clusters, global loyalty policies, and platform revenue.'}
                 </p>
               </div>
 
@@ -456,7 +456,7 @@ function AdminLoginContent() {
                   type="email"
                   value={superEmail}
                   onChange={(e) => setSuperEmail(e.target.value)}
-                  placeholder="admin@sevasetu.ap.gov.in"
+                  placeholder="admin@atozservices.in"
                   className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition-all"
                 />
               </div>
@@ -535,7 +535,7 @@ function AdminLoginContent() {
                 >
                   <div>
                     <span className="font-black text-xs text-slate-900 block">AP State Director Credentials</span>
-                    <span className="text-[10px] text-slate-600">admin@sevasetu.ap.gov.in • Instant State Command</span>
+                    <span className="text-[10px] text-slate-600">admin@atozservices.in • Instant State Command</span>
                   </div>
                   <ArrowRight className="w-4 h-4 text-amber-700" />
                 </button>

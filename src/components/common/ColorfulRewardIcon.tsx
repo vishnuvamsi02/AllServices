@@ -4,16 +4,20 @@ import React from 'react';
 
 interface ColorfulRewardIconProps {
   className?: string;
+  animated?: boolean;
 }
 
-export const ColorfulRewardIcon: React.FC<ColorfulRewardIconProps> = ({ className = 'w-5 h-5' }) => {
+export const ColorfulRewardIcon: React.FC<ColorfulRewardIconProps> = ({
+  className = 'w-5 h-5',
+  animated = false,
+}) => {
   return (
     <svg
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      className={className}
+      className={`${animated ? 'animate-reward-icon ' : ''}${className}`}
     >
       {/* Golden Trophy / Gift Box Glow Base */}
       <rect x="4" y="13" width="24" height="15" rx="4" fill="url(#giftBoxBody)" />

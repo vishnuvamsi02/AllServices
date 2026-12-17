@@ -48,7 +48,7 @@ export const SponsoredBannerCard: React.FC = () => {
         <div className="flex sm:flex-col gap-2.5 shrink-0">
           <a
             href={`tel:${ad.phone}`}
-            className="flex-1 sm:flex-none px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
+            className="btn-shimmer flex-1 sm:flex-none px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
           >
             <Phone className="w-4 h-4 fill-current" />
             <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Provider'}</span>
@@ -56,11 +56,11 @@ export const SponsoredBannerCard: React.FC = () => {
 
           <a
             href={`https://wa.me/91${ad.phone}?text=${encodeURIComponent(
-              isTelugu ? 'నమస్కారం, మీ ప్రకటన గ్రామసేవ లో చూశాను.' : 'Hello, I saw your ad on SevaSetu.'
+              isTelugu ? 'నమస్కారం, మీ ప్రకటన ఏ టు జెడ్ సర్వీసెస్ లో చూశాను.' : 'Hello, I saw your ad on A to Z Services.'
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 sm:flex-none px-6 py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
+            className="btn-cta-glow flex-1 sm:flex-none px-6 py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-transform hover:scale-105 active:scale-95"
           >
             <WhatsAppIcon className="w-4 h-4 text-emerald-600" />
             <span>{isTelugu ? 'వాట్సాప్ మెసేజ్' : 'WhatsApp'}</span>

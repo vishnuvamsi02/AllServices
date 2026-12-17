@@ -93,7 +93,7 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
               countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''
             }`}
           >
-            <ColorfulRewardIcon className="w-7 h-7" />
+            <ColorfulRewardIcon className="w-7 h-7" animated />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -127,8 +127,8 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-3">
-          <div className="flex-1 sm:w-44 bg-slate-200 rounded-full h-3 overflow-hidden relative">
+        <div className="flex items-center justify-between gap-3 w-full md:w-auto md:min-w-[330px] pt-1 md:pt-0">
+          <div className="flex-1 bg-slate-200/90 rounded-full h-3.5 overflow-hidden relative shadow-inner">
             <div
               className={`bg-gradient-to-r from-amber-500 via-emerald-500 to-teal-500 h-full rounded-full transition-all duration-700 ${
                 countBumped ? 'brightness-110 shadow-sm' : ''
@@ -139,10 +139,10 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
           <Link
             href="/rewards"
             data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
-            className="btn-shimmer btn-cta-glow px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            className="btn-shimmer btn-cta-glow px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
             <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
+            <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           </Link>
         </div>
       </div>

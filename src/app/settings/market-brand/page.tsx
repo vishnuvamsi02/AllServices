@@ -39,8 +39,8 @@ export default function MarketBrandPage() {
       'success',
       isTelugu ? 'ప్రకటన సమర్పించబడింది' : 'Ad Submitted',
       isTelugu
-        ? 'మీ ప్రమోషన్ అభ్యర్థన విజయవంతంగా సమర్పించబడింది. గ్రామ అడ్మిన్ త్వరలో ఆమోదిస్తారు.'
-        : 'Your promotional ad was submitted and is pending Village Admin verification.'
+        ? 'మీ ప్రమోషన్ అభ్యర్థన విజయవంతంగా సమర్పించబడింది. లోకల్ అడ్మిన్ త్వరలో ఆమోదిస్తారు.'
+        : 'Your promotional ad was submitted and is pending Local Admin verification.'
     );
     setTimeout(() => {
       router.push('/settings');
@@ -75,7 +75,7 @@ export default function MarketBrandPage() {
             {isTelugu ? 'మీ వ్యాపారానికి స్థానిక కస్టమర్లను పొందండి' : 'Reach Local Customers & Grow'}
           </h2>
           <p className="text-xs text-slate-600 mt-1">
-            {isTelugu ? 'గ్రామ ప్రజలకు మీ దుకాణం లేదా సేవను ప్రత్యక్షంగా తెలియజేయండి' : 'Get featured prominently across Andhra Pradesh rural citizen feeds'}
+            {isTelugu ? 'స్థానిక ప్రజలకు మీ దుకాణం లేదా సేవను ప్రత్యక్షంగా తెలియజేయండి' : 'Get featured prominently across Andhra Pradesh local citizen feeds'}
           </p>
 
           <div className="flex items-center justify-center gap-3 mt-4 pt-3 border-t border-amber-200/60">
@@ -97,7 +97,7 @@ export default function MarketBrandPage() {
               <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center">
                 <Users className="w-3.5 h-3.5" />
               </div>
-              <span>{isTelugu ? 'గ్రామ పరిధి' : 'Village Reach'}</span>
+              <span>{isTelugu ? 'స్థానిక పరిధి' : 'Local Reach'}</span>
             </div>
           </div>
         </div>
@@ -137,14 +137,14 @@ export default function MarketBrandPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              {isTelugu ? 'లక్ష్య గ్రామం' : 'Target Village / Mandal'}
+              {isTelugu ? 'లక్ష్య ప్రాంతం' : 'Target Local Area / Mandal'}
             </label>
             <select
               value={villageId}
               onChange={(e) => setVillageId(e.target.value)}
               className="w-full h-11 px-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
             >
-              <option value="all">{isTelugu ? 'అన్ని గ్రామాలు (All AP)' : 'All Villages (Statewide)'}</option>
+              <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు (All AP)' : 'All Local Areas (Statewide)'}</option>
               {villages.map((v) => (
                 <option key={v.id} value={v.id}>
                   {isTelugu ? v.teluguName : v.name}

@@ -28,7 +28,7 @@ export const LocalBusinesses: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider mb-1.5">
               <Store className="w-4 h-4" />
-              <span>{isTelugu ? 'స్థానిక వ్యాపారాలు' : 'Village Commerce'}</span>
+              <span>{isTelugu ? 'స్థానిక వ్యాపారాలు' : 'Local Commerce'}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {t('sections.businessesTitle')}
@@ -40,7 +40,7 @@ export const LocalBusinesses: React.FC = () => {
 
           <Link
             href="/businesses"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover transition-colors shrink-0"
+            className="btn-shimmer inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover transition-colors shrink-0 px-3 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10"
           >
             <span>{t('common.viewAll')}</span>
             <ArrowRight className="w-4 h-4" />

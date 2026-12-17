@@ -51,7 +51,7 @@ export default function RaiseTicketPage() {
       isTelugu ? 'టికెట్ నమోదు చేయబడింది' : 'Ticket Created',
       isTelugu
         ? 'మీ అభ్యర్థన టికెట్ సృష్టించబడింది. సహాయక బృందం 2 గంటల్లో సంప్రదిస్తుంది.'
-        : 'Ticket submitted successfully. Village support desk will contact you within 2 hours.'
+        : 'Ticket submitted successfully. Local support desk will contact you within 2 hours.'
     );
     setTimeout(() => router.push('/settings'), 1500);
   };
@@ -82,10 +82,10 @@ export default function RaiseTicketPage() {
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              {isTelugu ? 'గ్రామ సహాయక డెస్క్' : 'Village Citizen Support Desk'}
+              {isTelugu ? 'స్థానిక సహాయక డెస్క్' : 'Local Citizen Support Desk'}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              {isTelugu ? 'మా సహాయక బృందం మీకు త్వరితగతిన పరిష్కారం అందిస్తుంది' : 'Fast resolution directly supported by your local Village Admin'}
+              {isTelugu ? 'మా సహాయక బృందం మీకు త్వరితగతిన పరిష్కారం అందిస్తుంది' : 'Fast resolution directly supported by your Local Admin'}
             </p>
           </div>
         </div>

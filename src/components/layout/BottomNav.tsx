@@ -128,7 +128,7 @@ export const BottomNav: React.FC = () => {
         id: 'admin_hub',
         href: '/dashboard/village-admin',
         labelEn: 'Admin Hub',
-        labelTe: 'గ్రామ హబ్',
+        labelTe: 'లోకల్ హబ్',
         icon: Landmark,
         isActive: pathname === '/dashboard/village-admin' && !pathname.includes('tab=analytics'),
         activeGradient: 'from-indigo-600 to-blue-700',

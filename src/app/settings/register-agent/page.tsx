@@ -40,8 +40,8 @@ export default function RegisterAgentPage() {
       'success',
       isTelugu ? 'దరఖాస్తు సమర్పించబడింది' : 'Application Submitted',
       isTelugu
-        ? 'గ్రామ ఏజెంట్ దరఖాస్తు విజయవంతంగా చేరింది. మీ జిల్లా మేనేజర్ 48 గంటల్లో సంప్రదిస్తారు.'
-        : 'Village Agent application submitted. The district coordinator will contact you shortly.'
+        ? 'లోకల్ ఏజెంట్ దరఖాస్తు విజయవంతంగా చేరింది. మీ జిల్లా మేనేజర్ 48 గంటల్లో సంప్రదిస్తారు.'
+        : 'Local Agent application submitted. The district coordinator will contact you shortly.'
     );
     setTimeout(() => router.push('/settings'), 1500);
   };
@@ -59,7 +59,7 @@ export default function RegisterAgentPage() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-          {isTelugu ? 'గ్రామ ఏజెంట్‌గా చేరండి' : 'Register as Village Agent'}
+          {isTelugu ? 'లోకల్ ఏజెంట్‌గా చేరండి' : 'Register as Local Agent'}
         </h1>
         <div className="w-9" />
       </div>
@@ -72,12 +72,12 @@ export default function RegisterAgentPage() {
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              {isTelugu ? 'గ్రామ సమన్వయకర్త ప్రోగ్రామ్' : 'SevaSetu Village Coordinator'}
+              {isTelugu ? 'లోకల్ సమన్వయకర్త ప్రోగ్రామ్' : 'A to Z Services Local Coordinator'}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
               {isTelugu
-                ? 'మీ గ్రామంలోని నిపుణులను నమోదు చేయిస్తూ గౌరవప్రదమైన ప్రోత్సాహకాలు పొందండి'
-                : 'Help village technicians register on SevaSetu and earn attractive local incentives'}
+                ? 'మీ ప్రాంతంలోని నిపుణులను నమోదు చేయిస్తూ గౌరవప్రదమైన ప్రోత్సాహకాలు పొందండి'
+                : 'Help local technicians register on A to Z Services and earn attractive incentives'}
             </p>
           </div>
         </div>
@@ -93,7 +93,7 @@ export default function RegisterAgentPage() {
           <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs">
             <span className="text-base font-black text-primary block">Official ID</span>
             <span className="text-[11px] font-bold text-slate-600">
-              {isTelugu ? 'గ్రామ ఏజెంట్ గుర్తింపు' : 'Recognized Coordinator'}
+              {isTelugu ? 'లోకల్ ఏజెంట్ గుర్తింపు' : 'Recognized Coordinator'}
             </span>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function RegisterAgentPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              {isTelugu ? 'గ్రామం & మండలం' : 'Village & Mandal'}
+              {isTelugu ? 'స్థానిక ప్రాంతం & మండలం' : 'Local Area & Mandal'}
             </label>
             <select
               value={villageId}

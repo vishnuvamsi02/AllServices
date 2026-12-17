@@ -56,15 +56,15 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
     const areasText =
       selectedVillageIds.length === villages.length
         ? isTelugu
-          ? 'అన్ని గ్రామాలు'
-          : 'All Villages'
+          ? 'అన్ని ప్రాంతాలు'
+          : 'All Local Areas'
         : selectedVillageNames.join(', ');
 
     showToast(
       'success',
       isTelugu ? 'ప్రకటన అభ్యర్థన అందింది!' : 'Ad Request Submitted!',
       isTelugu
-        ? `${businessName} ప్రకటన (${areasText}) గ్రామ అడ్మిన్ పరిశీలన అనంతరం లైవ్ చేయబడుతుంది.`
+        ? `${businessName} ప్రకటన (${areasText}) లోకల్ అడ్మిన్ పరిశీలన అనంతరం లైవ్ చేయబడుతుంది.`
         : `Your ad for ${businessName} (${areasText}) has been submitted for verification.`
     );
     setTimeout(() => {
@@ -95,7 +95,7 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                 {isTelugu ? 'మీ వ్యాపార ప్రకటనను పోస్ట్ చేయండి' : 'Post Your Business Ad'}
               </h3>
               <p className="text-[11px] text-slate-500 truncate">
-                {isTelugu ? 'గ్రామ ప్రజలకు మీ దుకాణం వివరాలు చేరవేయండి' : 'Reach local customers across selected villages'}
+                {isTelugu ? 'స్థానిక ప్రజలకు మీ దుకాణం వివరాలు చేరవేయండి' : 'Reach local customers across selected areas'}
               </p>
             </div>
           </div>
@@ -121,8 +121,8 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
               </h3>
               <p className="text-xs text-slate-500 max-w-xs mx-auto">
                 {isTelugu
-                  ? `ఎంచుకున్న ${selectedVillageIds.length} గ్రామ ప్రాంతాలలో త్వరలోనే లైవ్ అవుతుంది.`
-                  : `Live activation pending for ${selectedVillageIds.length} selected village area(s).`}
+                  ? `ఎంచుకున్న ${selectedVillageIds.length} స్థానిక ప్రాంతాలలో త్వరలోనే లైవ్ అవుతుంది.`
+                  : `Live activation pending for ${selectedVillageIds.length} selected local area(s).`}
               </p>
             </div>
           ) : (
@@ -158,12 +158,12 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                 />
               </div>
 
-              {/* Multi-Select Village Areas Field */}
+              {/* Multi-Select Local Areas Field */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <label className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 uppercase tracking-wider">
                     <MapPin className="w-3.5 h-3.5 text-primary" />
-                    <span>{isTelugu ? 'గ్రామ ప్రాంతాలు (బహుళ ఎంపిక)' : 'Target Village Areas (Multi-Select)'} *</span>
+                    <span>{isTelugu ? 'స్థానిక ప్రాంతాలు (బహుళ ఎంపిక)' : 'Target Local Areas (Multi-Select)'} *</span>
                   </label>
                   <button
                     type="button"
@@ -172,7 +172,7 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                   >
                     {allSelected
                       ? (isTelugu ? 'అన్నీ తీసివేయి' : 'Clear All')
-                      : (isTelugu ? 'అన్ని గ్రామాలు' : 'Select All')}
+                      : (isTelugu ? 'అన్ని ప్రాంతాలు' : 'Select All')}
                   </button>
                 </div>
 
@@ -181,12 +181,12 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                   <span className="text-[11px] font-bold text-slate-600">
                     {selectedVillageIds.length === 0 ? (
                       <span className="text-rose-600 font-bold">
-                        {isTelugu ? 'కనీసం ఒక గ్రామాన్ని ఎంచుకోండి' : 'Please select at least 1 village'}
+                        {isTelugu ? 'కనీసం ఒక ప్రాంతాన్ని ఎంచుకోండి' : 'Please select at least 1 local area'}
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-extrabold flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-emerald-600" />
-                        {selectedVillageIds.length} {isTelugu ? 'గ్రామాలు ఎంచుకోబడ్డాయి' : `Area${selectedVillageIds.length > 1 ? 's' : ''} Selected`}
+                        {selectedVillageIds.length} {isTelugu ? 'ప్రాంతాలు ఎంచుకోబడ్డాయి' : `Local Area${selectedVillageIds.length > 1 ? 's' : ''} Selected`}
                       </span>
                     )}
                   </span>

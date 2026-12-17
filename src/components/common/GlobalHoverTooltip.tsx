@@ -51,7 +51,7 @@ export const GlobalHoverTooltip: React.FC = () => {
         if (href.startsWith('/dashboard')) return rawText ? `Open ${rawText}` : 'Open your account dashboard';
         if (href.startsWith('/settings')) return 'Open app preferences & account settings';
         if (href.startsWith('/support')) return 'Submit feedback or report an issue';
-        if (href.startsWith('/auth')) return 'Sign in or register on SevaSetu';
+        if (href.startsWith('/auth')) return 'Sign in or register on A to Z Services';
         if (rawText) return `Open ${rawText}`;
       }
 

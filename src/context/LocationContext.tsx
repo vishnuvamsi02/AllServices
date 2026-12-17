@@ -44,7 +44,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const getVillageName = (id: string, isTelugu: boolean = false): string => {
     if (id === 'all') {
-      return isTelugu ? 'అన్ని గ్రామాలు' : 'All Villages';
+      return isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas';
     }
     const found = villages.find(v => v.id === id);
     if (!found) return id;

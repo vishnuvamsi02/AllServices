@@ -1,8 +1,8 @@
 {
   "brand": {
-    "name": "SevaSetu",
-    "tagline": "Rural AP & Town Marketplace",
-    "subtagline": "Bridging Andhra Pradesh Villages with Trusted Services & Opportunities"
+    "name": "A to Z Services",
+    "tagline": "Local Community & Services Marketplace",
+    "subtagline": "Bridging Local Communities with Trusted Services & Opportunities"
   },
   "nav": {
     "home": "Home",
@@ -20,8 +20,8 @@
     "enquiries": "Enquiries",
     "settings": "Settings",
     "logout": "Logout",
-    "selectVillage": "Select Village",
-    "allVillages": "All Villages"
+    "selectVillage": "Select Local Area",
+    "allVillages": "All Local Areas"
   },
   "mode": {
     "services": "Services",
@@ -33,15 +33,15 @@
     "provider": "Service Provider",
     "business": "Business Owner",
     "propertyOwner": "Property Owner",
-    "villageAdmin": "Village Admin",
+    "villageAdmin": "Local Admin",
     "superAdmin": "Super Admin"
   },
   "hero": {
-    "badge": "Andhra Pradesh Rural Empowerment Platform",
-    "title": "Find Trusted Services in Your Village",
+    "badge": "Local Services & Community Platform",
+    "title": "Find Trusted Services in Your Local Area",
     "subtitle": "Discover verified electricians, plumbers, agricultural machinery, local shops, and properties near you with one tap.",
     "searchPlaceholder": "Search House cleaning, Electrician, AC Repair...",
-    "locationPlaceholder": "Select Village or Mandal",
+    "locationPlaceholder": "Select Local Area or Mandal",
     "searchButton": "Search",
     "popularSearches": "Popular:",
     "trustedTag": "Trusted Local Experts for Your Everyday Needs",
@@ -96,7 +96,7 @@
     "subscriptionModel": "Subscription Model",
     "propertiesGuidelines": "Properties Guidelines",
     "deleteAccount": "Delete Account",
-    "registerAgent": "Register as Village Agent",
+    "registerAgent": "Register as Local Agent",
     "privacyPolicy": "Privacy Policy",
     "aboutUs": "About Us",
     "termsConditions": "Terms and Conditions",
@@ -112,7 +112,7 @@
     "noEnquiries": "No inquiries yet. Search services to connect directly with experts."
   },
   "locationDialog": {
-    "title": "Allow SevaSetu to access this device's location?",
+    "title": "Allow A to Z Services to access this device's location?",
     "precise": "Precise",
     "approximate": "Approximate",
     "whileUsing": "While using the app",
@@ -156,24 +156,24 @@
     "loading": "Loading..."
   },
   "sections": {
-    "categoriesTitle": "Popular Village Services",
-    "categoriesSubtitle": "Hand-picked local experts and daily village utility services",
-    "featuredProvidersTitle": "Trusted Village Service Providers",
+    "categoriesTitle": "Popular Local Services",
+    "categoriesSubtitle": "Hand-picked local experts and daily utility services",
+    "featuredProvidersTitle": "Trusted Local Service Providers",
     "featuredProvidersSubtitle": "Verified and background-checked technicians and workers in your area",
     "businessesTitle": "Local Shops & Businesses",
-    "businessesSubtitle": "Support local village merchants, agro-centres, hardware and groceries",
-    "propertiesTitle": "Village Properties & Lands",
-    "propertiesSubtitle": "Agricultural lands, residential plots, and independent village houses",
-    "howItWorksTitle": "How SevaSetu Works",
-    "howItWorksSubtitle": "3 simple steps to connect with services in your village",
+    "businessesSubtitle": "Support local merchants, agro-centres, hardware and groceries",
+    "propertiesTitle": "Local Properties & Lands",
+    "propertiesSubtitle": "Agricultural lands, residential plots, and independent local houses",
+    "howItWorksTitle": "How A to Z Services Works",
+    "howItWorksSubtitle": "3 simple steps to connect with services in your local area",
     "step1Title": "1. Search for Service",
-    "step1Desc": "Select your village and type the service or shop you need.",
+    "step1Desc": "Select your local area and type the service or shop you need.",
     "step2Title": "2. Choose a Provider",
-    "step2Desc": "Check ratings, experience, previous work, and village verification.",
+    "step2Desc": "Check ratings, experience, previous work, and local verification.",
     "step3Title": "3. Direct Contact",
     "step3Desc": "Call directly or send a WhatsApp message with zero commission.",
-    "ctaTitle": "Are You Offering Services or Running a Shop in the Village?",
-    "ctaSubtitle": "Register your skills or business today to reach thousands of village customers.",
+    "ctaTitle": "Are You Offering Services or Running a Shop in Your Area?",
+    "ctaSubtitle": "Register your skills or business today to reach thousands of local customers.",
     "registerAsProvider": "Register as Service Provider",
     "registerBusiness": "Register Local Business",
     "listProperty": "List Your Property"
@@ -199,7 +199,7 @@
   "dashboards": {
     "customer": {
       "title": "Customer Dashboard",
-      "subtitle": "Track your service requests, bookings, and favorite village listings",
+      "subtitle": "Track your service requests, bookings, and favorite local listings",
       "myEnquiries": "My Enquiries",
       "savedFavorites": "Saved Favorites",
       "myReviews": "My Reviews",
@@ -211,23 +211,23 @@
     },
     "provider": {
       "title": "Service Provider Portal",
-      "subtitle": "Manage leads, update service status, and grow your local village reputation",
+      "subtitle": "Manage leads, update service status, and grow your local reputation",
       "totalLeads": "Total Leads",
       "newLeads": "New Enquiries",
       "inProgress": "In Progress",
       "completedJobs": "Completed Jobs",
       "myServices": "My Services",
       "operatingHours": "Working Hours",
-      "verificationStatus": "Village Verification Status",
+      "verificationStatus": "Local Verification Status",
       "markContacted": "Mark Contacted",
       "markInProgress": "Mark In Progress",
       "markCompleted": "Mark Completed"
     },
     "villageAdmin": {
-      "title": "Village Admin Command Center",
+      "title": "Local Admin Command Center",
       "subtitle": "Official local administration and verification for",
-      "villageLabel": "Assigned Village:",
-      "totalCustomers": "Village Customers",
+      "villageLabel": "Assigned Local Area:",
+      "totalCustomers": "Local Customers",
       "totalProviders": "Registered Providers",
       "totalBusinesses": "Local Businesses",
       "totalProperties": "Listed Properties",
@@ -235,40 +235,40 @@
       "approve": "Approve",
       "reject": "Reject",
       "viewDoc": "View Documents",
-      "activeEnquiries": "Local Village Enquiries",
-      "restrictedNotice": "Village Admin Access: You can only view and administer records strictly within your assigned village."
+      "activeEnquiries": "Local Enquiries",
+      "restrictedNotice": "Local Admin Access: You can only view and administer records strictly within your assigned local area."
     },
     "superAdmin": {
       "title": "Super Admin Master Dashboard",
-      "subtitle": "All-Village Governance, Administrative Oversight & Analytics",
-      "viewingVillage": "Viewing Village Scope:",
-      "allVillagesOption": "All Villages Consolidated",
-      "totalVillages": "Total Villages",
-      "activeVillages": "Active Villages",
-      "totalVillageAdmins": "Village Admins",
+      "subtitle": "All-Area Governance, Administrative Oversight & Analytics",
+      "viewingVillage": "Viewing Local Scope:",
+      "allVillagesOption": "All Local Areas Consolidated",
+      "totalVillages": "Total Local Areas",
+      "activeVillages": "Active Local Areas",
+      "totalVillageAdmins": "Local Admins",
       "platformUsers": "Total Platform Users",
-      "villageComparison": "Village Performance Comparison",
-      "manageVillages": "Village Management",
+      "villageComparison": "Local Performance Comparison",
+      "manageVillages": "Local Area Management",
       "manageAdmins": "Admin User Management",
       "globalCategories": "Global Service Categories",
-      "addVillage": "Add New Village",
+      "addVillage": "Add New Local Area",
       "assignAdmin": "Assign Admin"
     }
   },
   "auth": {
     "loginTitle": "Welcome Back",
-    "loginSubtitle": "Login to your SevaSetu account using your registered mobile number",
+    "loginSubtitle": "Login to your A to Z Services account using your registered mobile number",
     "phone": "Mobile Number",
     "password": "Password",
     "loginBtn": "Login Now",
     "dontHaveAccount": "Don't have an account?",
     "registerNow": "Register here",
-    "adminLoginNotice": "Admin accounts are automatically routed to their assigned village dashboard.",
+    "adminLoginNotice": "Admin accounts are automatically routed to their assigned local dashboard.",
     "registerTitle": "Create Your Account",
-    "registerSubtitle": "Join Andhra Pradesh's premier village-based local services network",
+    "registerSubtitle": "Join Andhra Pradesh's premier local services network",
     "selectRole": "Select Account Type",
     "fullName": "Full Name",
-    "village": "Your Village",
+    "village": "Your Local Area",
     "businessName": "Business / Shop Name",
     "category": "Primary Category",
     "confirmPassword": "Confirm Password",
@@ -276,12 +276,12 @@
     "alreadyHaveAccount": "Already registered?"
   },
   "footer": {
-    "about": "SevaSetu is Andhra Pradesh's dedicated all-in-one services & property marketplace connecting local citizens with verified electricians, cleaners, plumbers, builders, purohiths, mechanics, stores, and zero-brokerage properties.",
+    "about": "A to Z Services is Andhra Pradesh's dedicated all-in-one services & property marketplace connecting local citizens with verified electricians, cleaners, plumbers, builders, purohiths, mechanics, stores, and zero-brokerage properties.",
     "quickLinks": "Quick Links",
     "forVillagers": "For Citizens",
     "forProviders": "For Providers & Shops",
     "administration": "Administration",
-    "helpline": "Customer Support Helpline: 1800-425-SEVA (Mon - Sat, 8 AM - 8 PM)",
-    "copyright": "© 2026 SevaSetu. Empowering Communities Across Andhra Pradesh. Built with pride for our people."
+    "helpline": "Customer Support Helpline: 1800-425-A2ZS (Mon - Sat, 8 AM - 8 PM)",
+    "copyright": "© 2026 A to Z Services. Empowering Communities Across Andhra Pradesh. Built with pride for our people."
   }
 }

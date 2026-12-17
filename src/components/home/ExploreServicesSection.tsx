@@ -287,11 +287,11 @@ export const ExploreServicesSection: React.FC = () => {
       <div className="pb-4 border-b border-slate-100 mb-5">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span
-            data-tooltip="All professionals & service teams are village-verified"
+            data-tooltip="All professionals & service teams are locally verified"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800 border border-emerald-200/80 whitespace-nowrap"
           >
             <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
-            <span>{isTelugu ? 'ధృవీకరించిన సేవాసెతు' : 'Verified SevaSetu'}</span>
+            <span>{isTelugu ? 'ధృవీకరించిన ఏ టు జెడ్' : 'Verified A to Z'}</span>
           </span>
           <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
             Doorstep & On-Site

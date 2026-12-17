@@ -174,7 +174,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   };
 
   const handleExportPDF = () => {
-    showToast('success', 'Generating Executive PDF Report', 'Packaging performance graphs, KPIs and village benchmarks.');
+    showToast('success', 'Generating Executive PDF Report', 'Packaging performance graphs, KPIs and local benchmarks.');
   };
 
   return (
@@ -192,7 +192,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
               {isTelugu ? 'అప్లికేషన్ పనితీరు & వ్యాపార నివేదికలు' : 'System Performance, Traffic & Growth Metrics'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Track visitors, mobile user engagement, job conversions, village leaderboards, and monthly loyalty rewards.
+              Track visitors, mobile user engagement, job conversions, local leaderboards, and monthly loyalty rewards.
             </p>
           </div>
 
@@ -641,7 +641,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
               <Award className="w-5 h-5 text-amber-500" />
-              <span>Village Jurisdiction Performance & Rankings</span>
+              <span>Local Jurisdiction Performance & Rankings</span>
             </h3>
             <p className="text-xs text-slate-500">
               Comparative analysis of registered mechanics, service volume, completion success, and loyalty rewards redemption.
@@ -649,7 +649,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           </div>
 
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary self-start sm:self-auto">
-            4 Active Village Hubs
+            4 Active Local Hubs
           </span>
         </div>
 
@@ -657,7 +657,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px] font-extrabold bg-slate-50/80">
-                <th className="py-3 px-4 rounded-l-xl">Village Jurisdiction</th>
+                <th className="py-3 px-4 rounded-l-xl">Local Jurisdiction</th>
                 <th className="py-3 px-3">District</th>
                 <th className="py-3 px-3">Active Mechanics</th>
                 <th className="py-3 px-3">Completed Bookings</th>

@@ -18,7 +18,7 @@ export const RoleSwitcherBar: React.FC = () => {
     { key: 'customer', labelEn: 'Customer', labelTe: 'వినియోగదారుడు', icon: UserCheck, color: 'text-blue-600', href: '/dashboard/customer' },
     { key: 'provider', labelEn: 'Provider', labelTe: 'సేవా నిపుణుడు', icon: Wrench, color: 'text-emerald-600', href: '/dashboard/provider' },
     { key: 'business', labelEn: 'Business', labelTe: 'వ్యాపారస్తుడు', icon: Store, color: 'text-amber-600', href: '/dashboard/business' },
-    { key: 'village_admin', labelEn: 'Village Admin', labelTe: 'గ్రామ అడ్మిన్', icon: Landmark, color: 'text-indigo-600', href: '/dashboard/village-admin' },
+    { key: 'village_admin', labelEn: 'Local Admin', labelTe: 'లోకల్ అడ్మిన్', icon: Landmark, color: 'text-indigo-600', href: '/dashboard/village-admin' },
     { key: 'super_admin', labelEn: 'Super Admin', labelTe: 'సూపర్ అడ్మిన్', icon: Crown, color: 'text-purple-600', href: '/dashboard/super-admin' },
   ];
 

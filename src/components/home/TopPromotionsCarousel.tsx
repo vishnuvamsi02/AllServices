@@ -101,15 +101,15 @@ const PROMO_ADS: PromoAd[] = [
   },
   {
     id: 'ad_health',
-    tagEn: '🏥 FREE VILLAGE MEDICAL CAMP',
+    tagEn: '🏥 FREE LOCAL MEDICAL CAMP',
     tagTe: '🏥 ఈ ఆదివారం ఉచిత వైద్య శిబిరం',
     titleEn: 'Mega Free Health Screening & Eye Checkup',
-    titleTe: 'ఉచిత మెగా గ్రామ ఆరోగ్య & నేత్ర వైద్య శిబిరం',
+    titleTe: 'ఉచిత మెగా స్థానిక ఆరోగ్య & నేత్ర వైద్య శిబిరం',
     subtitleEn: 'Free BP, Diabetes Sugar Test, ECG & Medicines by District Doctors',
-    subtitleTe: 'రక్తపోటు, షుగర్ పరీక్షలు & ఉచిత మందులు • ఉదయం 8 నుండి గ్రామ పంచాయతీలో',
-    locationEn: 'Panchayat Hall, Chinchinaada',
-    locationTe: 'గ్రామ పంచాయతీ భవనం, చించినాడ',
-    rating: 'Free for All Villagers',
+    subtitleTe: 'రక్తపోటు, షుగర్ పరీక్షలు & ఉచిత మందులు • ఉదయం 8 నుండి కమ్యూనిటీ హాల్లో',
+    locationEn: 'Community Hall, Chinchinaada',
+    locationTe: 'కమ్యూనిటీ హాల్, చించినాడ',
+    rating: 'Free for All Local Residents',
     phone: '08814234100',
     gradient: 'from-teal-700 via-cyan-800 to-slate-950',
     badgeBg: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
@@ -169,7 +169,7 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
             <Megaphone className="w-3.5 h-3.5" />
           </div>
           <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700 truncate">
-            {isTelugu ? 'ప్రధాన ప్రాయోజిత ప్రకటనలు & ఆఫర్లు' : 'Featured Village Ads & Offers'}
+            {isTelugu ? 'ప్రధాన ప్రాయోజిత ప్రకటనలు & ఆఫర్లు' : 'Featured Local Ads & Offers'}
           </h2>
           <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0 whitespace-nowrap">
             <Sparkles className="w-2.5 h-2.5" />
@@ -293,8 +293,8 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
                   <a
                     href={`https://wa.me/91${ad.phone}?text=${encodeURIComponent(
                       isTelugu
-                        ? `నమస్కారం, సేవాసేతు లో మీ '${ad.titleTe}' ప్రకటన చూశాను. వివరాలు కావాలి.`
-                        : `Hello, I saw your ad '${ad.titleEn}' on SevaSetu. Please provide details.`
+                        ? `నమస్కారం, ఏ టు జెడ్ సర్వీసెస్ లో మీ '${ad.titleTe}' ప్రకటన చూశాను. వివరాలు కావాలి.`
+                        : `Hello, I saw your ad '${ad.titleEn}' on A to Z Services. Please provide details.`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"

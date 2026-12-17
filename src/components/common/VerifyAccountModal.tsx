@@ -27,8 +27,8 @@ export const VerifyAccountModal: React.FC<VerifyAccountModalProps> = ({ isOpen, 
       'success',
       isTelugu ? 'ధృవీకరణ పత్రాలు సమర్పించబడ్డాయి!' : 'Verification Documents Submitted!',
       isTelugu 
-        ? 'గ్రామ సచివాలయ నిర్వాహకుడు మీ పత్రాలను 24 గంటల్లో పరిశీలించి బ్యాడ్జ్ కేటాయిస్తారు.'
-        : 'Village Admin will review your document within 24 hours to award the verified badge.'
+        ? 'లోకల్ అడ్మిన్ మీ పత్రాలను 24 గంటల్లో పరిశీలించి బ్యాడ్జ్ కేటాయిస్తారు.'
+        : 'Local Admin will review your document within 24 hours to award the verified badge.'
     );
     setTimeout(() => {
       setIsSubmitted(false);
@@ -65,10 +65,10 @@ export const VerifyAccountModal: React.FC<VerifyAccountModalProps> = ({ isOpen, 
               </div>
               <div>
                 <h3 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  {isTelugu ? 'గ్రామ ధృవీకరణ పొందండి' : 'Verify Your Account'}
+                  {isTelugu ? 'లోకల్ ధృవీకరణ పొందండి' : 'Verify Your Account'}
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {isTelugu ? 'ధృవీకరణ బ్యాడ్జ్ వల్ల కస్టమర్లలో నమ్మకం 3 రెట్లు పెరుగుతుంది.' : 'Get the trusted village verification badge on your profile.'}
+                  {isTelugu ? 'ధృవీకరణ బ్యాడ్జ్ వల్ల కస్టమర్లలో నమ్మకం 3 రెట్లు పెరుగుతుంది.' : 'Get the trusted local verification badge on your profile.'}
                 </p>
               </div>
             </div>

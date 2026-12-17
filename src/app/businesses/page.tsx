@@ -47,14 +47,14 @@ export default function BusinessesPage() {
         <div className="mb-8">
           <div className="flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-1.5">
             <Store className="w-4 h-4" />
-            <span>{isTelugu ? 'గ్రామ వ్యాపారాలు' : 'Village Commerce'}</span>
+            <span>{isTelugu ? 'స్థానిక వ్యాపారాలు' : 'Local Commerce'}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {isTelugu ? 'స్థానిక దుకాణాలు & వ్యాపారాలు' : 'Local Village Shops & Stores'}
+            {isTelugu ? 'స్థానిక దుకాణాలు & వ్యాపారాలు' : 'Local Shops & Stores'}
           </h1>
           <p className="text-sm sm:text-base text-slate-600 mt-1">
             {isTelugu 
-              ? 'మీ గ్రామంలోని కిరాణా, ఎరువులు, విత్తనాలు, హార్డ్‌వేర్ మరియు పాల కేంద్రాలు' 
+              ? 'మీ ప్రాంతంలోని కిరాణా, ఎరువులు, విత్తనాలు, హార్డ్‌వేర్ మరియు పాల కేంద్రాలు' 
               : 'Agro seed stores, grocery, dairy, cement, and medical stores near you'}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function BusinessesPage() {
                 onChange={(e) => setSelectedVillageId(e.target.value)}
                 className="w-full py-3 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="all">{isTelugu ? 'అన్ని గ్రామాలు' : 'All Villages'}</option>
+                <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas'}</option>
                 {villages.map((v) => (
                   <option key={v.id} value={v.id}>
                     {isTelugu ? v.teluguName : v.name}

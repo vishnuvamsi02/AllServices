@@ -61,7 +61,7 @@ export const WriteReviewModal: React.FC<WriteReviewModalProps> = ({
               {isTelugu ? 'ధన్యవాదాలు!' : 'Thank you for your review!'}
             </h3>
             <p className="text-xs text-slate-500">
-              {isTelugu ? 'మీ అభిప్రాయం ఇతర గ్రామస్తులకు ఎంతో ఉపయోగపడుతుంది.' : 'Your rating helps other villagers choose trusted experts.'}
+              {isTelugu ? 'మీ అభిప్రాయం ఇతర స్థానికులకు ఎంతో ఉపయోగపడుతుంది.' : 'Your rating helps other local residents choose trusted experts.'}
             </p>
           </div>
         ) : (

@@ -40,8 +40,8 @@ export default function VerifyAccountPage() {
         'success',
         isTelugu ? 'పత్రాలు సమర్పించబడ్డాయి' : 'Documents Submitted',
         isTelugu
-          ? 'మీ గ్రామ సచివాలయ ధృవీకరణ పత్రాలు విజయవంతంగా అప్‌లోడ్ అయ్యాయి. అడ్మిన్ ఆమోదం కోసం వేచి ఉండండి.'
-          : 'KYC documents uploaded successfully. Awaiting Village Admin approval.'
+          ? 'మీ స్థానిక ధృవీకరణ పత్రాలు విజయవంతంగా అప్‌లోడ్ అయ్యాయి. అడ్మిన్ ఆమోదం కోసం వేచి ఉండండి.'
+          : 'KYC documents uploaded successfully. Awaiting Local Admin approval.'
       );
     }, 1000);
   };
@@ -73,7 +73,7 @@ export default function VerifyAccountPage() {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black uppercase text-teal-800">
-                {isTelugu ? 'గ్రామ సచివాలయ గుర్తింపు' : 'Village Admin Trust Badge'}
+                {isTelugu ? 'లోకల్ అడ్మిన్ గుర్తింపు' : 'Local Admin Trust Badge'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                 {isVerified ? (isTelugu ? 'పరిశీలనలో ఉంది' : 'In Review') : (isTelugu ? 'ధృవీకరించలేదు' : 'Not Verified')}
@@ -116,7 +116,7 @@ export default function VerifyAccountPage() {
             >
               <option value="aadhaar">{isTelugu ? 'ఆధార్ కార్డు (Aadhaar Card)' : 'Aadhaar Card'}</option>
               <option value="voter">{isTelugu ? 'ఓటరు గుర్తింపు కార్డు (Voter ID)' : 'Voter ID'}</option>
-              <option value="sachiwalayam">{isTelugu ? 'గ్రామ సచివాలయ నివాస ధృవీకరణ' : 'Grama Sachiwalayam Certificate'}</option>
+              <option value="sachiwalayam">{isTelugu ? 'స్థానిక నివాస ధృవీకరణ పత్రం' : 'Local Residence Certificate'}</option>
               <option value="trade">{isTelugu ? 'వృత్తి / వ్యాపార లైసెన్స్' : 'Trade License / Shop Act'}</option>
             </select>
           </div>
@@ -140,7 +140,7 @@ export default function VerifyAccountPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              {isTelugu ? 'గ్రామ సచివాలయం పేరు' : 'Grama Sachiwalayam Unit'}
+              {isTelugu ? 'స్థానిక కేంద్రం పేరు' : 'Local Center / Ward Unit'}
             </label>
             <div className="relative">
               <Building className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -173,8 +173,8 @@ export default function VerifyAccountPage() {
             <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
               {isTelugu
-                ? 'మీ వ్యక్తిగత పత్రాలు సురక్షితంగా ఉంటాయి మరియు కేవలం స్థానిక అడ్మిన్ పరిశీలనకు మాత్రమే ఉపయోగించబడతాయి.'
-                : 'Your documents are safely encrypted and accessible only to your assigned Village Admin.'}
+                ? 'మీ వ్యక్తిగత పత్రాలు సురక్షితంగా ఉంటాయి మరియు కేవలం లోకల్ అడ్మిన్ పరిశీలనకు మాత్రమే ఉపయోగించబడతాయి.'
+                : 'Your documents are safely encrypted and accessible only to your assigned Local Admin.'}
             </span>
           </div>
 

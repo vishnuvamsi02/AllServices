@@ -11,10 +11,10 @@ export const LocationSelector: React.FC<{ variant?: 'header' | 'hero' }> = ({ va
   const [isOpen, setIsOpen] = useState(false);
 
   const displayName = selectedVillageId === 'all'
-    ? (isTelugu ? 'అన్ని గ్రామాలు' : 'All Villages')
+    ? (isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas')
     : selectedVillage
     ? (isTelugu ? selectedVillage.teluguName : selectedVillage.name)
-    : (isTelugu ? 'గ్రామాన్ని ఎంచుకోండి' : 'Select Village');
+    : (isTelugu ? 'ప్రాంతాన్ని ఎంచుకోండి' : 'Select Local Area');
 
   return (
     <div className="relative">
@@ -50,7 +50,7 @@ export const LocationSelector: React.FC<{ variant?: 'header' | 'hero' }> = ({ va
           <div className="absolute right-0 sm:left-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
             <div className="px-3 py-2 border-b border-slate-100 mb-1">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                {isTelugu ? 'గ్రామం లేదా ప్రాంతం ఎంచుకోండి' : 'Select Village / Mandal'}
+                {isTelugu ? 'ప్రాంతం లేదా మండలం ఎంచుకోండి' : 'Select Local Area / Mandal'}
               </p>
               <p className="text-xs text-slate-500">
                 {isTelugu ? 'ఆంధ్రప్రదేశ్ - గుంటూరు & కృష్ణా జిల్లాలు' : 'Andhra Pradesh - Guntur & Krishna'}
@@ -72,7 +72,7 @@ export const LocationSelector: React.FC<{ variant?: 'header' | 'hero' }> = ({ va
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-primary" />
                 <div>
-                  <div className="font-semibold">{isTelugu ? 'అన్ని గ్రామాలు' : 'All Villages'}</div>
+                  <div className="font-semibold">{isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas'}</div>
                   <div className="text-xs text-slate-400">
                     {isTelugu ? 'మొత్తం ప్రాంతంలో సేవలు చూడండి' : 'Browse across all regions'}
                   </div>

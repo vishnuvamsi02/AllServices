@@ -19,12 +19,12 @@ export default function HowItWorksPage() {
             <span>{isTelugu ? 'వినియోగదారుల మార్గదర్శి' : 'User Guide'}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            {isTelugu ? 'సేవాసేతు వేదికను ఎలా ఉపయోగించాలి?' : 'How SevaSetu Works'}
+            {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ వేదికను ఎలా ఉపయోగించాలి?' : 'How A to Z Services Works'}
           </h1>
           <p className="text-base sm:text-lg text-slate-600 mt-3 leading-relaxed">
             {isTelugu 
-              ? 'ఆంధ్రప్రదేశ్ గ్రామీణ ప్రజలకు సులభమైన, సురక్షితమైన మరియు ఉచిత సేవల వేదిక.' 
-              : 'The simplest, fastest and zero-commission way to find trusted village technicians and shops.'}
+              ? 'ఆంధ్రప్రదేశ్ స్థానిక ప్రజలకు సులభమైన, సురక్షితమైన మరియు ఉచిత సేవల వేదిక.' 
+              : 'The simplest, fastest and zero-commission way to find trusted local technicians and shops.'}
           </p>
         </div>
 
@@ -39,12 +39,12 @@ export default function HowItWorksPage() {
           <div className="space-y-6">
             <div className="border-b border-slate-100 pb-5">
               <h3 className="font-bold text-base text-slate-900 mb-1.5">
-                {isTelugu ? '1. ఈ సేవలకు ఏదైనా ఛార్జీలు చెల్లించాలా?' : '1. Do I need to pay any commission to use SevaSetu?'}
+                {isTelugu ? '1. ఈ సేవలకు ఏదైనా ఛార్జీలు చెల్లించాలా?' : '1. Do I need to pay any commission to use A to Z Services?'}
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {isTelugu 
-                  ? 'లేదు! గ్రామసేవ పూర్తిగా ఉచితం. మీరు నేరుగా నిపుణుడికి ఫోన్ చేసి మాట్లాడవచ్చు. మధ్యవర్తుల కమిషన్ ఏమీ ఉండదు.' 
-                  : 'No! SevaSetu is 100% free for villagers. You contact providers directly via phone or WhatsApp with zero middleman fee.'}
+                  ? 'లేదు! ఏ టు జెడ్ సర్వీసెస్ పూర్తిగా ఉచితం. మీరు నేరుగా నిపుణుడికి ఫోన్ చేసి మాట్లాడవచ్చు. మధ్యవర్తుల కమిషన్ ఏమీ ఉండదు.' 
+                  : 'No! A to Z Services is 100% free for local residents. You contact providers directly via phone or WhatsApp with zero middleman fee.'}
               </p>
             </div>
 
@@ -54,8 +54,8 @@ export default function HowItWorksPage() {
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {isTelugu 
-                  ? 'అవును. స్థానిక గ్రామ సచివాలయ గ్రామ నిర్వాహకులు (Village Admin) వారి ఆధార్ మరియు అనుభవాన్ని పరిశీలించి ధృవీకరిస్తారు.' 
-                  : 'Yes. Village Admins review the technician’s local identity and experience before approving their profile badge.'}
+                  ? 'అవును. స్థానిక లోకల్ నిర్వాహకులు (Local Admin) వారి ఆధార్ మరియు అనుభవాన్ని పరిశీలించి ధృవీకరిస్తారు.' 
+                  : 'Yes. Local Admins review the technician’s local identity and experience before approving their profile badge.'}
               </p>
             </div>
 
@@ -65,8 +65,8 @@ export default function HowItWorksPage() {
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {isTelugu 
-                  ? 'వెబ్‌సైట్ పైన ఉన్న "నమోదు" బటన్ క్లిక్ చేసి, మీ పేరు, మొబైల్ నంబర్ మరియు గ్రామాన్ని ఎంచుకొని 1 నిమిషంలో నమోదు చేసుకోవచ్చు.' 
-                  : 'Click on the "Register" button in the header, select Service Provider or Business, and enter your village and mobile number.'}
+                  ? 'వెబ్‌సైట్ పైన ఉన్న "నమోదు" బటన్ క్లిక్ చేసి, మీ పేరు, మొబైల్ నంబర్ మరియు ప్రాంతాన్ని ఎంచుకొని 1 నిమిషంలో నమోదు చేసుకోవచ్చు.' 
+                  : 'Click on the "Register" button in the header, select Service Provider or Business, and enter your local area and mobile number.'}
               </p>
             </div>
           </div>

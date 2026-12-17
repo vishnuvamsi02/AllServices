@@ -353,7 +353,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Admin Approves Claim
-  const adminApproveRewardClaim = (claimId: string, adminId = 'v_admin_kaza', adminName = 'Village Admin') => {
+  const adminApproveRewardClaim = (claimId: string, adminId = 'v_admin_kaza', adminName = 'Local Admin') => {
     const code = `RW-${Math.floor(10000 + Math.random() * 90000)}`;
     const nowStr = `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
 
@@ -409,7 +409,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Admin Rejects Claim
-  const adminRejectRewardClaim = (claimId: string, reason: string, adminId = 'v_admin_kaza', adminName = 'Village Admin') => {
+  const adminRejectRewardClaim = (claimId: string, reason: string, adminId = 'v_admin_kaza', adminName = 'Local Admin') => {
     const nowStr = `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
 
     let targetClaim: RewardClaim | undefined;
@@ -550,7 +550,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newTicket;
   };
 
-  const updateSupportTicket = (ticketId: string, updates: Partial<SupportTicket>, adminName = 'Village Admin') => {
+  const updateSupportTicket = (ticketId: string, updates: Partial<SupportTicket>, adminName = 'Local Admin') => {
     setSupportTickets((prev) =>
       prev.map((t) => {
         if (t.id === ticketId || t.ticketCode === ticketId) {
@@ -768,7 +768,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           if (p.id === booking.targetId) {
             const newReview = {
               id: `rev_${Date.now()}`,
-              author: booking.customerName || 'Verified SevaSetu Customer',
+              author: booking.customerName || 'Verified A to Z Services Customer',
               rating,
               date: 'Just now',
               comment,

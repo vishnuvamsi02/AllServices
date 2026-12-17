@@ -30,17 +30,17 @@ export default function AboutPage() {
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
             <Sparkles className="w-4 h-4 text-accent fill-current" />
-            <span>{isTelugu ? 'ఆంధ్రప్రదేశ్ గ్రామీణ వేదిక' : 'Andhra Pradesh Rural Platform'}</span>
+            <span>{isTelugu ? 'ఆంధ్రప్రదేశ్ స్థానిక వేదిక' : 'Andhra Pradesh Local Platform'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
-            {isTelugu ? 'గ్రామసేవ డిజిటల్ పోర్టల్' : 'About SevaSetu'}
+            {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ డిజిటల్ పోర్టల్' : 'About A to Z Services'}
           </h1>
           
           <p className="text-base sm:text-lg text-slate-600 mt-3 font-medium">
             {isTelugu 
-              ? 'ఆంధ్రప్రదేశ్ గ్రామాల్లోని ప్రతిభావంతులైన నిపుణులు, చిన్న వ్యాపారాలు మరియు రియల్ ఎస్టేట్‌ను అనుసంధానించే విశ్వసనీయ వేదిక' 
-              : 'Empowering rural citizens across Andhra Pradesh with direct, zero-commission access to verified local services and rural properties.'}
+              ? 'ఆంధ్రప్రదేశ్‌లోని ప్రతిభావంతులైన నిపుణులు, చిన్న వ్యాపారాలు మరియు రియల్ ఎస్టేట్‌ను అనుసంధానించే విశ్వసనీయ వేదిక' 
+              : 'Empowering residents across Andhra Pradesh with direct, zero-commission access to verified local services and properties.'}
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
             <span className="text-xs sm:text-sm font-bold text-slate-800 block mt-1">
               {isTelugu ? 'ద్విభాషా మద్దతు' : 'Telugu & English'}
             </span>
-            <span className="text-[11px] text-slate-500">{isTelugu ? 'గ్రామీణ అనుకూల భాష' : 'Village-friendly UI'}</span>
+            <span className="text-[11px] text-slate-500">{isTelugu ? 'సులభమైన లోకల్ భాష' : 'Local-friendly UI'}</span>
           </div>
 
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-card text-center">
@@ -73,9 +73,9 @@ export default function AboutPage() {
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-card text-center">
             <span className="text-2xl sm:text-3xl font-black text-indigo-600 block">AP-Wide</span>
             <span className="text-xs sm:text-sm font-bold text-slate-800 block mt-1">
-              {isTelugu ? 'గ్రామ నిర్వాహకులు' : 'Village Admin Scoped'}
+              {isTelugu ? 'లోకల్ నిర్వాహకులు' : 'Local Admin Scoped'}
             </span>
-            <span className="text-[11px] text-slate-500">{isTelugu ? 'సచివాలయం గుర్తింపు' : 'Strict Village Isolation'}</span>
+            <span className="text-[11px] text-slate-500">{isTelugu ? 'ప్రాంతీయ గుర్తింపు' : 'Strict Local Isolation'}</span>
           </div>
         </div>
 
@@ -90,21 +90,21 @@ export default function AboutPage() {
                 {isTelugu ? 'మా లక్ష్యం & నేపథ్యం' : 'Our Mission & Story'}
               </h2>
               <span className="text-xs text-slate-500">
-                {isTelugu ? 'గ్రామీణ ప్రాంతాలలో డిజిటల్ సాధికారత' : 'Bridging the rural digital divide'}
+                {isTelugu ? 'స్థానిక ప్రాంతాలలో డిజిటల్ సాధికారత' : 'Bridging the local digital divide'}
               </span>
             </div>
           </div>
 
           <p>
             {isTelugu 
-              ? 'ఆంధ్రప్రదేశ్ గ్రామీణ ప్రాంతాల్లో ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మోటార్ రిపేరర్లు, ట్రాక్టర్ అద్దెలు మరియు రోజువారీ అవసరమైన నిపుణులను కనుగొనడం ఇప్పటికీ నోటి మాటపైనే ఆధారపడి ఉంది. పట్టణ ప్రాంతాల్లో ఉన్నట్లుగా గ్రామాల్లో సులభమైన వేదికలు లేకపోవడంతో, సాధారణ ప్రజలు అలాగే నిపుణులు ఇద్దరూ ఇబ్బందులు ఎదుర్కొంటున్నారు.'
-              : 'Finding verified technicians, agricultural equipment, and local shops in villages has historically been fragmented and reliant on word-of-mouth. SevaSetu bridges this digital gap specifically for rural citizens with clear Telugu & English options.'}
+              ? 'ఆంధ్రప్రదేశ్‌లోని స్థానిక ప్రాంతాల్లో ఎలక్ట్రీషియన్లు, ప్లంబర్లు, మోటార్ రిపేరర్లు, ట్రాక్టర్ అద్దెలు మరియు రోజువారీ అవసరమైన నిపుణులను కనుగొనడం ఇప్పటికీ నోటి మాటపైనే ఆధారపడి ఉంది. సులభమైన స్థానిక వేదికలు లేకపోవడంతో, ప్రజలు అలాగే నిపుణులు ఇద్దరూ ఇబ్బందులు ఎదుర్కొంటున్నారు.'
+              : 'Finding verified technicians, agricultural equipment, and shops in local areas has historically been fragmented and reliant on word-of-mouth. A to Z Services bridges this digital gap for local citizens with clear Telugu & English options.'}
           </p>
 
           <p>
             {isTelugu 
-              ? 'గ్రామసేవ ద్వారా ప్రతి గ్రామంలోని నైపుణ్యం కలిగిన నిపుణులు మరియు చిన్న వ్యాపారస్తులు ఎలాంటి మధ్యవర్తి రుసుము లేకుండా నేరుగా ప్రజలతో అనుసంధానం అవుతారు. ప్రతి గ్రామానికి కేటాయించిన గ్రామ నిర్వాహకులు (Village Admins) ప్రొఫైల్స్ మరియు ఆస్తులను స్వయంగా పరిశీలించి నమ్మకాన్ని పెంచుతారు.'
-              : 'With SevaSetu, skilled rural workers register their trade for free and connect directly with local farmers and residents without middleman commissions. Local Village Administrators physically verify listings to establish absolute trust.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ ద్వారా ప్రతి ప్రాంతంలోని నైపుణ్యం కలిగిన నిపుణులు మరియు చిన్న వ్యాపారస్తులు ఎలాంటి మధ్యవర్తి రుసుము లేకుండా నేరుగా ప్రజలతో అనుసంధానం అవుతారు. ప్రతి ప్రాంతానికి కేటాయించిన లోకల్ నిర్వాహకులు (Local Admins) ప్రొఫైల్స్ మరియు ఆస్తులను స్వయంగా పరిశీలించి నమ్మకాన్ని పెంచుతారు.'
+              : 'With A to Z Services, skilled local workers register their trade for free and connect directly with residents without middleman commissions. Local Administrators verify listings to establish absolute trust.'}
           </p>
 
           {/* 3 Core Pillars with Vibrant Colorful Badges */}
@@ -115,10 +115,10 @@ export default function AboutPage() {
                 <ShieldCheck className="w-7 h-7 stroke-[2.2px]" />
               </div>
               <h3 className="font-extrabold text-base text-slate-900 mb-1">
-                {isTelugu ? 'గ్రామ ధృవీకరణ' : 'Village Verified'}
+                {isTelugu ? 'లోకల్ ధృవీకరణ' : 'Local Verified'}
               </h3>
               <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                {isTelugu ? 'స్థానిక సచివాలయం మరియు గ్రామ అడ్మిన్ ద్వారా ప్రత్యక్ష పరిశీలన' : 'Strictly verified by assigned Village Administrators'}
+                {isTelugu ? 'స్థానిక అడ్మిన్ ద్వారా ప్రత్యక్ష పరిశీలన' : 'Strictly verified by assigned Local Administrators'}
               </p>
             </div>
 
@@ -139,10 +139,10 @@ export default function AboutPage() {
                 <Heart className="w-7 h-7 stroke-[2.2px] fill-current" />
               </div>
               <h3 className="font-extrabold text-base text-slate-900 mb-1">
-                {isTelugu ? 'గ్రామాల సాధికారత' : 'Rural Growth'}
+                {isTelugu ? 'స్థానిక అభివృద్ధి' : 'Local Growth'}
               </h3>
               <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                {isTelugu ? 'స్థానిక యువత మరియు చేతివృత్తుల వారికి నిరంతర ఉపాధి' : 'Empowering local village youth, tradesmen, and shops'}
+                {isTelugu ? 'స్థానిక యువత మరియు చేతివృత్తుల వారికి నిరంతర ఉపాధి' : 'Empowering local youth, tradesmen, and shops'}
               </p>
             </div>
 
@@ -178,7 +178,7 @@ export default function AboutPage() {
             </div>
             <div>
               <h4 className="font-extrabold text-sm sm:text-base text-slate-900 group-hover:text-secondary transition-colors">
-                {isTelugu ? 'గ్రామ ఆస్తులు & భూములు' : 'Village Properties'}
+                {isTelugu ? 'స్థానిక ఆస్తులు & భూములు' : 'Local Properties'}
               </h4>
               <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                 <span>{isTelugu ? 'ప్లాట్లు & అద్దె ఇళ్ళు' : 'Farmlands & Houses'}</span>
@@ -199,7 +199,7 @@ export default function AboutPage() {
                 {isTelugu ? 'స్థానిక వ్యాపారాలు' : 'Local Businesses'}
               </h4>
               <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
-                <span>{isTelugu ? 'షాపుల డైరెక్టరీ' : 'Village shops & stores'}</span>
+                <span>{isTelugu ? 'షాపుల డైరెక్టరీ' : 'Local shops & stores'}</span>
                 <ArrowRight className="w-3 h-3" />
               </span>
             </div>

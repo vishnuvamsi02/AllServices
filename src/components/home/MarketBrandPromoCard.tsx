@@ -71,7 +71,7 @@ export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOp
           <button
             type="button"
             onClick={onOpenPostAd}
-            data-tooltip="Launch a sponsored village banner ad for your business"
+            data-tooltip="Launch a sponsored local banner ad for your business"
             className="btn-shimmer btn-cta-glow px-7 py-4 bg-primary hover:bg-primary-hover text-white text-sm sm:text-base font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
           >
             <Megaphone className="w-5 h-5 text-amber-300 group-hover:rotate-12 transition-transform" />
@@ -107,8 +107,8 @@ export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOp
 
             <h3 className="text-xl sm:text-3xl font-black tracking-tight text-white leading-snug">
               {isTelugu
-                ? 'భారతదేశాన్ని అనుసంధానిస్తోంది — నేరుగా గ్రామ నిపుణులతో!'
-                : 'Direct Village-to-Town Automotive Connection'}
+                ? 'భారతదేశాన్ని అనుసంధానిస్తోంది — నేరుగా స్థానిక నిపుణులతో!'
+                : 'Direct Local-to-Town Automotive Connection'}
             </h3>
 
             <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed max-w-xl mx-auto sm:mx-0">

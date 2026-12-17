@@ -30,7 +30,7 @@ export const SocialChannelsSection: React.FC = () => {
       icon: WhatsAppIcon,
       bgGradient: 'from-emerald-500 to-teal-600',
       cardTint: 'from-emerald-50/50 via-white to-white border-emerald-200/70 hover:border-emerald-400',
-      link: 'https://whatsapp.com/channel/sevasetu-ap',
+      link: 'https://whatsapp.com/channel/atozservices-ap',
       perk: isTelugu
         ? 'క్షణాల్లో సేవా సహాయం, ఫ్లాష్ ఆఫర్లు & అపాయింట్‌మెంట్ అప్‌డేట్స్'
         : 'Instant booking assistance, flash offers & verified local service alerts',
@@ -44,7 +44,7 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Youtube,
       bgGradient: 'from-red-600 to-rose-600',
       cardTint: 'from-rose-50/50 via-white to-white border-rose-200/70 hover:border-rose-400',
-      link: 'https://youtube.com/@SevaSetuAP',
+      link: 'https://youtube.com/@AtoZServicesAP',
       perk: isTelugu
         ? 'నిపుణుల హోమ్ మెయింటెనెన్స్ టిప్స్, రిపేర్ గైడ్స్ & ప్రాపర్టీ టూర్లు'
         : 'DIY home maintenance guides, appliance care tutorials & expert spotlights',
@@ -58,7 +58,7 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Instagram,
       bgGradient: 'from-fuchsia-600 to-pink-500',
       cardTint: 'from-pink-50/50 via-white to-white border-pink-200/70 hover:border-pink-400',
-      link: 'https://instagram.com/sevasetu_ap',
+      link: 'https://instagram.com/atozservices_ap',
       perk: isTelugu
         ? 'నెలవారీ రివార్డు విజేతలు, హోమ్ మేకోవర్ రీల్స్ & వారపు పోటీలు'
         : 'Monthly reward winners, home makeover reels & festive community giveaways',
@@ -72,7 +72,7 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Facebook,
       bgGradient: 'from-blue-600 to-indigo-600',
       cardTint: 'from-blue-50/50 via-white to-white border-blue-200/70 hover:border-blue-400',
-      link: 'https://facebook.com/groups/sevasetu.ap',
+      link: 'https://facebook.com/groups/atozservices.ap',
       perk: isTelugu
         ? 'ఆంధ్రప్రదేశ్ వినియోగదారుల చర్చలు, స్థానిక నిపుణుల సిఫార్సులు'
         : 'AP community forum, trusted expert recommendations & local rentals',
@@ -86,7 +86,7 @@ export const SocialChannelsSection: React.FC = () => {
       icon: Send,
       bgGradient: 'from-sky-500 to-blue-600',
       cardTint: 'from-sky-50/50 via-white to-white border-sky-200/70 hover:border-sky-400',
-      link: 'https://t.me/sevasetu_deals',
+      link: 'https://t.me/atozservices_deals',
       perk: isTelugu
         ? 'ప్రత్యేక డిస్కౌంట్ ప్రోమో కోడ్‌లు & కొత్త సేవల ప్రకటనలు'
         : 'Daily discount coupons, festival service deals & verified local alerts',
@@ -159,7 +159,7 @@ export const SocialChannelsSection: React.FC = () => {
                   href={ch.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  data-tooltip={`Follow SevaSetu on ${ch.name}`}
+                  data-tooltip={`Follow A to Z Services on ${ch.name}`}
                   className={`btn-shimmer btn-cta-glow inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-black bg-gradient-to-r ${ch.bgGradient} text-white shadow-sm`}
                 >
                   <span>{isTelugu ? 'చేరండి' : 'Follow'}</span>

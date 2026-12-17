@@ -207,7 +207,7 @@ export default function CustomerDashboardPage() {
             <div>
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white inline-block">
-                  {isTelugu ? 'సేవాసేతు కస్టమర్ ఖాతా' : 'SevaSetu Customer Portal'}
+                  {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ కస్టమర్ ఖాతా' : 'A to Z Services Customer Portal'}
                 </span>
                 {activeVehicle && (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 inline-flex items-center gap-1 shadow-xs">
@@ -285,17 +285,17 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="w-36 sm:w-44 bg-slate-200 rounded-full h-3 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto md:min-w-[330px]">
+            <div className="flex-1 bg-slate-200/90 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner border border-slate-200/60">
               <div
-                className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-700"
-                style={{ width: `${progress.progressPercent}%` }}
+                className="bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-full rounded-full transition-all duration-700"
+                style={{ width: `${Math.max(4, progress.progressPercent)}%` }}
               />
             </div>
             <button
               type="button"
               onClick={() => setActiveTab('rewards')}
-              className="btn-shimmer btn-cta-glow px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 shrink-0"
+              className="btn-shimmer btn-cta-glow w-full sm:w-auto px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-95"
             >
               <span>{isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards'}</span>
               <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
@@ -758,129 +758,142 @@ export default function CustomerDashboardPage() {
                   return (
                     <div
                       key={b.id}
-                      className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-card hover:shadow-md transition-shadow space-y-4"
+                      className="bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl transition-all duration-300 overflow-hidden"
                     >
-                      {/* Top Row: ID, Status, Timestamp */}
-                      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                      {/* Top Gradient Status Header */}
+                      <div className={`px-4 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
+                        isCompleted ? 'bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/50' : 'bg-gradient-to-r from-slate-50 via-white to-blue-50/40'
+                      }`}>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">
+                          <span className="font-mono text-[11px] font-black text-slate-700 bg-white border border-slate-200/80 px-2.5 py-1 rounded-lg shadow-2xs">
                             {b.id}
                           </span>
                           {statusBadge(b.status)}
                           {b.urgent && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-200">
                               {isTelugu ? 'అత్యవసరం' : 'Urgent'}
                             </span>
                           )}
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap">
                           {b.vehicleDetails && (
-                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 flex items-center gap-1">
-                              <Car className="w-3 h-3 text-primary" />
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 flex items-center gap-1">
+                              <Car className="w-3 h-3 text-primary shrink-0" />
                               <span>{b.vehicleDetails}</span>
                             </span>
                           )}
-                        </div>
-                        <span className="text-xs text-slate-400 font-medium">
-                          {b.createdAt}
-                        </span>
-                      </div>
-
-                      {/* Middle Row: Service Details */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div>
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                            {isTelugu ? 'సేవను అందించేవారు' : 'Service Provider / Business'}
+                          <span className="text-[11px] text-slate-500 font-semibold">
+                            {b.createdAt}
                           </span>
-                          <h3 className="text-base sm:text-lg font-black text-slate-900 mt-0.5">
-                            {b.targetName}
-                          </h3>
-                          <p className="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
-                            <MapPin className="w-3 h-3 text-slate-400" />
-                            <span>{b.location || b.villageName}</span>
-                          </p>
-                        </div>
-
-                        <div>
-                          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                            {isTelugu ? 'అభ్యర్థించిన సేవ' : 'Requested Service'}
-                          </span>
-                          <p className="text-sm font-bold text-primary mt-0.5">
-                            {b.serviceRequested}
-                          </p>
-                          <p className="text-xs text-slate-500 italic mt-0.5">
-                            "{b.message}"
-                          </p>
                         </div>
                       </div>
 
-                      {/* Work Completion Callout (Strict Workflow Requirement) */}
-                      {isCompleted && (
-                        <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2">
-                          <div className="flex items-center justify-between flex-wrap gap-2">
-                            <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-extrabold uppercase tracking-wide">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                              <span>{isTelugu ? 'పని పూర్తయిన వివరాలు' : 'Service Completion Confirmed by Provider'}</span>
+                      <div className="p-4 sm:p-6 space-y-4">
+                        {/* Clean 2-Card Provider & Requested Service Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/60 flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-700 text-white font-black text-base flex items-center justify-center shrink-0 shadow-xs">
+                              {b.targetName.charAt(0)}
                             </div>
-                            <div className="flex items-center gap-1 bg-white px-3 py-1 rounded-xl border border-emerald-200 text-emerald-900 font-black text-xs shadow-2xs">
-                              <Receipt className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>{isTelugu ? 'వసూలు చేసిన మొత్తం:' : 'Final Charged:'} {b.amount || `₹${b.amountCharged}`}</span>
-                            </div>
-                          </div>
-
-                          <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                            <span className="text-slate-500 font-normal">{isTelugu ? 'పని వివరణ:' : 'Work Performed:'} </span>
-                            {b.workDescription || (isTelugu ? 'పని విజయవంతంగా పూర్తయింది.' : 'Job completed successfully.')}
-                          </p>
-
-                          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-                            {b.completedAt && (
-                              <span>
-                                {isTelugu ? 'పూర్తయిన సమయం:' : 'Completed on:'} {b.completedAt}
+                            <div className="min-w-0 flex-1">
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                {isTelugu ? 'సేవను అందించేవారు' : 'Service Provider'}
                               </span>
-                            )}
-                            <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
-                              <ShieldCheck className="w-3.5 h-3.5" />
-                              Credited to Monthly Loyalty Rewards (+1)
-                            </span>
+                              <h3 className="text-sm sm:text-base font-black text-slate-900 mt-0.5 truncate">
+                                {b.targetName}
+                              </h3>
+                              <p className="text-xs text-slate-600 mt-0.5 flex items-center gap-1 truncate">
+                                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                                <span className="truncate">{b.location || b.villageName}</span>
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="p-3.5 rounded-2xl bg-blue-50/40 border border-blue-100/80 flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-blue-100 text-primary flex items-center justify-center shrink-0">
+                              <Wrench className="w-4.5 h-4.5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                {isTelugu ? 'అభ్యర్థించిన సేవ' : 'Requested Service'}
+                              </span>
+                              <p className="text-sm font-extrabold text-primary mt-0.5 leading-snug">
+                                {b.serviceRequested}
+                              </p>
+                              <p className="text-xs text-slate-600 italic mt-0.5 line-clamp-2">
+                                &ldquo;{b.message}&rdquo;
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      )}
 
-                      {/* Bottom Action Row: Call Provider & Verified Review Action */}
-                      <div className="flex items-center justify-between flex-wrap gap-3 pt-2 border-t border-slate-100">
-                        <div className="flex items-center gap-2">
+                        {/* Modern Verified Completion Panel */}
+                        {isCompleted && (
+                          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border border-emerald-200/90 space-y-2.5">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                              <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-black uppercase tracking-wide">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <span>{isTelugu ? 'పని పూర్తయిన వివరాలు' : 'Completion Confirmed by Provider'}</span>
+                              </div>
+                              <div className="inline-flex items-center gap-1 bg-emerald-600 text-white px-3 py-1 rounded-xl font-black text-xs shadow-2xs tabular-nums">
+                                <Receipt className="w-3.5 h-3.5 shrink-0" />
+                                <span>{isTelugu ? 'మొత్తం:' : 'Charged:'} {b.amount || `₹${b.amountCharged}`}</span>
+                              </div>
+                            </div>
+
+                            <p className="text-xs text-slate-700 leading-relaxed font-medium bg-white/80 p-3 rounded-xl border border-emerald-100">
+                              <span className="text-slate-500 font-bold">{isTelugu ? 'పని వివరణ: ' : 'Work Performed: '}</span>
+                              {b.workDescription || (isTelugu ? 'పని విజయవంతంగా పూర్తయింది.' : 'Job completed successfully.')}
+                            </p>
+
+                            <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-500">
+                              {b.completedAt && (
+                                <span className="font-medium">
+                                  {isTelugu ? 'పూర్తయిన సమయం:' : 'Completed:'} {b.completedAt}
+                                </span>
+                              )}
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 font-extrabold">
+                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                                <span>Monthly Loyalty (+1)</span>
+                              </span>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Unified Responsive Action Row */}
+                        <div className="flex items-center justify-between flex-wrap gap-2.5 pt-3 border-t border-slate-100">
                           <a
                             href={`tel:${b.customerPhone}`}
-                            className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
+                            className="btn-cta-glow px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center gap-1.5"
                           >
-                            <Phone className="w-3.5 h-3.5 text-primary" />
+                            <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
                             <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Provider'}</span>
                           </a>
-                        </div>
 
-                        {/* Review Button only available for COMPLETED services */}
-                        {isCompleted ? (
-                          b.reviewSubmitted ? (
-                            <div className="flex items-center gap-2 bg-amber-50 border border-amber-200/80 px-3.5 py-1.5 rounded-xl text-xs font-bold text-amber-900">
-                              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                              <span>{isTelugu ? `మీరు ${b.rating || 5}★ సమీక్ష ఇచ్చారు` : `Reviewed (${b.rating || 5}★)`}</span>
-                            </div>
+                          {isCompleted ? (
+                            b.reviewSubmitted ? (
+                              <div className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl text-xs font-extrabold text-amber-900">
+                                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                <span>{isTelugu ? `మీరు ${b.rating || 5}★ సమీక్ష ఇచ్చారు` : `Reviewed (${b.rating || 5}★)`}</span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setReviewModalTarget({ id: b.id, targetName: b.targetName })}
+                                className="btn-shimmer btn-cta-glow px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5"
+                              >
+                                <Star className="w-3.5 h-3.5 fill-current shrink-0" />
+                                <span>{isTelugu ? '★ సమీక్ష రాయండి' : '★ Write Verified Review'}</span>
+                              </button>
+                            )
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => setReviewModalTarget({ id: b.id, targetName: b.targetName })}
-                              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-xs transition-all flex items-center gap-1.5 animate-pulse"
-                            >
-                              <Star className="w-3.5 h-3.5 fill-current" />
-                              <span>{isTelugu ? '★ సమీక్ష & రేటింగ్ రాయండి' : '★ Write Verified Review'}</span>
-                            </button>
-                          )
-                        ) : (
-                          <span className="text-[11px] text-slate-400 italic">
-                            {isTelugu
-                              ? 'సేవ పూర్తయిన తర్వాత సమీక్ష ఇవ్వవచ్చు'
-                              : 'Review available after service is completed'}
-                          </span>
-                        )}
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              {isTelugu
+                                ? 'సేవ పూర్తయిన తర్వాత సమీక్ష ఇవ్వవచ్చు'
+                                : 'Review unlocks after completion'}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -936,7 +949,7 @@ export default function CustomerDashboardPage() {
           <div className="space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-500" />
-              <span>{isTelugu ? 'మీ గ్రామంలో అగ్రశ్రేణి నిపుణుల సిఫార్సులు' : 'Top Recommendations in Your Village'}</span>
+              <span>{isTelugu ? 'మీ ప్రాంతంలో అగ్రశ్రేణి నిపుణుల సిఫార్సులు' : 'Top Recommendations in Your Local Area'}</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {recommendedProviders.map((p) => (
@@ -968,7 +981,7 @@ export default function CustomerDashboardPage() {
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-2 border-b border-slate-50">
-                <span className="text-slate-500">{isTelugu ? 'గ్రామం / లొకేషన్:' : 'Village / Location:'}</span>
+                <span className="text-slate-500">{isTelugu ? 'స్థానిక ప్రాంతం / లొకేషన్:' : 'Local Area / Location:'}</span>
                 <span className="font-bold text-slate-800">{currentUser?.villageName || 'Kaza, Guntur'}</span>
               </div>
               <div className="flex justify-between py-2 border-b border-slate-50">

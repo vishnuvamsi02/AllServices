@@ -70,8 +70,8 @@ function LoginForm() {
   const [confirmedPanchayatAuth, setConfirmedPanchayatAuth] = useState(true);
 
   // Super Admin state
-  const [superEmail, setSuperEmail] = useState('admin@sevasetu.ap.gov.in');
-  const [superPassword, setSuperPassword] = useState('SevaSetuMaster#AP2026');
+  const [superEmail, setSuperEmail] = useState('admin@atozservices.in');
+  const [superPassword, setSuperPassword] = useState('A2ZMaster#AP2026');
   const [totpToken, setTotpToken] = useState('849201');
 
   const [error, setError] = useState('');
@@ -117,7 +117,7 @@ function LoginForm() {
         router.push('/dashboard/business');
       } else if (selectedRole === 'village_admin') {
         if (!villageCode) {
-          setError(isTelugu ? 'దయచేసి సరైన గ్రామ కోడ్ నమోదు చేయండి' : 'Please enter valid village jurisdiction code');
+          setError(isTelugu ? 'దయచేసి సరైన లోకల్ కోడ్ నమోదు చేయండి' : 'Please enter valid local jurisdiction code');
           return;
         }
         login(adminPhone, 'village_admin', 'v_chinchinaada');
@@ -146,12 +146,12 @@ function LoginForm() {
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-card mb-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-800 text-white flex items-center justify-center font-extrabold text-base shadow-xs group-hover:scale-105 transition-transform">
-                సే
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-800 text-white flex items-center justify-center font-black text-xs tracking-tighter shadow-xs group-hover:scale-105 transition-transform">
+                A2Z
               </div>
               <div>
                 <span className="font-extrabold text-base text-primary block leading-tight">
-                  {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
+                  {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services'}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                   {isTelugu ? 'పోర్టల్ లాగిన్' : 'Role Portal Login'}
@@ -167,12 +167,13 @@ function LoginForm() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
               {isTelugu
-                ? 'మీ రకం (గ్రామవాసి, సేవా నిపుణుడు, వ్యాపారి, గ్రామ అధికారి) ఎంచుకోండి'
+                ? 'మీ రకం (వినియోగదారుడు, సేవా నిపుణుడు, వ్యాపారి, లోకల్ అధికారి) ఎంచుకోండి'
                 : 'Each user role has a specialized portal and custom dashboard'}
             </p>
           </div>
 
-          {/* Admin Portal Fast Link */}
+          {/* Admin Portal Fast Link (Shown only when Admin roles selected — hidden on Customer login) */}
+          {(selectedRole === 'village_admin' || selectedRole === 'super_admin') && (
           <div className="mb-4 p-3.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl flex items-center justify-between gap-3 shadow-md border border-white/10">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0">
@@ -180,10 +181,10 @@ function LoginForm() {
               </div>
               <div>
                 <span className="text-xs font-black block text-amber-300">
-                  {isTelugu ? 'గ్రామ & రాష్ట్ర అడ్మిన్ లాగిన్' : 'Village & Super Admin Command'}
+                  {isTelugu ? 'లోకల్ & రాష్ట్ర అడ్మిన్ లాగిన్' : 'Local & Super Admin Command'}
                 </span>
                 <span className="text-[10px] text-slate-300 block">
-                  {isTelugu ? 'పంచాయతీ & రాష్ట్ర డైరెక్టరేట్ అధికారిక పోర్టల్' : 'Dedicated secure portal for Panchayat & State Directors'}
+                  {isTelugu ? 'లోకల్ & రాష్ట్ర డైరెక్టరేట్ అధికారిక పోర్టల్' : 'Dedicated secure portal for Local & State Directors'}
                 </span>
               </div>
             </div>
@@ -195,6 +196,7 @@ function LoginForm() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
+          )}
 
           {/* Interactive Role Selector Pills */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-4 text-xs font-bold">
@@ -248,7 +250,7 @@ function LoginForm() {
               }`}
             >
               <Landmark className="w-4 h-4" />
-              <span className="truncate">{isTelugu ? 'గ్రామ అడ్మిన్' : 'Village Admin'}</span>
+              <span className="truncate">{isTelugu ? 'లోకల్ అడ్మిన్' : 'Local Admin'}</span>
             </button>
 
             <button
@@ -290,12 +292,12 @@ function LoginForm() {
                 </div>
                 <div>
                   <h2 className="text-sm font-extrabold text-blue-950">
-                    {isTelugu ? 'గ్రామవాసి / వినియోగదారు పోర్టల్' : 'Resident & Customer Portal'}
+                    {isTelugu ? 'స్థానిక వినియోగదారు పోర్టల్' : 'Resident & Customer Portal'}
                   </h2>
                   <p className="text-xs text-blue-800/90 mt-0.5 leading-relaxed">
                     {isTelugu
-                      ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, ట్రాక్టర్లు & గ్రామ సేవలను నేరుగా బుక్ చేసుకోండి. 0% కమీషన్.'
-                      : 'Book local electricians, plumbers, tractors & village stores with 0% middleman commission.'}
+                      ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, ట్రాక్టర్లు & స్థానిక సేవలను నేరుగా బుక్ చేసుకోండి. 0% కమీషన్.'
+                      : 'Book local electricians, plumbers, tractors & neighborhood stores with 0% middleman commission.'}
                   </p>
                 </div>
               </div>
@@ -343,10 +345,10 @@ function LoginForm() {
                   </div>
                 </div>
 
-                {/* Village Picker */}
+                {/* Local Area Picker */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isTelugu ? 'మీ స్వగ్రామం (సమీప సేవల కోసం)' : 'Your Village (For Nearest Results)'}
+                    {isTelugu ? 'మీ ప్రాంతం (సమీప సేవల కోసం)' : 'Your Local Area (For Nearest Results)'}
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -434,11 +436,11 @@ function LoginForm() {
               <div className="grid grid-cols-3 gap-2 pt-2 text-center">
                 <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-700 block">0% Commission</span>
-                  <span className="text-[9px] text-slate-400">Direct village phone call</span>
+                  <span className="text-[9px] text-slate-400">Direct local call option</span>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-700 block">Verified Techs</span>
-                  <span className="text-[9px] text-slate-400">Aadhaar & village check</span>
+                  <span className="text-[9px] text-slate-400">Aadhaar & local check</span>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-50 border border-slate-100">
                   <span className="text-[10px] font-bold text-slate-700 block">Pay After Work</span>
@@ -480,8 +482,8 @@ function LoginForm() {
                   </h2>
                   <p className="text-xs text-emerald-800/90 mt-0.5 leading-relaxed">
                     {isTelugu
-                      ? 'మీ నైపుణ్యంతో గ్రామాల్లో ఆదాయం పెంచుకోండి. నేరుగా కస్టమర్ల నుండి ఫోన్ కాల్స్ పొందండి.'
-                      : 'Accept village service requests, manage hourly rates, and keep 100% of your earnings.'}
+                      ? 'మీ నైపుణ్యంతో స్థానిక ప్రాంతాల్లో ఆదాయం పెంచుకోండి. నేరుగా కస్టమర్ల నుండి ఫోన్ కాల్స్ పొందండి.'
+                      : 'Accept local service requests, manage hourly rates, and keep 100% of your earnings.'}
                   </p>
                 </div>
               </div>
@@ -621,8 +623,8 @@ function LoginForm() {
                   </h2>
                   <p className="text-xs text-violet-800/90 mt-0.5 leading-relaxed">
                     {isTelugu
-                      ? 'విత్తనాలు, ఎరువులు, పశువుల దాణా మరియు కిరాణా ఆర్డర్లను గ్రామస్తుల నుండి నేరుగా అందుకోండి.'
-                      : 'Showcase seeds, fertilizers, feeds, and retail goods to nearby villagers on WhatsApp & phone.'}
+                      ? 'విత్తనాలు, ఎరువులు, పశువుల దాణా మరియు కిరాణా ఆర్డర్లను స్థానిక కస్టమర్ల నుండి నేరుగా అందుకోండి.'
+                      : 'Showcase seeds, fertilizers, feeds, and retail goods to nearby local customers on WhatsApp & phone.'}
                   </p>
                 </div>
               </div>
@@ -648,10 +650,10 @@ function LoginForm() {
                   </div>
                 </div>
 
-                {/* Operating Village Branch */}
+                {/* Operating Local Area Branch */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isTelugu ? 'దుకాణం ఉన్న గ్రామం' : 'Operating Store Village'}
+                    {isTelugu ? 'దుకాణం ఉన్న స్థానిక ప్రాంతం' : 'Operating Store Local Area'}
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -763,7 +765,7 @@ function LoginForm() {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h2 className="text-sm font-extrabold text-white">
-                      {isTelugu ? 'గ్రామ పంచాయతీ అడ్మినిస్ట్రేషన్ గేట్‌వే' : 'Panchayat & Village Administration Hub'}
+                      {isTelugu ? 'లోకల్ అడ్మినిస్ట్రేషన్ గేట్‌వే' : 'Local Administration Hub'}
                     </h2>
                     <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-400 text-slate-900">
                       Official
@@ -771,18 +773,18 @@ function LoginForm() {
                   </div>
                   <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
                     {isTelugu
-                      ? 'గ్రామ నిపుణుల ధృవీకరణ, ఫిర్యాదుల పరిష్కారం మరియు స్థానిక డైరెక్టరీ నిర్వహణ.'
-                      : 'Verify local provider KYC, approve business listings, and resolve village support tickets.'}
+                      ? 'స్థానిక నిపుణుల ధృవీకరణ, ఫిర్యాదుల పరిష్కారం మరియు స్థానిక డైరెక్టరీ నిర్వహణ.'
+                      : 'Verify local provider KYC, approve business listings, and resolve local support tickets.'}
                   </p>
                 </div>
               </div>
 
               <form onSubmit={handleRoleLogin} className="space-y-4">
                 
-                {/* Jurisdiction Village Code */}
+                {/* Jurisdiction Local Code */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {isTelugu ? 'అధికారిక గ్రామ కోడ్ (Jurisdiction Code)' : 'Village Jurisdiction Code'} *
+                    {isTelugu ? 'అధికారిక లోకల్ కోడ్ (Jurisdiction Code)' : 'Local Jurisdiction Code'} *
                   </label>
                   <div className="relative">
                     <Building className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -848,8 +850,8 @@ function LoginForm() {
                     />
                     <span className="text-[11px] text-slate-600 leading-snug">
                       {isTelugu
-                        ? 'నేను అధికారిక గ్రామ పంచాయతీ / సేవాసేతు సమన్వయకర్తగా బాధ్యతాయుతంగా లాగిన్ అవుతున్నానని ధృవీకరిస్తున్నాను.'
-                        : 'I verify that I am an authorized village coordinator logging into the localized administration console.'}
+                        ? 'నేను అధికారిక లోకల్ / ఏ టు జెడ్ సర్వీసెస్ సమన్వయకర్తగా బాధ్యతాయుతంగా లాగిన్ అవుతున్నానని ధృవీకరిస్తున్నాను.'
+                        : 'I verify that I am an authorized local coordinator logging into the localized administration console.'}
                     </span>
                   </label>
                 </div>
@@ -860,7 +862,7 @@ function LoginForm() {
                   disabled={isLoading || !confirmedPanchayatAuth}
                   className="w-full py-3.5 bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
                 >
-                  <span>{isLoading ? 'Verifying Clearance...' : isTelugu ? 'గ్రామ అడ్మిన్ కమాండ్ సెంటర్‌లోకి ప్రవేశించండి' : 'Enter Village Command Center'}</span>
+                  <span>{isLoading ? 'Verifying Clearance...' : isTelugu ? 'లోకల్ అడ్మిన్ కమాండ్ సెంటర్‌లోకి ప్రవేశించండి' : 'Enter Local Command Center'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
@@ -905,7 +907,7 @@ function LoginForm() {
                   </div>
                   <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
                     {isTelugu
-                      ? 'రాష్ట్రంలోని అన్ని జిల్లాలు, మండలాలు, గ్రామ పాలసీలు మరియు ఆదాయ అనలిటిక్స్ నిర్వహణ.'
+                      ? 'రాష్ట్రంలోని అన్ని జిల్లాలు, మండలాలు, స్థానిక పాలసీలు మరియు ఆదాయ అనలిటిక్స్ నిర్వహణ.'
                       : 'Multi-district governance, state-wide analytics, ad revenue approvals, and core database controls.'}
                   </p>
                 </div>
@@ -924,7 +926,7 @@ function LoginForm() {
                       type="email"
                       value={superEmail}
                       onChange={(e) => setSuperEmail(e.target.value)}
-                      placeholder="admin@sevasetu.ap.gov.in"
+                      placeholder="admin@atozservices.in"
                       className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-all font-mono"
                       required
                     />
@@ -1025,7 +1027,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm font-bold text-slate-500">Loading SevaSetu Portals...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm font-bold text-slate-500">Loading A to Z Services Portals...</div>}>
       <LoginForm />
     </Suspense>
   );

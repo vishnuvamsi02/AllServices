@@ -40,8 +40,8 @@ export default function PublishBusinessPage() {
       'success',
       isTelugu ? 'వ్యాపారం నమోదు చేయబడింది' : 'Business Registered',
       isTelugu
-        ? 'మీ దుకాణ సమాచారం సమర్పించబడింది. గ్రామ అడ్మిన్ తనిఖీ చేసి 24 గంటల్లో లైవ్ చేస్తారు.'
-        : 'Your business listing was submitted for Village Admin review.'
+        ? 'మీ దుకాణ సమాచారం సమర్పించబడింది. లోకల్ అడ్మిన్ తనిఖీ చేసి 24 గంటల్లో లైవ్ చేస్తారు.'
+        : 'Your business listing was submitted for Local Admin review.'
     );
     setTimeout(() => {
       router.push('/businesses');
@@ -85,10 +85,10 @@ export default function PublishBusinessPage() {
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900">
-              {isTelugu ? 'గ్రామ దుకాణం ఉచిత లిస్టింగ్' : 'Register Your Local Shop'}
+              {isTelugu ? 'స్థానిక దుకాణం ఉచిత లిస్టింగ్' : 'Register Your Local Shop'}
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
-              {isTelugu ? 'మీ గ్రామస్తులు మీ దుకాణాన్ని సులభంగా కనుగొంటారు' : 'Connect directly with village residents with zero commission'}
+              {isTelugu ? 'మీ ప్రాంత ప్రజలు మీ దుకాణాన్ని సులభంగా కనుగొంటారు' : 'Connect directly with local residents with zero commission'}
             </p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function PublishBusinessPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              {isTelugu ? 'గ్రామం' : 'Village'}
+              {isTelugu ? 'స్థానిక ప్రాంతం' : 'Local Area'}
             </label>
             <select
               value={villageId}

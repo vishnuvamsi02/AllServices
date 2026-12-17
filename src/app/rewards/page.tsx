@@ -425,7 +425,7 @@ export default function MonthlyRewardsPage() {
             </h3>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Your claim <span className="font-mono font-bold text-slate-900">{showClaimSuccessModal}</span> has been forwarded to the Village Admin for verification. Once approved, your redemption voucher will appear in your rewards dashboard.
+              Your claim <span className="font-mono font-bold text-slate-900">{showClaimSuccessModal}</span> has been forwarded to the Local Admin for verification. Once approved, your redemption voucher will appear in your rewards dashboard.
             </p>
 
             <button

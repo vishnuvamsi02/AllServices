@@ -18,10 +18,8 @@ import {
   Wrench,
   CheckCircle,
   ArrowLeft,
-  Calendar,
   Award,
 } from 'lucide-react';
-import Link from 'next/link';
 
 export default function ProviderDetailPage() {
   const params = useParams();
@@ -36,183 +34,183 @@ export default function ProviderDetailPage() {
   const isFavorited = favorites.providers.includes(provider.id);
 
   const name = isTelugu ? provider.teluguName : provider.name;
-  const village = isTelugu ? provider.villageTelugu : provider.villageName;
+  const localArea = isTelugu ? provider.villageTelugu : provider.villageName;
   const category = isTelugu ? provider.categoryTelugu : provider.category;
   const about = isTelugu ? provider.aboutTelugu : provider.about;
 
   return (
-    <div className="bg-surface-bg min-h-screen py-8 sm:py-12">
+    <div className="bg-surface-bg min-h-screen py-6 sm:py-10 pb-24">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <button
           type="button"
           onClick={() => router.back()}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-primary transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-primary transition-colors mb-5"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{isTelugu ? 'తిరిగి సేవలకు వెళ్ళండి' : 'Back to Services'}</span>
         </button>
 
-        {/* Provider Profile Hero Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card mb-8">
-          <div className="flex flex-col md:flex-row items-start justify-between gap-6">
-            
-            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+        {/* Redesigned Modern Provider Profile Card (No exposed phone numbers, unified alignment) */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-card overflow-hidden mb-8">
+          {/* Subtle Top Accent Banner */}
+          <div className="h-3 bg-gradient-to-r from-primary via-indigo-600 to-emerald-500" />
+
+          <div className="p-5 sm:p-8 relative">
+            {/* Top-Right Save Bookmark Button */}
+            <button
+              type="button"
+              onClick={() => toggleFavorite('providers', provider.id)}
+              aria-label={isFavorited ? 'Remove from saved' : 'Save provider'}
+              className={`btn-cta-glow absolute top-5 right-5 sm:top-7 sm:right-7 px-3.5 py-2 rounded-2xl border text-xs font-extrabold flex items-center gap-1.5 shadow-2xs ${
+                isFavorited
+                  ? 'bg-rose-50 border-rose-200 text-rose-600'
+                  : 'bg-slate-50 hover:bg-rose-50 border-slate-200 text-slate-600 hover:text-rose-600'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isFavorited ? 'fill-current' : ''}`} />
+              <span>{isFavorited ? (isTelugu ? 'సేవ్ చేయబడింది' : 'Saved') : (isTelugu ? 'సేవ్' : 'Save')}</span>
+            </button>
+
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 pr-0 sm:pr-24 text-center sm:text-left">
               <div className="relative shrink-0">
                 <SmartImage
                   src={provider.avatar}
                   alt={provider.name}
-                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-4 border-slate-100 shadow-md"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover border-4 border-slate-100 shadow-md"
                 />
                 {provider.isVerified && (
                   <div
-                    className="absolute -bottom-2 -right-2 bg-secondary text-white p-2 rounded-2xl shadow-lg flex items-center gap-1"
+                    className="absolute -bottom-2 -right-2 bg-emerald-600 text-white p-1.5 rounded-xl shadow-md ring-2 ring-white"
                     title={t('common.verified')}
                   >
-                    <ShieldCheck className="w-5 h-5 fill-current" />
+                    <ShieldCheck className="w-4 h-4 fill-current" />
                   </div>
                 )}
               </div>
 
-              <div>
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary flex items-center gap-1.5">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary inline-flex items-center gap-1.5">
                     <Wrench className="w-3.5 h-3.5" />
                     <span>{category}</span>
                   </span>
                   {provider.isVerified && (
-                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-secondary/10 text-secondary flex items-center gap-1.5">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 inline-flex items-center gap-1">
                       <CheckCircle className="w-3.5 h-3.5" />
-                      <span>{isTelugu ? 'గ్రామ ధృవీకరణ పొందింది' : 'Village Admin Verified'}</span>
+                      <span>{isTelugu ? 'లోకల్ అడ్మిన్ ధృవీకరణ' : 'Local Admin Verified'}</span>
                     </span>
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
                   {name}
                 </h1>
 
-                <div className="flex items-center justify-center sm:justify-start gap-4 text-xs sm:text-sm text-slate-600 mt-2 flex-wrap">
-                  <span className="flex items-center gap-1 font-semibold text-slate-800">
-                    <MapPin className="w-4 h-4 text-primary" />
-                    <span>{village}</span>
+                <div className="flex items-center justify-center sm:justify-start gap-3 sm:gap-4 text-xs sm:text-sm text-slate-600 mt-2.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-800 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/60">
+                    <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                    <span>{localArea}</span>
                   </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1 font-semibold text-slate-800">
-                    <Award className="w-4 h-4 text-accent" />
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-800 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/60">
+                    <Award className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                     <span>{provider.experienceYears} {t('common.years')} {t('common.experience')}</span>
                   </span>
-                </div>
-
-                <div className="flex items-center justify-center sm:justify-start gap-3 mt-3">
-                  <div className="flex items-center gap-1 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-extrabold text-sm">
-                    <Star className="w-4 h-4 text-amber-500 fill-current" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-black">
+                    <Star className="w-3.5 h-3.5 text-amber-500 fill-current shrink-0" />
                     <span>{provider.rating}</span>
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-500">
-                    ({provider.reviewCount} {isTelugu ? 'గ్రామ ప్రజల సమీక్షలు' : 'verified village reviews'})
+                    <span className="font-semibold text-xs text-amber-800/80">
+                      ({provider.reviewCount} {isTelugu ? 'స్థానిక సమీక్షలు' : 'local reviews'})
+                    </span>
                   </span>
                 </div>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => toggleFavorite('providers', provider.id)}
-              className={`p-3 rounded-2xl border transition-colors shrink-0 flex items-center gap-2 text-xs font-bold ${
-                isFavorited
-                  ? 'bg-rose-50 border-rose-200 text-rose-500'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-rose-500'
-              }`}
-            >
-              <Heart className={`w-5 h-5 ${isFavorited ? 'fill-current' : ''}`} />
-              <span>{isFavorited ? 'Saved' : 'Save'}</span>
-            </button>
-          </div>
+            {/* Single Unified Contact Action Bar (No duplicate buttons elsewhere on page, no raw phone text) */}
+            <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <a
+                href={`tel:${provider.phone}`}
+                aria-label="Call service provider"
+                className="btn-shimmer btn-cta-glow py-3.5 px-4 bg-gradient-to-r from-primary to-indigo-700 text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
+              >
+                <Phone className="w-4 h-4 fill-current shrink-0" />
+                <span>{t('common.callNow')}</span>
+              </a>
 
-          {/* Action Buttons Bar */}
-          <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <a
-              href={`tel:${provider.phone}`}
-              className="py-3.5 px-4 bg-primary hover:bg-primary-hover text-white text-sm sm:text-base font-bold rounded-2xl shadow-md flex items-center justify-center gap-2.5 transition-all"
-            >
-              <Phone className="w-5 h-5 fill-current" />
-              <span>{t('common.callNow')} ({provider.phone})</span>
-            </a>
+              <a
+                href={`https://wa.me/91${provider.whatsapp}?text=${encodeURIComponent(
+                  isTelugu 
+                    ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
+                    : `Hello ${provider.name}, I found your profile on A to Z Services.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-shimmer btn-cta-glow py-3.5 px-4 bg-[#25D366] hover:bg-[#1fb857] text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
+              >
+                <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                <span>{t('common.whatsapp')}</span>
+              </a>
 
-            <a
-              href={`https://wa.me/91${provider.whatsapp}?text=${encodeURIComponent(
-                isTelugu 
-                  ? `నమస్కారం ${provider.teluguName} గారు, నేను గ్రామసేవ లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
-                  : `Hello ${provider.name}, I found your contact on SevaSetu.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm sm:text-base font-bold rounded-2xl shadow-md flex items-center justify-center gap-2.5 transition-all"
-            >
-              <WhatsAppIcon className="w-5 h-5 shrink-0" />
-              <span>{t('common.whatsapp')}</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setEnquiryModalOpen(true)}
-              className="py-3.5 px-4 bg-white hover:bg-slate-50 text-slate-900 border-2 border-primary text-sm sm:text-base font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all"
-            >
-              <Send className="w-4 h-4 text-primary" />
-              <span>{t('common.sendEnquiry')}</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setEnquiryModalOpen(true)}
+                className="btn-cta-glow py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
+              >
+                <Send className="w-4 h-4 text-amber-300 shrink-0" />
+                <span>{t('common.sendEnquiry')}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* 2 Column Details: Services & About + Reviews */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* 2 Column Details: About/Services/Reviews + Clean Info Sidebar (Zero Duplicate Contact Buttons) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
           
           {/* Main Info */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="lg:col-span-2 space-y-6">
             
             {/* About Section */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mb-3">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mb-3">
                 {isTelugu ? 'పరిచయం & నైపుణ్యాలు' : 'About & Experience'}
               </h2>
               <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
                 {about}
               </p>
 
-              <div className="mt-6 pt-6 border-t border-slate-100 flex items-center gap-2 text-xs sm:text-sm text-slate-600">
-                <Clock className="w-4 h-4 text-primary" />
+              <div className="mt-5 pt-5 border-t border-slate-100 flex items-center gap-2 text-xs sm:text-sm text-slate-600">
+                <Clock className="w-4 h-4 text-primary shrink-0" />
                 <span className="font-semibold">{t('common.workingHours')}:</span>
                 <span>{isTelugu ? provider.workingHoursTelugu : provider.workingHours}</span>
               </div>
             </div>
 
-            {/* Services Offered with Transparent Village Pricing */}
+            {/* Services Offered */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mb-4">
-                {isTelugu ? 'అందించే సేవలు & ధరల వివరాలు' : 'Services Offered & Transparent Charges'}
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mb-4">
+                {isTelugu ? 'అందించే సేవలు' : 'Services Offered'}
               </h2>
 
               <div className="space-y-3">
                 {provider.services.map((srv) => (
                   <div
                     key={srv.id}
-                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
+                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                         ✓
                       </div>
-                      <span className="font-bold text-sm sm:text-base text-slate-900">
+                      <span className="font-bold text-sm text-slate-900">
                         {isTelugu ? srv.teluguName : srv.name}
                       </span>
                     </div>
 
-                    <div className="text-right">
-                      <span className="text-xs text-slate-500 block">{t('common.startingPrice')}</span>
-                      <span className="font-extrabold text-base sm:text-lg text-emerald-700">{srv.price}</span>
-                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200 shrink-0">
+                      {isTelugu ? 'అందుబాటులో ఉంది' : 'Available'}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -220,77 +218,69 @@ export default function ProviderDetailPage() {
 
             {/* Customer Reviews */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mb-4">
-                {isTelugu ? 'గ్రామస్తుల అభిప్రాయాలు' : 'Customer Reviews'}
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mb-4">
+                {isTelugu ? 'స్థానిక కస్టమర్ల అభిప్రాయాలు' : 'Customer Reviews'}
               </h2>
 
-              <div className="space-y-4">
-                {provider.reviewsList.map((rev) => (
-                  <div key={rev.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-sm text-slate-900">{rev.author}</span>
-                      <span className="text-xs text-slate-400">{rev.date}</span>
+              {provider.reviewsList.length === 0 ? (
+                <p className="text-xs sm:text-sm text-slate-500">
+                  {isTelugu ? 'ఇంకా సమీక్షలు నమోదు కాలేదు.' : 'Be the first to review after completing your service booking.'}
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {provider.reviewsList.map((rev) => (
+                    <div key={rev.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-sm text-slate-900">{rev.author}</span>
+                        <span className="text-xs text-slate-400">{rev.date}</span>
+                      </div>
+                      <div className="flex items-center gap-1 text-amber-500">
+                        {[...Array(rev.rating)].map((_, i) => (
+                          <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                        ))}
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        &ldquo;{rev.comment}&rdquo;
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1 text-amber-500">
-                      {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
-                    </div>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                      "{rev.comment}"
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
           </div>
 
-          {/* Right Sidebar: Direct Contact Widget */}
+          {/* Right Sidebar: Clean Service Guarantees & Timings (Zero Duplicate Contact Buttons) */}
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card sticky top-24">
-              <h3 className="text-lg font-bold text-slate-900 mb-4">
-                {isTelugu ? 'నిపుణుడితో మాట్లాడండి' : 'Contact Directly'}
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-card sticky top-24 space-y-4">
+              <h3 className="text-base sm:text-lg font-black text-slate-900">
+                {isTelugu ? 'సేవా భరోసా & వివరాలు' : 'A to Z Services Assurance'}
               </h3>
 
-              <div className="space-y-3">
-                <a
-                  href={`tel:${provider.phone}`}
-                  className="w-full py-3 bg-primary text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-primary-hover shadow-sm"
-                >
-                  <Phone className="w-4 h-4 fill-current" />
-                  <span>{t('common.callNow')}</span>
-                </a>
+              <div className="space-y-3 text-xs sm:text-sm">
+                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 flex items-start gap-2.5 text-emerald-900">
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold block">{isTelugu ? '0% కమీషన్ — డైరెక్ట్ పేమెంట్' : '0% Commission • Direct Payment'}</span>
+                    <span className="text-[11px] text-emerald-700/90">Pay directly after service completion.</span>
+                  </div>
+                </div>
 
-                <a
-                  href={`https://wa.me/91${provider.whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-3 bg-secondary text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-secondary-hover shadow-sm"
-                >
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>{t('common.whatsapp')}</span>
-                </a>
+                <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200/80 flex items-start gap-2.5 text-blue-900">
+                  <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold block">{isTelugu ? 'స్థానికంగా ధృవీకరించబడింది' : 'Locally Verified Professional'}</span>
+                    <span className="text-[11px] text-blue-700/90">Aadhaar & local skill background checked.</span>
+                  </div>
+                </div>
 
-                <button
-                  type="button"
-                  onClick={() => setEnquiryModalOpen(true)}
-                  className="w-full py-3 bg-slate-100 text-slate-800 font-bold text-sm rounded-xl flex items-center justify-center gap-2 hover:bg-slate-200"
-                >
-                  <Send className="w-4 h-4 text-primary" />
-                  <span>{t('common.sendEnquiry')}</span>
-                </button>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-slate-100 text-xs text-slate-500 space-y-2">
-                <p className="flex items-center gap-2 text-emerald-700 font-semibold">
-                  <CheckCircle className="w-4 h-4" />
-                  <span>{isTelugu ? 'నేరుగా మాట్లాడండి - కమిషన్ లేదు' : 'Zero commission, direct payment'}</span>
-                </p>
-                <p className="flex items-center gap-2 text-slate-600">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
-                  <span>{isTelugu ? 'గ్రామ పరిధిలో త్వరిత సేవ' : 'Fast service in village vicinity'}</span>
-                </p>
+                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-start gap-2.5 text-amber-900">
+                  <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold block">{isTelugu ? 'పనివేళలు' : 'Working Hours'}</span>
+                    <span className="text-[11px] text-amber-800/90">{isTelugu ? provider.workingHoursTelugu : provider.workingHours}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -307,7 +297,7 @@ export default function ProviderDetailPage() {
           type: 'provider',
           name: name,
           villageId: provider.villageId,
-          villageName: village,
+          villageName: localArea,
           defaultService: isTelugu ? provider.services[0]?.teluguName : provider.services[0]?.name,
         }}
       />

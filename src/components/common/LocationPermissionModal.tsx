@@ -42,7 +42,7 @@ export const LocationPermissionModal: React.FC<LocationPermissionModalProps> = (
           <p className="text-xs text-slate-400 mt-1">
             {isTelugu 
               ? 'మీ సమీపంలోని ఎలక్ట్రీషియన్లు, దుకాణాలు మరియు భూముల వివరాలను స్వయంచాలకంగా చూపించడానికి.'
-              : 'Used to show trusted local technicians, shops, and properties near your exact village.'}
+              : 'Used to show trusted local technicians, shops, and properties near your exact location.'}
           </p>
         </div>
 

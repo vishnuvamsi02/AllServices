@@ -126,7 +126,7 @@ export default function EditProfilePage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              {isTelugu ? 'గ్రామం' : 'Village & Mandal'}
+              {isTelugu ? 'స్థానిక ప్రాంతం' : 'Local Area & Mandal'}
             </label>
             <div className="relative">
               <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />

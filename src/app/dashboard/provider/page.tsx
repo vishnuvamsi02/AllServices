@@ -164,7 +164,7 @@ export default function ProviderDashboardPage() {
                   {myProfile.isVerified && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white flex items-center gap-1 shadow-xs">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{isTelugu ? 'గ్రామ సచివాలయ ధృవీకృతం' : 'Village Admin Verified'}</span>
+                      <span>{isTelugu ? 'లోకల్ అడ్మిన్ ధృవీకృతం' : 'Local Admin Verified'}</span>
                     </span>
                   )}
                 </div>
@@ -173,7 +173,7 @@ export default function ProviderDashboardPage() {
                 </h1>
                 <p className="text-white/80 text-xs sm:text-sm mt-0.5 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{isTelugu ? `${myProfile.villageTelugu} గ్రామ నిపుణుడు` : `Serving ${myProfile.villageName} & nearby villages`}</span>
+                  <span>{isTelugu ? `${myProfile.villageTelugu} స్థానిక నిపుణుడు` : `Serving ${myProfile.villageName} & nearby local areas`}</span>
                 </p>
               </div>
             </div>
@@ -541,7 +541,7 @@ export default function ProviderDashboardPage() {
                 <span>{isTelugu ? 'మీరు అందించే సేవా ప్యాకేజీలు & ధరలు' : 'My Services & Standard Charges'}</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                {isTelugu ? 'గ్రామస్తులకు స్పష్టమైన ధరలు అందించండి.' : 'Transparent pricing visible to village customers.'}
+                {isTelugu ? 'స్థానిక కస్టమర్లకు స్పష్టమైన ధరలు అందించండి.' : 'Transparent pricing visible to local customers.'}
               </p>
             </div>
           </div>
@@ -574,7 +574,7 @@ export default function ProviderDashboardPage() {
                 <span>{isTelugu ? 'ధృవీకరించబడిన కస్టమర్ సమీక్షలు' : 'Verified Customer Reviews'}</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                {isTelugu ? 'పూర్తయిన పనుల ఆధారంగా వినియోగదారులు ఇచ్చిన రేటింగ్‌లు.' : 'Ratings submitted by villagers after job completion.'}
+                {isTelugu ? 'పూర్తయిన పనుల ఆధారంగా వినియోగదారులు ఇచ్చిన రేటింగ్‌లు.' : 'Ratings submitted by local customers after job completion.'}
               </p>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-black text-xs">

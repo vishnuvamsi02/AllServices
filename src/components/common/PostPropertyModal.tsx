@@ -109,7 +109,7 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
         'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=800',
       ownerName: ownerName.trim() || 'Direct Owner',
       ownerPhone: ownerPhone.trim(),
-      amenities: ['Zero Brokerage', 'Direct Owner Contact', 'Village Verified'],
+      amenities: ['Zero Brokerage', 'Direct Owner Contact', 'Local Verified'],
       description:
         description.trim() ||
         'Available directly from owner with clear documents and instant inspection.',
@@ -169,8 +169,8 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
             </h4>
             <p className="text-xs sm:text-sm text-slate-600">
               {isTelugu
-                ? 'మీ ఆస్తి వివరాలు సేవాసేతు ప్రాపర్టీ విభాగంలో కనిపిస్తాయి.'
-                : 'Your property listing is now live in the SevaSetu Properties directory for local renters and buyers.'}
+                ? 'మీ ఆస్తి వివరాలు ఏ టు జెడ్ సర్వీసెస్ ప్రాపర్టీ విభాగంలో కనిపిస్తాయి.'
+                : 'Your property listing is now live in the A to Z Services Properties directory for local renters and buyers.'}
             </p>
             <button
               type="button"
@@ -242,7 +242,7 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
               <div>
                 <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1 mb-1.5">
                   <MapPin className="w-3.5 h-3.5 text-primary" />
-                  <span>{isTelugu ? 'గ్రామం' : 'Village Area'}</span>
+                  <span>{isTelugu ? 'ప్రాంతం' : 'Local Area'}</span>
                 </label>
                 <select
                   value={villageId}

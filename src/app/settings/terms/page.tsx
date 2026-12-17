@@ -43,8 +43,8 @@ export default function SettingsTermsPage() {
 
           <p>
             {isTelugu
-              ? 'గ్రామసేవ వేదికను ఉపయోగించడం ద్వారా మీరు క్రింది నిబంధనలను అంగీకరిస్తున్నారు:'
-              : 'By using SevaSetu, you agree to the following rural marketplace operating guidelines:'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ వేదికను ఉపయోగించడం ద్వారా మీరు క్రింది నిబంధనలను అంగీకరిస్తున్నారు:'
+              : 'By using A to Z Services, you agree to the following local marketplace operating guidelines:'}
           </p>
 
           <div className="space-y-3 pt-1">
@@ -65,8 +65,8 @@ export default function SettingsTermsPage() {
               </h4>
               <p className="text-[11px] text-slate-500 leading-normal">
                 {isTelugu
-                  ? 'కస్టమర్లు మరియు నిపుణులు నేరుగా సంప్రదించి సేవా ఒప్పందాలను పూర్తి చేసుకోవాలి. గ్రామసేవ మధ్యవర్తి కాదు.'
-                  : 'Citizens and technicians deal directly with mutual agreement. SevaSetu does not take brokerage cuts.'}
+                  ? 'కస్టమర్లు మరియు నిపుణులు నేరుగా సంప్రదించి సేవా ఒప్పందాలను పూర్తి చేసుకోవాలి. ఏ టు జెడ్ సర్వీసెస్ మధ్యవర్తి కాదు.'
+                  : 'Citizens and technicians deal directly with mutual agreement. A to Z Services does not take brokerage cuts.'}
               </p>
             </div>
 
@@ -77,7 +77,7 @@ export default function SettingsTermsPage() {
               <p className="text-[11px] text-slate-500 leading-normal">
                 {isTelugu
                   ? 'అనుమతి లేని లేదా వివాదాస్పద భూముల ప్రకటనలు వెంటనే తొలగించబడతాయి మరియు సంబంధిత ఖాతా రద్దు చేయబడుతుంది.'
-                  : 'Disputed or fraudulent agricultural/residential property listings will be delisted immediately by the Village Admin.'}
+                  : 'Disputed or fraudulent agricultural/residential property listings will be delisted immediately by the Local Admin.'}
               </p>
             </div>
           </div>

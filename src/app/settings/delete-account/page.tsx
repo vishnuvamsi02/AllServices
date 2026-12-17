@@ -36,7 +36,7 @@ export default function DeleteAccountPage() {
 
   const reasons = [
     { id: 'found_other', en: 'Found another local service', te: 'మరొక సేవను ఎంచుకున్నాను' },
-    { id: 'moving', en: 'Moving out of Andhra Pradesh / Village', te: 'గ్రామం లేదా ఆంధ్రప్రదేశ్ నుండి వేరే చోటికి మారాను' },
+    { id: 'moving', en: 'Moving out of Andhra Pradesh / Local Area', te: 'ప్రాంతం లేదా ఆంధ్రప్రదేశ్ నుండి వేరే చోటికి మారాను' },
     { id: 'temporary', en: 'Taking a temporary break', te: 'తాత్కాలికంగా ఖాతా ఆపాలనుకుంటున్నాను' },
     { id: 'privacy', en: 'Privacy concerns / Phone privacy', te: 'గోప్యతా కారణాల వల్ల' },
     { id: 'other', en: 'Other reason', te: 'ఇతర కారణం' },

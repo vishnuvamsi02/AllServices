@@ -85,7 +85,7 @@ export const HowItWorksSection: React.FC = () => {
           </div>
 
           <h2 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {isTelugu ? 'సేవాసేతు ఎలా పనిచేస్తుంది?' : 'How SevaSetu Works'}
+            {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ ఎలా పనిచేస్తుంది?' : 'How A to Z Services Works'}
           </h2>
 
           <p className="mt-1.5 text-xs sm:text-sm text-slate-600">
@@ -187,7 +187,7 @@ export const HowItWorksSection: React.FC = () => {
               <span className="text-[11px] text-slate-300 block">
                 {isTelugu
                   ? 'నేరుగా స్థానిక నిపుణులతో మాట్లాడండి • మధ్యవర్తులు లేరు'
-                  : 'Connect directly with verified village experts — zero middlemen'}
+                  : 'Connect directly with verified local experts — zero middlemen'}
               </span>
             </div>
           </div>

@@ -16,7 +16,6 @@ import {
   Briefcase,
   Headphones,
   ShieldCheck,
-  Receipt,
   CreditCard,
   FileText,
   Trash2,
@@ -43,14 +42,6 @@ export default function SettingsPage() {
 
   const menuItems = [
     {
-      id: 'edit_profile',
-      labelEn: 'Edit Profile',
-      labelTe: 'ప్రొఫైల్ సవరణ',
-      href: '/settings/edit-profile',
-      icon: User,
-      color: 'bg-sky-50 text-sky-600',
-    },
-    {
       id: 'market_brand',
       labelEn: 'Market Your Product/Brand',
       labelTe: 'వ్యాపార ప్రమోషన్ / ప్రకటనలు',
@@ -60,7 +51,7 @@ export default function SettingsPage() {
     },
     {
       id: 'shortlisted_properties',
-      labelEn: 'shortlisted_properties',
+      labelEn: 'Shortlisted Properties',
       labelTe: 'ఇష్టపడిన ఆస్తులు',
       href: '/settings/shortlisted-properties',
       icon: Heart,
@@ -69,7 +60,7 @@ export default function SettingsPage() {
     },
     {
       id: 'notification_settings',
-      labelEn: 'notification_settings',
+      labelEn: 'Notification Settings',
       labelTe: 'నోటిఫికేషన్ సెట్టింగ్స్',
       href: '/settings/notifications',
       icon: Bell,
@@ -77,7 +68,7 @@ export default function SettingsPage() {
     },
     {
       id: 'publish_business',
-      labelEn: 'publish_business',
+      labelEn: 'Publish Business',
       labelTe: 'వ్యాపారాన్ని ప్రచురించండి',
       href: '/settings/publish-business',
       icon: Briefcase,
@@ -94,7 +85,7 @@ export default function SettingsPage() {
     {
       id: 'verify_account',
       labelEn: 'Verify Your Account',
-      labelTe: 'ఖాతా ధృవీకరణ (సచివాలయం)',
+      labelTe: 'ఖాతా ధృవీకరణ (లోకల్ అడ్మిన్)',
       href: '/settings/verify-account',
       icon: ShieldCheck,
       color: 'bg-sky-50 text-sky-600',
@@ -110,7 +101,7 @@ export default function SettingsPage() {
     {
       id: 'about_us',
       labelEn: 'About Us',
-      labelTe: 'గ్రామసేవ గురించి',
+      labelTe: 'A to Z Services గురించి',
       href: '/settings/about',
       icon: Info,
       color: 'bg-sky-50 text-sky-600',
@@ -121,14 +112,6 @@ export default function SettingsPage() {
       labelTe: 'నిబంధనలు & షరతులు',
       href: '/settings/terms',
       icon: FileCheck,
-      color: 'bg-sky-50 text-sky-600',
-    },
-    {
-      id: 'refund_policy',
-      labelEn: 'Refund Policy',
-      labelTe: 'రీఫండ్ విధానం',
-      href: '/settings/refund-policy',
-      icon: Receipt,
       color: 'bg-sky-50 text-sky-600',
     },
     {
@@ -158,8 +141,8 @@ export default function SettingsPage() {
     },
     {
       id: 'register_agent',
-      labelEn: 'register_agent',
-      labelTe: 'గ్రామ ఏజెంట్‌గా నమోదు',
+      labelEn: 'Register as Local Agent',
+      labelTe: 'లోకల్ ఏజెంట్‌గా నమోదు',
       href: '/settings/register-agent',
       icon: Users,
       color: 'bg-sky-50 text-sky-600',
@@ -260,7 +243,8 @@ export default function SettingsPage() {
           </div>
         )}
 
-        {/* Administrator Portal Access Card */}
+        {/* Administrator Portal Access Card (Admin roles only — hidden from Customer/Guest views) */}
+        {(role === 'village_admin' || role === 'super_admin') && (
         <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-5 shadow-lg border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0">
@@ -271,7 +255,7 @@ export default function SettingsPage() {
                 {isTelugu ? 'అధికారిక అడ్మినిస్ట్రేటర్ పోర్టల్' : 'Administrator Command & Analytics'}
               </span>
               <p className="text-[11px] text-slate-300 leading-snug">
-                {isTelugu ? 'గ్రామ పంచాయతీ & రాష్ట్ర స్థాయి సూపర్ అడ్మిన్ లాగిన్ మరియు విశ్లేషణలు' : 'Access Village Admin, Super Admin console, and real-time analytics'}
+                {isTelugu ? 'లోకల్ & రాష్ట్ర స్థాయి సూపర్ అడ్మిన్ లాగిన్ మరియు విశ్లేషణలు' : 'Access Local Admin, Super Admin console, and real-time analytics'}
               </p>
             </div>
           </div>
@@ -292,6 +276,7 @@ export default function SettingsPage() {
             </Link>
           </div>
         </div>
+        )}
 
         {/* Menu Items List matching Scazo Screen 01 / 02 / 03 */}
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-card overflow-hidden divide-y divide-slate-100">

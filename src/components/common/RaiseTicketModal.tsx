@@ -30,7 +30,7 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({ isOpen, onCl
       isTelugu ? `టికెట్ #${ticketId} నమోదయింది!` : `Ticket #${ticketId} Created!`,
       isTelugu 
         ? 'మా సహాయ బృందం త్వరలోనే సమస్యను పరిష్కరిస్తుంది.'
-        : 'Our village support team will address your query promptly.'
+        : 'Our local support team will address your query promptly.'
     );
     setTimeout(() => {
       setIsSubmitted(false);
@@ -85,7 +85,7 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({ isOpen, onCl
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800"
               >
                 <option value="listing">{isTelugu ? 'సర్వీస్ / షాప్ లిస్టింగ్ సమస్య' : 'Service or Shop Listing Issue'}</option>
-                <option value="verification">{isTelugu ? 'గ్రామ ధృవీకరణ బ్యాడ్జ్' : 'Verification Badge Help'}</option>
+                <option value="verification">{isTelugu ? 'లోకల్ ధృవీకరణ బ్యాడ్జ్' : 'Verification Badge Help'}</option>
                 <option value="telugu">{isTelugu ? 'తెలుగు అనువాదంలో సాయం' : 'Telugu Translation Assistance'}</option>
                 <option value="technical">{isTelugu ? 'యాప్ సాంకేతిక సమస్య' : 'App or Phone Login Error'}</option>
               </select>

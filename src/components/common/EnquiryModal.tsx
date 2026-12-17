@@ -256,7 +256,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Door No, Street, Village"
+                  placeholder="Door No, Street, Local Area"
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium"
                 />
               )}

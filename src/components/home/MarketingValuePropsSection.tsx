@@ -155,9 +155,9 @@ export const MarketingValuePropsSection: React.FC = () => {
       badge: 'Verified & Vetted',
       highlightBadge: '100% Verified Experts',
       perks: [
-        isTelugu ? 'ఆధార్ & లైసెన్స్ ధృవీకరించబడిన స్థానిక నిపుణులు' : 'Aadhaar, trade skill & village admin background verified',
+        isTelugu ? 'ఆధార్ & లైసెన్స్ ధృవీకరించబడిన స్థానిక నిపుణులు' : 'Aadhaar, trade skill & local admin background verified',
         isTelugu ? 'నాణ్యమైన సామాగ్రి, ఒరిజినల్ స్పేర్స్ & శుభ్రమైన పని విధానం' : 'Genuine spare parts, safe materials & reliable workmanship',
-        isTelugu ? 'మీ గ్రామంలోని నిజమైన కస్టమర్ రేటింగ్‌లు & సమీక్షలు' : 'Real verified ratings & reviews from neighbors in your village',
+        isTelugu ? 'మీ ప్రాంతంలోని నిజమైన కస్టమర్ రేటింగ్‌లు & సమీక్షలు' : 'Real verified ratings & reviews from neighbors in your local area',
         isTelugu ? 'ఇంటి రిపేర్లు, క్లీనింగ్, పురోహితులు, నిర్మాణం & వాహనాల నిపుణులు' : 'Specialists across home care, events, builders & auto servicing',
       ],
       stats: '250+ Verified Local Experts across AP',
@@ -168,7 +168,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       titleTe: 'త్వరిత & సౌకర్యవంతమైన సేవా స్పందన',
       shortLabelEn: 'Quick',
       shortLabelTe: 'వేగవంతమైనది',
-      taglineEn: 'Prompt doorstep arrivals and fast-track booking from nearby village pros',
+      taglineEn: 'Prompt doorstep arrivals and fast-track booking from nearby local pros',
       taglineTe: 'ఇంటి వద్దకే త్వరిత సేవ మరియు సమీప నిపుణుల నుండి వేగవంతమైన స్పందన',
       icon: Zap,
       color: 'from-emerald-500 to-teal-600',
@@ -214,7 +214,7 @@ export const MarketingValuePropsSection: React.FC = () => {
     },
     {
       feature: isTelugu ? 'స్థానిక జవాబుదారీతనం' : 'Local Accountability',
-      sevaseu: isTelugu ? 'గ్రామ నిర్వాహకులు & ధృవీకరించబడిన నిపుణులు' : 'Village Admin verification & trusted neighbors',
+      sevaseu: isTelugu ? 'స్థానిక నిర్వాహకులు & ధృవీకరించబడిన నిపుణులు' : 'Local Admin verification & trusted neighbors',
       traditional: isTelugu ? 'అపరిచిత సిబ్బంది, తక్కువ శ్రద్ధ' : 'Unverified strangers with little accountability',
       win: true,
     },
@@ -234,7 +234,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       <div className="relative z-10 text-center max-w-3xl mx-auto mb-7 sm:mb-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-300 text-xs font-black uppercase tracking-wider mb-3">
           <Award className="w-4 h-4 fill-current text-amber-400" />
-          <span>{isTelugu ? 'సేవాసేతు ప్రాధాన్యతలు' : 'Why Choose SevaSetu'}</span>
+          <span>{isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ ప్రాధాన్యతలు' : 'Why Choose A to Z Services'}</span>
         </div>
 
         <h2 className="text-xl sm:text-4xl font-black text-white tracking-tight leading-tight">
@@ -244,7 +244,7 @@ export const MarketingValuePropsSection: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
           {isTelugu
             ? 'సరసమైన ధరలు, అనుభవజ్ఞులైన నిపుణులు, వేగవంతమైన సేవ మరియు నెలవారీ ఉచిత రివార్డులు — అన్నీ ఒకే వేదికపై.'
-            : 'Budget-friendly rates, certified village experts across 24 categories, rapid doorstep service, and monthly rewards in one place.'}
+            : 'Budget-friendly rates, certified local experts across 24 categories, rapid doorstep service, and monthly rewards in one place.'}
         </p>
 
         {/* Month-End Days Left Snapshot Bar (Days Only, Updates on Scroll) */}
@@ -357,8 +357,8 @@ export const MarketingValuePropsSection: React.FC = () => {
             <div className={`pt-3 grid gap-3 w-full ${isCustomer ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
               <Link
                 href="/services"
-                data-tooltip="Browse verified village mechanics & book a service"
-                className="w-full min-h-[48px] px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
+                data-tooltip="Browse verified local mechanics & book a service"
+                className="btn-shimmer btn-cta-glow w-full min-h-[48px] px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 <span>{isTelugu ? 'సేవను బుక్ చేయండి' : 'Book a Service Now'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -367,7 +367,7 @@ export const MarketingValuePropsSection: React.FC = () => {
                 <Link
                   href="/rewards"
                   data-tooltip="View your Monthly Loyalty Rewards progress"
-                  className="w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="btn-cta-glow w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <ColorfulRewardIcon className="w-5 h-5 shrink-0" />
                   <span>{isTelugu ? 'రివార్డులను చూడండి' : 'View Monthly Rewards'}</span>
@@ -376,7 +376,7 @@ export const MarketingValuePropsSection: React.FC = () => {
                 <Link
                   href="/categories"
                   data-tooltip="Explore all 24 local service categories"
-                  className="w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="btn-cta-glow w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>{isTelugu ? 'సేవా విభాగాలు చూడండి' : 'Browse Categories'}</span>
@@ -418,13 +418,13 @@ export const MarketingValuePropsSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Comparison Toggle & Matrix: SevaSetu vs. Distant City Showrooms */}
+      {/* Comparison Toggle & Matrix: A to Z Services vs. Distant City Showrooms */}
       <div className="relative z-10 bg-slate-900/60 rounded-3xl p-4 sm:p-7 border border-white/10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
           <div>
             <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
-              <span>{isTelugu ? 'సేవాసేతు వర్సెస్ బయటి ఏజెన్సీలు' : 'SevaSetu vs. Traditional Distant Agencies'}</span>
+              <span>{isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ వర్సెస్ బయటి ఏజెన్సీలు' : 'A to Z Services vs. Traditional Distant Agencies'}</span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
               Clear side-by-side comparison of local transparency and customer convenience.
@@ -448,7 +448,7 @@ export const MarketingValuePropsSection: React.FC = () => {
                   {row.feature}
                 </span>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  Winner: SevaSetu
+                  Winner: A to Z Services
                 </span>
               </div>
 
@@ -456,7 +456,7 @@ export const MarketingValuePropsSection: React.FC = () => {
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25 flex flex-col gap-1">
                   <div className="flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-400">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>SevaSetu</span>
+                    <span>A to Z Services</span>
                   </div>
                   <p className="text-[11px] font-semibold text-emerald-100 leading-snug">
                     {row.sevaseu}
@@ -481,7 +481,7 @@ export const MarketingValuePropsSection: React.FC = () => {
         <div className="hidden md:block">
           <div className="grid grid-cols-12 gap-4 pb-3 border-b border-white/15 text-slate-400 uppercase text-[11px] font-black tracking-wider px-3">
             <div className="col-span-3">Feature</div>
-            <div className="col-span-5 text-emerald-400">SevaSetu Marketplace</div>
+            <div className="col-span-5 text-emerald-400">A to Z Services Marketplace</div>
             <div className="col-span-4 text-slate-400">Traditional Agents & Agencies</div>
           </div>
 

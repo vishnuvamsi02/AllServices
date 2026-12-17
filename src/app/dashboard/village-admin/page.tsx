@@ -118,7 +118,7 @@ function VillageAdminDashboardContent() {
 
   const handleConfirmReject = () => {
     if (!rejectingClaimId || !rejectionReason.trim()) return;
-    adminRejectRewardClaim(rejectingClaimId, rejectionReason, village.adminName || 'Village Admin');
+    adminRejectRewardClaim(rejectingClaimId, rejectionReason, village.adminName || 'Local Admin');
     setRejectingClaimId(null);
     setRejectionReason('');
     if (inspectClaim?.id === rejectingClaimId) {
@@ -127,14 +127,14 @@ function VillageAdminDashboardContent() {
   };
 
   const handleApprove = (claimId: string) => {
-    adminApproveRewardClaim(claimId, village.adminName || 'Village Admin');
+    adminApproveRewardClaim(claimId, village.adminName || 'Local Admin');
     if (inspectClaim?.id === claimId) {
       setInspectClaim(null);
     }
   };
 
   const handleRedeem = (claimId: string) => {
-    markRewardRedeemed(claimId, `${village.name} SevaSetu Hub`);
+    markRewardRedeemed(claimId, `${village.name} A to Z Services Hub`);
   };
 
   // Filter support tickets
@@ -226,12 +226,12 @@ function VillageAdminDashboardContent() {
             <Landmark className="w-8 h-8" />
           </div>
           <h2 className="text-xl font-black text-slate-900">
-            {isTelugu ? 'గ్రామ అడ్మిన్ లాగిన్ అవసరం' : 'Restricted Village Admin Portal'}
+            {isTelugu ? 'లోకల్ అడ్మిన్ లాగిన్ అవసరం' : 'Restricted Local Admin Portal'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
             {isTelugu
-              ? 'ఈ విభాగాన్ని ఉపయోగించడానికి అధికారిక గ్రామ పంచాయతీ అడ్మిన్ ఖాతాతో లాగిన్ అవ్వాలి.'
-              : 'This area is restricted to authorized Grama Panchayat officers. Please log in with your official administrator credentials.'}
+              ? 'ఈ విభాగాన్ని ఉపయోగించడానికి అధికారిక లోకల్ అడ్మిన్ ఖాతాతో లాగిన్ అవ్వాలి.'
+              : 'This area is restricted to authorized Local Administrators. Please log in with your official administrator credentials.'}
           </p>
 
           <div className="pt-6 space-y-2.5">
@@ -240,7 +240,7 @@ function VillageAdminDashboardContent() {
               className="w-full py-3 px-4 bg-primary hover:bg-primary-hover text-white text-xs font-black rounded-xl shadow-md transition-colors flex items-center justify-center gap-2"
             >
               <LogIn className="w-4 h-4" />
-              <span>{isTelugu ? 'అడ్మిన్ లాగిన్ పేజీకి వెళ్లండి' : 'Log In to Village Admin Portal'}</span>
+              <span>{isTelugu ? 'అడ్మిన్ లాగిన్ పేజీకి వెళ్లండి' : 'Log In to Local Admin Portal'}</span>
             </Link>
 
             <button
@@ -248,7 +248,7 @@ function VillageAdminDashboardContent() {
               onClick={() => switchRole('village_admin')}
               className="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold rounded-xl transition-colors border border-indigo-200"
             >
-              ⚡ Instant Demo Village Admin Access
+              ⚡ Instant Demo Local Admin Access
             </button>
           </div>
         </div>
@@ -267,11 +267,11 @@ function VillageAdminDashboardContent() {
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white flex items-center gap-1.5">
                   <Landmark className="w-3.5 h-3.5" />
-                  <span>{isTelugu ? 'గ్రామ నిర్వాహక పోర్టల్' : 'Village Administration'}</span>
+                  <span>{isTelugu ? 'లోకల్ నిర్వాహక పోర్టల్' : 'Local Administration'}</span>
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 flex items-center gap-1">
                   <Lock className="w-3.5 h-3.5" />
-                  <span>{isTelugu ? 'పరిమిత ప్రాప్యత (Isolated)' : 'Strict Village Isolation'}</span>
+                  <span>{isTelugu ? 'పరిమిత ప్రాప్యత (Isolated)' : 'Strict Local Isolation'}</span>
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-400 text-slate-950 flex items-center gap-1">
                   <Gift className="w-3.5 h-3.5" />
@@ -280,7 +280,7 @@ function VillageAdminDashboardContent() {
               </div>
 
               <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                {isTelugu ? `${village.teluguName} గ్రామ కమాండ్ సెంటర్` : `${village.name} Village Admin Command Center`}
+                {isTelugu ? `${village.teluguName} లోకల్ కమాండ్ సెంటర్` : `${village.name} Local Admin Command Center`}
               </h1>
 
               <p className="text-white/80 text-xs sm:text-sm mt-1">
@@ -400,7 +400,7 @@ function VillageAdminDashboardContent() {
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>Village Registrations ({villageApprovals.length})</span>
+            <span>Local Registrations ({villageApprovals.length})</span>
           </button>
 
           <button
@@ -413,7 +413,7 @@ function VillageAdminDashboardContent() {
             }`}
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Village Bookings & Enquiries ({villageEnquiries.length})</span>
+            <span>Local Bookings & Enquiries ({villageEnquiries.length})</span>
           </button>
 
           <button
@@ -442,7 +442,7 @@ function VillageAdminDashboardContent() {
             }`}
           >
             <BarChart3 className="w-4 h-4" />
-            <span>Village Analytics & Growth</span>
+            <span>Local Analytics & Growth</span>
           </button>
         </div>
 
@@ -652,7 +652,7 @@ function VillageAdminDashboardContent() {
                   {isTelugu ? 'అన్ని దరఖాస్తులు ఆమోదించబడ్డాయి!' : 'All applications approved!'}
                 </p>
                 <p className="text-xs text-slate-400">
-                  {isTelugu ? 'ప్రస్తుతం ఎలాంటి పెండింగ్ దరఖాస్తులు లేవు.' : 'No pending registrations for this village.'}
+                  {isTelugu ? 'ప్రస్తుతం ఎలాంటి పెండింగ్ దరఖాస్తులు లేవు.' : 'No pending registrations for this local area.'}
                 </p>
               </div>
             ) : (
@@ -977,7 +977,7 @@ function VillageAdminDashboardContent() {
                       </div>
 
                       <div className="flex items-center gap-2 text-slate-500 font-medium text-[11px]">
-                        <span>Village: <strong className="text-slate-800">{ticket.villageName || village.name}</strong></span>
+                        <span>Local Area: <strong className="text-slate-800">{ticket.villageName || village.name}</strong></span>
                         <span>•</span>
                         <span>{ticket.createdAt}</span>
                       </div>
@@ -1025,7 +1025,7 @@ function VillageAdminDashboardContent() {
                             Official Administrative Resolution:
                           </span>
                           <span className="text-[11px] font-bold text-emerald-800">
-                            By {ticket.resolvedBy || 'Village Admin'} • {ticket.resolvedAt}
+                            By {ticket.resolvedBy || 'Local Admin'} • {ticket.resolvedAt}
                           </span>
                         </div>
                         <p className="text-xs text-emerald-900 font-medium leading-relaxed whitespace-pre-wrap">
@@ -1375,7 +1375,7 @@ export default function VillageAdminDashboardPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-surface-bg flex items-center justify-center p-4 text-xs font-bold text-slate-500">
-          Loading Village Admin Console...
+          Loading Local Admin Console...
         </div>
       }
     >

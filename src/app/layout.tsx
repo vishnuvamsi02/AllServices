@@ -12,8 +12,8 @@ import { ToastContainer } from '@/components/common/ToastContainer';
 import { GlobalHoverTooltip } from '@/components/common/GlobalHoverTooltip';
 
 export const metadata: Metadata = {
-  title: 'SevaSetu | ఆంధ్రప్రదేశ్ గ్రామీణ సేవా వేదిక | Village Services & Marketplace',
-  description: 'Find trusted electricians, plumbers, tractor rentals, local shops, and properties in Andhra Pradesh villages.',
+  title: 'A to Z Services | ఆంధ్రప్రదేశ్ స్థానిక సేవా వేదిక | Local Services & Marketplace',
+  description: 'Find trusted electricians, plumbers, tractor rentals, local shops, and properties in your local area.',
 };
 
 export const viewport: Viewport = {

@@ -83,19 +83,19 @@ export const Navbar: React.FC = () => {
     if (pathname.startsWith('/admin/analytics')) return isTelugu ? 'అడ్మిన్ విశ్లేషణలు' : 'Admin Analytics';
     if (pathname.startsWith('/admin')) return isTelugu ? 'అధికారిక అడ్మిన్ లాగిన్' : 'Admin Portal Login';
     if (pathname.startsWith('/support')) return isTelugu ? 'సహాయం & ఫిర్యాదులు' : 'Help & Support';
-    if (pathname.startsWith('/services')) return isTelugu ? 'గ్రామ సేవలు' : 'Village Services';
+    if (pathname.startsWith('/services')) return isTelugu ? 'స్థానిక సేవలు' : 'Local Services';
     if (pathname.startsWith('/properties')) return isTelugu ? 'ఆస్తులు & భూములు' : 'Properties & Lands';
-    if (pathname.startsWith('/businesses')) return isTelugu ? 'గ్రామ దుకాణాలు' : 'Local Businesses';
+    if (pathname.startsWith('/businesses')) return isTelugu ? 'స్థానిక దుకాణాలు' : 'Local Businesses';
     if (pathname.startsWith('/categories')) return isTelugu ? 'అన్ని విభాగాలు' : 'All Categories';
     if (pathname.startsWith('/how-it-works')) return isTelugu ? 'ఎలా పనిచేస్తుంది' : 'How It Works';
     if (pathname.startsWith('/dashboard/customer')) return isTelugu ? 'వినియోగదారు పోర్టల్' : 'Customer Portal';
     if (pathname.startsWith('/dashboard/provider')) return isTelugu ? 'సేవా నిపుణుడి పోర్టల్' : 'Provider Portal';
     if (pathname.startsWith('/dashboard/business')) return isTelugu ? 'వ్యాపార పోర్టల్' : 'Business Portal';
-    if (pathname.startsWith('/dashboard/village-admin')) return isTelugu ? 'గ్రామ అడ్మిన్' : 'Village Admin';
+    if (pathname.startsWith('/dashboard/village-admin')) return isTelugu ? 'లోకల్ అడ్మిన్' : 'Local Admin';
     if (pathname.startsWith('/dashboard/super-admin')) return isTelugu ? 'సూపర్ అడ్మిన్' : 'Super Admin';
     if (pathname.startsWith('/auth/login')) return isTelugu ? 'లాగిన్' : 'Login';
     if (pathname.startsWith('/auth/register')) return isTelugu ? 'నమోదు' : 'Register';
-    return isTelugu ? 'సేవాసేతు' : 'SevaSetu';
+    return isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services';
   };
 
   const isCategoriesPage = pathname === '/categories';
@@ -116,10 +116,10 @@ export const Navbar: React.FC = () => {
             </button>
             <Link
               href="/"
-              className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-800 text-white font-black text-xs flex items-center justify-center shrink-0 shadow-xs"
+              className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-800 text-white font-black text-[10px] tracking-tighter flex items-center justify-center shrink-0 shadow-xs"
               title="Home"
             >
-              సే
+              A2Z
             </Link>
             <h1 className="text-sm font-black text-slate-900 tracking-tight truncate">
               {getPageTitle()}
@@ -130,9 +130,9 @@ export const Navbar: React.FC = () => {
               <Link
                 href="/rewards"
                 data-tooltip="View Monthly Loyalty Rewards"
-                className="h-9 px-2.5 rounded-xl text-amber-950 bg-white border border-amber-300/90 hover:bg-amber-50 transition-colors flex items-center gap-1.5 text-[11px] font-black shadow-2xs"
+                className="animate-reward-pill h-9 px-2.5 rounded-xl text-amber-950 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/90 hover:bg-amber-100 transition-colors flex items-center gap-1.5 text-[11px] font-black shadow-2xs"
               >
-                <ColorfulRewardIcon className="w-4 h-4 shrink-0" />
+                <ColorfulRewardIcon className="w-4 h-4 shrink-0" animated />
                 <span className="hidden xs:inline">7/10</span>
               </Link>
             )}
@@ -150,14 +150,14 @@ export const Navbar: React.FC = () => {
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center gap-2.5 group">
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-[#0f3d6c] flex items-center justify-center text-white shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
-                  <span className="font-extrabold text-2xl tracking-tighter">సే</span>
+                  <span className="font-black text-sm tracking-tighter">A2Z</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="font-extrabold text-xl sm:text-2xl text-primary leading-none tracking-tight">
-                    {isTelugu ? 'సేవాసేతు' : 'SevaSetu'}
+                    {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services'}
                   </span>
                   <span className="text-[11px] font-semibold text-secondary tracking-wide mt-0.5">
-                    {isTelugu ? 'ఆంధ్రప్రదేశ్ గ్రామీణ సేవా వేదిక' : 'Rural AP & Town Marketplace'}
+                    {isTelugu ? 'ఆంధ్రప్రదేశ్ స్థానిక సేవా వేదిక' : 'Local Services & Marketplace'}
                   </span>
                 </div>
               </Link>

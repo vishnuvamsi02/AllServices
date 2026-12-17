@@ -186,7 +186,7 @@ function SuperAdminDashboardContent() {
                   <span>{isTelugu ? 'ఆంధ్రప్రదేశ్ రాష్ట్ర సమగ్ర వేదిక' : 'State-Wide Master Control Console'}</span>
                 </span>
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-white">
-                  {allVillagesList.length} {isTelugu ? 'క్రియాశీల గ్రామాలు' : 'Active Villages'}
+                  {allVillagesList.length} {isTelugu ? 'క్రియాశీల ప్రాంతాలు' : 'Active Local Areas'}
                 </span>
               </div>
 
@@ -249,7 +249,7 @@ function SuperAdminDashboardContent() {
             <span className="text-2xl font-black text-indigo-700 mt-1 block">
               {allVillagesList.length}
             </span>
-            <span className="text-[10px] text-slate-500">1 per village</span>
+            <span className="text-[10px] text-slate-500">1 per local area</span>
           </div>
 
           <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
@@ -378,17 +378,17 @@ function SuperAdminDashboardContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
                 <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  {isTelugu ? 'గ్రామాల సమగ్ర పనితీరు పోలిక పట్టిక' : 'Multi-Village Performance Benchmark'}
+                  {isTelugu ? 'ప్రాంతాల సమగ్ర పనితీరు పోలిక పట్టిక' : 'Multi-Local Area Performance Benchmark'}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                   {isTelugu 
-                    ? 'ప్రతి గ్రామం యొక్క జనాభా, నిపుణుల సంఖ్య, దుకాణాలు మరియు విచారణల విశ్లేషణ' 
+                    ? 'ప్రతి ప్రాంతం యొక్క జనాభా, నిపుణుల సంఖ్య, దుకాణాలు మరియు విచారణల విశ్లేషణ' 
                     : 'Compare population coverage, registered providers, local shops, and citizen enquiry volume'}
                 </p>
               </div>
 
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
-                {allVillagesList.length} Villages in Andhra Pradesh
+                {allVillagesList.length} Local Areas in Andhra Pradesh
               </span>
             </div>
 
@@ -397,9 +397,9 @@ function SuperAdminDashboardContent() {
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                    <th className="py-3.5 px-4 rounded-l-xl">Village & Code</th>
+                    <th className="py-3.5 px-4 rounded-l-xl">Local Area & Code</th>
                     <th className="py-3.5 px-4">Mandal / District</th>
-                    <th className="py-3.5 px-4">Village Admin</th>
+                    <th className="py-3.5 px-4">Local Admin</th>
                     <th className="py-3.5 px-4 text-center">Customers</th>
                     <th className="py-3.5 px-4 text-center">Providers</th>
                     <th className="py-3.5 px-4 text-center">Businesses</th>
@@ -461,7 +461,7 @@ function SuperAdminDashboardContent() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                {isTelugu ? 'గ్రామాల జాబితా & నిర్వాహకుల నిర్వహణ' : 'Village Management & Administrator Assignment'}
+                {isTelugu ? 'ప్రాంతాల జాబితా & నిర్వాహకుల నిర్వహణ' : 'Local Area Management & Administrator Assignment'}
               </h2>
               <button
                 type="button"
@@ -490,7 +490,7 @@ function SuperAdminDashboardContent() {
                   </div>
 
                   <div className="p-3 bg-slate-50 rounded-2xl text-xs space-y-1">
-                    <span className="text-slate-400 font-bold uppercase">{isTelugu ? 'కేటాయించిన గ్రామ అడ్మిన్:' : 'Assigned Village Admin:'}</span>
+                    <span className="text-slate-400 font-bold uppercase">{isTelugu ? 'కేటాయించిన లోకల్ అడ్మిన్:' : 'Assigned Local Admin:'}</span>
                     <p className="font-bold text-slate-900">{v.adminName}</p>
                     <p className="text-slate-500">Phone: {v.adminPhone}</p>
                   </div>
@@ -524,7 +524,7 @@ function SuperAdminDashboardContent() {
             <p className="text-sm text-slate-500 mb-6">
               {isTelugu 
                 ? 'ఆంధ్రప్రదేశ్ రాష్ట్రవ్యాప్తంగా వర్తించే ప్రామాణిక సేవా కేటగిరీలు' 
-                : 'Master categories configured by Super Admin, available across all villages'}
+                : 'Master categories configured by Super Admin, available across all local areas'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -779,16 +779,16 @@ function SuperAdminDashboardContent() {
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-100 shadow-2xl">
               <h3 className="text-xl font-extrabold text-slate-900 mb-1">
-                {isTelugu ? 'కొత్త గ్రామాన్ని జోడించండి' : 'Add New Village to Platform'}
+                {isTelugu ? 'కొత్త ప్రాంతాన్ని జోడించండి' : 'Add New Local Area to Platform'}
               </h3>
               <p className="text-xs text-slate-500 mb-6">
-                {isTelugu ? 'ఆంధ్రప్రదేశ్ లోని కొత్త గ్రామాన్ని మరియు అడ్మిన్‌ను నమోదు చేయండి' : 'Configure village boundaries and assign an official Village Admin'}
+                {isTelugu ? 'ఆంధ్రప్రదేశ్ లోని కొత్త ప్రాంతాన్ని మరియు అడ్మిన్‌ను నమోదు చేయండి' : 'Configure local boundaries and assign an official Local Admin'}
               </p>
 
               <form onSubmit={handleAddVillage} className="space-y-4 text-xs sm:text-sm">
                 <div>
                   <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Village Name (English) *
+                    Local Area Name (English) *
                   </label>
                   <input
                     type="text"
@@ -802,7 +802,7 @@ function SuperAdminDashboardContent() {
 
                 <div>
                   <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    గ్రామం పేరు (తెలుగు) *
+                    ప్రాంతం పేరు (తెలుగు) *
                   </label>
                   <input
                     type="text"
@@ -846,7 +846,7 @@ function SuperAdminDashboardContent() {
 
                 <div>
                   <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Assign Village Admin Name *
+                    Assign Local Admin Name *
                   </label>
                   <input
                     type="text"
@@ -870,7 +870,7 @@ function SuperAdminDashboardContent() {
                     type="submit"
                     className="flex-1 py-2.5 bg-primary text-white rounded-xl font-bold shadow"
                   >
-                    Create Village
+                    Create Local Area
                   </button>
                 </div>
               </form>

@@ -35,7 +35,7 @@ export default function SettingsPrivacyPolicyPage() {
             </div>
             <div>
               <h2 className="font-extrabold text-slate-900 text-base">
-                {isTelugu ? 'గ్రామసేవ గోప్యతా విధానం' : 'SevaSetu Privacy Policy'}
+                {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్ గోప్యతా విధానం' : 'A to Z Services Privacy Policy'}
               </h2>
               <span className="text-[11px] text-slate-400">Version 2.4 • Effective Nov 2026</span>
             </div>
@@ -43,8 +43,8 @@ export default function SettingsPrivacyPolicyPage() {
 
           <p>
             {isTelugu
-              ? 'గ్రామసేవ వేదికను ఉపయోగించే ఆంధ్రప్రదేశ్ గ్రామ ప్రజల వ్యక్తిగత సమాచారం మరియు ఫోన్ నంబర్ల గోప్యతను కాపాడటానికి మేము కట్టుబడి ఉన్నాము.'
-              : 'SevaSetu is committed to protecting the privacy and personal contact information of rural citizens and service providers across Andhra Pradesh.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ వేదికను ఉపయోగించే ఆంధ్రప్రదేశ్ ప్రజల వ్యక్తిగత సమాచారం మరియు ఫోన్ నంబర్ల గోప్యతను కాపాడటానికి మేము కట్టుబడి ఉన్నాము.'
+              : 'A to Z Services is committed to protecting the privacy and personal contact information of local citizens and service providers across Andhra Pradesh.'}
           </p>
 
           <div className="space-y-3 pt-2">
@@ -66,12 +66,12 @@ export default function SettingsPrivacyPolicyPage() {
               <UserCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-bold text-xs text-slate-900">
-                  {isTelugu ? 'గ్రామ అడ్మిన్ పర్యవేక్షణ' : 'Village Admin Scoped Access'}
+                  {isTelugu ? 'లోకల్ అడ్మిన్ పర్యవేక్షణ' : 'Local Admin Scoped Access'}
                 </h4>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {isTelugu
-                    ? 'గ్రామ అడ్మిన్లు కేవలం తమ గ్రామానికి సంబంధించిన ప్రొఫైల్స్ మాత్రమే పరిశీలించగలరు.'
-                    : 'Village Administrators can only audit records within their designated Grama Panchayat jurisdiction.'}
+                    ? 'లోకల్ అడ్మిన్లు కేవలం తమ ప్రాంతానికి సంబంధించిన ప్రొఫైల్స్ మాత్రమే పరిశీలించగలరు.'
+                    : 'Local Administrators can only audit records within their designated local jurisdiction.'}
                 </p>
               </div>
             </div>

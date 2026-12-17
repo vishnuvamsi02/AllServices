@@ -74,7 +74,7 @@ export default function BusinessDashboardPage() {
                 <p className="text-xs text-amber-800">
                   {isTelugu
                     ? 'మీ దుకాణం ఉత్పత్తులు మరియు కస్టమర్ ఆర్డర్లను నిర్వహించడానికి లాగిన్ అవ్వండి.'
-                    : 'Log in to manage your shop catalog, respond to village leads, and track customer inquiries.'}
+                    : 'Log in to manage your shop catalog, respond to local leads, and track customer inquiries.'}
                 </p>
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function BusinessDashboardPage() {
                   {myBusiness.isVerified && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-secondary text-white flex items-center gap-1 shadow-xs">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{isTelugu ? 'గ్రామ సచివాలయ ధృవీకృతం' : 'Verified Business'}</span>
+                      <span>{isTelugu ? 'లోకల్ ధృవీకృతం' : 'Verified Business'}</span>
                     </span>
                   )}
                 </div>
@@ -114,7 +114,7 @@ export default function BusinessDashboardPage() {
                 </h1>
                 <p className="text-white/80 text-xs sm:text-sm mt-0.5 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{isTelugu ? `${myBusiness.villageTelugu} గ్రామ వ్యాపారం` : `Serving ${myBusiness.villageName} & nearby mandals`}</span>
+                  <span>{isTelugu ? `${myBusiness.villageTelugu} స్థానిక వ్యాపారం` : `Serving ${myBusiness.villageName} & nearby mandals`}</span>
                 </p>
               </div>
             </div>
@@ -321,7 +321,7 @@ export default function BusinessDashboardPage() {
                   <span>{isTelugu ? 'దుకాణం ఉత్పత్తులు & నిల్వ వివరాలు' : 'Store Inventory & Prices'}</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {isTelugu ? 'రైతులు మరియు గ్రామస్తులు ఈ ఉత్పత్తులను నేరుగా చూడగలరు.' : 'Visible to local village farmers and buyers.'}
+                  {isTelugu ? 'రైతులు మరియు స్థానిక కస్టమర్లు ఈ ఉత్పత్తులను నేరుగా చూడగలరు.' : 'Visible to local farmers and buyers.'}
                 </p>
               </div>
             </div>

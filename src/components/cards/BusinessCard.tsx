@@ -133,7 +133,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
         <div className="p-4 sm:p-5 pt-3 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center gap-2">
           <a
             href={`tel:${business.phone}`}
-            className="flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <Phone className="w-4 h-4 fill-current shrink-0" />
             <span>{t('common.callNow')}</span>
@@ -142,12 +142,12 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
           <a
             href={`https://wa.me/91${business.whatsapp}?text=${encodeURIComponent(
               isTelugu 
-                ? `నమస్కారం ${business.teluguName} గారు, నేను గ్రామసేవ లో మీ దుకాణం వివరాలు చూసి సంప్రదిస్తున్నాను.` 
-                : `Hello, I found ${business.name} on SevaSetu portal.`
+                ? `నమస్కారం ${business.teluguName} గారు, నేను ఏ టు జెడ్ సర్వీసెస్ లో మీ దుకాణం వివరాలు చూసి సంప్రదిస్తున్నాను.` 
+                : `Hello, I found ${business.name} on A to Z Services portal.`
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <WhatsAppIcon className="w-4 h-4 shrink-0" />
             <span>{t('common.whatsapp')}</span>
@@ -156,7 +156,7 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
           <button
             type="button"
             onClick={() => setEnquiryModalOpen(true)}
-            className="w-full sm:w-auto px-4 py-2.5 min-h-[46px] bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
+            className="btn-cta-glow w-full sm:w-auto px-4 py-2.5 min-h-[46px] bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
           >
             <Send className="w-3.5 h-3.5 text-primary" />
             <span>{t('common.sendEnquiry')}</span>

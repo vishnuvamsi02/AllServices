@@ -100,7 +100,7 @@ function ServicesContent() {
           </h1>
           <p className="text-xs sm:text-base text-slate-600 mt-1">
             {isTelugu 
-              ? 'మీ గ్రామంలో అందుబాటులో ఉన్న ఇంటి క్లీనింగ్, ఎలక్ట్రీషియన్లు, ప్లంబర్లు, ఏసీ, పెయింటింగ్, పురోహితులు & వాహన నిపుణులు' 
+              ? 'మీ ప్రాంతంలో అందుబాటులో ఉన్న ఇంటి క్లీనింగ్, ఎలక్ట్రీషియన్లు, ప్లంబర్లు, ఏసీ, పెయింటింగ్, పురోహితులు & వాహన నిపుణులు' 
               : 'Home cleaning, electricians, plumbers, AC repair, painters, builders, purohiths & mechanics near you'}
           </p>
         </div>
@@ -137,7 +137,7 @@ function ServicesContent() {
                 onChange={(e) => setSelectedVillageId(e.target.value)}
                 className="w-full py-3 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="all">{isTelugu ? 'అన్ని గ్రామాలు (All AP)' : 'All Villages (Consolidated)'}</option>
+                <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు (All AP)' : 'All Local Areas (Consolidated)'}</option>
                 {villages.map((v) => (
                   <option key={v.id} value={v.id}>
                     {isTelugu ? v.teluguName : v.name} ({v.mandal})
@@ -227,7 +227,7 @@ function ServicesContent() {
                     className="w-4 h-4 text-secondary rounded border-slate-300 focus:ring-secondary"
                   />
                   <span className="text-xs sm:text-sm font-semibold text-slate-800">
-                    {isTelugu ? 'గ్రామ ధృవీకరణ పొందినవారు మాత్రమే' : 'Verified Providers Only'}
+                    {isTelugu ? 'లోకల్ ధృవీకరణ పొందినవారు మాత్రమే' : 'Verified Providers Only'}
                   </span>
                 </label>
               </div>
@@ -281,8 +281,8 @@ function ServicesContent() {
                 </h3>
                 <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
                   {isTelugu 
-                    ? 'దయచేసి ఫిల్టర్లను మార్చండి లేదా మరొక గ్రామాన్ని ఎంచుకోండి.' 
-                    : 'Try clearing your search query or selecting "All Villages" to find more experts.'}
+                    ? 'దయచేసి ఫిల్టర్లను మార్చండి లేదా మరొక ప్రాంతాన్ని ఎంచుకోండి.' 
+                    : 'Try clearing your search query or selecting "All Local Areas" to find more experts.'}
                 </p>
                 <button
                   type="button"

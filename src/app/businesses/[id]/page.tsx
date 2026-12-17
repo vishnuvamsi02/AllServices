@@ -134,7 +134,7 @@ export default function BusinessDetailPage() {
             <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <a
                 href={`tel:${business.phone}`}
-                className="py-3.5 px-4 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all"
+                className="btn-shimmer py-3.5 px-4 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <Phone className="w-4 h-4 fill-current" />
                 <span>{t('common.callNow')}</span>
@@ -144,7 +144,7 @@ export default function BusinessDetailPage() {
                 href={`https://wa.me/91${business.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all"
+                className="btn-shimmer py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>{t('common.whatsapp')}</span>
@@ -153,7 +153,7 @@ export default function BusinessDetailPage() {
               <button
                 type="button"
                 onClick={() => setEnquiryModalOpen(true)}
-                className="py-3.5 px-4 bg-white hover:bg-slate-50 text-slate-900 border-2 border-primary text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all"
+                className="btn-cta-glow py-3.5 px-4 bg-white hover:bg-slate-50 text-slate-900 border-2 border-primary text-sm font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <Send className="w-4 h-4 text-primary" />
                 <span>{t('common.sendEnquiry')}</span>

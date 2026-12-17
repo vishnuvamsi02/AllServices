@@ -14,15 +14,15 @@ export default function SubscriptionModelPage() {
     {
       id: 'citizen',
       nameEn: 'Citizen Plan',
-      nameTe: 'గ్రామ పౌరుల ప్లాన్',
+      nameTe: 'స్థానిక పౌరుల ప్లాన్',
       priceEn: '₹0 / Forever Free',
       priceTe: '₹0 / ఎల్లప్పుడూ ఉచితం',
       tagEn: 'FOR EVERY RESIDENT',
-      tagTe: 'గ్రామ ప్రజలందరికీ',
+      tagTe: 'స్థానిక ప్రజలందరికీ',
       color: 'border-emerald-200 bg-emerald-50/50',
       badgeColor: 'bg-emerald-500 text-white',
       featuresEn: [
-        'Search all 24+ village categories',
+        'Search all 24+ local categories',
         'Direct Call & WhatsApp to local technicians',
         'Real-time enquiry tracking & order log',
         'Browse verified agricultural lands & houses',
@@ -50,18 +50,18 @@ export default function SubscriptionModelPage() {
       color: 'border-primary/40 bg-primary/5',
       badgeColor: 'bg-primary text-white',
       featuresEn: [
-        'Grama Sachiwalayam Verified Trust Badge',
+        'Local Verified Trust Badge',
         'Dedicated public profile with services & prices',
         'Receive direct local citizen calls & enquiries',
-        'Village Admin physical verification support',
-        'Free listing across your assigned village',
+        'Local Admin verification support',
+        'Free listing across your assigned local area',
       ],
       featuresTe: [
-        'గ్రామ సచివాలయం ధృవీకరణ బ్యాడ్జ్',
+        'లోకల్ అడ్మిన్ ధృవీకరణ బ్యాడ్జ్',
         'సేవలు మరియు ధరలతో వ్యక్తిగత ప్రొఫైల్',
         'స్థానిక ప్రజల నుండి ప్రత్యక్ష కాల్స్ మరియు ఆర్డర్లు',
-        'గ్రామ అడ్మిన్ ప్రత్యక్ష సహకారం',
-        'గ్రామ పరిధిలో ఉచిత లిస్టింగ్',
+        'లోకల్ అడ్మిన్ ప్రత్యక్ష సహకారం',
+        'స్థానిక పరిధిలో ఉచిత లిస్టింగ్',
       ],
       btnEn: 'Register as Provider',
       btnTe: 'నిపుణుడిగా చేరండి',
@@ -80,14 +80,14 @@ export default function SubscriptionModelPage() {
       featuresEn: [
         'Top carousel flex banner ad placement',
         'Dedicated Call and WhatsApp buttons on banner',
-        'Reaches 10,000+ local village residents',
+        'Reaches 10,000+ local residents',
         'Golden star verified merchant recognition',
         'Analytics report on calls & impressions',
       ],
       featuresTe: [
         'హోమ్‌పేజీలో ప్రధాన ఫ్లెక్స్ బ్యానర్ స్థానం',
         'బ్యానర్‌పై డైరెక్ట్ కాల్ & వాట్సాప్ బటన్లు',
-        '10,000+ గ్రామస్తులకు చేరే విస్తృతి',
+        '10,000+ స్థానికులకు చేరే విస్తృతి',
         'గోల్డెన్ స్టార్ ధృవీకృత గుర్తింపు',
         'వచ్చిన కాల్స్ మరియు వీక్షణల వివరాల నివేదిక',
       ],
@@ -118,13 +118,13 @@ export default function SubscriptionModelPage() {
       <div className="max-w-md mx-auto px-4 py-5 space-y-4">
         <div className="text-center mb-2">
           <span className="text-xs font-black text-primary uppercase tracking-widest block mb-1">
-            SevaSetu Transparent Pricing
+            A to Z Services Transparent Pricing
           </span>
           <h2 className="text-xl font-black text-slate-900 tracking-tight">
-            {isTelugu ? 'గ్రామీణ పారదర్శక ప్లాన్లు' : 'Affordable Rural Plans'}
+            {isTelugu ? 'స్థానిక పారదర్శక ప్లాన్లు' : 'Affordable Local Plans'}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {isTelugu ? 'సాధారణ పౌరులకు 100% ఉచితం, వ్యాపారులకు నామమాత్రపు ధర' : 'Zero hidden charges. Built to empower Andhra Pradesh villages.'}
+            {isTelugu ? 'సాధారణ పౌరులకు 100% ఉచితం, వ్యాపారులకు నామమాత్రపు ధర' : 'Zero hidden charges. Built to empower local communities.'}
           </p>
         </div>
 

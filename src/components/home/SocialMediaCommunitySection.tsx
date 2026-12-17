@@ -56,7 +56,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      'Follow SevaSetu for trusted local services & zero-brokerage properties across Andhra Pradesh: https://whatsapp.com/channel/sevasetu'
+      'Follow A to Z Services for trusted local services & zero-brokerage properties across Andhra Pradesh: https://whatsapp.com/channel/atozservices-ap'
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
@@ -74,8 +74,8 @@ export const SocialMediaCommunitySection: React.FC = () => {
           </span>
           <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">
             {isTelugu
-              ? 'సేవాసేతు సోషల్ అప్‌డేట్స్ హబ్'
-              : 'Why Join SevaSetu Community Updates'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ సోషల్ అప్‌డేట్స్ హబ్'
+              : 'Why Join A to Z Services Community Updates'}
           </h2>
           <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
             {isTelugu
@@ -87,7 +87,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          data-tooltip="Share SevaSetu link via WhatsApp"
+          data-tooltip="Share A to Z Services link via WhatsApp"
           className="btn-shimmer btn-cta-glow inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white font-black text-xs rounded-full shadow-sm shrink-0 self-start sm:self-auto"
         >
           <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />

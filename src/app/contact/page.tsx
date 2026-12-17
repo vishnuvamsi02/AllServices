@@ -23,8 +23,8 @@ export default function ContactPage() {
           </h1>
           <p className="text-base text-slate-600 mt-2">
             {isTelugu 
-              ? 'గ్రామసేవ గురించి ఏదైనా సహాయం లేదా సలహాలు ఉంటే మా గ్రామ ప్రతినిధులను సంప్రదించండి.' 
-              : 'Have a question, feedback, or need support? Reach out to our village support team.'}
+              ? 'ఏ టు జెడ్ సర్వీసెస్ గురించి ఏదైనా సహాయం లేదా సలహాలు ఉంటే మా స్థానిక ప్రతినిధులను సంప్రదించండి.' 
+              : 'Have a question, feedback, or need support? Reach out to our local support team.'}
           </p>
         </div>
 
@@ -40,8 +40,8 @@ export default function ContactPage() {
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-slate-800 block">Toll-Free Village Helpline:</span>
-                  <a href="tel:18004257382" className="text-primary font-bold hover:underline">1800-425-SEVA (7382)</a>
+                  <span className="font-bold text-slate-800 block">Toll-Free Local Helpline:</span>
+                  <a href="tel:18004257382" className="text-primary font-bold hover:underline">1800-425-A2ZS (7382)</a>
                   <p className="text-xs text-slate-400">Monday - Saturday (8:00 AM - 8:00 PM)</p>
                 </div>
               </div>
@@ -50,7 +50,7 @@ export default function ContactPage() {
                 <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-slate-800 block">Email Support:</span>
-                  <span>support@sevasetu.in</span>
+                  <span>support@atozservices.in</span>
                 </div>
               </div>
 

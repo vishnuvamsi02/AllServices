@@ -82,7 +82,7 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
               {isTelugu ? 'ఫిర్యాదు లేదా అభిప్రాయం పంపండి' : 'Quick Feedback & Grievance'}
             </h3>
             <p className="text-xs text-slate-500">
-              Direct connection with our village administrative team
+              Direct connection with our local administrative team
             </p>
           </div>
         </div>

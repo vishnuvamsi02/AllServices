@@ -171,7 +171,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: 'super_admin_ap',
         name: 'Andhra Pradesh State Admin Director',
         phone: '9900112233',
-        email: credentials.phoneOrEmail || 'admin@sevasetu.ap.gov.in',
+        email: credentials.phoneOrEmail || 'admin@atozservices.in',
         role: 'super_admin',
         languagePreference: 'en',
       };

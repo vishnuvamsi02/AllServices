@@ -151,7 +151,7 @@ function PropertiesContent() {
                 onChange={(e) => setSelectedVillageId(e.target.value)}
                 className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               >
-                <option value="all">{isTelugu ? 'అన్ని గ్రామాలు' : 'All Villages'}</option>
+                <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas'}</option>
                 {villages.map((v) => (
                   <option key={v.id} value={v.id}>
                     {isTelugu ? v.teluguName : v.name}
@@ -217,8 +217,8 @@ function PropertiesContent() {
             </h3>
             <p className="text-sm text-slate-500 mb-4">
               {isTelugu
-                ? 'దయచేసి వేరే కేటగిరీ లేదా గ్రామాన్ని ఎంచుకోండి.'
-                : 'Try resetting your category, village, or rent/sale filter.'}
+                ? 'దయచేసి వేరే కేటగిరీ లేదా ప్రాంతాన్ని ఎంచుకోండి.'
+                : 'Try resetting your category, local area, or rent/sale filter.'}
             </p>
             <button
               type="button"
