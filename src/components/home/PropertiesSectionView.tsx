@@ -23,56 +23,56 @@ const PropertyCategoryRealisticIcon: React.FC<{ slug: string; className?: string
     case 'house-rentals':
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M5.5 17.5L18 7L30.5 17.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M9 15.5V28.5H27V15.5" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <rect x="15.5" y="20" width="5" height="8.5" rx="1" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.8" />
-          <rect x="11" y="16" width="3.5" height="3.5" rx="0.8" fill="currentColor" />
-          <rect x="21.5" y="16" width="3.5" height="3.5" rx="0.8" fill="currentColor" />
+          <path d="M5.5 17.5L18 7L30.5 17.5" stroke="#FDE047" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 15.5V28.5H27V15.5" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
+          <rect x="15.5" y="20" width="5" height="8.5" rx="1" fill="#FDE047" stroke="white" strokeWidth="1.5" />
+          <rect x="11" y="16" width="3.5" height="3.5" rx="0.8" fill="#BAE6FD" />
+          <rect x="21.5" y="16" width="3.5" height="3.5" rx="0.8" fill="#BAE6FD" />
         </svg>
       );
     case 'pg-hostel':
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
           <path d="M6 12V27M30 17V27M6 22H30" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          <rect x="8.5" y="15.5" width="7" height="4.5" rx="1.5" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M16 17H26.5C28.2 17 29.5 18.3 29.5 20V22H16V17Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-          <circle cx="11" cy="10.5" r="2.2" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.6" />
+          <rect x="8.5" y="15.5" width="7" height="4.5" rx="1.5" fill="#FDE047" stroke="white" strokeWidth="1.4" />
+          <path d="M16 17H26.5C28.2 17 29.5 18.3 29.5 20V22H16V17Z" fill="white" fillOpacity="0.26" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+          <circle cx="11" cy="10.5" r="2.2" fill="#BAE6FD" stroke="white" strokeWidth="1.4" />
         </svg>
       );
     case 'lease':
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="8.5" y="6.5" width="16" height="22" rx="3" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M12.5 12H20.5M12.5 16.5H19M12.5 21H16.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="24.5" cy="24" r="5" fill="white" stroke="currentColor" strokeWidth="2" />
-          <path d="M22.5 24L24 25.5L26.8 22.7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="8.5" y="6.5" width="16" height="22" rx="3" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
+          <path d="M12.5 12H20.5M12.5 16.5H19M12.5 21H16.5" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="24.5" cy="24" r="5" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <path d="M22.5 24L24 25.5L26.8 22.7" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case 'plots-land':
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M6 25.5L13 18.5H29L24 25.5H6Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <path d="M11 25.5V16M24 25.5V15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="2 2" />
-          <circle cx="18" cy="11.5" r="4.5" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="2" />
-          <path d="M18 16V22" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+          <path d="M6 25.5L13 18.5H29L24 25.5H6Z" fill="white" fillOpacity="0.26" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
+          <path d="M11 25.5V16M24 25.5V15.5" stroke="#BAE6FD" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="2 2" />
+          <circle cx="18" cy="11.5" r="4.5" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <path d="M18 16V22" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
     case 'office-rental':
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M6.5 14L8.5 8.5H27.5L29.5 14H6.5Z" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="8.5" y="14" width="19" height="14.5" rx="1.5" fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2.1" />
-          <rect x="12" y="17.5" width="5" height="5" rx="1" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="19" y="17.5" width="5" height="11" rx="1" fill="currentColor" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M6.5 14L8.5 8.5H27.5L29.5 14H6.5Z" fill="#FDE047" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
+          <rect x="8.5" y="14" width="19" height="14.5" rx="1.5" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" />
+          <rect x="12" y="17.5" width="5" height="5" rx="1" fill="#BAE6FD" stroke="white" strokeWidth="1.3" />
+          <rect x="19" y="17.5" width="5" height="11" rx="1" fill="#FDE047" fillOpacity="0.85" stroke="white" strokeWidth="1.3" />
         </svg>
       );
     case 'property-sale':
     default:
       return (
         <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M7 16L18 7.5L29 16V27.5H7V16Z" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <rect x="19.5" y="15.5" width="9" height="7" rx="1.5" fill="white" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M24 22.5V28.5M12 20H16V27.5H12V20Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          <path d="M7 16L18 7.5L29 16V27.5H7V16Z" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
+          <rect x="19.5" y="15.5" width="9" height="7" rx="1.5" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <path d="M24 22.5V28.5M12 20H16V27.5H12V20Z" stroke="#BAE6FD" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
       );
   }
@@ -217,7 +217,7 @@ export const PropertiesSectionView: React.FC<{ onOpenPostProperty: () => void }>
         </div>
       </section>
 
-      {/* 3. Browse by Categories — Styled identically to Search Bar Category Filter Icon Badge */}
+      {/* 3. Browse by Categories — Matching Service Category Gradient Squircle Icons */}
       <section className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/90 shadow-card">
         <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-5 sm:mb-6">
           {t('propertySection.browseCategories')}
@@ -225,28 +225,52 @@ export const PropertiesSectionView: React.FC<{ onOpenPostProperty: () => void }>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
           {MOCK_PROPERTY_CATEGORIES.map((cat) => {
-            const filterBadgeStyleMap: Record<string, string> = {
-              'house-rentals': 'bg-blue-600/10 text-blue-700 group-hover:bg-blue-600 group-hover:text-white border-blue-200/80',
-              'pg-hostel': 'bg-purple-600/10 text-purple-700 group-hover:bg-purple-600 group-hover:text-white border-purple-200/80',
-              'lease': 'bg-teal-600/10 text-teal-700 group-hover:bg-teal-600 group-hover:text-white border-teal-200/80',
-              'plots-land': 'bg-emerald-600/10 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white border-emerald-200/80',
-              'office-rental': 'bg-amber-600/10 text-amber-700 group-hover:bg-amber-600 group-hover:text-white border-amber-200/80',
-              'property-sale': 'bg-rose-600/10 text-rose-700 group-hover:bg-rose-600 group-hover:text-white border-rose-200/80',
+            const squircleStyleMap: Record<string, { iconGradient: string; ring: string; accent: string }> = {
+              'house-rentals': {
+                iconGradient: 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/30',
+                ring: 'ring-blue-100',
+                accent: 'from-blue-500 to-indigo-600',
+              },
+              'pg-hostel': {
+                iconGradient: 'bg-gradient-to-br from-purple-500 to-fuchsia-600 shadow-lg shadow-purple-500/30',
+                ring: 'ring-purple-100',
+                accent: 'from-purple-500 to-fuchsia-600',
+              },
+              'lease': {
+                iconGradient: 'bg-gradient-to-br from-teal-500 to-emerald-600 shadow-lg shadow-teal-500/30',
+                ring: 'ring-teal-100',
+                accent: 'from-teal-500 to-emerald-600',
+              },
+              'plots-land': {
+                iconGradient: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/30',
+                ring: 'ring-emerald-100',
+                accent: 'from-emerald-500 to-teal-600',
+              },
+              'office-rental': {
+                iconGradient: 'bg-gradient-to-br from-amber-500 to-orange-600 shadow-lg shadow-amber-500/30',
+                ring: 'ring-amber-100',
+                accent: 'from-amber-500 to-orange-600',
+              },
+              'property-sale': {
+                iconGradient: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-lg shadow-rose-500/30',
+                ring: 'ring-rose-100',
+                accent: 'from-rose-500 to-pink-600',
+              },
             };
-            const iconBoxClass =
-              filterBadgeStyleMap[cat.slug] ||
-              'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white border-primary/20';
+            const sq = squircleStyleMap[cat.slug] || squircleStyleMap['house-rentals'];
 
             return (
               <Link
                 key={cat.id}
                 href={`/properties?type=${cat.slug}`}
-                className={`p-4 rounded-3xl border bg-gradient-to-br transition-all duration-300 flex flex-col items-center text-center group hover:shadow-card hover:-translate-y-1 ${cat.bgTint}`}
+                className={`relative overflow-hidden p-4 rounded-2xl border bg-gradient-to-br transition-all duration-300 flex flex-col items-center text-center group hover:shadow-card hover:-translate-y-1 active:scale-[0.97] ${cat.bgTint}`}
               >
+                <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${sq.accent} opacity-80 group-hover:opacity-100 transition-opacity`} />
+
                 <div
-                  className={`w-13 h-13 rounded-2xl border flex items-center justify-center mb-3 transition-all duration-200 shadow-xs group-hover:scale-105 ${iconBoxClass}`}
+                  className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${sq.iconGradient} text-white ring-4 ${sq.ring} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
                 >
-                  <PropertyCategoryRealisticIcon slug={cat.slug} className="w-7 h-7" />
+                  <PropertyCategoryRealisticIcon slug={cat.slug} className="w-7 h-7 sm:w-8 sm:h-8" />
                 </div>
                 <h4 className="font-extrabold text-xs sm:text-sm line-clamp-1">
                   {isTelugu ? cat.titleTe : cat.titleEn}

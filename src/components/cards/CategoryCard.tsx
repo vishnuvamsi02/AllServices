@@ -3,33 +3,13 @@
 import React from 'react';
 import { ServiceCategory } from '@/data/types';
 import { useLanguage } from '@/context/LanguageContext';
+import { CategoryServiceIcon, getCategoryStyle } from '../common/CategoryServiceIcon';
 import Link from 'next/link';
-import {
-  Zap,
-  Droplets,
-  Tractor,
-  Hammer,
-  Stethoscope,
-  Wrench,
-  Paintbrush,
-  Scissors,
-  ArrowRight,
-} from 'lucide-react';
-
-const iconMap: Record<string, any> = {
-  Zap,
-  Droplets,
-  Tractor,
-  Hammer,
-  Stethoscope,
-  Wrench,
-  Paintbrush,
-  Scissors,
-};
+import { ArrowRight } from 'lucide-react';
 
 export const CategoryCard: React.FC<{ category: ServiceCategory }> = ({ category }) => {
-  const { isTelugu, t } = useLanguage();
-  const Icon = iconMap[category.icon] || Wrench;
+  const { isTelugu } = useLanguage();
+  const style = getCategoryStyle(category.icon);
 
   const name = isTelugu ? category.teluguName : category.name;
   const desc = isTelugu ? category.teluguDescription : category.description;
@@ -37,11 +17,15 @@ export const CategoryCard: React.FC<{ category: ServiceCategory }> = ({ category
   return (
     <Link
       href={`/services?cat=${category.slug}`}
-      className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 hover:border-primary/50 shadow-card hover:shadow-lift transition-all duration-300 flex flex-col justify-between group cursor-pointer"
+      className={`relative overflow-hidden ${style.cardBg} rounded-3xl p-5 sm:p-6 border ${style.border} shadow-card hover:shadow-lift transition-all duration-300 flex flex-col justify-between group cursor-pointer hover:-translate-y-1`}
     >
+      <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`} />
+
       <div>
-        <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-all shadow-sm">
-          <Icon className="w-7 h-7 stroke-[2px]" />
+        <div
+          className={`w-14 h-14 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}
+        >
+          <CategoryServiceIcon iconName={category.icon} className="w-7 h-7 sm:w-8 sm:h-8" />
         </div>
 
         <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-4 tracking-tight group-hover:text-primary transition-colors">
@@ -53,9 +37,9 @@ export const CategoryCard: React.FC<{ category: ServiceCategory }> = ({ category
         </p>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-        <span className="font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
-          {category.providerCount} {isTelugu ? 'నిపుణులు' : 'Providers'}
+      <div className="mt-4 pt-3 border-t border-slate-100/90 flex items-center justify-between text-xs">
+        <span className={`font-bold px-2.5 py-1 rounded-full ${style.pillBg}`}>
+          {category.popularServices[0] || (isTelugu ? 'వేగవంతమైన సేవ' : 'Fast Service')}
         </span>
         <div className="text-primary font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
           <span>{isTelugu ? 'చూడండి' : 'Explore'}</span>

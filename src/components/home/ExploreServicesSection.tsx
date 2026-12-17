@@ -3,24 +3,12 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { SmartImage } from '../common/SmartImage';
+import { CategoryServiceIcon } from '../common/CategoryServiceIcon';
 import Link from 'next/link';
 import {
-  Home,
-  Wrench,
-  Sparkles,
-  HardHat,
   ArrowRight,
   ShieldCheck,
   Zap,
-  Droplets,
-  Snowflake,
-  Truck,
-  Bug,
-  Sun,
-  UtensilsCrossed,
-  Camera,
-  Paintbrush,
-  Hammer,
   CheckCircle2,
 } from 'lucide-react';
 
@@ -34,7 +22,7 @@ interface ServiceItemData {
   highlightTag: string;
   badge: string;
   badgeColor: string;
-  icon: any;
+  iconName: string;
   iconBg: string;
   cardTint: string;
   ctaGradient: string;
@@ -50,40 +38,40 @@ export const ExploreServicesSection: React.FC = () => {
       labelEn: 'Home Service',
       labelTe: 'హోమ్ సర్వీసులు',
       tooltip: 'Filter house cleaning, shifting & pest control services',
-      icon: Sparkles,
+      iconName: 'Sparkles',
       selectedClass: 'bg-gradient-to-br from-emerald-600 to-teal-600 text-white border-emerald-500 shadow-lg shadow-emerald-600/25',
       unselectedClass: 'bg-gradient-to-br from-emerald-50/90 to-white border-emerald-200/80 text-slate-800 hover:border-emerald-400',
-      unselectedIconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25',
+      unselectedIconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25 ring-2 ring-emerald-100',
     },
     {
       key: 'home_repairs',
       labelEn: 'Home Repairs',
       labelTe: 'ఇంటి రిపేర్లు',
       tooltip: 'Filter electricians, plumbers, AC, fridge & RO repairs',
-      icon: Wrench,
+      iconName: 'Zap',
       selectedClass: 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white border-blue-500 shadow-lg shadow-blue-600/25',
       unselectedClass: 'bg-gradient-to-br from-blue-50/90 to-white border-blue-200/80 text-slate-800 hover:border-blue-400',
-      unselectedIconBg: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/25',
+      unselectedIconBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25 ring-2 ring-amber-100',
     },
     {
       key: 'events',
       labelEn: 'Events & Pujas',
       labelTe: 'వేడుకలు & పూజలు',
       tooltip: 'Filter vedic purohiths, catering, makeup & photographers',
-      icon: Sun,
+      iconName: 'Sun',
       selectedClass: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white border-amber-500 shadow-lg shadow-amber-500/25',
       unselectedClass: 'bg-gradient-to-br from-amber-50/90 to-white border-amber-200/80 text-slate-800 hover:border-amber-400',
-      unselectedIconBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25',
+      unselectedIconBg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/25 ring-2 ring-amber-100',
     },
     {
       key: 'builders',
       labelEn: 'Builders & Work',
       labelTe: 'నిర్మాణం & పెయింటింగ్',
       tooltip: 'View builders, home painters, carpenters & renovation crews',
-      icon: HardHat,
+      iconName: 'HardHat',
       selectedClass: 'bg-gradient-to-br from-purple-600 to-pink-600 text-white border-purple-500 shadow-lg shadow-purple-600/25',
       unselectedClass: 'bg-gradient-to-br from-purple-50/90 to-white border-purple-200/80 text-slate-800 hover:border-purple-400',
-      unselectedIconBg: 'bg-gradient-to-br from-purple-500 to-pink-600 text-white shadow-md shadow-purple-500/25',
+      unselectedIconBg: 'bg-gradient-to-br from-yellow-500 to-amber-600 text-white shadow-md shadow-yellow-500/25 ring-2 ring-yellow-100',
     },
   ];
 
@@ -99,7 +87,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Eco-Safe Clean',
         badge: 'Most Booked',
         badgeColor: 'bg-emerald-600 text-white',
-        icon: Sparkles,
+        iconName: 'Sparkles',
         iconBg: 'from-emerald-500 to-teal-600',
         cardTint: 'from-emerald-50/70 via-white to-teal-50/40 border-emerald-200/80 hover:border-emerald-400',
         ctaGradient: 'from-emerald-600 to-teal-600',
@@ -114,7 +102,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Hygienic Care',
         badge: 'Loyalty +1',
         badgeColor: 'bg-amber-500 text-slate-950',
-        icon: Home,
+        iconName: 'Home',
         iconBg: 'from-teal-500 to-cyan-600',
         cardTint: 'from-teal-50/70 via-white to-cyan-50/40 border-teal-200/80 hover:border-teal-400',
         ctaGradient: 'from-teal-600 to-cyan-600',
@@ -129,7 +117,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Verified Teams',
         badge: 'Doorstep Assist',
         badgeColor: 'bg-blue-600 text-white',
-        icon: Truck,
+        iconName: 'Truck',
         iconBg: 'from-blue-500 to-indigo-600',
         cardTint: 'from-blue-50/70 via-white to-indigo-50/40 border-blue-200/80 hover:border-blue-400',
         ctaGradient: 'from-blue-600 to-indigo-600',
@@ -146,7 +134,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Certified Wireman',
         badge: 'Fast Dispatch',
         badgeColor: 'bg-amber-600 text-white',
-        icon: Zap,
+        iconName: 'Zap',
         iconBg: 'from-amber-500 to-orange-600',
         cardTint: 'from-amber-50/70 via-white to-orange-50/40 border-amber-200/80 hover:border-amber-400',
         ctaGradient: 'from-amber-500 to-orange-600',
@@ -161,7 +149,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Leak Proof Work',
         badge: 'Daily Essential',
         badgeColor: 'bg-sky-600 text-white',
-        icon: Droplets,
+        iconName: 'Droplets',
         iconBg: 'from-sky-500 to-blue-600',
         cardTint: 'from-sky-50/70 via-white to-blue-50/40 border-sky-200/80 hover:border-sky-400',
         ctaGradient: 'from-sky-600 to-blue-600',
@@ -176,8 +164,8 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Genuine Spares',
         badge: 'Summer Ready',
         badgeColor: 'bg-cyan-600 text-white',
-        icon: Snowflake,
-        iconBg: 'from-cyan-500 to-teal-600',
+        iconName: 'Snowflake',
+        iconBg: 'from-cyan-500 to-sky-600',
         cardTint: 'from-cyan-50/70 via-white to-teal-50/40 border-cyan-200/80 hover:border-cyan-400',
         ctaGradient: 'from-cyan-600 to-teal-600',
       },
@@ -193,7 +181,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Vedic Scholars',
         badge: 'Trusted Pandits',
         badgeColor: 'bg-amber-600 text-white',
-        icon: Sun,
+        iconName: 'Sun',
         iconBg: 'from-amber-500 to-orange-600',
         cardTint: 'from-amber-50/70 via-white to-orange-50/40 border-amber-200/80 hover:border-amber-400',
         ctaGradient: 'from-amber-500 to-orange-600',
@@ -208,8 +196,8 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Hygienic Kitchen',
         badge: 'Event Favorite',
         badgeColor: 'bg-orange-600 text-white',
-        icon: UtensilsCrossed,
-        iconBg: 'from-orange-500 to-red-600',
+        iconName: 'Utensils',
+        iconBg: 'from-orange-500 to-amber-600',
         cardTint: 'from-orange-50/70 via-white to-red-50/40 border-orange-200/80 hover:border-orange-400',
         ctaGradient: 'from-orange-600 to-red-600',
       },
@@ -223,7 +211,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: '4K Event Team',
         badge: 'Wedding & Party',
         badgeColor: 'bg-purple-600 text-white',
-        icon: Camera,
+        iconName: 'Camera',
         iconBg: 'from-purple-500 to-fuchsia-600',
         cardTint: 'from-purple-50/70 via-white to-fuchsia-50/40 border-purple-200/80 hover:border-purple-400',
         ctaGradient: 'from-purple-600 to-fuchsia-600',
@@ -240,7 +228,7 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Spotless Finish',
         badge: 'Popular Upgrade',
         badgeColor: 'bg-pink-600 text-white',
-        icon: Paintbrush,
+        iconName: 'Paintbrush',
         iconBg: 'from-pink-500 to-fuchsia-600',
         cardTint: 'from-pink-50/70 via-white to-fuchsia-50/40 border-pink-200/80 hover:border-pink-400',
         ctaGradient: 'from-pink-600 to-fuchsia-600',
@@ -255,8 +243,8 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'Precision Craft',
         badge: 'Skilled Artisan',
         badgeColor: 'bg-amber-700 text-white',
-        icon: Hammer,
-        iconBg: 'from-amber-600 to-orange-700',
+        iconName: 'Hammer',
+        iconBg: 'from-amber-600 to-yellow-600',
         cardTint: 'from-amber-50/70 via-white to-orange-50/40 border-amber-200/80 hover:border-amber-400',
         ctaGradient: 'from-amber-600 to-orange-700',
       },
@@ -270,8 +258,8 @@ export const ExploreServicesSection: React.FC = () => {
         highlightTag: 'End-to-End Care',
         badge: 'Verified Contractor',
         badgeColor: 'bg-indigo-600 text-white',
-        icon: Bug,
-        iconBg: 'from-indigo-600 to-blue-700',
+        iconName: 'HardHat',
+        iconBg: 'from-yellow-500 to-amber-600',
         cardTint: 'from-indigo-50/70 via-white to-blue-50/40 border-indigo-200/80 hover:border-indigo-400',
         ctaGradient: 'from-indigo-600 to-blue-700',
       },
@@ -324,7 +312,6 @@ export const ExploreServicesSection: React.FC = () => {
       {/* 4 Colorful Interactive Category Tabs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mb-6">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const isSelected = activeTab === tab.key;
 
           return (
@@ -338,13 +325,13 @@ export const ExploreServicesSection: React.FC = () => {
               }`}
             >
               <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
                   isSelected
-                    ? 'bg-white/25 text-white ring-2 ring-white/40'
+                    ? 'bg-white/20 text-white ring-2 ring-white/40'
                     : tab.unselectedIconBg
                 }`}
               >
-                <Icon className="w-5 h-5 stroke-[2.3px]" />
+                <CategoryServiceIcon iconName={tab.iconName} className="w-6 h-6" />
               </div>
               <span className="text-xs sm:text-sm font-black leading-snug">
                 {isTelugu ? tab.labelTe : tab.labelEn}
@@ -357,7 +344,6 @@ export const ExploreServicesSection: React.FC = () => {
       {/* 3 Colorful Visual Service Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {activeServices.map((item) => {
-          const ServiceIcon = item.icon;
           return (
             <Link
               key={item.id}
@@ -384,9 +370,9 @@ export const ExploreServicesSection: React.FC = () => {
 
                   {/* Top Right Colorful Category Icon Squircle */}
                   <div
-                    className={`absolute top-3 right-3 w-10 h-10 rounded-2xl bg-gradient-to-br ${item.iconBg} text-white shadow-lg flex items-center justify-center ring-2 ring-white/70 group-hover:scale-110 transition-transform`}
+                    className={`absolute top-3 right-3 w-11 h-11 rounded-2xl bg-gradient-to-br ${item.iconBg} text-white shadow-lg flex items-center justify-center ring-2 ring-white/80 group-hover:scale-110 transition-transform`}
                   >
-                    <ServiceIcon className="w-5 h-5 stroke-[2.2px]" />
+                    <CategoryServiceIcon iconName={item.iconName} className="w-6 h-6" />
                   </div>
 
                   {/* Bottom Left Highlight Tag Chip (No Pricing) */}

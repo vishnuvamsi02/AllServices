@@ -240,6 +240,15 @@ export const CategoryServiceIcon: React.FC<CategoryServiceIconProps> = ({
         </svg>
       );
 
+    case 'Home': // Water Tank & Home Care
+      return (
+        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+          <rect x="9" y="10" width="18" height="19" rx="3" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
+          <path d="M12.5 7H23.5" stroke="#FDE047" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M18 14C18 14 22 18.2 22 21C22 23.2 20.2 25 18 25C15.8 25 14 23.2 14 21C14 18.2 18 14 18 14Z" fill="#BAE6FD" stroke="white" strokeWidth="1.4" />
+        </svg>
+      );
+
     default:
       return <ThermometerSnowflake className={className} strokeWidth={2.2} />;
   }
@@ -481,6 +490,15 @@ export const CATEGORY_ICON_STYLES: Record<string, CategoryVisualStyle> = {
     pillBg: 'bg-red-100/80 text-red-700',
     accentBar: 'from-red-600 to-orange-600',
     border: 'border-red-200/80 hover:border-red-400',
+  },
+  Home: {
+    cardBg: 'bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/70',
+    iconGradient: 'bg-gradient-to-br from-teal-500 to-cyan-600',
+    iconShadow: 'shadow-lg shadow-teal-500/30',
+    ringColor: 'ring-teal-100',
+    pillBg: 'bg-teal-100/80 text-teal-800',
+    accentBar: 'from-teal-500 to-cyan-600',
+    border: 'border-teal-200/80 hover:border-teal-400',
   },
 };
 
