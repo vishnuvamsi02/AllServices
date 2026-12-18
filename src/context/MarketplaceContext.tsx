@@ -14,6 +14,9 @@ import {
   RewardSystemConfig,
   AppNotification,
   SupportTicket,
+  PromoCarouselAd,
+  ServiceItem,
+  UserRole,
 } from '@/data/types';
 import {
   MOCK_ENQUIRIES,
@@ -92,6 +95,15 @@ interface MarketplaceContextType {
   // Notifications
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: (userId: string) => void;
+  getNotificationsForRole: (role: UserRole, userId?: string) => AppNotification[];
+  getUnreadCountForRole: (role: UserRole, userId?: string) => number;
+  markAllNotificationsReadForRole: (role: UserRole, userId?: string) => void;
+
+  // Provider Services Management (with Starting Prices & Top-3 Featured Selection)
+  addProviderService: (providerId: string, service: Omit<ServiceItem, 'id'>) => string;
+  updateProviderService: (providerId: string, serviceId: string, updates: Partial<ServiceItem>) => void;
+  removeProviderService: (providerId: string, serviceId: string) => void;
+  toggleProviderFeaturedService: (providerId: string, serviceId: string) => void;
 
   // Support & Feedback
   supportTickets: SupportTicket[];
@@ -113,6 +125,8 @@ interface MarketplaceContextType {
   ) => void;
   submitBookingReview: (bookingId: string, rating: number, comment: string) => boolean;
   addProperty: (property: Omit<PropertyListing, 'id' | 'status'>) => string;
+  promoAds: PromoCarouselAd[];
+  addPromoAd: (ad: Omit<PromoCarouselAd, 'id'>) => string;
   toggleFavorite: (type: 'providers' | 'businesses' | 'properties', id: string) => void;
   approvePendingItem: (id: string) => void;
   rejectPendingItem: (id: string) => void;
@@ -121,6 +135,115 @@ interface MarketplaceContextType {
 }
 
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
+
+const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
+  {
+    id: 'ad_poster_festival',
+    adType: 'poster',
+    tagEn: '🎉 PROMO POSTER • SUMMER HOME CARE',
+    tagTe: '🎉 ప్రత్యేక పోస్టర్ • హోమ్ కేర్ పండుగ',
+    titleEn: 'Grand Festival Deep Clean, AC Foam Jet & RO Bundle',
+    titleTe: 'ఇంటి డీప్ క్లీనింగ్, ఏసీ జెట్ సర్వీస్ & ఆర్.ఓ ప్రత్యేక ప్యాకేజీ',
+    subtitleEn: 'Flat 25% off on full home cleaning + Split AC sanitization across Kaza, Chinchinaada & Palakollu.',
+    subtitleTe: 'పూర్తి ఇంటి క్లీనింగ్ మరియు స్ప్లిట్ ఏసీ సర్వీసింగ్‌పై 25% ప్రత్యేక రాయితీ.',
+    locationEn: 'Kaza & West Godavari',
+    locationTe: 'కాజా & పశ్చిమ గోదావరి',
+    rating: '4.9 ★ (510+ Booked)',
+    phone: '9849112233',
+    posterImageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=85&w=1000',
+    gradient: 'from-indigo-800 via-blue-900 to-slate-950',
+    badgeBg: 'bg-amber-400 text-slate-950 border-amber-300',
+    borderAccent: 'border-amber-400/60',
+  },
+  {
+    id: 'ad_seeds',
+    adType: 'offer',
+    tagEn: '🌾 20% KRISHI SUBSIDY OFFER',
+    tagTe: '🌾 20% వ్యవసాయ సబ్సిడీ ఆఫర్',
+    titleEn: 'Sri Vijaya Agro Seeds & Bio-Fertilizers',
+    titleTe: 'శ్రీ విజయ ఆగ్రో సీడ్స్ & బయో-ఎరువుల కేంద్రం',
+    subtitleEn: 'Certified BPT & RNR Paddy Seeds with Free Agronomist Soil Advice',
+    subtitleTe: 'రైతులకు నమ్మకమైన వరి విత్తనాలు, యూరియా & నిపుణుల ఉచిత సలహాలు',
+    locationEn: 'Chinchinaada Center',
+    locationTe: 'చించినాడ మెయిన్ సెంటర్',
+    rating: '4.9 ★ (340+ Farmers)',
+    phone: '9848556677',
+    altPhone: '9848011223',
+    gradient: 'from-emerald-700 via-teal-800 to-slate-900',
+    badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+    borderAccent: 'border-emerald-400/50',
+  },
+  {
+    id: 'ad_poster_auto',
+    adType: 'poster',
+    tagEn: '🛠️ PROMO POSTER • GARAGE FEST',
+    tagTe: '🛠️ ప్రమోషనల్ పోస్టర్ • బైక్ & కార్ కేర్',
+    titleEn: 'Babu Rao Express Bike & Car Checkup Camp',
+    titleTe: 'బాబు రావు ఎక్స్‌ప్రెస్ బైక్ & కార్ మెగా సర్వీస్ క్యాంప్',
+    subtitleEn: 'Free 20-Point Safety Checkup + Genuine Oil Top-up & Foam Wash at doorstep.',
+    subtitleTe: 'ఉచిత 20-పాయింట్ల వాహన తనిఖీ, జెన్యూన్ ఆయిల్ & ఫోమ్ వాష్ సేవలు.',
+    locationEn: 'Kaza Main Road',
+    locationTe: 'కాజా మెయిన్ రోడ్',
+    rating: '4.9 ★ (280+ Riders)',
+    phone: '9849123456',
+    posterImageUrl: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=85&w=1000',
+    gradient: 'from-slate-900 via-indigo-950 to-slate-950',
+    badgeBg: 'bg-rose-500 text-white border-rose-400',
+    borderAccent: 'border-rose-400/50',
+  },
+  {
+    id: 'ad_tractor',
+    adType: 'offer',
+    tagEn: '🚜 HARVEST SPECIAL OFFER',
+    tagTe: '🚜 పంట కోత పండుగ ఆఫర్',
+    titleEn: 'Sri Kanaka Durga Modern Tractor & Harvester Fleet',
+    titleTe: 'శ్రీ కనకదుర్గ ఆధునిక ట్రాక్టర్లు & వరి కోత మిషన్లు',
+    subtitleEn: 'John Deere Tractors, Rotavator & Paddy Harvesters @ ₹850/hr',
+    subtitleTe: 'రైతులకు వేగవంతమైన వరి కోత & దుక్కి సేవలు • అనుభవజ్ఞులైన డ్రైవర్లు',
+    locationEn: 'Palakollu & Chinchinaada',
+    locationTe: 'పాలకొల్లు & చించినాడ పరిసరాలు',
+    rating: '4.8 ★ (185+ Bookings)',
+    phone: '9440128956',
+    gradient: 'from-amber-600 via-orange-700 to-slate-950',
+    badgeBg: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+    borderAccent: 'border-amber-400/50',
+  },
+  {
+    id: 'ad_poster_paint',
+    adType: 'poster',
+    tagEn: '🎨 PROMO POSTER • HOME MAKEOVER',
+    tagTe: '🎨 ప్రమోషనల్ పోస్టర్ • హోమ్ పెయింటింగ్',
+    titleEn: 'Godavari Waterproofing & Interior Colour Experts',
+    titleTe: 'గోదావరి వాటర్‌ప్రూఫింగ్ & ఇంటీరియర్ పెయింటింగ్ సేవలు',
+    subtitleEn: 'Book free wall moisture inspection & colour consultation for homes & villas.',
+    subtitleTe: 'ఇళ్ల గోడల తనిఖీ మరియు మోడ్రన్ పెయింటింగ్ డిజైన్ సలహా ఉచితం.',
+    locationEn: 'Bhimavaram & Godavari',
+    locationTe: 'భీమవరం & గోదావరి ప్రాంతాలు',
+    rating: '4.9 ★ (190+ Homes)',
+    phone: '7671000878',
+    posterImageUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=85&w=1000',
+    gradient: 'from-fuchsia-800 via-purple-900 to-slate-950',
+    badgeBg: 'bg-fuchsia-500 text-white border-fuchsia-300',
+    borderAccent: 'border-fuchsia-400/50',
+  },
+  {
+    id: 'ad_solar',
+    adType: 'offer',
+    tagEn: '☀️ 60% PM-KUSUM SUBSIDY',
+    tagTe: '☀️ 60% ప్రభుత్వ సబ్సిడీ సోలార్',
+    titleEn: 'Surya Teja Solar Water Pumps & Submersibles',
+    titleTe: 'సూర్యతేజ వ్యవసాయ సోలార్ వాటర్ పంపులు',
+    subtitleEn: 'Zero Electricity Bills with 5-HP/7.5-HP Solar Motors • 5-Yr Warranty',
+    subtitleTe: 'కరెంటు బిల్లు లేకుండా వ్యవసాయ బోర్ల కోసం సోలార్ పంపులు • 5 ఏళ్ళ వారంటీ',
+    locationEn: 'Kaza & Guntur Rural',
+    locationTe: 'కాజా & గుంటూరు రూరల్',
+    rating: '5.0 ★ (98+ Installations)',
+    phone: '9848234567',
+    gradient: 'from-blue-700 via-indigo-800 to-slate-950',
+    badgeBg: 'bg-blue-500/20 text-blue-200 border-blue-400/40',
+    borderAccent: 'border-blue-400/50',
+  },
+];
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -132,6 +255,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [providers, setProviders] = useState<ServiceProvider[]>(MOCK_PROVIDERS);
   const [businesses, setBusinesses] = useState<BusinessListing[]>(MOCK_BUSINESSES);
   const [properties, setProperties] = useState<PropertyListing[]>(MOCK_PROPERTIES);
+  const [promoAds, setPromoAds] = useState<PromoCarouselAd[]>(INITIAL_PROMO_ADS);
   const [pendingApprovals, setPendingApprovals] = useState(MOCK_PENDING_APPROVALS);
 
   // Vehicles
@@ -206,6 +330,139 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const markAllNotificationsRead = (userId: string) => {
     setNotifications((prev) => prev.map((n) => (n.userId === userId ? { ...n, read: true } : n)));
+  };
+
+  const matchesNotificationRole = (n: AppNotification, userRole: UserRole, userId?: string) => {
+    if (userRole === 'guest') return false;
+    if (userRole === 'super_admin') return n.userRole === 'super_admin' || n.userRole === 'village_admin';
+    if (userRole === 'provider') {
+      return n.userRole === 'provider' && (!userId || n.userId === 'p_1' || n.userId === userId);
+    }
+    if (userRole === 'customer') {
+      return n.userRole === 'customer' && (!userId || n.userId === 'cust_101' || n.userId === userId);
+    }
+    return n.userRole === userRole;
+  };
+
+  const getNotificationsForRole = (userRole: UserRole, userId?: string): AppNotification[] => {
+    return notifications.filter((n) => matchesNotificationRole(n, userRole, userId));
+  };
+
+  const getUnreadCountForRole = (userRole: UserRole, userId?: string): number => {
+    return notifications.filter((n) => !n.read && matchesNotificationRole(n, userRole, userId)).length;
+  };
+
+  const markAllNotificationsReadForRole = (userRole: UserRole, userId?: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (matchesNotificationRole(n, userRole, userId) ? { ...n, read: true } : n))
+    );
+  };
+
+  // Provider Services CRUD (with starting prices & descriptions)
+  const addProviderService = (providerId: string, service: Omit<ServiceItem, 'id'>): string => {
+    const newId = `srv_${Date.now()}`;
+    const numericPrice =
+      typeof service.startingPrice === 'number' && !isNaN(service.startingPrice)
+        ? service.startingPrice
+        : parseFloat(String(service.price || '0').replace(/[^0-9.]/g, '')) || 0;
+    const formattedPrice = numericPrice > 0 ? `₹${numericPrice.toLocaleString('en-IN')}` : service.price || '₹199';
+
+    const newService: ServiceItem = {
+      ...service,
+      id: newId,
+      price: formattedPrice,
+      startingPrice: numericPrice > 0 ? numericPrice : undefined,
+    };
+
+    setProviders((prev) =>
+      prev.map((p) => (p.id === providerId ? { ...p, services: [newService, ...p.services] } : p))
+    );
+    showToast('success', 'Service Added / సేవ జోడించబడింది', `"${service.name}" starting at ${formattedPrice} is now live for customers.`);
+    return newId;
+  };
+
+  const updateProviderService = (
+    providerId: string,
+    serviceId: string,
+    updates: Partial<ServiceItem>
+  ) => {
+    setProviders((prev) =>
+      prev.map((p) => {
+        if (p.id !== providerId) return p;
+        return {
+          ...p,
+          services: p.services.map((s) => {
+            if (s.id !== serviceId) return s;
+            const merged = { ...s, ...updates };
+            if (typeof updates.startingPrice === 'number' && !isNaN(updates.startingPrice)) {
+              merged.price = `₹${updates.startingPrice.toLocaleString('en-IN')}`;
+            } else if (updates.price) {
+              const parsed = parseFloat(String(updates.price).replace(/[^0-9.]/g, ''));
+              if (!isNaN(parsed) && parsed > 0) {
+                merged.startingPrice = parsed;
+                merged.price = `₹${parsed.toLocaleString('en-IN')}`;
+              }
+            }
+            return merged;
+          }),
+        };
+      })
+    );
+    showToast('success', 'Service Updated / సేవ నవీకరించబడింది', 'Service details and starting price saved.');
+  };
+
+  const removeProviderService = (providerId: string, serviceId: string) => {
+    setProviders((prev) =>
+      prev.map((p) =>
+        p.id === providerId
+          ? {
+              ...p,
+              services: p.services.filter((s) => s.id !== serviceId),
+              featuredServiceIds: p.featuredServiceIds?.filter((id) => id !== serviceId),
+            }
+          : p
+      )
+    );
+    showToast('info', 'Service Removed', 'Service has been removed from your active offerings.');
+  };
+
+  const toggleProviderFeaturedService = (providerId: string, serviceId: string) => {
+    const targetProvider = providers.find((p) => p.id === providerId);
+    if (!targetProvider) return;
+
+    const currentFeatured =
+      targetProvider.featuredServiceIds !== undefined
+        ? targetProvider.featuredServiceIds
+        : targetProvider.services.slice(0, 3).map((s) => s.id);
+
+    const isAlreadyFeatured = currentFeatured.includes(serviceId);
+
+    if (!isAlreadyFeatured && currentFeatured.length >= 3) {
+      showToast(
+        'error',
+        'Top 3 Limit Reached / గరిష్టంగా 3 సేవలు మాత్రమే',
+        'You can pin up to 3 favourite services on your customer card. Unstar one first to replace it.'
+      );
+      return;
+    }
+
+    const nextFeatured = isAlreadyFeatured
+      ? currentFeatured.filter((id) => id !== serviceId)
+      : [...currentFeatured, serviceId];
+
+    setProviders((prev) =>
+      prev.map((p) =>
+        p.id === providerId ? { ...p, featuredServiceIds: nextFeatured } : p
+      )
+    );
+
+    showToast(
+      'success',
+      isAlreadyFeatured ? 'Removed from Card Showcase' : 'Added to Top 3 Showcase ★',
+      isAlreadyFeatured
+        ? 'Service unpinned from customer preview card.'
+        : `Now showcasing ${nextFeatured.length}/3 favourite services on customer cards.`
+    );
   };
 
   // Server-side source of truth for Monthly Reward Progress
@@ -583,6 +840,49 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     showToast('success', 'Ticket Updated', 'Support ticket status updated.');
   };
 
+  // Helper for enquiry status customer notification
+  const pushBookingStatusNotification = (
+    booking: Enquiry | undefined,
+    status: Enquiry['status'],
+    extraMessage?: string
+  ) => {
+    if (!booking) return;
+    const cid = booking.customerId || 'cust_101';
+    let title = 'Booking Status Updated';
+    let message = `Booking #${booking.id} (${booking.serviceRequested}) is now ${status.replace('_', ' ')}.`;
+
+    if (status === 'accepted') {
+      title = '✅ Booking Request Accepted!';
+      message = `${booking.targetName} accepted your request #${booking.id} for "${booking.serviceRequested}".`;
+    } else if (status === 'in_progress') {
+      title = '🔧 Work Started (In Progress)';
+      message = `${booking.targetName} has started work on booking #${booking.id} ("${booking.serviceRequested}").`;
+    } else if (status === 'completed') {
+      title = '🏁 Service Completed & Billed';
+      message = extraMessage || `${booking.targetName} completed booking #${booking.id} ("${booking.serviceRequested}"). Tap to review & verify.`;
+    } else if (status === 'rejected' || status === 'cancelled') {
+      title = status === 'rejected' ? '❌ Request Declined' : '⚠️ Booking Cancelled';
+      message = `Your booking #${booking.id} ("${booking.serviceRequested}") with ${booking.targetName} was ${status}.`;
+    } else if (status === 'new') {
+      title = '🕒 Request Moved to Pending';
+      message = `Booking #${booking.id} ("${booking.serviceRequested}") is queued under New / Pending.`;
+    }
+
+    const custNotif: AppNotification = {
+      id: `notif_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      userId: cid,
+      userRole: 'customer',
+      title,
+      message,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/dashboard/customer',
+      link: '/orders',
+    };
+    setNotifications((prev) => [custNotif, ...prev]);
+  };
+
   // Bookings Management
   const addEnquiry = (data: Omit<Enquiry, 'id' | 'createdAt' | 'status'>): string => {
     const newId = `BK-${Math.floor(200 + Math.random() * 800)}`;
@@ -595,6 +895,36 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
 
     setEnquiries((prev) => [newEnquiry, ...prev]);
+
+    // Notify target Provider / Business
+    const targetRole: UserRole = data.targetType === 'business' ? 'business' : 'provider';
+    const providerNotif: AppNotification = {
+      id: `notif_prov_${Date.now()}`,
+      userId: data.targetId || 'p_1',
+      userRole: targetRole,
+      title: `📩 New Service Enquiry (#${newId})`,
+      message: `${data.customerName} requested "${data.serviceRequested}" in ${data.villageName || 'Local Area'}. Tap to accept or manage.`,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: targetRole === 'business' ? '/dashboard/business?tab=orders' : '/dashboard/provider?tab=requests',
+    };
+
+    // Confirm to Customer
+    const customerNotif: AppNotification = {
+      id: `notif_cust_${Date.now() + 1}`,
+      userId: data.customerId || 'cust_101',
+      userRole: 'customer',
+      title: `📅 Booking Submitted (#${newId})`,
+      message: `Your enquiry for "${data.serviceRequested}" was sent to ${data.targetName}. Track status updates live.`,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/dashboard/customer',
+    };
+
+    setNotifications((prev) => [providerNotif, customerNotif, ...prev]);
+
     showToast(
       'success',
       'Booking Scheduled / బుకింగ్ నిర్ధారించబడింది!',
@@ -604,30 +934,38 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const updateEnquiryStatus = (id: string, status: Enquiry['status']) => {
+    const target = enquiries.find((item) => item.id === id);
     setEnquiries((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
-    showToast('info', 'Status Updated', `Booking #${id} status changed to ${status.replace('_', ' ').toUpperCase()}`);
+    pushBookingStatusNotification(target, status);
+    showToast('info', 'Status Updated / స్థితి నవీకరించబడింది', `Booking #${id} status changed to ${status.replace('_', ' ').toUpperCase()}`);
   };
 
   const acceptBooking = (id: string) => {
+    const target = enquiries.find((item) => item.id === id);
     setEnquiries((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: 'accepted' } : item))
     );
+    pushBookingStatusNotification(target, 'accepted');
     showToast('success', 'Booking Accepted / బుకింగ్ ఆమోదించబడింది!', `Booking #${id} has been accepted by provider.`);
   };
 
   const rejectBooking = (id: string) => {
+    const target = enquiries.find((item) => item.id === id);
     setEnquiries((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: 'rejected' } : item))
     );
+    pushBookingStatusNotification(target, 'rejected');
     showToast('error', 'Booking Declined / తిరస్కరించబడింది', `Booking #${id} has been declined.`);
   };
 
   const startBooking = (id: string) => {
+    const target = enquiries.find((item) => item.id === id);
     setEnquiries((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: 'in_progress' } : item))
     );
+    pushBookingStatusNotification(target, 'in_progress');
     showToast('info', 'Service In Progress / సేవ ప్రారంభమైంది', `Technician has started work on #${id}.`);
   };
 
@@ -642,27 +980,24 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const formattedAmount = `₹${amountCharged.toLocaleString('en-IN')}`;
     const completedAt = `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
 
-    let completedBooking: Enquiry | undefined;
+    const existingBooking = enquiries.find((item) => item.id === id);
+    const completedBooking: Enquiry | undefined = existingBooking
+      ? {
+          ...existingBooking,
+          status: 'completed',
+          workDescription,
+          amountCharged,
+          amount: formattedAmount,
+          completedAt,
+          completionConfirmedByProvider: providerConfirmation,
+          completionNotes,
+          eligibleForReward: true,
+          reviewSubmitted: false,
+        }
+      : undefined;
 
     setEnquiries((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          completedBooking = {
-            ...item,
-            status: 'completed',
-            workDescription,
-            amountCharged,
-            amount: formattedAmount,
-            completedAt,
-            completionConfirmedByProvider: providerConfirmation,
-            completionNotes,
-            eligibleForReward: true,
-            reviewSubmitted: false,
-          };
-          return completedBooking;
-        }
-        return item;
-      })
+      prev.map((item) => (item.id === id && completedBooking ? completedBooking : item))
     );
 
     if (completedBooking && providerConfirmation) {
@@ -709,7 +1044,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           userId: completedBooking.customerId || 'cust_101',
           userRole: 'customer',
           title: '🎉 10 Services Completed! Free Reward Unlocked!',
-          message: 'Congratulations! You have completed 10 eligible vehicle services in November. Tap to choose your FREE reward!',
+          message: 'Congratulations! You have completed 10 eligible services this month. Tap to choose your FREE reward!',
           type: 'reward',
           timestamp: 'Just now',
           read: false,
@@ -723,6 +1058,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           `Customer ${completedBooking.customerName} reached 10 completed services! Free Reward unlocked.`
         );
       } else {
+        pushBookingStatusNotification(
+          completedBooking,
+          'completed',
+          `${completedBooking.targetName} completed #${completedBooking.id} (${completedBooking.serviceRequested}) for ${formattedAmount}. Rate your experience!`
+        );
         showToast(
           'success',
           'Service Completed / సేవ పూర్తయింది!',
@@ -804,6 +1144,13 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newId;
   };
 
+  const addPromoAd = (ad: Omit<PromoCarouselAd, 'id'>): string => {
+    const newId = `ad_${Date.now()}`;
+    const newAd: PromoCarouselAd = { ...ad, id: newId };
+    setPromoAds((prev) => [newAd, ...prev]);
+    return newId;
+  };
+
   const toggleFavorite = (type: 'providers' | 'businesses' | 'properties', id: string) => {
     setFavorites((prev) => {
       const list = prev[type];
@@ -857,6 +1204,13 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateRewardDefinition,
         markNotificationRead,
         markAllNotificationsRead,
+        getNotificationsForRole,
+        getUnreadCountForRole,
+        markAllNotificationsReadForRole,
+        addProviderService,
+        updateProviderService,
+        removeProviderService,
+        toggleProviderFeaturedService,
         addEnquiry,
         updateEnquiryStatus,
         acceptBooking,
@@ -865,6 +1219,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         completeBooking,
         submitBookingReview,
         addProperty,
+        promoAds,
+        addPromoAd,
         toggleFavorite,
         approvePendingItem,
         rejectPendingItem,

@@ -174,31 +174,43 @@ export const HowItWorksSection: React.FC = () => {
           })}
         </div>
 
-        {/* Bottom Quick Action Bar */}
-        <div className="mt-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
-          <div className="flex items-center gap-2.5 text-center sm:text-left">
-            <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
-              <PhoneCall className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="text-xs sm:text-sm font-black block">
-                {isTelugu ? currentStep.titleTe : currentStep.titleEn}
-              </span>
-              <span className="text-[11px] text-slate-300 block">
-                {isTelugu
-                  ? 'నేరుగా స్థానిక నిపుణులతో మాట్లాడండి • మధ్యవర్తులు లేరు'
-                  : 'Connect directly with verified local experts — zero middlemen'}
-              </span>
-            </div>
-          </div>
+        {/* Bottom Quick Action Card (Redesigned Screenshot 5 Card) */}
+        <div className="mt-7 relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#0B1736] via-[#132954] to-[#0F2C3E] text-white border border-indigo-400/25 shadow-xl">
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400 opacity-90" />
+          <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-amber-400/10 blur-2xl pointer-events-none" />
 
-          <Link
-            href="/services"
-            className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-md shrink-0"
-          >
-            <span>{isTelugu ? 'సేవను బుక్ చేయండి' : 'Start Booking Now'}</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-5">
+            <div className="flex items-start sm:items-center gap-3.5 text-left min-w-0">
+              <div className="icon-3d-pedestal w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
+                <PhoneCall className="w-6 h-6 stroke-[2.4px]" />
+              </div>
+
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>{isTelugu ? 'నేరుగా సంప్రదించండి • 0% ఫీజు' : 'Direct Connect • 0% Fee'}</span>
+                  </span>
+                </div>
+                <h4 className="text-base sm:text-lg font-black text-white tracking-tight leading-snug">
+                  {isTelugu ? currentStep.titleTe : currentStep.titleEn}
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {isTelugu
+                    ? 'ధృవీకరించబడిన స్థానిక నిపుణులు & ఆస్తులతో నేరుగా కాల్ లేదా వాట్సాప్‌లో మాట్లాడండి.'
+                    : 'Connect directly with verified local experts across 24 categories — zero middlemen.'}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              href="/services"
+              className="btn-shimmer btn-cta-glow w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 shrink-0 whitespace-nowrap"
+            >
+              <span>{isTelugu ? 'ఇప్పుడే బుక్ చేయండి' : 'Start Booking Now'}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

@@ -55,10 +55,12 @@ export const TopCategoriesGrid: React.FC = () => {
 
           <Link
             href="/categories"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-black transition-all whitespace-nowrap shrink-0 self-start sm:self-auto shadow-2xs"
+            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 text-white text-xs font-black shadow-md hover:shadow-lg whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <span>{isTelugu ? 'అన్ని కేటగిరీలు (24)' : 'View All (24)'}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-3 h-3 shrink-0" />
+            </span>
           </Link>
         </div>
 
@@ -94,23 +96,23 @@ export const TopCategoriesGrid: React.FC = () => {
               key={cat.id}
               href={`/services?cat=${cat.slug}`}
               data-tooltip={`Browse verified providers for ${cat.name}`}
-              className={`relative overflow-hidden p-3.5 sm:p-4 rounded-2xl ${style.cardBg} border ${style.border} transition-all duration-300 flex flex-col items-center justify-center text-center group shadow-xs hover:shadow-card hover:-translate-y-1 active:scale-[0.97] min-h-[136px] sm:min-h-[146px]`}
+              className={`category-card-smooth relative overflow-hidden p-3.5 sm:p-4 rounded-2xl ${style.cardBg} border ${style.border} flex flex-col items-center justify-center text-center group shadow-xs hover:shadow-xl hover:border-primary/40 min-h-[144px] sm:min-h-[154px]`}
             >
               {/* Colorful Top Micro-Accent Strip */}
-              <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`} />
+              <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300`} />
 
               <div
-                className={`w-13 h-13 sm:w-15 sm:h-15 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
+                className={`category-icon-smooth icon-3d-pedestal w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center mb-3`}
               >
-                <CategoryServiceIcon iconName={cat.icon} className="w-7 h-7 sm:w-8 sm:h-8" />
+                <CategoryServiceIcon iconName={cat.icon} className="category-svg-smooth w-8 h-8 sm:w-9 sm:h-9 relative z-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.28)]" />
               </div>
 
-              <span className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-primary transition-colors line-clamp-1 leading-snug">
+              <span className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-primary transition-colors duration-200 line-clamp-1 leading-snug">
                 {isTelugu ? cat.teluguName : cat.name}
               </span>
 
               <span
-                className={`mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${style.pillBg} line-clamp-1 max-w-full`}
+                className={`mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${style.pillBg} line-clamp-1 max-w-full transition-transform duration-200 group-hover:scale-105`}
               >
                 {cat.popularServices[0] || 'Fast Service'}
               </span>

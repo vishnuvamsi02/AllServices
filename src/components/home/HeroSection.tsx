@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { useLocation } from '@/context/LocationContext';
+import { useLocation, EXPANDED_SUGGESTED_AREAS } from '@/context/LocationContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { HomeMode } from '@/data/types';
@@ -12,6 +12,7 @@ import { LocationPermissionModal } from '../common/LocationPermissionModal';
 import { VehicleSelectorModal } from '../common/VehicleSelectorModal';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
+import { NotificationBell } from '../common/NotificationBell';
 import {
   MapPin,
   Search,
@@ -23,6 +24,8 @@ import {
   Sparkles,
   LayoutGrid,
   Home,
+  Compass,
+  Check,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -33,26 +36,28 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
   const { isTelugu } = useLanguage();
-  const { selectedVillage, selectedVillageId, setSelectedVillageId, villages } = useLocation();
+  const {
+    selectedVillage,
+    selectedVillageId,
+    setSelectedVillageId,
+    villages,
+    coverageMode,
+    setCoverageMode,
+    radiusKm,
+    setRadiusKm,
+    customAreaName,
+    setCustomArea,
+    getActiveLocationLabel,
+  } = useLocation();
   const { currentUser, isLoggedIn, role } = useAuth();
   const { activeVehicle } = useMarketplace();
 
   const [showLocationDialog, setShowLocationDialog] = useState(false);
   const [showVillagePicker, setShowVillagePicker] = useState(false);
   const [showVehicleModal, setShowVehicleModal] = useState(false);
+  const [areaSearchInput, setAreaSearchInput] = useState('');
 
-  const displayName =
-    selectedVillageId === 'all'
-      ? isTelugu
-        ? 'అన్ని స్థానిక ప్రాంతాలు'
-        : 'All Local Areas'
-      : selectedVillage
-      ? isTelugu
-        ? `1-123, ${selectedVillage.teluguName}`
-        : `1-123, ${selectedVillage.name}`
-      : isTelugu
-      ? '1-123, చించినాడ'
-      : '1-123, Chinchinaada';
+  const displayName = getActiveLocationLabel(isTelugu);
 
   const customerName = currentUser?.name || 'Ravi Teja';
   const vehicleLabel = activeVehicle
@@ -60,10 +65,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
     : 'Hero Splendor Plus';
 
   return (
-    <div className="relative bg-gradient-to-b from-[#EBF3FB] via-[#F4F8FC] to-surface-bg pt-3.5 pb-4 sm:pt-5 sm:pb-5 border-b border-slate-200/60 overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 rounded-full bg-secondary/10 blur-3xl pointer-events-none" />
+    <div className="relative z-30 bg-gradient-to-b from-[#EBF3FB] via-[#F4F8FC] to-surface-bg pt-3.5 pb-4 sm:pt-5 sm:pb-5 border-b border-slate-200/60">
+      {/* Background radial glow (contained inside pointer-events-none layer so dropdowns never clip) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 -mr-24 -mt-24 w-96 h-96 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 rounded-full bg-secondary/10 blur-3xl" />
+      </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Bar: Single-Line Space-Efficient Header */}
@@ -89,66 +96,219 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
               <button
                 type="button"
                 onClick={() => setShowVillagePicker(!showVillagePicker)}
-                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl sm:rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[36px] max-w-full group"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-primary/40 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[38px] max-w-full group"
               >
-                <MapPin className="w-3.5 h-3.5 text-primary fill-primary/10 shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="truncate max-w-[125px] xs:max-w-[160px] sm:max-w-xs">{displayName}</span>
-                <ChevronDown className="w-3 h-3 text-slate-500 shrink-0" />
+                <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <MapPin className="w-3.5 h-3.5 fill-primary/15 group-hover:scale-110 transition-transform" />
+                </span>
+                <span className="truncate max-w-[125px] xs:max-w-[165px] sm:max-w-xs">{displayName}</span>
+                <ChevronDown className={`w-3.5 h-3.5 text-slate-500 shrink-0 transition-transform duration-200 ${showVillagePicker ? 'rotate-180 text-primary' : ''}`} />
               </button>
 
-              {/* Area Dropdown */}
+              {/* High-Visibility Non-Clipped Area Dropdown */}
               {showVillagePicker && (
                 <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowVillagePicker(false)} />
-                  <div className="absolute left-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                    <div className="p-2 border-b border-slate-100 flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                        {isTelugu ? 'ప్రాంతం మార్చండి' : 'Change Local Area'}
-                      </span>
+                  <div
+                    className="fixed inset-0 z-[80] bg-slate-950/35 backdrop-blur-[2px] animate-in fade-in duration-150"
+                    onClick={() => setShowVillagePicker(false)}
+                  />
+                  <div className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-full sm:mt-2.5 sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-3.5 z-[90] animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-150">
+                    <div className="px-2 py-2 border-b border-slate-100 flex items-center justify-between gap-2 mb-2.5">
+                      <div>
+                        <span className="text-[11px] font-black text-slate-900 uppercase tracking-wider block">
+                          {isTelugu ? 'మీ ప్రాంతం లేదా సమీప పట్టణం' : 'Your Location & Nearby Coverage'}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-semibold block">
+                          {isTelugu ? 'ఏదైనా గ్రామం, పట్టణం లేదా పిన్‌కోడ్ వెతకండి' : 'Search any town, village, or pincode'}
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => {
                           setShowVillagePicker(false);
                           setShowLocationDialog(true);
                         }}
-                        className="text-[11px] font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary/10 hover:bg-primary text-primary hover:text-white text-[11px] font-extrabold transition-colors shrink-0"
                       >
-                        {isTelugu ? 'జియో లొకేషన్' : 'Detect GPS'}
+                        <MapPin className="w-3 h-3" />
+                        <span>{isTelugu ? 'GPS గుర్తించు' : 'Detect GPS'}</span>
                       </button>
+                    </div>
+
+                    {/* Scalable Custom Area / Pincode Search */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (areaSearchInput.trim()) {
+                          setCustomArea(areaSearchInput);
+                          setAreaSearchInput('');
+                          setShowVillagePicker(false);
+                        }
+                      }}
+                      className="flex items-center gap-1.5 mb-2.5"
+                    >
+                      <div className="relative flex-1">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <input
+                          type="text"
+                          value={areaSearchInput}
+                          onChange={(e) => setAreaSearchInput(e.target.value)}
+                          placeholder={isTelugu ? 'ఉదా. విజయవాడ, నరసాపురం, 522...' : 'Type any area, town, or pincode...'}
+                          className="w-full pl-8 pr-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:border-primary"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={!areaSearchInput.trim()}
+                        className="px-3 py-2 rounded-xl bg-primary disabled:opacity-40 text-white text-xs font-black shrink-0"
+                      >
+                        {isTelugu ? 'సెట్' : 'Set'}
+                      </button>
+                    </form>
+
+                    {/* Nearby Radius Selector Chips */}
+                    <div className="flex items-center justify-between gap-1.5 px-2 py-1.5 mb-2 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-black text-slate-600 uppercase tracking-wider shrink-0">
+                        <Compass className="w-3 h-3 text-primary" />
+                        <span>{isTelugu ? 'పరిధి:' : 'Radius:'}</span>
+                      </span>
+                      <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                        {[
+                          { label: 'Only Area', mode: 'exact' as const, km: 5 },
+                          { label: '+15 km', mode: 'nearby' as const, km: 15 },
+                          { label: '+30 km', mode: 'nearby' as const, km: 30 },
+                        ].map((opt) => {
+                          const isCurrent =
+                            opt.mode === 'exact'
+                              ? coverageMode === 'exact'
+                              : coverageMode === 'nearby' && radiusKm === opt.km;
+                          return (
+                            <button
+                              key={opt.label}
+                              type="button"
+                              onClick={() => {
+                                setCoverageMode(opt.mode);
+                                setRadiusKm(opt.km);
+                              }}
+                              className={`px-2 py-1 rounded-lg text-[10px] font-extrabold whitespace-nowrap transition-colors ${
+                                isCurrent
+                                  ? 'bg-primary text-white shadow-2xs'
+                                  : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedVillageId('all');
+                        setCoverageMode('all');
                         setShowVillagePicker(false);
                       }}
-                      className={`w-full text-left p-2.5 rounded-xl text-xs font-bold transition-colors ${
-                        selectedVillageId === 'all' ? 'bg-primary/10 text-primary' : 'hover:bg-slate-50 text-slate-700'
+                      className={`w-full flex items-center justify-between p-2.5 rounded-2xl text-xs font-extrabold transition-all mb-1.5 ${
+                        selectedVillageId === 'all' || coverageMode === 'all'
+                          ? 'bg-gradient-to-r from-primary/12 to-indigo-50 text-primary border border-primary/25 shadow-2xs'
+                          : 'hover:bg-slate-50 text-slate-700 border border-transparent'
                       }`}
                     >
-                      {isTelugu ? 'అన్ని స్థానిక ప్రాంతాలు' : 'All Local Areas (Consolidated)'}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                          selectedVillageId === 'all' || coverageMode === 'all' ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'
+                        }`}>
+                          <LayoutGrid className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="truncate">{isTelugu ? 'అన్ని విస్తరిస్తున్న ప్రాంతాలు' : 'All Expanding Regions (Statewide)'}</span>
+                      </div>
+                      {(selectedVillageId === 'all' || coverageMode === 'all') && (
+                        <Check className="w-4 h-4 text-primary shrink-0 mr-1" />
+                      )}
                     </button>
 
-                    <div className="max-h-56 overflow-y-auto space-y-1 mt-1">
-                      {villages.map((v) => (
-                        <button
-                          key={v.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedVillageId(v.id);
-                            setShowVillagePicker(false);
-                          }}
-                          className={`w-full text-left p-2.5 rounded-xl text-xs font-semibold transition-colors ${
-                            selectedVillageId === v.id ? 'bg-primary/10 text-primary font-bold' : 'hover:bg-slate-50 text-slate-700'
-                          }`}
-                        >
-                          <div className="font-bold text-slate-900">
-                            {isTelugu ? v.teluguName : v.name}
-                            <span className="text-[11px] font-normal text-slate-500 ml-1">({v.mandal}, {v.district})</span>
-                          </div>
-                        </button>
-                      ))}
+                    <div className="max-h-52 overflow-y-auto space-y-1 pr-0.5">
+                      {villages
+                        .filter((v) =>
+                          !areaSearchInput.trim()
+                            ? true
+                            : v.name.toLowerCase().includes(areaSearchInput.toLowerCase()) ||
+                              v.mandal.toLowerCase().includes(areaSearchInput.toLowerCase()) ||
+                              v.pincode.includes(areaSearchInput)
+                        )
+                        .map((v) => {
+                          const active = selectedVillageId === v.id && coverageMode !== 'all';
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedVillageId(v.id);
+                                if (coverageMode === 'all') setCoverageMode('nearby');
+                                setShowVillagePicker(false);
+                              }}
+                              className={`w-full flex items-center justify-between gap-2 text-left p-2.5 rounded-2xl text-xs transition-all ${
+                                active
+                                  ? 'bg-gradient-to-r from-primary/12 to-indigo-50 border border-primary/25 text-primary shadow-2xs'
+                                  : 'hover:bg-slate-50 border border-transparent text-slate-700'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                                  active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500'
+                                }`}>
+                                  <MapPin className="w-3.5 h-3.5" />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="font-extrabold text-slate-900 truncate">
+                                    {isTelugu ? v.teluguName : v.name}
+                                  </div>
+                                  <div className="text-[10px] font-medium text-slate-500 truncate">
+                                    {v.mandal}, {v.district} • PIN {v.pincode}
+                                  </div>
+                                </div>
+                              </div>
+                              {active && (
+                                <span className="px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-black shrink-0">
+                                  Active
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+
+                      {/* Expanding Nearby Towns Quick Chips */}
+                      <div className="pt-2 mt-2 border-t border-slate-100 px-1.5 pb-1">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1.5">
+                          {isTelugu ? 'కొత్తగా విస్తరించిన పట్టణాలు' : 'Expanding Nearby Towns'}
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {EXPANDED_SUGGESTED_AREAS.slice(0, 6).map((town) => {
+                            const isSelectedTown =
+                              selectedVillageId === 'custom' &&
+                              customAreaName.toLowerCase() === town.toLowerCase();
+                            return (
+                              <button
+                                key={town}
+                                type="button"
+                                onClick={() => {
+                                  setCustomArea(town);
+                                  setShowVillagePicker(false);
+                                }}
+                                className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
+                                  isSelectedTown
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-slate-50 hover:bg-primary/10 text-slate-700 hover:text-primary border-slate-200'
+                                }`}
+                              >
+                                {town}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </>
@@ -170,7 +330,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             )}
           </div>
 
-          {/* Right Action: Animated Rewards Icon (Customers Only) + Language + Auth */}
+          {/* Right Action: Animated Rewards Icon (Customers Only) + Notifications + Language + Auth */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isLoggedIn && role === 'customer' && (
               <Link
@@ -183,6 +343,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
               </Link>
             )}
 
+            <NotificationBell compact />
             <LanguageSelector compact />
 
             {isLoggedIn && role !== 'guest' ? (

@@ -40,10 +40,12 @@ export const LocalBusinesses: React.FC = () => {
 
           <Link
             href="/businesses"
-            className="btn-shimmer inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:text-primary-hover transition-colors shrink-0 px-3 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10"
+            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 text-xs sm:text-sm font-black text-white px-4 py-2.5 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 shadow-md shrink-0 self-start sm:self-auto"
           >
             <span>{t('common.viewAll')}</span>
-            <ArrowRight className="w-4 h-4" />
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
           </Link>
         </div>
 

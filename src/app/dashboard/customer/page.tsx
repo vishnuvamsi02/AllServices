@@ -285,12 +285,22 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto md:min-w-[330px]">
-            <div className="flex-1 bg-slate-200/90 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner border border-slate-200/60">
-              <div
-                className="bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-full rounded-full transition-all duration-700"
-                style={{ width: `${Math.max(4, progress.progressPercent)}%` }}
-              />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto md:min-w-[350px]">
+            <div className="w-full sm:flex-1 space-y-1.5 shrink-0">
+              <div className="flex items-center justify-between text-[11px] font-black text-slate-700">
+                <span>
+                  {isTelugu
+                    ? `${progress.eligibleServiceCount} / ${progress.requiredCount} సేవలు`
+                    : `${progress.eligibleServiceCount} of ${progress.requiredCount} Completed`}
+                </span>
+                <span className="text-emerald-700 tabular-nums">{progress.progressPercent}%</span>
+              </div>
+              <div className="w-full bg-slate-200/95 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner border border-slate-300/60">
+                <div
+                  className="bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-2.5 rounded-full transition-all duration-700 shadow-2xs"
+                  style={{ width: `${Math.max(progress.progressPercent > 0 ? 6 : 0, progress.progressPercent)}%` }}
+                />
+              </div>
             </div>
             <button
               type="button"
@@ -752,13 +762,27 @@ export default function CustomerDashboardPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4">
-                {filteredBookings.map((b) => {
+                {filteredBookings.map((b, bIdx) => {
                   const isCompleted = b.status === 'completed';
+                  const isCancelledOrRejected = b.status === 'cancelled' || b.status === 'rejected';
+                  const stepIdx =
+                    b.status === 'completed'
+                      ? 3
+                      : b.status === 'in_progress'
+                        ? 2
+                        : b.status === 'accepted' || b.status === 'contacted'
+                          ? 1
+                          : -1;
+                  const resolvedStepIdx = isCancelledOrRejected ? -1 : stepIdx >= 0 ? stepIdx : 0;
+                  const lifecycleSteps = isTelugu
+                    ? ['అభ్యర్థన', 'ఆమోదం', 'కొనసాగుతోంది', 'పూర్తయింది']
+                    : ['Requested', 'Accepted', 'Ongoing', 'Completed'];
 
                   return (
                     <div
                       key={b.id}
-                      className="bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl transition-all duration-300 overflow-hidden"
+                      style={{ animationDelay: `${Math.min(bIdx * 50, 250)}ms` }}
+                      className="card-interactive animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl transition-all duration-300 overflow-hidden"
                     >
                       {/* Top Gradient Status Header */}
                       <div className={`px-4 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
@@ -811,7 +835,7 @@ export default function CustomerDashboardPage() {
 
                           <div className="p-3.5 rounded-2xl bg-blue-50/40 border border-blue-100/80 flex items-start gap-3">
                             <div className="w-10 h-10 rounded-xl bg-blue-100 text-primary flex items-center justify-center shrink-0">
-                              <Wrench className="w-4.5 h-4.5" />
+                              <Wrench className="w-4 h-4" />
                             </div>
                             <div className="min-w-0 flex-1">
                               <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
@@ -826,6 +850,69 @@ export default function CustomerDashboardPage() {
                             </div>
                           </div>
                         </div>
+
+                        {/* 4-Step Zero-Overlap Booking Lifecycle Tracker */}
+                        {!isCancelledOrRejected && (
+                          <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5">
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500">
+                              <span>{isTelugu ? 'బుకింగ్ ప్రగతి' : 'Service Progress'}</span>
+                              <span className="text-primary">{Math.round(((Math.max(resolvedStepIdx, 0) + 1) / 4) * 100)}%</span>
+                            </div>
+                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                                style={{ width: `${((Math.max(resolvedStepIdx, 0) + 1) / 4) * 100}%` }}
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                              {lifecycleSteps.map((stepLabel, sIdx) => {
+                                const isDone = resolvedStepIdx > sIdx || (resolvedStepIdx === 3 && sIdx === 3);
+                                const isCurrent = resolvedStepIdx === sIdx && resolvedStepIdx < 3;
+                                return (
+                                  <div key={stepLabel} className="flex flex-col items-center gap-1 min-w-0">
+                                    <div
+                                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border transition-all ${
+                                        isDone
+                                          ? 'bg-emerald-500 border-emerald-200 text-white shadow-2xs'
+                                          : isCurrent
+                                            ? 'bg-primary border-blue-200 text-white ring-2 ring-primary/20'
+                                            : 'bg-white border-slate-200 text-slate-400'
+                                      }`}
+                                    >
+                                      {isDone ? <Check className="w-3 h-3" /> : sIdx + 1}
+                                    </div>
+                                    <span
+                                      className={`text-[10px] font-extrabold text-center truncate max-w-full ${
+                                        isDone
+                                          ? 'text-emerald-700'
+                                          : isCurrent
+                                            ? 'text-primary'
+                                            : 'text-slate-400'
+                                      }`}
+                                    >
+                                      {stepLabel}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {isCancelledOrRejected && (
+                          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-2.5 text-xs font-bold text-rose-800">
+                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <span>
+                              {b.status === 'cancelled'
+                                ? isTelugu
+                                  ? 'ఈ బుకింగ్ రద్దు చేయబడింది. కావాలంటే మరో నిపుణుడిని బుక్ చేసుకోవచ్చు.'
+                                  : 'This enquiry was cancelled. You can rebook with another verified provider anytime.'
+                                : isTelugu
+                                ? 'ఈ అభ్యర్థనను ప్రొవైడర్ తిరస్కరించారు. సమీపంలోని ఇతర నిపుణులను ప్రయత్నించండి.'
+                                : 'This enquiry was declined by the provider. Explore nearby experts for quick assistance.'}
+                            </span>
+                          </div>
+                        )}
 
                         {/* Modern Verified Completion Panel */}
                         {isCompleted && (
@@ -883,7 +970,7 @@ export default function CustomerDashboardPage() {
                                 className="btn-shimmer btn-cta-glow px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5"
                               >
                                 <Star className="w-3.5 h-3.5 fill-current shrink-0" />
-                                <span>{isTelugu ? '★ సమీక్ష రాయండి' : '★ Write Verified Review'}</span>
+                                <span>{isTelugu ? 'సమీక్ష రాయండి' : 'Write Verified Review'}</span>
                               </button>
                             )
                           ) : (

@@ -19,7 +19,7 @@ import {
 
 function ServicesContent() {
   const { t, isTelugu } = useLanguage();
-  const { selectedVillageId, setSelectedVillageId, villages } = useLocation();
+  const { selectedVillageId, setSelectedVillageId, villages, matchesSelectedLocation } = useLocation();
   const { providers } = useMarketplace();
   const searchParams = useSearchParams();
 
@@ -32,13 +32,13 @@ function ServicesContent() {
   const [onlyVerified, setOnlyVerified] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Filtered providers calculation
+  // Filtered providers calculation (supports scalable nearby area discovery)
   const filteredProviders = useMemo(() => {
-    return providers.filter((p) => {
-      // Village filter
-      if (selectedVillageId !== 'all' && p.villageId !== selectedVillageId) {
-        return false;
-      }
+    return providers
+      .filter((p) => {
+        if (!matchesSelectedLocation(p.villageId, p.villageName)) {
+          return false;
+        }
 
       // Category filter (supports exact category match & multi-service capability keyword match)
       if (selectedCategory !== 'all') {
@@ -82,8 +82,13 @@ function ServicesContent() {
       }
 
       return true;
+    })
+    .sort((a, b) => {
+      const aExact = a.villageId === selectedVillageId ? 0 : 1;
+      const bExact = b.villageId === selectedVillageId ? 0 : 1;
+      return aExact - bExact;
     });
-  }, [providers, selectedVillageId, selectedCategory, onlyVerified, minRating, searchTerm]);
+  }, [providers, selectedVillageId, selectedCategory, onlyVerified, minRating, searchTerm, matchesSelectedLocation]);
 
   return (
     <div className="bg-surface-bg pb-10 pt-4 sm:pt-6">

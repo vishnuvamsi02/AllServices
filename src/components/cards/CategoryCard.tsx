@@ -17,15 +17,15 @@ export const CategoryCard: React.FC<{ category: ServiceCategory }> = ({ category
   return (
     <Link
       href={`/services?cat=${category.slug}`}
-      className={`relative overflow-hidden ${style.cardBg} rounded-3xl p-5 sm:p-6 border ${style.border} shadow-card hover:shadow-lift transition-all duration-300 flex flex-col justify-between group cursor-pointer hover:-translate-y-1`}
+      className={`category-card-smooth relative overflow-hidden ${style.cardBg} rounded-3xl p-5 sm:p-6 border ${style.border} shadow-card hover:shadow-xl hover:border-primary/40 flex flex-col justify-between group cursor-pointer`}
     >
-      <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-80 group-hover:opacity-100 transition-opacity`} />
+      <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300`} />
 
       <div>
         <div
-          className={`w-14 h-14 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}
+          className={`category-icon-smooth icon-3d-pedestal w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center`}
         >
-          <CategoryServiceIcon iconName={category.icon} className="w-7 h-7 sm:w-8 sm:h-8" />
+          <CategoryServiceIcon iconName={category.icon} className="category-svg-smooth w-8 h-8 sm:w-9 sm:h-9 relative z-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.28)]" />
         </div>
 
         <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-4 tracking-tight group-hover:text-primary transition-colors">

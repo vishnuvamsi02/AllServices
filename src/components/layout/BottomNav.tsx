@@ -1,46 +1,51 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
+import { useMarketplace } from '@/context/MarketplaceContext';
 import {
   Home,
   FileText,
   Settings,
-  Sparkles,
-  Briefcase,
   Wrench,
   Store,
   Landmark,
   Crown,
   LogIn,
-  CheckCircle,
   Package,
   Layers,
   Search,
   Gift,
   BarChart3,
-  TrendingUp,
   HelpCircle,
+  Briefcase,
 } from 'lucide-react';
 
-export const BottomNav: React.FC = () => {
-  const pathname = usePathname();
-  const { isTelugu, t } = useLanguage();
-  const { role, isLoggedIn } = useAuth();
+interface NavItem {
+  id: string;
+  href: string;
+  labelEn: string;
+  labelTe: string;
+  icon: React.ElementType;
+  isActive: boolean;
+  activeGradient: string;
+  badgeCount?: number;
+}
 
-  // Role-specific bottom navigation structure
-  interface NavItem {
-    id: string;
-    href: string;
-    labelEn: string;
-    labelTe: string;
-    icon: any;
-    isActive: boolean;
-    activeGradient: string;
-  }
+const BottomNavInner: React.FC = () => {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentTab = searchParams?.get('tab') || '';
+  const { isTelugu } = useLanguage();
+  const { role, isLoggedIn } = useAuth();
+  const { enquiries } = useMarketplace();
+
+  const pendingProviderCount = enquiries.filter(
+    (e) => (e.targetType === 'provider' || e.targetId === 'p_1') && e.status === 'new'
+  ).length;
 
   let navItems: NavItem[] = [];
 
@@ -48,11 +53,11 @@ export const BottomNav: React.FC = () => {
     navItems = [
       {
         id: 'pro_hub',
-        href: '/dashboard/provider',
+        href: '/dashboard/provider?tab=overview',
         labelEn: 'Pro Hub',
         labelTe: 'ప్రో హబ్',
         icon: Wrench,
-        isActive: pathname === '/dashboard/provider',
+        isActive: pathname === '/dashboard/provider' && currentTab !== 'requests',
         activeGradient: 'from-emerald-500 to-teal-600',
       },
       {
@@ -61,8 +66,9 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Requests',
         labelTe: 'కోరికలు',
         icon: FileText,
-        isActive: pathname.includes('requests') || pathname === '/orders',
+        isActive: (pathname === '/dashboard/provider' && currentTab === 'requests') || pathname === '/orders',
         activeGradient: 'from-amber-500 to-orange-600',
+        badgeCount: pendingProviderCount,
       },
       {
         id: 'services',
@@ -91,7 +97,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Store Hub',
         labelTe: 'స్టోర్ హబ్',
         icon: Store,
-        isActive: pathname === '/dashboard/business',
+        isActive: pathname === '/dashboard/business' && currentTab !== 'orders',
         activeGradient: 'from-violet-500 to-purple-600',
       },
       {
@@ -100,7 +106,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Orders',
         labelTe: 'ఆర్డర్లు',
         icon: Package,
-        isActive: pathname.includes('orders') || pathname === '/orders',
+        isActive: (pathname === '/dashboard/business' && currentTab === 'orders') || pathname === '/orders',
         activeGradient: 'from-amber-500 to-rose-600',
       },
       {
@@ -125,12 +131,21 @@ export const BottomNav: React.FC = () => {
   } else if (role === 'village_admin') {
     navItems = [
       {
+        id: 'home',
+        href: '/',
+        labelEn: 'Home',
+        labelTe: 'హోమ్',
+        icon: Home,
+        isActive: pathname === '/',
+        activeGradient: 'from-blue-600 to-indigo-700',
+      },
+      {
         id: 'admin_hub',
         href: '/dashboard/village-admin',
         labelEn: 'Admin Hub',
         labelTe: 'లోకల్ హబ్',
         icon: Landmark,
-        isActive: pathname === '/dashboard/village-admin' && !pathname.includes('tab=analytics'),
+        isActive: pathname === '/dashboard/village-admin' && currentTab !== 'analytics' && currentTab !== 'support',
         activeGradient: 'from-indigo-600 to-blue-700',
       },
       {
@@ -139,7 +154,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Analytics',
         labelTe: 'విశ్లేషణలు',
         icon: BarChart3,
-        isActive: pathname.includes('tab=analytics'),
+        isActive: pathname === '/dashboard/village-admin' && currentTab === 'analytics',
         activeGradient: 'from-emerald-500 to-teal-600',
       },
       {
@@ -148,7 +163,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Support',
         labelTe: 'ఫిర్యాదులు',
         icon: HelpCircle,
-        isActive: pathname.includes('tab=support'),
+        isActive: pathname === '/dashboard/village-admin' && currentTab === 'support',
         activeGradient: 'from-rose-500 to-pink-600',
       },
       {
@@ -164,12 +179,21 @@ export const BottomNav: React.FC = () => {
   } else if (role === 'super_admin') {
     navItems = [
       {
+        id: 'home',
+        href: '/',
+        labelEn: 'Home',
+        labelTe: 'హోమ్',
+        icon: Home,
+        isActive: pathname === '/',
+        activeGradient: 'from-blue-600 to-indigo-700',
+      },
+      {
         id: 'super_hub',
-        href: '/dashboard/super-admin',
+        href: '/dashboard/super-admin?tab=state_hub',
         labelEn: 'State Hub',
         labelTe: 'రాష్ట్ర హబ్',
         icon: Crown,
-        isActive: pathname === '/dashboard/super-admin' && !pathname.includes('tab=analytics'),
+        isActive: pathname === '/dashboard/super-admin' && currentTab !== 'analytics' && currentTab !== 'rewards_config',
         activeGradient: 'from-purple-600 to-pink-600',
       },
       {
@@ -178,7 +202,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Analytics',
         labelTe: 'విశ్లేషణలు',
         icon: BarChart3,
-        isActive: pathname.includes('tab=analytics'),
+        isActive: pathname === '/dashboard/super-admin' && currentTab === 'analytics',
         activeGradient: 'from-emerald-500 to-teal-600',
       },
       {
@@ -187,7 +211,7 @@ export const BottomNav: React.FC = () => {
         labelEn: 'Rewards',
         labelTe: 'రివార్డులు',
         icon: Gift,
-        isActive: pathname.includes('tab=rewards_config'),
+        isActive: pathname === '/dashboard/super-admin' && currentTab === 'rewards_config',
         activeGradient: 'from-amber-500 to-orange-600',
       },
       {
@@ -201,7 +225,6 @@ export const BottomNav: React.FC = () => {
       },
     ];
   } else if (isLoggedIn && role === 'customer') {
-    // Standard Customer (Exclusively has access to Monthly Free Rewards)
     navItems = [
       {
         id: 'home',
@@ -250,7 +273,6 @@ export const BottomNav: React.FC = () => {
       },
     ];
   } else {
-    // Guest User
     navItems = [
       {
         id: 'home',
@@ -314,10 +336,15 @@ export const BottomNav: React.FC = () => {
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r ${item.activeGradient} text-white font-black text-[11px] sm:text-xs shadow-md transition-all duration-200 scale-[1.03] active:scale-95`}
+                className={`relative flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r ${item.activeGradient} text-white font-black text-[11px] sm:text-xs shadow-md transition-all duration-200 scale-[1.03] active:scale-95`}
               >
                 <Icon className="w-4 h-4 text-white stroke-[2.5px] shrink-0" />
                 <span className="truncate">{isTelugu ? item.labelTe : item.labelEn}</span>
+                {item.badgeCount && item.badgeCount > 0 ? (
+                  <span className="px-1.5 py-0.2 rounded-full bg-white text-slate-900 text-[9px] font-black">
+                    {item.badgeCount}
+                  </span>
+                ) : null}
               </Link>
             );
           }
@@ -326,10 +353,17 @@ export const BottomNav: React.FC = () => {
             <Link
               key={item.id}
               href={item.href}
-              className="flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition-all duration-200 gap-0.5 group active:scale-95"
+              className="relative flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition-all duration-200 gap-0.5 group active:scale-95"
               title={isTelugu ? item.labelTe : item.labelEn}
             >
-              <Icon className="w-5 h-5 stroke-[2px] group-hover:scale-110 transition-transform" />
+              <div className="relative">
+                <Icon className="w-5 h-5 stroke-[2px] group-hover:scale-110 transition-transform" />
+                {item.badgeCount && item.badgeCount > 0 ? (
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center ring-2 ring-slate-900">
+                    {item.badgeCount}
+                  </span>
+                ) : null}
+              </div>
               <span className="text-[10px] font-semibold leading-tight truncate max-w-full">
                 {isTelugu ? item.labelTe : item.labelEn}
               </span>
@@ -338,5 +372,13 @@ export const BottomNav: React.FC = () => {
         })}
       </nav>
     </div>
+  );
+};
+
+export const BottomNav: React.FC = () => {
+  return (
+    <Suspense fallback={null}>
+      <BottomNavInner />
+    </Suspense>
   );
 };

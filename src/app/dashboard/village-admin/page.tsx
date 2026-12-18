@@ -9,6 +9,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import { RewardClaim, SupportTicket } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
+import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -47,6 +48,7 @@ import {
   BarChart3,
   TrendingUp,
   LogIn,
+  Search,
 } from 'lucide-react';
 
 function VillageAdminDashboardContent() {
@@ -68,11 +70,11 @@ function VillageAdminDashboardContent() {
   } = useMarketplace();
 
   // Active admin tab
-  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics'>('rewards');
+  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'customer_preview'>('rewards');
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics'].includes(tabParam)) {
+    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics', 'customer_preview'].includes(tabParam)) {
       setAdminTab(tabParam as any);
     }
   }, [searchParams]);
@@ -80,7 +82,9 @@ function VillageAdminDashboardContent() {
   // Strict village data isolation: Derives village from logged in admin's account
   const assignedVillageId = currentUser?.villageId || 'v_kaza';
   const village = MOCK_VILLAGES.find((v) => v.id === assignedVillageId) || MOCK_VILLAGES[0];
-  const [rewardFilter, setRewardFilter] = useState<'all' | 'pending_admin_approval' | 'approved' | 'redeemed'>('all');
+  const [rewardFilter, setRewardFilter] = useState<'all' | 'pending_admin_approval' | 'approved' | 'redeemed' | 'rejected'>('all');
+  const [rewardTypeFilter, setRewardTypeFilter] = useState<'all' | 'wash' | 'oil' | 'ac'>('all');
+  const [claimSearch, setClaimSearch] = useState<string>('');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
 
   // Support tickets filter & resolution modal state
@@ -107,13 +111,30 @@ function VillageAdminDashboardContent() {
       matchesCalendarMonth(selectedMonthKey, { dateStrings: [e.completedAt, e.bookingDate, e.createdAt] })
   );
 
-  // Filter reward claims by status & calendar month
+  // Filter reward claims by status, reward category, search query & calendar month
   const filteredClaims = rewardClaims.filter((claim) => {
     if (!matchesCalendarMonth(selectedMonthKey, { month: claim.month, year: claim.year, dateStrings: [claim.requestedAt] })) {
       return false;
     }
-    if (rewardFilter === 'all') return true;
-    return claim.status === rewardFilter;
+    if (rewardFilter !== 'all' && claim.status !== rewardFilter) {
+      return false;
+    }
+    const rTitle = `${claim.rewardTitle || claim.rewardName}`.toLowerCase();
+    if (rewardTypeFilter === 'wash' && !rTitle.includes('wash')) return false;
+    if (rewardTypeFilter === 'oil' && !rTitle.includes('oil')) return false;
+    if (rewardTypeFilter === 'ac' && !rTitle.includes('ac')) return false;
+
+    if (claimSearch.trim()) {
+      const q = claimSearch.toLowerCase();
+      return (
+        claim.id.toLowerCase().includes(q) ||
+        claim.uniqueClaimId.toLowerCase().includes(q) ||
+        claim.customerName.toLowerCase().includes(q) ||
+        claim.customerPhone.includes(q) ||
+        rTitle.includes(q)
+      );
+    }
+    return true;
   });
 
   const handleConfirmReject = () => {
@@ -444,189 +465,243 @@ function VillageAdminDashboardContent() {
             <BarChart3 className="w-4 h-4" />
             <span>Local Analytics & Growth</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminTab('customer_preview')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              adminTab === 'customer_preview'
+                ? 'bg-slate-900 text-amber-300 shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Eye className="w-4 h-4 text-amber-500" />
+            <span>Customer Home Preview</span>
+          </button>
         </div>
 
-        {/* TAB 1: MONTHLY REWARD CLAIMS VERIFICATION */}
+        {/* TAB 1: MONTHLY REWARD CLAIMS VERIFICATION (Req #7: Redesigned Individual Cards + Multi-Attribute Filters) */}
         {adminTab === 'rewards' && (
           <div className="space-y-4">
-            
-            {/* Filter Pills */}
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setRewardFilter('all')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    rewardFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  All Claims ({rewardClaims.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRewardFilter('pending_admin_approval')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    rewardFilter === 'pending_admin_approval' ? 'bg-amber-500 text-slate-950 font-black shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Pending Admin Approval ({rewardClaims.filter(c => c.status === 'pending_admin_approval').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRewardFilter('approved')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    rewardFilter === 'approved' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Voucher Active ({rewardClaims.filter(c => c.status === 'approved').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRewardFilter('redeemed')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
-                    rewardFilter === 'redeemed' ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Redeemed ({rewardClaims.filter(c => c.status === 'redeemed').length})
-                </button>
+            {/* Header + Multi-Attribute Filter Card */}
+            <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base sm:text-lg font-black text-slate-900">
+                      Customer Loyalty Reward Claims Verification
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Verify all 10 completed service records, issue vouchers, or track reward delivery.
+                    </p>
+                  </div>
+                </div>
+
+                <CalendarMonthFilter
+                  value={selectedMonthKey}
+                  onChange={setSelectedMonthKey}
+                  isTelugu={isTelugu}
+                />
               </div>
 
-              <CalendarMonthFilter
-                value={selectedMonthKey}
-                onChange={setSelectedMonthKey}
-                isTelugu={isTelugu}
-              />
+              {/* Search, Category & Status Filter Controls */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100">
+                <div className="sm:col-span-5 relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <input
+                    type="text"
+                    value={claimSearch}
+                    onChange={(e) => setClaimSearch(e.target.value)}
+                    placeholder="Search Claim ID, Customer Name, Phone..."
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-primary"
+                  />
+                </div>
 
-              <span className="text-xs text-slate-500 font-medium">
-                Admin must verify all 10 provider confirmations before voucher approval.
-              </span>
+                <div className="sm:col-span-4">
+                  <select
+                    value={rewardTypeFilter}
+                    onChange={(e) => setRewardTypeFilter(e.target.value as typeof rewardTypeFilter)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-primary"
+                  >
+                    <option value="all">Category: All Rewards</option>
+                    <option value="wash">Reward: Free Bike Water Wash</option>
+                    <option value="oil">Reward: 1L Engine Oil Packet</option>
+                    <option value="ac">Reward: Free AC Cleaning</option>
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3 flex items-center justify-end">
+                  <span className="w-full text-center px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">
+                    Showing {filteredClaims.length} of {rewardClaims.length} Claims
+                  </span>
+                </div>
+              </div>
+
+              {/* Status Filter Pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {[
+                  { id: 'all' as const, label: `All (${rewardClaims.length})`, active: 'bg-slate-900 text-white border-slate-900' },
+                  { id: 'pending_admin_approval' as const, label: `Pending Approval (${rewardClaims.filter(c => c.status === 'pending_admin_approval').length})`, active: 'bg-amber-500 text-slate-950 border-amber-500' },
+                  { id: 'approved' as const, label: `Voucher Active (${rewardClaims.filter(c => c.status === 'approved').length})`, active: 'bg-emerald-600 text-white border-emerald-600' },
+                  { id: 'redeemed' as const, label: `Redeemed (${rewardClaims.filter(c => c.status === 'redeemed').length})`, active: 'bg-indigo-600 text-white border-indigo-600' },
+                  { id: 'rejected' as const, label: `Rejected (${rewardClaims.filter(c => c.status === 'rejected').length})`, active: 'bg-rose-600 text-white border-rose-600' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setRewardFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border transition-all shrink-0 ${
+                      rewardFilter === f.id
+                        ? `${f.active} shadow-xs`
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Claims Table Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-card overflow-hidden">
-              <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                    <Award className="w-5 h-5 text-amber-500" />
-                    <span>Customer Loyalty Reward Claims Verification</span>
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Review completed service proof, approve vouchers, or mark redeemed upon workshop delivery.
-                  </p>
-                </div>
+            {/* Individual Structured Claim Cards (Zero Cramped Table Wrapping!) */}
+            {filteredClaims.length === 0 ? (
+              <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/90 shadow-card space-y-2">
+                <Award className="w-10 h-10 text-slate-300 mx-auto" />
+                <p className="text-sm font-bold text-slate-600">
+                  No reward claim records match the selected filters.
+                </p>
               </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredClaims.map((claim) => (
+                  <div
+                    key={claim.id}
+                    className="card-interactive bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl overflow-hidden flex flex-col justify-between"
+                  >
+                    {/* Card Status Top Strip */}
+                    <div
+                      className={`h-1.5 ${
+                        claim.status === 'pending_admin_approval'
+                          ? 'bg-gradient-to-r from-amber-400 to-orange-500'
+                          : claim.status === 'approved'
+                          ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                          : claim.status === 'redeemed'
+                          ? 'bg-gradient-to-r from-indigo-500 to-purple-500'
+                          : 'bg-gradient-to-r from-rose-500 to-red-500'
+                      }`}
+                    />
 
-              {filteredClaims.length === 0 ? (
-                <div className="p-10 text-center text-xs text-slate-500">
-                  No reward claims match this filter.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider bg-slate-50/60">
-                        <th className="py-3 px-4">Claim ID</th>
-                        <th className="py-3 px-4">Customer</th>
-                        <th className="py-3 px-4">Reward Chosen</th>
-                        <th className="py-3 px-4">Qualifying Period</th>
-                        <th className="py-3 px-4">Verified Services</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Voucher Code</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                      {filteredClaims.map((claim) => (
-                        <tr key={claim.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
+                    <div className="p-4 sm:p-5 space-y-4">
+                      {/* Row 1: ID + Qualifying Period + Status */}
+                      <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-[11px] font-black text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80">
                             {claim.id}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span className="font-bold text-slate-900 block">{claim.customerName}</span>
-                            <span className="text-slate-500 text-[11px]">+91 {claim.customerPhone}</span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span className="font-bold text-slate-900 block">{claim.rewardTitle || claim.rewardName}</span>
-                            <span className="text-[11px] text-emerald-700 font-bold">Free Loyalty Reward</span>
-                          </td>
-                          <td className="py-3.5 px-4 font-medium text-slate-600">
-                            {claim.month}/{claim.year}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <button
-                              type="button"
-                              onClick={() => setInspectClaim(claim)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-xs transition-colors"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Inspect 10 Services</span>
-                            </button>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            {claimStatusBadge(claim.status)}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            {(claim.voucherCode || claim.redemptionCode) ? (
-                              <span className="font-mono font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                          </span>
+                          <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-[11px] font-black border border-blue-200/70">
+                            Period: {claim.month}/{claim.year}
+                          </span>
+                        </div>
+                        {claimStatusBadge(claim.status)}
+                      </div>
+
+                      {/* Row 2: Customer Tile + Chosen Reward Tile */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                            Customer Details
+                          </span>
+                          <h4 className="text-sm font-black text-slate-900 leading-snug">
+                            {claim.customerName}
+                          </h4>
+                          <p className="text-xs font-bold text-slate-600 flex items-center gap-1">
+                            <Phone className="w-3 h-3 text-primary shrink-0" />
+                            <span>+91 {claim.customerPhone}</span>
+                          </p>
+                        </div>
+
+                        <div className="p-3 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/80 space-y-1">
+                          <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wider block">
+                            Reward Chosen
+                          </span>
+                          <h4 className="text-sm font-black text-slate-900 leading-snug">
+                            {claim.rewardTitle || claim.rewardName}
+                          </h4>
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <span className="text-[11px] font-extrabold text-emerald-700">
+                              Free Loyalty Reward
+                            </span>
+                            {(claim.voucherCode || claim.redemptionCode) && (
+                              <span className="font-mono font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200 text-[11px]">
                                 {claim.voucherCode || claim.redemptionCode}
                               </span>
-                            ) : (
-                              <span className="text-slate-400 italic text-[11px]">—</span>
                             )}
-                          </td>
-                          <td className="py-3.5 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              {claim.status === 'pending_admin_approval' && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => setRejectingClaimId(claim.id)}
-                                    className="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold text-xs transition-colors"
-                                  >
-                                    Reject
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleApprove(claim.id)}
-                                    className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition-colors"
-                                  >
-                                    Approve & Issue
-                                  </button>
-                                </>
-                              )}
+                          </div>
+                        </div>
+                      </div>
 
-                              {claim.status === 'approved' && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleRedeem(claim.id)}
-                                  className="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-xs transition-colors flex items-center gap-1"
-                                >
-                                  <PackageCheck className="w-3.5 h-3.5 text-amber-400" />
-                                  <span>Mark Delivered</span>
-                                </button>
-                              )}
+                      {/* Row 3: Inspect Proof + Action Buttons */}
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setInspectClaim(claim)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-black text-xs border border-indigo-200/80 transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Inspect {claim.contributingBookingsCount || 10} Services</span>
+                        </button>
 
-                              {claim.status === 'redeemed' && (
-                                <span className="text-[11px] text-slate-500 font-bold">
-                                  Fulfilled by {claim.fulfilledBy || 'Workshop'}
-                                </span>
-                              )}
+                        <div className="flex items-center flex-wrap gap-2">
+                          {claim.status === 'pending_admin_approval' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setRejectingClaimId(claim.id)}
+                                className="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold text-xs transition-colors"
+                              >
+                                Reject
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleApprove(claim.id)}
+                                className="btn-shimmer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs transition-colors"
+                              >
+                                Approve & Issue
+                              </button>
+                            </>
+                          )}
 
-                              {claim.status === 'rejected' && (
-                                <span className="text-[11px] text-rose-600 italic">
-                                  {claim.rejectionReason || 'Rejected'}
-                                </span>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+                          {claim.status === 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => handleRedeem(claim.id)}
+                              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-xs transition-colors flex items-center gap-1.5"
+                            >
+                              <PackageCheck className="w-3.5 h-3.5 text-amber-400" />
+                              <span>Mark Delivered</span>
+                            </button>
+                          )}
 
+                          {claim.status === 'redeemed' && (
+                            <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                              Fulfilled: {claim.fulfilledBy || claim.redeemedBy || 'Workshop'}
+                            </span>
+                          )}
+
+                          {claim.status === 'rejected' && (
+                            <span className="text-[11px] text-rose-600 italic font-medium">
+                              {claim.rejectionReason || claim.rejectedReason || 'Rejected'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1072,6 +1147,11 @@ function VillageAdminDashboardContent() {
             initialVillageScope={village.id}
             isSuperAdmin={false}
           />
+        )}
+
+        {/* TAB 6: CUSTOMER HOME SCREEN PREVIEW (Scoped to Assigned Village) */}
+        {adminTab === 'customer_preview' && (
+          <CustomerHomePreview scopeVillageId={village.id} />
         )}
 
       </div>

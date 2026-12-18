@@ -72,12 +72,16 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
   return (
     <div
       ref={widgetRef}
-      className={`my-6 p-4 sm:p-6 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-slate-50 border rounded-3xl shadow-sm space-y-3 relative transition-all duration-500 ${
+      className={`animate-fade-up my-5 sm:my-6 p-4 sm:p-6 bg-gradient-to-br from-amber-50/95 via-white to-orange-50/50 border-2 rounded-3xl shadow-card relative overflow-hidden transition-all duration-500 ${
         countBumped
-          ? 'border-emerald-400 ring-4 ring-emerald-400/25 shadow-lg shadow-emerald-500/10'
-          : 'border-amber-300/80'
+          ? 'border-emerald-400 ring-4 ring-emerald-400/20 shadow-xl shadow-emerald-500/10'
+          : 'border-amber-200/90 hover:border-amber-300'
       }`}
     >
+      {/* Subtle Top Gradient Accent Ribbon */}
+      <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-500" />
+      <div className="absolute -right-12 -top-12 w-36 h-36 rounded-full bg-amber-300/15 blur-2xl pointer-events-none" />
+
       {/* Floating "+1 Verified!" Animated Badge when Service Count Increases */}
       {countBumped && (
         <div className="animate-float-up-badge absolute -top-3 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-black shadow-lg border border-white/40">
@@ -86,81 +90,100 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+      {/* Top Row: Icon + Status Pill + Days Left Countdown */}
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 sm:gap-3.5 min-w-0 flex-1">
           <div
-            className={`w-12 h-12 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shrink-0 shadow-xs transition-transform ${
+            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-sm transition-transform ${
               countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''
             }`}
           >
-            <ColorfulRewardIcon className="w-7 h-7" animated />
+            <ColorfulRewardIcon className="w-8 h-8" animated />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-2.5 py-0.5 rounded">
-                {progress.monthName} 2026 {isTelugu ? 'రివార్డ్ స్థితి' : 'Loyalty Status'}
-              </span>
-              <span className="text-xs font-bold text-slate-600 tabular-nums">
-                {progress.progressPercent}% {isTelugu ? 'పూర్తయింది' : 'Completed'}
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-amber-950 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
+                {progress.monthName} 2026 {isTelugu ? 'రివార్డ్ స్థితి' : 'Loyalty'}
               </span>
               <span
                 data-tooltip="Days remaining in this calendar month before reset"
-                className="inline-flex items-center gap-1 text-[11px] font-black text-rose-700 bg-rose-100/80 px-2.5 py-0.5 rounded-full border border-rose-200 tabular-nums"
+                className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-black text-rose-700 bg-rose-100/90 px-2.5 py-0.5 rounded-full border border-rose-200/80 tabular-nums"
               >
                 <Timer className="w-3 h-3 shrink-0" />
                 <span>{daysLeft} {isTelugu ? 'రోజులు మిగిలాయి' : 'Days Left'}</span>
               </span>
             </div>
 
-            <h3 className="text-base sm:text-lg font-black text-slate-900 mt-1 leading-snug flex flex-wrap items-center gap-x-1.5">
-              <span className={`text-emerald-700 inline-block ${countBumped ? 'animate-pop-celebrate text-emerald-600' : ''}`}>
+            <h3 className="text-base sm:text-xl font-black text-slate-900 mt-1.5 leading-snug tracking-tight">
+              <span className={`text-emerald-700 ${countBumped ? 'animate-pop-celebrate text-emerald-600' : ''}`}>
                 {progress.eligibleServiceCount} {isTelugu ? 'పూర్తయ్యాయి' : 'Completed'}
               </span>
-              <span className="text-slate-400">•</span>
-              <span className="text-amber-800">{progress.remainingCount} {isTelugu ? 'పెండింగ్' : 'Pending'}</span>
-              <span className="text-slate-600 font-bold text-xs sm:text-sm">
-                {progress.rewardUnlocked
-                  ? (isTelugu ? '(ఉచిత రివార్డ్ సిద్ధం!)' : '(Free Reward Ready!)')
-                  : (isTelugu ? '(నెలలో 10 పూర్తి చేయండి)' : '(10 needed in same month)')}
-              </span>
+              <span className="text-slate-300 mx-1.5">•</span>
+              <span className="text-amber-700">{progress.remainingCount} {isTelugu ? 'పెండింగ్' : 'Pending'}</span>
             </h3>
+            <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">
+              {progress.rewardUnlocked
+                ? isTelugu
+                  ? 'మీ ఉచిత నెలవారీ రివార్డ్ అన్‌లాక్ అయింది!'
+                  : '10/10 verified — your free monthly reward is ready to claim!'
+                : isTelugu
+                ? `ఉచిత రివార్డ్ పొందడానికి ఈ నెలలో మరో ${progress.remainingCount} సేవలు పూర్తి చేయండి`
+                : `Complete ${progress.remainingCount} more verified services this month to unlock a free reward`}
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 w-full md:w-auto md:min-w-[330px] pt-1 md:pt-0">
-          <div className="flex-1 bg-slate-200/90 rounded-full h-3.5 overflow-hidden relative shadow-inner">
-            <div
-              className={`bg-gradient-to-r from-amber-500 via-emerald-500 to-teal-500 h-full rounded-full transition-all duration-700 ${
-                countBumped ? 'brightness-110 shadow-sm' : ''
-              }`}
-              style={{ width: `${progress.progressPercent}%` }}
-            />
+        {/* Crisp Percentage Pill on Top-Right */}
+        <div className="shrink-0 text-right">
+          <div className="inline-flex flex-col items-center justify-center px-2.5 py-1.5 rounded-2xl bg-slate-900 text-white shadow-sm min-w-[54px]">
+            <span className="text-sm sm:text-base font-black text-amber-300 leading-none tabular-nums">
+              {progress.progressPercent}%
+            </span>
+            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-300 mt-0.5">
+              {progress.eligibleServiceCount}/{progress.requiredCount}
+            </span>
           </div>
-          <Link
-            href="/rewards"
-            data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
-            className="btn-shimmer btn-cta-glow px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md flex items-center gap-1.5 shrink-0 whitespace-nowrap"
-          >
-            <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          </Link>
         </div>
       </div>
 
-      {/* Minimal-Text Visual Deadline & Reset Chips */}
-      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-200/60 text-[10px] sm:text-[11px] font-bold text-slate-700">
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/70">
-          <Calendar className="w-3 h-3 text-primary" />
-          <span>{isTelugu ? 'ఒకే నెలలో 10 సేవలు' : '10 in Same Calendar Month'}</span>
-        </span>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/70">
-          <AlertTriangle className="w-3 h-3 text-amber-600" />
-          <span>{isTelugu ? 'పూర్తి కాకపోతే ఆ నెల రివార్డ్ రాదు' : '<10 Expires Month-End'}</span>
-        </span>
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/70">
-          <RotateCcw className="w-3 h-3 text-emerald-600" />
-          <span>{isTelugu ? 'ప్రతి నెల 1న ఆటో రీసెట్' : 'Auto-Resets 1st Next Month'}</span>
-        </span>
+      {/* Middle Row: Full-Width Animated Progress Track + Action Button */}
+      <div className="relative z-10 mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex-1 space-y-1.5">
+          <div className="w-full bg-slate-200/80 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner border border-slate-200/60">
+            <div
+              className={`bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-full rounded-full transition-all duration-700 ${
+                countBumped ? 'brightness-110' : ''
+              }`}
+              style={{ width: `${Math.max(4, progress.progressPercent)}%` }}
+            />
+          </div>
+        </div>
+
+        <Link
+          href="/rewards"
+          data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
+          className="btn-shimmer btn-cta-glow w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
+        >
+          <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Free Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
+          <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
+        </Link>
+      </div>
+
+      {/* Bottom Row: Symmetrical 3-Column Visual Rules Strip (Zero Orphan Wrapping) */}
+      <div className="relative z-10 mt-4 pt-3 border-t border-amber-200/60 grid grid-cols-3 gap-1.5 sm:gap-2.5 text-[10px] sm:text-[11px] font-bold text-slate-700">
+        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
+          <Calendar className="w-3.5 h-3.5 text-primary shrink-0 hidden xs:block" />
+          <span className="leading-tight truncate">{isTelugu ? 'ఒకే నెలలో 10' : '10 Same Month'}</span>
+        </div>
+        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
+          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 hidden xs:block" />
+          <span className="leading-tight truncate">{isTelugu ? '<10 నెలాఖరుకు ముగుస్తుంది' : 'Month-End Cutoff'}</span>
+        </div>
+        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
+          <RotateCcw className="w-3.5 h-3.5 text-emerald-600 shrink-0 hidden xs:block" />
+          <span className="leading-tight truncate">{isTelugu ? '1న ఆటో రీసెట్' : 'Resets 1st Monthly'}</span>
+        </div>
       </div>
     </div>
   );

@@ -10,6 +10,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES, MOCK_CATEGORIES } from '@/data/mockData';
 import { Village } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
+import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -43,7 +44,11 @@ import {
   BarChart3,
   Activity,
   LogIn,
+  Eye,
+  MapPin,
 } from 'lucide-react';
+
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -64,12 +69,19 @@ function SuperAdminDashboardContent() {
   } = useMarketplace();
 
   const [selectedVillageScope, setSelectedVillageScope] = useState<string>('all');
-  const [activeTab, setActiveTab] = useState<'analytics' | 'overview' | 'villages' | 'categories' | 'rewards_config'>('analytics');
+  const [activeTab, setActiveTab] = useState<SuperAdminTab>('state_hub');
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['analytics', 'overview', 'villages', 'categories', 'rewards_config'].includes(tabParam)) {
-      setActiveTab(tabParam as any);
+    if (
+      tabParam &&
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview'].includes(tabParam)
+    ) {
+      setActiveTab(tabParam as SuperAdminTab);
+    } else if (tabParam === 'overview') {
+      setActiveTab('state_hub');
+    } else {
+      setActiveTab('state_hub');
     }
   }, [searchParams]);
 
@@ -297,34 +309,47 @@ function SuperAdminDashboardContent() {
         <div className="flex items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200/90 shadow-sm mb-8 overflow-x-auto no-scrollbar scrollbar-none">
           <button
             type="button"
+            onClick={() => setActiveTab('state_hub')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'state_hub'
+                ? 'bg-gradient-to-r from-purple-700 to-indigo-700 text-white shadow-sm font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Crown className="w-4 h-4 text-amber-300" />
+            <span>{isTelugu ? 'రాష్ట్ర హబ్ (ప్రాంతాలు)' : 'State Hub & Coverage'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('analytics')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'analytics'
                 ? 'bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <BarChart3 className="w-4 h-4 text-emerald-300" />
-            <span>State Analytics & Growth</span>
+            <BarChart3 className="w-4 h-4 text-emerald-400" />
+            <span>{isTelugu ? 'ప్లాట్‌ఫాం విశ్లేషణలు' : 'Platform Analytics'}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              activeTab === 'overview'
-                ? 'bg-purple-900 text-white shadow-sm font-black'
+            onClick={() => setActiveTab('customer_preview')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'customer_preview'
+                ? 'bg-slate-900 text-amber-300 shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <TrendingUp className="w-4 h-4" />
-            <span>{t('dashboards.superAdmin.villageComparison')}</span>
+            <Eye className="w-4 h-4 text-amber-500" />
+            <span>{isTelugu ? 'కస్టమర్ హోమ్ ప్రివ్యూ' : 'Customer Home Preview'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('villages')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'villages'
                 ? 'bg-purple-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900'
@@ -337,7 +362,7 @@ function SuperAdminDashboardContent() {
           <button
             type="button"
             onClick={() => setActiveTab('categories')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'categories'
                 ? 'bg-purple-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900'
@@ -350,7 +375,7 @@ function SuperAdminDashboardContent() {
           <button
             type="button"
             onClick={() => setActiveTab('rewards_config')}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'rewards_config'
                 ? 'bg-amber-500 text-slate-950 shadow-sm font-black'
                 : 'text-slate-700 hover:text-slate-900'
@@ -364,7 +389,194 @@ function SuperAdminDashboardContent() {
           </button>
         </div>
 
-        {/* Tab 0: Statewide Analytics & Performance Tracking */}
+        {/* TAB: STATE HUB — Geographical, District & Administrative Operations (Distinct from Analytics) */}
+        {activeTab === 'state_hub' && (
+          <div className="space-y-6">
+            {/* District-Wise Regional Coverage Summary Cards */}
+            <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-card space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-black uppercase tracking-wider mb-1">
+                    <MapPin className="w-3 h-3" />
+                    <span>Geographical & Administrative Hub</span>
+                  </div>
+                  <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+                    {isTelugu ? 'రాష్ట్రవ్యాప్త జిల్లాలు & స్థానిక పరిపాలనా కేంద్రాలు' : 'District Coverage, Local Hubs & Service Availability'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    {isTelugu
+                      ? 'జిల్లాల వారీగా క్రియాశీల కేంద్రాలు, నమోదైన వ్యాపారాలు, నిపుణులు మరియు సేవా లభ్యత.'
+                      : 'Administrative overview across Andhra Pradesh districts, local service availability, and regional hub health.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('customer_preview')}
+                  className="btn-shimmer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-black shadow-md shrink-0"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>Preview Customer Home</span>
+                </button>
+              </div>
+
+              {/* Dynamic District Aggregated Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {Array.from(new Set(allVillagesList.map((v) => v.district))).map((districtName) => {
+                  const hubs = allVillagesList.filter((v) => v.district === districtName);
+                  const distProviders = hubs.reduce((acc, v) => acc + v.registeredCount.providers, 0);
+                  const distBiz = hubs.reduce((acc, v) => acc + v.registeredCount.businesses, 0);
+                  const distPop = hubs.reduce((acc, v) => acc + v.population, 0);
+
+                  return (
+                    <div
+                      key={districtName}
+                      className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-purple-50/70 via-white to-indigo-50/40 border border-purple-200/80 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-black text-purple-600 uppercase tracking-wider block">
+                            District Zone
+                          </span>
+                          <h3 className="text-base font-black text-slate-900">
+                            {districtName} District
+                          </h3>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black border border-emerald-200">
+                          {hubs.length} {hubs.length === 1 ? 'Hub' : 'Hubs'} Live
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-center bg-white rounded-xl p-2.5 border border-slate-200/70 text-xs">
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold block">Pros</span>
+                          <span className="font-black text-emerald-700">{distProviders}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold block">Shops</span>
+                          <span className="font-black text-amber-700">{distBiz}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-slate-400 font-bold block">Reach</span>
+                          <span className="font-black text-indigo-700">{(distPop / 1000).toFixed(1)}k</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {hubs.map((h) => (
+                          <button
+                            key={h.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedVillageScope(h.id);
+                              setActiveTab('customer_preview');
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary/10 text-slate-700 hover:text-primary text-[11px] font-bold transition-colors"
+                          >
+                            {h.name} ↗
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Regional Administrative Benchmark Table */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
+                    {isTelugu ? 'ప్రాంతాల సమగ్ర పరిపాలన పట్టిక' : 'Regional Hubs Administrative Directory'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    {isTelugu
+                      ? 'ప్రతి ప్రాంతం యొక్క అడ్మిన్, నిపుణులు, దుకాణాలు & కస్టమర్ల లభ్యత'
+                      : 'Inspect hub coverage, assigned administrators, business listings, and customer-side availability'}
+                  </p>
+                </div>
+
+                <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
+                  {allVillagesList.length} Local Areas in Andhra Pradesh
+                </span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
+                      <th className="py-3.5 px-4 rounded-l-xl">Local Area & Code</th>
+                      <th className="py-3.5 px-4">Mandal / District</th>
+                      <th className="py-3.5 px-4">Local Admin</th>
+                      <th className="py-3.5 px-4 text-center">Customers</th>
+                      <th className="py-3.5 px-4 text-center">Providers</th>
+                      <th className="py-3.5 px-4 text-center">Businesses</th>
+                      <th className="py-3.5 px-4 text-center">Enquiries</th>
+                      <th className="py-3.5 px-4 rounded-r-xl text-right">Customer View</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {allVillagesList
+                      .filter((v) => selectedVillageScope === 'all' || v.id === selectedVillageScope)
+                      .map((v) => (
+                        <tr key={v.id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="py-4 px-4">
+                            <div className="font-extrabold text-slate-900">
+                              {isTelugu ? v.teluguName : v.name}
+                            </div>
+                            <div className="font-mono text-[11px] text-slate-400">{v.code}</div>
+                          </td>
+
+                          <td className="py-4 px-4 text-slate-600">
+                            <div>{v.mandal}</div>
+                            <div className="text-[11px] text-slate-400">{v.district} District • {v.pincode}</div>
+                          </td>
+
+                          <td className="py-4 px-4">
+                            <div className="font-semibold text-slate-800">{v.adminName}</div>
+                            <div className="text-[11px] text-slate-400">{v.adminPhone}</div>
+                          </td>
+
+                          <td className="py-4 px-4 text-center font-bold text-slate-800">
+                            {v.registeredCount.customers}
+                          </td>
+
+                          <td className="py-4 px-4 text-center font-bold text-emerald-700">
+                            {v.registeredCount.providers}
+                          </td>
+
+                          <td className="py-4 px-4 text-center font-bold text-amber-700">
+                            {v.registeredCount.businesses}
+                          </td>
+
+                          <td className="py-4 px-4 text-center font-bold text-purple-700">
+                            {v.registeredCount.enquiries}
+                          </td>
+
+                          <td className="py-4 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedVillageScope(v.id);
+                                setActiveTab('customer_preview');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white text-[11px] font-black transition-colors"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>Preview Home</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: PLATFORM ANALYTICS — Dedicated Performance, Registrations & Conversion Trends */}
         {activeTab === 'analytics' && (
           <AnalyticsDashboardView
             isSuperAdmin={true}
@@ -372,88 +584,13 @@ function SuperAdminDashboardContent() {
           />
         )}
 
-        {/* Tab 1: Village Comparison Table */}
-        {activeTab === 'overview' && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                  {isTelugu ? 'ప్రాంతాల సమగ్ర పనితీరు పోలిక పట్టిక' : 'Multi-Local Area Performance Benchmark'}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  {isTelugu 
-                    ? 'ప్రతి ప్రాంతం యొక్క జనాభా, నిపుణుల సంఖ్య, దుకాణాలు మరియు విచారణల విశ్లేషణ' 
-                    : 'Compare population coverage, registered providers, local shops, and citizen enquiry volume'}
-                </p>
-              </div>
-
-              <span className="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">
-                {allVillagesList.length} Local Areas in Andhra Pradesh
-              </span>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
-                    <th className="py-3.5 px-4 rounded-l-xl">Local Area & Code</th>
-                    <th className="py-3.5 px-4">Mandal / District</th>
-                    <th className="py-3.5 px-4">Local Admin</th>
-                    <th className="py-3.5 px-4 text-center">Customers</th>
-                    <th className="py-3.5 px-4 text-center">Providers</th>
-                    <th className="py-3.5 px-4 text-center">Businesses</th>
-                    <th className="py-3.5 px-4 text-center">Enquiries</th>
-                    <th className="py-3.5 px-4 rounded-r-xl text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {allVillagesList.map((v) => (
-                    <tr key={v.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-4 px-4">
-                        <div className="font-extrabold text-slate-900">
-                          {isTelugu ? v.teluguName : v.name}
-                        </div>
-                        <div className="font-mono text-[11px] text-slate-400">{v.code}</div>
-                      </td>
-
-                      <td className="py-4 px-4 text-slate-600">
-                        <div>{v.mandal}</div>
-                        <div className="text-[11px] text-slate-400">{v.district} District • {v.pincode}</div>
-                      </td>
-
-                      <td className="py-4 px-4">
-                        <div className="font-semibold text-slate-800">{v.adminName}</div>
-                        <div className="text-[11px] text-slate-400">{v.adminPhone}</div>
-                      </td>
-
-                      <td className="py-4 px-4 text-center font-bold text-slate-800">
-                        {v.registeredCount.customers}
-                      </td>
-
-                      <td className="py-4 px-4 text-center font-bold text-emerald-700">
-                        {v.registeredCount.providers}
-                      </td>
-
-                      <td className="py-4 px-4 text-center font-bold text-amber-700">
-                        {v.registeredCount.businesses}
-                      </td>
-
-                      <td className="py-4 px-4 text-center font-bold text-purple-700">
-                        {v.registeredCount.enquiries}
-                      </td>
-
-                      <td className="py-4 px-4 text-right">
-                        <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                          Active
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {/* TAB: CUSTOMER HOME SCREEN PREVIEW (Super Admin Scoped View) */}
+        {activeTab === 'customer_preview' && (
+          <CustomerHomePreview
+            scopeVillageId={selectedVillageScope}
+            onScopeChange={setSelectedVillageScope}
+            allowScopeSelect={true}
+          />
         )}
 
         {/* Tab 2: Village Management */}

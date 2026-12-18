@@ -206,7 +206,7 @@ function LoginForm() {
               onClick={() => setSelectedRole('customer')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'customer'
-                  ? 'bg-blue-600 text-white shadow-sm scale-102'
+                  ? 'bg-blue-600 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
@@ -219,7 +219,7 @@ function LoginForm() {
               onClick={() => setSelectedRole('provider')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'provider'
-                  ? 'bg-emerald-600 text-white shadow-sm scale-102'
+                  ? 'bg-emerald-600 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
@@ -232,7 +232,7 @@ function LoginForm() {
               onClick={() => setSelectedRole('business')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'business'
-                  ? 'bg-violet-600 text-white shadow-sm scale-102'
+                  ? 'bg-violet-600 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
@@ -245,7 +245,7 @@ function LoginForm() {
               onClick={() => setSelectedRole('village_admin')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'village_admin'
-                  ? 'bg-indigo-700 text-white shadow-sm scale-102'
+                  ? 'bg-indigo-700 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >
@@ -258,7 +258,7 @@ function LoginForm() {
               onClick={() => setSelectedRole('super_admin')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 col-span-2 sm:col-span-1 ${
                 selectedRole === 'super_admin'
-                  ? 'bg-slate-900 text-white shadow-sm scale-102'
+                  ? 'bg-slate-900 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
               }`}
             >

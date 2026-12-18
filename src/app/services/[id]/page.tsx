@@ -187,30 +187,66 @@ export default function ProviderDetailPage() {
               </div>
             </div>
 
-            {/* Services Offered */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mb-4">
-                {isTelugu ? 'అందించే సేవలు' : 'Services Offered'}
-              </h2>
+            {/* Services Offered & Starting Prices */}
+            <div id="services-list" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card scroll-mt-24">
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+                <div>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                    {isTelugu ? 'అందించే సేవలు & ప్రారంభ ధరలు' : 'Services Offered & Starting Prices'}
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {isTelugu
+                      ? 'ప్రతి సేవకు కనీస ప్రారంభ ధరలు ముందుగానే స్పష్టంగా చూపబడ్డాయి.'
+                      : 'Clear minimum starting rates listed directly by the service provider.'}
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-black">
+                  {provider.services.length} {isTelugu ? 'సేవలు' : 'Listed Services'}
+                </span>
+              </div>
 
               <div className="space-y-3">
                 {provider.services.map((srv) => (
                   <div
                     key={srv.id}
-                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3"
+                    className="p-4 rounded-2xl bg-slate-50/80 hover:bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/15 to-indigo-100 text-primary flex items-center justify-center font-black text-xs shrink-0 mt-0.5">
                         ✓
                       </div>
-                      <span className="font-bold text-sm text-slate-900">
-                        {isTelugu ? srv.teluguName : srv.name}
-                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
+                          {isTelugu ? srv.teluguName : srv.name}
+                        </h3>
+                        {(srv.description || srv.teluguDescription) && (
+                          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                            {isTelugu ? (srv.teluguDescription || srv.description) : srv.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200 shrink-0">
-                      {isTelugu ? 'అందుబాటులో ఉంది' : 'Available'}
-                    </span>
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+                      <div className="text-left sm:text-right">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                          {isTelugu ? 'ప్రారంభ ధర' : 'Starts From'}
+                        </span>
+                        <span className="text-sm sm:text-base font-black text-emerald-700">
+                          {srv.price}
+                          {srv.unit ? (
+                            <span className="text-[11px] font-semibold text-slate-500"> / {srv.unit}</span>
+                          ) : null}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEnquiryModalOpen(true)}
+                        className="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-black shadow-2xs transition-colors whitespace-nowrap"
+                      >
+                        {isTelugu ? 'బుక్ చేయి' : 'Book'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -9,51 +10,106 @@ import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
+import { Enquiry, ServiceItem } from '@/data/types';
 import {
   Wrench,
-  Users,
   CheckCircle2,
   Clock,
   Phone,
   ShieldCheck,
   Star,
-  Send,
-  AlertCircle,
-  Plus,
   Calendar,
   MapPin,
   IndianRupee,
-  TrendingUp,
   Briefcase,
   Play,
   XCircle,
   Check,
   LogIn,
+  Plus,
+  Edit3,
+  Trash2,
+  Tag,
+  ClipboardList,
+  Sparkles,
+  Award,
+  X,
+  MessageSquareQuote,
 } from 'lucide-react';
 import Link from 'next/link';
 
-export default function ProviderDashboardPage() {
-  const { t, isTelugu } = useLanguage();
-  const { currentUser, isLoggedIn, role } = useAuth();
+type ProviderViewTab = 'overview' | 'requests' | 'services' | 'reviews';
+type BookingStatusFilter = 'all' | 'new' | 'accepted' | 'in_progress' | 'completed' | 'closed';
+
+const LIFECYCLE_STEPS = [
+  { key: 'new', en: 'New', te: 'కొత్తవి' },
+  { key: 'accepted', en: 'Accepted', te: 'ఆమోదం' },
+  { key: 'in_progress', en: 'Ongoing', te: 'పనిలో' },
+  { key: 'completed', en: 'Completed', te: 'పూర్తయింది' },
+];
+
+function ProviderDashboardContent() {
+  const { isTelugu } = useLanguage();
+  const { isLoggedIn, role } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     enquiries,
     providers,
     acceptBooking,
     rejectBooking,
     startBooking,
+    updateEnquiryStatus,
+    addProviderService,
+    updateProviderService,
+    removeProviderService,
+    toggleProviderFeaturedService,
+    showToast,
   } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
-
-  // Current provider details
   const myProfile = providers.find((p) => p.id === 'p_1') || providers[0];
+  const featuredServiceIds =
+    myProfile.featuredServiceIds !== undefined
+      ? myProfile.featuredServiceIds
+      : myProfile.services.slice(0, 3).map((s) => s.id);
 
-  // Provider's bookings
   const myBookings = enquiries.filter(
     (e) => e.targetId === myProfile.id || e.targetType === 'provider'
   );
 
-  const [bookingTab, setBookingTab] = useState<'all' | 'new' | 'accepted' | 'in_progress' | 'completed'>('all');
+  // Sync URL ?tab= query with view state so BottomNav "Requests" works cleanly
+  const urlTab = (searchParams?.get('tab') as ProviderViewTab | null) || 'overview';
+  const [activeView, setActiveView] = useState<ProviderViewTab>(urlTab);
+  const requestsSectionRef = useRef<HTMLDivElement | null>(null);
+  const servicesSectionRef = useRef<HTMLDivElement | null>(null);
+  const reviewsSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setActiveView(urlTab);
+    if (urlTab === 'requests') {
+      setTimeout(() => {
+        requestsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (urlTab === 'services') {
+      setTimeout(() => {
+        servicesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (urlTab === 'reviews') {
+      setTimeout(() => {
+        reviewsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  }, [urlTab]);
+
+  const handleViewSwitch = (tab: ProviderViewTab) => {
+    setActiveView(tab);
+    router.replace(tab === 'overview' ? '/dashboard/provider' : `/dashboard/provider?tab=${tab}`, {
+      scroll: false,
+    });
+  };
+
+  const [bookingTab, setBookingTab] = useState<BookingStatusFilter>('all');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
   const [completeModalTarget, setCompleteModalTarget] = useState<{
     id: string;
@@ -62,66 +118,180 @@ export default function ProviderDashboardPage() {
     vehicleDetails?: string;
   } | null>(null);
 
+  // Provider Services Manager Modal State (Req #8)
+  const [serviceModalOpen, setServiceModalOpen] = useState(false);
+  const [editingServiceId, setEditingServiceId] = useState<string | null>(null);
+  const [srvName, setSrvName] = useState('');
+  const [srvTeluguName, setSrvTeluguName] = useState('');
+  const [srvDescription, setSrvDescription] = useState('');
+  const [srvStartingPrice, setSrvStartingPrice] = useState('');
+  const [srvUnit, setSrvUnit] = useState('per visit');
+
+  const openAddServiceModal = () => {
+    setEditingServiceId(null);
+    setSrvName('');
+    setSrvTeluguName('');
+    setSrvDescription('');
+    setSrvStartingPrice('');
+    setSrvUnit('per visit');
+    setServiceModalOpen(true);
+  };
+
+  const openEditServiceModal = (srv: ServiceItem) => {
+    setEditingServiceId(srv.id);
+    setSrvName(srv.name);
+    setSrvTeluguName(srv.teluguName || '');
+    setSrvDescription(srv.description || '');
+    const numeric = srv.startingPrice ?? (parseFloat(String(srv.price || '').replace(/[^0-9.]/g, '')) || 0);
+    setSrvStartingPrice(numeric > 0 ? String(numeric) : '');
+    setSrvUnit(srv.unit || 'per visit');
+    setServiceModalOpen(true);
+  };
+
+  const handleSaveService = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = srvName.trim();
+    const cleanDesc = srvDescription.trim();
+    const priceNum = Number(srvStartingPrice);
+
+    if (!cleanName || isNaN(priceNum) || priceNum <= 0) {
+      showToast('error', 'Missing Details', 'Please enter a valid service name and starting price above ₹0.');
+      return;
+    }
+
+    if (editingServiceId) {
+      updateProviderService(myProfile.id, editingServiceId, {
+        name: cleanName,
+        teluguName: srvTeluguName.trim() || cleanName,
+        description: cleanDesc,
+        startingPrice: priceNum,
+        price: `₹${priceNum.toLocaleString('en-IN')}`,
+        unit: srvUnit.trim() || undefined,
+      });
+    } else {
+      addProviderService(myProfile.id, {
+        name: cleanName,
+        teluguName: srvTeluguName.trim() || cleanName,
+        description: cleanDesc,
+        startingPrice: priceNum,
+        price: `₹${priceNum.toLocaleString('en-IN')}`,
+        unit: srvUnit.trim() || undefined,
+      });
+    }
+    setServiceModalOpen(false);
+  };
+
+  const handleStatusDropdownChange = (booking: Enquiry, nextStatus: Enquiry['status']) => {
+    if (nextStatus === booking.status) return;
+    if (nextStatus === 'completed') {
+      setCompleteModalTarget({
+        id: booking.id,
+        customerName: booking.customerName,
+        serviceRequested: booking.serviceRequested,
+        vehicleDetails: booking.vehicleDetails,
+      });
+      return;
+    }
+    if (nextStatus === 'accepted') {
+      acceptBooking(booking.id);
+    } else if (nextStatus === 'in_progress') {
+      startBooking(booking.id);
+    } else if (nextStatus === 'rejected') {
+      rejectBooking(booking.id);
+    } else {
+      updateEnquiryStatus(booking.id, nextStatus);
+    }
+  };
+
   const filteredBookings = myBookings.filter((b) => {
     if (!matchesCalendarMonth(selectedMonthKey, { dateStrings: [b.completedAt, b.bookingDate, b.createdAt] })) {
       return false;
     }
     if (bookingTab === 'all') return true;
+    if (bookingTab === 'closed') return b.status === 'rejected' || b.status === 'cancelled';
     return b.status === bookingTab;
   });
 
-  // Calculate earnings
   const completedJobs = myBookings.filter((b) => b.status === 'completed');
   const totalEarnings = completedJobs.reduce((sum, b) => {
     const val = typeof b.amountCharged === 'number' ? b.amountCharged : parseFloat(String(b.amount || '0').replace(/[^0-9.]/g, ''));
     return sum + (isNaN(val) ? 0 : val);
-  }, 18450); // baseline base rural earnings
+  }, 18450);
 
-  const stats = [
-    {
-      label: isTelugu ? 'మొత్తం బుకింగ్‌లు' : 'Total Bookings',
-      value: myBookings.length,
-      icon: Briefcase,
-      color: 'text-primary',
-      bg: 'bg-primary/10',
-    },
-    {
-      label: isTelugu ? 'కొత్త అభ్యర్థనలు' : 'Pending Requests',
-      value: myBookings.filter((e) => e.status === 'new').length,
-      icon: Clock,
-      color: 'text-blue-600',
-      bg: 'bg-blue-50',
-    },
-    {
-      label: isTelugu ? 'పనిలో ఉన్నవి' : 'In Progress Jobs',
-      value: myBookings.filter((e) => e.status === 'in_progress' || e.status === 'accepted').length,
-      icon: Wrench,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
-    },
-    {
-      label: isTelugu ? 'పూర్తయిన పనులు' : 'Completed Jobs',
-      value: completedJobs.length,
-      icon: CheckCircle2,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
-    },
-    {
-      label: isTelugu ? 'మొత్తం సంపాదన' : 'Total Earnings',
-      value: `₹${totalEarnings.toLocaleString('en-IN')}`,
-      icon: IndianRupee,
-      color: 'text-purple-600',
-      bg: 'bg-purple-50',
-    },
-  ];
+  const pendingCount = myBookings.filter((e) => e.status === 'new').length;
+  const acceptedCount = myBookings.filter((e) => e.status === 'accepted').length;
+  const inProgressCount = myBookings.filter((e) => e.status === 'in_progress').length;
+  const closedCount = myBookings.filter((e) => e.status === 'rejected' || e.status === 'cancelled').length;
+
+  // Star breakdown derived from review list for Reviews section
+  const ratingBreakdown = [5, 4, 3, 2, 1].map((stars) => {
+    const matches = myProfile.reviewsList.filter((r) => r.rating === stars).length;
+    const pct =
+      myProfile.reviewsList.length > 0
+        ? Math.round((matches / myProfile.reviewsList.length) * 100)
+        : stars === 5
+        ? 88
+        : stars === 4
+        ? 10
+        : stars === 3
+        ? 2
+        : 0;
+    return { stars, pct };
+  });
+
+  const getStatusMeta = (status: Enquiry['status']) => {
+    switch (status) {
+      case 'new':
+        return {
+          labelEn: 'New / Pending',
+          labelTe: 'కొత్త విచారణ (పెండింగ్)',
+          pill: 'bg-blue-100 text-blue-800 border-blue-200',
+          bar: 'from-blue-500 to-indigo-600',
+          stepIdx: 0,
+        };
+      case 'accepted':
+        return {
+          labelEn: 'Accepted',
+          labelTe: 'ఆమోదించబడింది',
+          pill: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          bar: 'from-emerald-500 to-teal-600',
+          stepIdx: 1,
+        };
+      case 'in_progress':
+        return {
+          labelEn: 'In Progress',
+          labelTe: 'పనిలో ఉంది',
+          pill: 'bg-amber-100 text-amber-800 border-amber-200',
+          bar: 'from-amber-500 to-orange-600',
+          stepIdx: 2,
+        };
+      case 'completed':
+        return {
+          labelEn: 'Completed',
+          labelTe: 'సేవ పూర్తయింది',
+          pill: 'bg-emerald-600 text-white border-emerald-700',
+          bar: 'from-emerald-500 via-teal-500 to-emerald-600',
+          stepIdx: 3,
+        };
+      case 'rejected':
+      case 'cancelled':
+      default:
+        return {
+          labelEn: status === 'cancelled' ? 'Cancelled' : 'Rejected',
+          labelTe: status === 'cancelled' ? 'రద్దు చేయబడింది' : 'తిరస్కరించబడింది',
+          pill: 'bg-rose-100 text-rose-800 border-rose-200',
+          bar: 'from-rose-500 to-red-600',
+          stepIdx: -1,
+        };
+    }
+  };
 
   return (
-    <div className="bg-surface-bg pb-12 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <div className="bg-surface-bg pb-20 pt-4 sm:pt-6">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-6">
         {/* Guest Mode Alert Banner */}
         {isGuest && (
-          <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold">
                 !
@@ -132,8 +302,8 @@ export default function ProviderDashboardPage() {
                 </h4>
                 <p className="text-xs text-amber-800">
                   {isTelugu
-                    ? 'మీ స్వంత సర్వీస్ ఆర్డర్లు మరియు కస్టమర్ అభ్యర్థనలను నిర్వహించడానికి లాగిన్ అవ్వండి.'
-                    : 'Log in to accept incoming booking requests, record work completion, and track earnings.'}
+                    ? 'మీ స్వంత సర్వీస్ ఆర్డర్లు, ధరలు మరియు కస్టమర్ అభ్యర్థనలను నిర్వహించడానికి లాగిన్ అవ్వండి.'
+                    : 'Log in as Provider to accept enquiries, update job status, and manage your services & prices.'}
                 </p>
               </div>
             </div>
@@ -147,469 +317,981 @@ export default function ProviderDashboardPage() {
           </div>
         )}
 
-        {/* Welcome Banner */}
-        <div className="bg-gradient-to-r from-[#174A7E] to-[#123a63] text-white rounded-3xl p-6 sm:p-8 shadow-card mb-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <SmartImage
-                src={myProfile.avatar}
-                alt={myProfile.name}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/20 shadow-md shrink-0"
-              />
-              <div>
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/20 text-white">
-                    {isTelugu ? myProfile.categoryTelugu : myProfile.category}
+        {/* Req #4: Completely Redesigned Provider Hero Profile Card (Screenshot 3 Redesign) */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F274A] via-[#174A7E] to-[#0D335B] text-white p-4 sm:p-7 shadow-2xl border border-white/15">
+          <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-400/15 blur-3xl pointer-events-none" />
+          <div className="absolute -left-10 -bottom-12 w-48 h-48 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            {/* Left Identity Block */}
+            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
+              <div className="relative shrink-0">
+                <SmartImage
+                  src={myProfile.avatar}
+                  alt={myProfile.name}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/30 shadow-lg"
+                />
+                <span
+                  className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#0F274A] flex items-center justify-center shadow-sm"
+                  title="Online & Active"
+                >
+                  <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                </span>
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-white/15 border border-white/20 text-white inline-flex items-center gap-1">
+                    <Wrench className="w-3 h-3 text-amber-300" />
+                    <span>{isTelugu ? myProfile.categoryTelugu : myProfile.category}</span>
                   </span>
                   {myProfile.isVerified && (
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-white flex items-center gap-1 shadow-xs">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{isTelugu ? 'లోకల్ అడ్మిన్ ధృవీకృతం' : 'Local Admin Verified'}</span>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500 text-white inline-flex items-center gap-1 shadow-xs">
+                      <ShieldCheck className="w-3 h-3" />
+                      <span>{isTelugu ? 'ధృవీకరించబడిన నిపుణుడు' : 'Local Admin Verified'}</span>
                     </span>
                   )}
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+
+                <h1 className="text-lg sm:text-2xl lg:text-3xl font-black tracking-tight text-white leading-snug">
                   {isTelugu ? myProfile.teluguName : myProfile.name}
                 </h1>
-                <p className="text-white/80 text-xs sm:text-sm mt-0.5 flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-300" />
-                  <span>{isTelugu ? `${myProfile.villageTelugu} స్థానిక నిపుణుడు` : `Serving ${myProfile.villageName} & nearby local areas`}</span>
-                </p>
+
+                <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-white/85 text-xs mt-1.5">
+                  <span className="inline-flex items-center gap-1 font-semibold">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+                    <span>{isTelugu ? `${myProfile.villageTelugu} & సమీప ప్రాంతాలు` : `Serving ${myProfile.villageName} & nearby towns`}</span>
+                  </span>
+                  <span className="hidden sm:inline text-white/30">•</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-white/80">
+                    <Clock className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                    <span>{isTelugu ? myProfile.workingHoursTelugu : myProfile.workingHours}</span>
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-white/10 p-3 sm:p-4 rounded-2xl backdrop-blur-sm self-start md:self-center">
-              <div className="text-center px-2">
-                <div className="flex items-center justify-center gap-1 text-amber-300 font-black text-xl">
-                  <Star className="w-5 h-5 fill-current" />
+            {/* Right Efficiently Packed 4-Tile Performance Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-2.5 shrink-0">
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-left">
+                <div className="flex items-center gap-1 text-amber-300 font-black text-base sm:text-lg leading-none">
+                  <Star className="w-4 h-4 fill-current shrink-0" />
                   <span>{myProfile.rating}</span>
                 </div>
-                <span className="text-[11px] text-white/80 font-bold block">
+                <span className="text-[10px] text-white/75 font-bold mt-1 block">
                   {myProfile.reviewCount} {isTelugu ? 'సమీక్షలు' : 'Reviews'}
                 </span>
               </div>
-              <div className="w-px h-10 bg-white/20" />
-              <div className="text-center px-2">
-                <span className="text-xl font-black text-emerald-300 block">
+
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-left">
+                <span className="text-base sm:text-lg font-black text-emerald-300 block leading-none">
                   {myProfile.experienceYears}y+
                 </span>
-                <span className="text-[11px] text-white/80 font-bold block">
+                <span className="text-[10px] text-white/75 font-bold mt-1 block">
                   {isTelugu ? 'అనుభవం' : 'Experience'}
                 </span>
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* 5 Key Statistics Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-8">
-          {stats.map((s, idx) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card flex items-center gap-3.5"
-              >
-                <div className={`w-11 h-11 rounded-xl ${s.bg} ${s.color} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-5 h-5 stroke-[2.2px]" />
-                </div>
-                <div>
-                  <span className="text-lg sm:text-xl font-black text-slate-900 block leading-tight">
-                    {s.value}
-                  </span>
-                  <span className="text-[11px] text-slate-500 font-bold block">
-                    {s.label}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Booking Management Hub (Core Requirement) */}
-        <div className="space-y-4 mb-8">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <Calendar className="w-6 h-6 text-primary" />
-                <span>{isTelugu ? 'కస్టమర్ సర్వీస్ బుకింగ్‌లు' : 'Customer Service Bookings'}</span>
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                {isTelugu
-                  ? 'కొత్త అభ్యర్థనలను ఆమోదించండి, పని పూర్తయినట్లు నమోదు చేయండి మరియు బిల్లు మొత్తాన్ని సమర్పించండి.'
-                  : 'Accept or decline new requests, track in-progress jobs, and submit completion details.'}
-              </p>
-            </div>
-
-            {/* Filter Tabs & Calendar Month Filter */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <CalendarMonthFilter
-                value={selectedMonthKey}
-                onChange={setSelectedMonthKey}
-                isTelugu={isTelugu}
-              />
-              <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-slate-200/90 text-xs font-bold overflow-x-auto no-scrollbar scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setBookingTab('all')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  bookingTab === 'all' ? 'bg-primary text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isTelugu ? 'అన్నీ' : 'All'} ({myBookings.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTab('new')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  bookingTab === 'new' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isTelugu ? 'కొత్తవి' : 'New'} ({myBookings.filter((b) => b.status === 'new').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTab('accepted')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  bookingTab === 'accepted' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isTelugu ? 'ఆమోదించినవి' : 'Accepted'} ({myBookings.filter((b) => b.status === 'accepted').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTab('in_progress')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  bookingTab === 'in_progress' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isTelugu ? 'పనిలో ఉంది' : 'In Progress'} ({myBookings.filter((b) => b.status === 'in_progress').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setBookingTab('completed')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  bookingTab === 'completed' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {isTelugu ? 'పూర్తయినవి' : 'Completed'} ({myBookings.filter((b) => b.status === 'completed').length})
-              </button>
-              </div>
-            </div>
-          </div>
-
-          {filteredBookings.length === 0 ? (
-            <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/90 shadow-card">
-              <CheckCircle2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-600 font-bold text-sm">
-                {isTelugu ? 'ఈ కేటగిరీలో ఎటువంటి బుకింగ్‌లు లేవు' : 'No service bookings in this category'}
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4">
-              {filteredBookings.map((b) => {
-                const isNew = b.status === 'new';
-                const isAccepted = b.status === 'accepted';
-                const isInProgress = b.status === 'in_progress';
-                const isCompleted = b.status === 'completed';
-
-                return (
-                  <div
-                    key={b.id}
-                    className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-card hover:shadow-md transition-shadow space-y-4"
-                  >
-                    {/* Header: ID, Status, Timestamp */}
-                    <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">
-                          {b.id}
-                        </span>
-                        {isNew && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 flex items-center gap-1 animate-pulse">
-                            <Clock className="w-3 h-3" />
-                            <span>{isTelugu ? 'కొత్త విచారణ (పెండింగ్)' : 'Pending Customer Request'}</span>
-                          </span>
-                        )}
-                        {isAccepted && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                            <Check className="w-3 h-3" />
-                            <span>{isTelugu ? 'మీరు ఆమోదించారు' : 'Accepted by You'}</span>
-                          </span>
-                        )}
-                        {isInProgress && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                            <Wrench className="w-3 h-3" />
-                            <span>{isTelugu ? 'పని ప్రారంభమైంది' : 'Work in Progress'}</span>
-                          </span>
-                        )}
-                        {isCompleted && (
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>{isTelugu ? 'సేవ పూర్తయింది' : 'Job Completed'}</span>
-                          </span>
-                        )}
-                        {b.urgent && (
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
-                            {isTelugu ? 'అత్యవసరం' : 'Urgent'}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-400 font-medium">
-                        {b.createdAt}
-                      </span>
-                    </div>
-
-                    {/* Customer & Requested Service Details */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          {isTelugu ? 'కస్టమర్ వివరాలు' : 'Customer Contact Details'}
-                        </span>
-                        <h4 className="text-base font-black text-slate-900">
-                          {b.customerName}
-                        </h4>
-                        <p className="text-slate-600 flex items-center gap-1 font-medium">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{b.location || `${b.villageName} Village`}</span>
-                        </p>
-                        <p className="text-slate-600 flex items-center gap-1 font-bold">
-                          <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
-                          <a href={`tel:${b.customerPhone}`} className="hover:underline text-primary">
-                            +91 {b.customerPhone}
-                          </a>
-                        </p>
-                      </div>
-
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                          {isTelugu ? 'అభ్యర్థించిన పని' : 'Requested Work & Schedule'}
-                        </span>
-                        <p className="font-extrabold text-primary text-sm">
-                          {b.serviceRequested}
-                        </p>
-                        <p className="text-slate-700 italic">
-                          "{b.message}"
-                        </p>
-                        {b.vehicleDetails && (
-                          <p className="text-slate-800 text-xs font-bold flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/80">
-                            <span className="text-amber-800">Vehicle:</span>
-                            <span>{b.vehicleDetails}</span>
-                          </p>
-                        )}
-                        {b.preferredTime && (
-                          <p className="text-slate-500 font-medium text-xs flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-slate-400" />
-                            <span>{isTelugu ? 'సమయం:' : 'Preferred Time:'} {b.preferredTime}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Completed Job Details (Work Description & Amount) */}
-                    {isCompleted && (
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <span className="font-bold text-slate-900 uppercase tracking-wide">
-                            {isTelugu ? 'సమర్పించిన పని వివరాలు & బిల్లు:' : 'Submitted Completion Details:'}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-black text-xs">
-                            {isTelugu ? 'వసూలు చేసిన మొత్తం:' : 'Charged:'} {b.amount || `₹${b.amountCharged}`}
-                          </span>
-                        </div>
-                        <p className="text-slate-700 font-medium">
-                          {b.workDescription || (isTelugu ? 'పని విజయవంతంగా పూర్తయింది.' : 'Job completed successfully.')}
-                        </p>
-                        {b.reviewSubmitted && (
-                          <div className="mt-2 pt-2 border-t border-slate-200 flex items-center gap-2 text-amber-700 font-bold">
-                            <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-                            <span>{isTelugu ? `కస్టమర్ రేటింగ్: ${b.rating}★ - "${b.reviewComment}"` : `Customer Rating: ${b.rating}★ - "${b.reviewComment}"`}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Workflow Action Buttons */}
-                    <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t border-slate-100">
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={`tel:${b.customerPhone}`}
-                          className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
-                        >
-                          <Phone className="w-3.5 h-3.5 text-primary" />
-                          <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Customer'}</span>
-                        </a>
-                        <a
-                          href={`https://wa.me/91${b.customerPhone}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors"
-                        >
-                          <WhatsAppIcon className="w-3.5 h-3.5" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-
-                      {/* Status Management Actions */}
-                      <div className="flex items-center gap-2">
-                        {isNew && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => rejectBooking(b.id)}
-                              className="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors"
-                            >
-                              {isTelugu ? 'తిరస్కరించు' : 'Decline'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => acceptBooking(b.id)}
-                              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-colors flex items-center gap-1"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>{isTelugu ? 'అభ్యర్థనను ఆమోదించండి' : 'Accept Request'}</span>
-                            </button>
-                          </>
-                        )}
-
-                        {isAccepted && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => startBooking(b.id)}
-                              className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs transition-colors flex items-center gap-1"
-                            >
-                              <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>{isTelugu ? 'పని ప్రారంభించండి' : 'Start Job'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setCompleteModalTarget({
-                                  id: b.id,
-                                  customerName: b.customerName,
-                                  serviceRequested: b.serviceRequested,
-                                  vehicleDetails: b.vehicleDetails,
-                                })
-                              }
-                              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-colors flex items-center gap-1"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>{isTelugu ? 'పూర్తయినట్లు నమోదు చేయండి' : 'Mark Completed'}</span>
-                            </button>
-                          </>
-                        )}
-
-                        {isInProgress && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setCompleteModalTarget({
-                                id: b.id,
-                                customerName: b.customerName,
-                                serviceRequested: b.serviceRequested,
-                                vehicleDetails: b.vehicleDetails,
-                              })
-                            }
-                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-colors flex items-center gap-1 animate-pulse"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{isTelugu ? 'పూర్తయినట్లు నమోదు చేయండి & బిల్లు' : 'Mark Completed & Bill'}</span>
-                          </button>
-                        )}
-
-                        {isCompleted && (
-                          <span className="text-xs font-bold text-emerald-700 flex items-center gap-1 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/80">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>{isTelugu ? 'పూర్తయింది (బిల్లు సమర్పించబడింది)' : 'Completed & Billed'}</span>
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Services Offered Manager */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card mb-8">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6 flex-wrap gap-2">
-            <div>
-              <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <Wrench className="w-5 h-5 text-primary" />
-                <span>{isTelugu ? 'మీరు అందించే సేవా ప్యాకేజీలు & ధరలు' : 'My Services & Standard Charges'}</span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {isTelugu ? 'స్థానిక కస్టమర్లకు స్పష్టమైన ధరలు అందించండి.' : 'Transparent pricing visible to local customers.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            {myProfile.services.map((s) => (
-              <div key={s.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-                <div>
-                  <h4 className="font-bold text-sm text-slate-900">
-                    {isTelugu ? s.teluguName : s.name}
-                  </h4>
-                  <span className="text-xs text-emerald-700 font-black mt-1 block">
-                    {s.price} {s.unit ? `/ ${s.unit}` : ''}
-                  </span>
-                </div>
-                <span className="text-[10px] text-slate-400 mt-2 block font-semibold">
-                  ✓ {isTelugu ? 'ప్రత్యక్ష బుకింగ్ అందుబాటులో ఉంది' : 'Direct booking enabled'}
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-left">
+                <span className="text-base sm:text-lg font-black text-sky-300 block leading-none">
+                  {myProfile.services.length}
+                </span>
+                <span className="text-[10px] text-white/75 font-bold mt-1 block">
+                  {isTelugu ? 'సేవల జాబితా' : 'Active Services'}
                 </span>
               </div>
-            ))}
+
+              <div className="bg-emerald-500/20 backdrop-blur-md border border-emerald-400/35 rounded-2xl px-3.5 py-2.5 text-left">
+                <span className="text-base sm:text-lg font-black text-white block leading-none tabular-nums">
+                  ₹{totalEarnings.toLocaleString('en-IN')}
+                </span>
+                <span className="text-[10px] text-emerald-200 font-bold mt-1 block">
+                  {isTelugu ? 'మొత్తం ఆదాయం' : 'Total Earnings'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Section Switcher Pills (Syncs with BottomNav ?tab=) */}
+          <div className="relative z-10 mt-5 pt-4 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'overview', en: 'Full Hub Overview', te: 'పూర్తి డ్యాష్‌బోర్డ్', icon: Briefcase },
+              { id: 'requests', en: `Requests (${myBookings.length})`, te: `అభ్యర్థనలు (${myBookings.length})`, icon: ClipboardList, badge: pendingCount },
+              { id: 'services', en: `My Services (${myProfile.services.length})`, te: `నా సేవలు (${myProfile.services.length})`, icon: Tag },
+              { id: 'reviews', en: `Reviews (${myProfile.reviewCount})`, te: `సమీక్షలు (${myProfile.reviewCount})`, icon: Star },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isAct = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleViewSwitch(item.id as ProviderViewTab)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition-all shrink-0 ${
+                    isAct
+                      ? 'bg-amber-400 text-slate-950 shadow-md'
+                      : 'bg-white/10 hover:bg-white/20 text-white border border-white/10'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isTelugu ? item.te : item.en}</span>
+                  {item.badge && item.badge > 0 ? (
+                    <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                      isAct ? 'bg-slate-950 text-white' : 'bg-rose-500 text-white'
+                    }`}>
+                      {item.badge} New
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Customer Reviews Received */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6 flex-wrap gap-2">
-            <div>
-              <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-                <span>{isTelugu ? 'ధృవీకరించబడిన కస్టమర్ సమీక్షలు' : 'Verified Customer Reviews'}</span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {isTelugu ? 'పూర్తయిన పనుల ఆధారంగా వినియోగదారులు ఇచ్చిన రేటింగ్‌లు.' : 'Ratings submitted by local customers after job completion.'}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-black text-xs">
-              <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-              <span>{myProfile.rating} / 5.0 ({myProfile.reviewCount} Reviews)</span>
-            </div>
-          </div>
+        {/* Compact KPI Summary Strip (Efficient Space Utilization) */}
+        {activeView === 'overview' && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setBookingTab('new');
+                handleViewSwitch('requests');
+              }}
+              className="card-interactive text-left bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:border-blue-300 flex items-center gap-3"
+            >
+              <div className="icon-3d-pedestal w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-xl font-black text-slate-900 block leading-none">{pendingCount}</span>
+                <span className="text-[11px] font-bold text-slate-500 mt-1 block truncate">
+                  {isTelugu ? 'కొత్త అభ్యర్థనలు' : 'New / Pending'}
+                </span>
+              </div>
+            </button>
 
-          {myProfile.reviewsList.length === 0 ? (
-            <div className="text-center py-6 text-xs text-slate-500">
-              {isTelugu ? 'ఇంకా సమీక్షలు నమోదు కాలేదు.' : 'No customer reviews recorded yet.'}
+            <button
+              type="button"
+              onClick={() => {
+                setBookingTab('accepted');
+                handleViewSwitch('requests');
+              }}
+              className="card-interactive text-left bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:border-amber-300 flex items-center gap-3"
+            >
+              <div className="icon-3d-pedestal w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0">
+                <Wrench className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-xl font-black text-slate-900 block leading-none">{acceptedCount + inProgressCount}</span>
+                <span className="text-[11px] font-bold text-slate-500 mt-1 block truncate">
+                  {isTelugu ? 'ఆమోదం & పనిలో' : 'Active Jobs'}
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setBookingTab('completed');
+                handleViewSwitch('requests');
+              }}
+              className="card-interactive text-left bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:border-emerald-300 flex items-center gap-3"
+            >
+              <div className="icon-3d-pedestal w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-xl font-black text-slate-900 block leading-none">{completedJobs.length}</span>
+                <span className="text-[11px] font-bold text-slate-500 mt-1 block truncate">
+                  {isTelugu ? 'పూర్తయిన పనులు' : 'Completed Jobs'}
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleViewSwitch('services')}
+              className="card-interactive text-left bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:border-purple-300 flex items-center gap-3"
+            >
+              <div className="icon-3d-pedestal w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 text-white flex items-center justify-center shrink-0">
+                <Tag className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-xl font-black text-slate-900 block leading-none">{myProfile.services.length}</span>
+                <span className="text-[11px] font-bold text-slate-500 mt-1 block truncate">
+                  {isTelugu ? 'ధరల జాబితా' : 'Priced Services'}
+                </span>
+              </div>
+            </button>
+          </div>
+        )}
+
+        {/* Req #6, #5, #10: Customer Service Bookings Header + Modern Interactive Cards */}
+        {(activeView === 'overview' || activeView === 'requests') && (
+          <div ref={requestsSectionRef} className="space-y-4 scroll-mt-20">
+            {/* Screenshot 5 Complete UI/UX Revamp */}
+            <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="icon-3d-pedestal w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-indigo-700 text-white flex items-center justify-center shrink-0">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+                        {isTelugu ? 'కస్టమర్ సర్వీస్ బుకింగ్‌లు' : 'Customer Service Bookings'}
+                      </h2>
+                      {pendingCount > 0 && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-black border border-blue-200">
+                          {pendingCount} {isTelugu ? 'కొత్తవి' : 'Pending'}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                      {isTelugu
+                        ? 'కస్టమర్ విచారణల స్థితిని తక్షణమే అప్‌డేట్ చేయండి & బిల్లులను సమర్పించండి.'
+                        : 'Accept, start, complete, or update customer enquiry statuses with instant customer alerts.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="self-start sm:self-center shrink-0">
+                  <CalendarMonthFilter
+                    value={selectedMonthKey}
+                    onChange={setSelectedMonthKey}
+                    isTelugu={isTelugu}
+                  />
+                </div>
+              </div>
+
+              {/* Clean Single-Row Scrollable Filter Tabs (Inline Counts — No Awkward Wrap) */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 pt-1 border-t border-slate-100">
+                {[
+                  { id: 'all' as const, en: 'All', te: 'అన్నీ', count: myBookings.length, activeCls: 'bg-primary text-white border-primary' },
+                  { id: 'new' as const, en: 'New / Pending', te: 'కొత్తవి', count: pendingCount, activeCls: 'bg-blue-600 text-white border-blue-600' },
+                  { id: 'accepted' as const, en: 'Accepted', te: 'ఆమోదం', count: acceptedCount, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+                  { id: 'in_progress' as const, en: 'In Progress', te: 'పనిలో', count: inProgressCount, activeCls: 'bg-amber-500 text-white border-amber-500' },
+                  { id: 'completed' as const, en: 'Completed', te: 'పూర్తయింది', count: completedJobs.length, activeCls: 'bg-teal-600 text-white border-teal-600' },
+                  { id: 'closed' as const, en: 'Rejected / Cancelled', te: 'రద్దు', count: closedCount, activeCls: 'bg-rose-600 text-white border-rose-600' },
+                ].map((tab) => {
+                  const isAct = bookingTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setBookingTab(tab.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-extrabold whitespace-nowrap border transition-all shrink-0 ${
+                        isAct
+                          ? `${tab.activeCls} shadow-sm`
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      <span>{isTelugu ? tab.te : tab.en}</span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
+                          isAct ? 'bg-white/25 text-white' : 'bg-white text-slate-700 border border-slate-200/80'
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {myProfile.reviewsList.map((r) => (
-                <div key={r.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-slate-900">{r.author}</span>
-                    <div className="flex items-center gap-0.5 text-amber-400">
-                      {[...Array(r.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
+
+            {/* Bookings List */}
+            {filteredBookings.length === 0 ? (
+              <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/90 shadow-card">
+                <CheckCircle2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
+                <p className="text-slate-700 font-bold text-sm">
+                  {isTelugu ? 'ఈ ఫిల్టర్‌లో బుకింగ్‌లు లేవు' : 'No customer enquiries in this status filter'}
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4">
+                {filteredBookings.map((b, idx) => {
+                  const meta = getStatusMeta(b.status);
+                  const isNew = b.status === 'new';
+                  const isAccepted = b.status === 'accepted';
+                  const isInProgress = b.status === 'in_progress';
+                  const isCompleted = b.status === 'completed';
+                  const isClosed = b.status === 'rejected' || b.status === 'cancelled';
+
+                  return (
+                    <div
+                      key={b.id}
+                      style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                      className="card-interactive animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl overflow-hidden"
+                    >
+                      {/* Top Color Accent */}
+                      <div className={`h-1.5 bg-gradient-to-r ${meta.bar}`} />
+
+                      {/* Header Row */}
+                      <div className="px-4 sm:px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono text-[11px] font-black text-slate-800 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
+                            {b.id}
+                          </span>
+                          <span className={`px-2.5 py-1 rounded-full text-[11px] font-black border inline-flex items-center gap-1 ${meta.pill}`}>
+                            {isCompleted ? <CheckCircle2 className="w-3 h-3" /> : isClosed ? <XCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                            <span>{isTelugu ? meta.labelTe : meta.labelEn}</span>
+                          </span>
+                          {b.urgent && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">
+                              {isTelugu ? 'అత్యవసరం' : 'Urgent'}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-slate-500 font-semibold">
+                          {b.createdAt}
+                        </span>
+                      </div>
+
+                      <div className="p-4 sm:p-6 space-y-4">
+                        {/* Zero-Overlap Booking Lifecycle Tracker */}
+                        {!isClosed && (
+                          <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5">
+                            <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500">
+                              <span>{isTelugu ? 'బుకింగ్ దశలు' : 'Job Progress Tracker'}</span>
+                              <span className="text-primary">{Math.round(((Math.max(meta.stepIdx, 0) + 1) / 4) * 100)}%</span>
+                            </div>
+                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                                style={{ width: `${((Math.max(meta.stepIdx, 0) + 1) / 4) * 100}%` }}
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                              {LIFECYCLE_STEPS.map((st, sIdx) => {
+                                const done = meta.stepIdx > sIdx || (meta.stepIdx === 3 && sIdx === 3);
+                                const activeStep = meta.stepIdx === sIdx && meta.stepIdx < 3;
+                                return (
+                                  <div key={st.key} className="flex flex-col items-center gap-1 min-w-0">
+                                    <div
+                                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border transition-all ${
+                                        done
+                                          ? 'bg-emerald-500 border-emerald-200 text-white shadow-2xs'
+                                          : activeStep
+                                          ? 'bg-primary border-blue-200 text-white ring-2 ring-primary/20'
+                                          : 'bg-white border-slate-200 text-slate-400'
+                                      }`}
+                                    >
+                                      {done ? <Check className="w-3 h-3" /> : sIdx + 1}
+                                    </div>
+                                    <span className={`text-[10px] font-extrabold truncate max-w-full ${
+                                      done ? 'text-emerald-700' : activeStep ? 'text-primary' : 'text-slate-400'
+                                    }`}>
+                                      {isTelugu ? st.te : st.en}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Structured Two-Column Customer & Service Cards (Screenshot 4 Redesign) */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {/* Customer Contact Card */}
+                          <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-700 text-white font-black text-base flex items-center justify-center shrink-0 shadow-xs">
+                              {b.customerName.charAt(0)}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                {isTelugu ? 'కస్టమర్ వివరాలు' : 'Customer Details'}
+                              </span>
+                              <h4 className="text-sm sm:text-base font-black text-slate-900 truncate">
+                                {b.customerName}
+                              </h4>
+                              <p className="text-xs text-slate-600 flex items-center gap-1 truncate">
+                                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                                <span className="truncate">{b.location || `${b.villageName} Local`}</span>
+                              </p>
+                              <div className="flex items-center gap-2 pt-1">
+                                <a
+                                  href={`tel:${b.customerPhone}`}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary text-primary hover:text-white text-[11px] font-extrabold transition-colors"
+                                >
+                                  <Phone className="w-3 h-3 shrink-0" />
+                                  <span>{isTelugu ? 'కాల్' : 'Call'}</span>
+                                </a>
+                                <a
+                                  href={`https://wa.me/91${b.customerPhone}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold transition-colors"
+                                >
+                                  <WhatsAppIcon className="w-3 h-3 shrink-0" />
+                                  <span>WhatsApp</span>
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Requested Service & Schedule Card */}
+                          <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-blue-50/50 to-white border border-blue-200/70 flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-xl bg-blue-100 text-primary flex items-center justify-center shrink-0">
+                              <Wrench className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                {isTelugu ? 'అభ్యర్థించిన సేవ & సమయం' : 'Requested Work & Schedule'}
+                              </span>
+                              <p className="text-sm font-black text-primary leading-snug">
+                                {b.serviceRequested}
+                              </p>
+                              <p className="text-xs text-slate-600 italic leading-relaxed line-clamp-2">
+                                &ldquo;{b.message}&rdquo;
+                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                {b.vehicleDetails && (
+                                  <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold">
+                                    {b.vehicleDetails}
+                                  </span>
+                                )}
+                                {b.preferredTime && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
+                                    <Clock className="w-3 h-3 text-slate-400" />
+                                    <span>{b.preferredTime}</span>
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Completed Job Details Box */}
+                        {isCompleted && (
+                          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border border-emerald-200/90 space-y-2">
+                            <div className="flex items-center justify-between flex-wrap gap-2">
+                              <span className="text-xs font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                <span>{isTelugu ? 'పూర్తయిన పని & బిల్లు' : 'Submitted Completion Receipt'}</span>
+                              </span>
+                              <span className="px-3 py-1 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-2xs tabular-nums">
+                                {isTelugu ? 'బిల్లు:' : 'Billed:'} {b.amount || `₹${b.amountCharged}`}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-700 font-medium leading-relaxed">
+                              {b.workDescription || (isTelugu ? 'పని విజయవంతంగా పూర్తయింది.' : 'Job completed successfully.')}
+                            </p>
+                            {b.reviewSubmitted && (
+                              <div className="pt-2 border-t border-emerald-200/70 flex items-center gap-2 text-amber-800 font-bold text-xs">
+                                <Star className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
+                                <span>
+                                  {b.rating}★ Customer Review: &ldquo;{b.reviewComment}&rdquo;
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Req #10: Complete Interactive Status Management Bar */}
+                        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          {/* Direct Status Selector (supports all 5 statuses) */}
+                          <div className="flex items-center gap-2">
+                            <label
+                              htmlFor={`status-${b.id}`}
+                              className="text-[11px] font-black text-slate-500 uppercase tracking-wider whitespace-nowrap"
+                            >
+                              {isTelugu ? 'స్థితి మార్చండి:' : 'Status:'}
+                            </label>
+                            <select
+                              id={`status-${b.id}`}
+                              value={b.status}
+                              onChange={(e) => handleStatusDropdownChange(b, e.target.value as Enquiry['status'])}
+                              className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-50 hover:bg-white border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-primary"
+                            >
+                              <option value="new">{isTelugu ? 'కొత్తది / పెండింగ్' : 'New / Pending'}</option>
+                              <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>
+                              <option value="in_progress">{isTelugu ? 'పనిలో ఉంది' : 'In Progress'}</option>
+                              <option value="completed">{isTelugu ? 'పూర్తయింది' : 'Completed'}</option>
+                              <option value="rejected">{isTelugu ? 'తిరస్కరించబడింది' : 'Rejected'}</option>
+                              <option value="cancelled">{isTelugu ? 'రద్దు చేయబడింది' : 'Cancelled'}</option>
+                            </select>
+                          </div>
+
+                          {/* Contextual Fast Primary Actions */}
+                          <div className="flex items-center flex-wrap gap-2">
+                            {isNew && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => rejectBooking(b.id)}
+                                  className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-extrabold transition-colors"
+                                >
+                                  {isTelugu ? 'తిరస్కరించు' : 'Reject'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => acceptBooking(b.id)}
+                                  className="btn-shimmer px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>{isTelugu ? 'ఆమోదించు' : 'Accept Request'}</span>
+                                </button>
+                              </>
+                            )}
+
+                            {isAccepted && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => startBooking(b.id)}
+                                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-xs flex items-center gap-1.5"
+                                >
+                                  <Play className="w-3.5 h-3.5 fill-current" />
+                                  <span>{isTelugu ? 'పని ప్రారంభించు' : 'Start Work'}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCompleteModalTarget({
+                                      id: b.id,
+                                      customerName: b.customerName,
+                                      serviceRequested: b.serviceRequested,
+                                      vehicleDetails: b.vehicleDetails,
+                                    })
+                                  }
+                                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>{isTelugu ? 'పూర్తయినట్లు బిల్లు' : 'Complete & Bill'}</span>
+                                </button>
+                              </>
+                            )}
+
+                            {isInProgress && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCompleteModalTarget({
+                                    id: b.id,
+                                    customerName: b.customerName,
+                                    serviceRequested: b.serviceRequested,
+                                    vehicleDetails: b.vehicleDetails,
+                                  })
+                                }
+                                className="btn-shimmer px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm flex items-center gap-1.5"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>{isTelugu ? 'పూర్తయింది & బిల్లు వేయండి' : 'Mark Completed & Bill'}</span>
+                              </button>
+                            )}
+
+                            {isCompleted && (
+                              <span className="text-xs font-extrabold text-emerald-700 flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200/80">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>{isTelugu ? 'బిల్లు & రివ్యూ లింక్ పూర్తయింది' : 'Completed & Verified'}</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Req #8: Provider Service Listing with Starting Prices Manager */}
+        {(activeView === 'overview' || activeView === 'services') && (
+          <div ref={servicesSectionRef} className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-card scroll-mt-20">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 mb-6">
+              <div className="flex items-start gap-3">
+                <div className="icon-3d-pedestal w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
+                  <Tag className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                    {isTelugu ? 'మీరు అందించే సేవలు & ప్రారంభ ధరలు' : 'My Services & Starting Prices'}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    {isTelugu
+                      ? 'కొత్త సేవలు, వివరణలు & కనీస ప్రారంభ ధరలను జోడించండి — ఇవి కస్టమర్లకు కనిపిస్తాయి.'
+                      : 'Add, edit, or remove your service offerings with minimum starting prices shown to customers.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-black">
+                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0" />
+                  <span>
+                    {isTelugu
+                      ? `కార్డులో ప్రధానం: ${featuredServiceIds.length}/3`
+                      : `Top 3 on Customer Card: ${featuredServiceIds.length}/3`}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={openAddServiceModal}
+                  className="btn-shimmer btn-cta-glow inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-black shadow-md whitespace-nowrap"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{isTelugu ? 'కొత్త సేవను జోడించు' : 'Add New Service'}</span>
+                </button>
+              </div>
+            </div>
+
+            {myProfile.services.length === 0 ? (
+              <div className="py-10 text-center space-y-3 bg-slate-50 rounded-2xl border border-slate-200/70">
+                <Wrench className="w-10 h-10 text-slate-300 mx-auto" />
+                <p className="text-sm font-bold text-slate-600">
+                  {isTelugu ? 'ఇంకా సేవలు జోడించబడలేదు.' : 'No services listed yet. Add your first service and starting price.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={openAddServiceModal}
+                  className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-black"
+                >
+                  + Add Service
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {myProfile.services.map((s) => {
+                  const isFeatured = featuredServiceIds.includes(s.id);
+                  return (
+                  <div
+                    key={s.id}
+                    className={`card-interactive p-4 sm:p-5 rounded-2xl border flex flex-col justify-between gap-3 shadow-2xs transition-all ${
+                      isFeatured
+                        ? 'bg-gradient-to-br from-amber-50/70 via-white to-emerald-50/40 border-amber-300 ring-2 ring-amber-400/15'
+                        : 'bg-gradient-to-br from-slate-50 via-white to-emerald-50/30 border-slate-200/90'
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="font-black text-sm sm:text-base text-slate-900 leading-snug">
+                          {isTelugu ? s.teluguName : s.name}
+                        </h4>
+                        <span className="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 font-black text-xs whitespace-nowrap shrink-0">
+                          {isTelugu ? `ప్రారంభం ${s.price}` : `Starts ${s.price}`}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        {s.description ||
+                          (isTelugu
+                            ? 'నాణ్యమైన పని, పారదర్శక ప్రారంభ ధరతో తక్షణ బుకింగ్ అందుబాటులో ఉంది.'
+                            : 'Complete inspection & skilled service with upfront transparent minimum rate.')}
+                      </p>
+
+                      {s.unit && (
+                        <span className="inline-block text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                          Unit: {s.unit}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleProviderFeaturedService(myProfile.id, s.id)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition-all ${
+                          isFeatured
+                            ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-2xs'
+                            : 'bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-800 border-slate-200'
+                        }`}
+                        title={isFeatured ? 'Pinned to Top 3 Customer Card' : 'Pin to Top 3 on Customer Card'}
+                      >
+                        <Star className={`w-3.5 h-3.5 ${isFeatured ? 'fill-slate-950 text-slate-950' : 'text-amber-500'}`} />
+                        <span>{isFeatured ? (isTelugu ? 'ప్రధాన సేవ' : 'Top 3 Pinned') : (isTelugu ? 'టాప్ 3లో చేర్చు' : 'Feature Top 3')}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEditServiceModal(s)}
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-primary/10 text-slate-600 hover:text-primary transition-colors"
+                          title="Edit Service & Starting Price"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeProviderService(myProfile.id, s.id)}
+                          className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition-colors"
+                          title="Remove Service"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 italic">
-                    "{r.comment}"
-                  </p>
-                  <span className="text-[10px] text-slate-400 block">{r.date}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
+        {/* Req #9: Completely Redesigned Verified Customer Reviews Section (Screenshot 6 Redesign) */}
+        {(activeView === 'overview' || activeView === 'reviews') && (
+          <div ref={reviewsSectionRef} className="bg-white rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-card scroll-mt-20">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 mb-6">
+              <div className="flex items-start gap-3">
+                <div className="icon-3d-pedestal w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                    {isTelugu ? 'ధృవీకరించబడిన కస్టమర్ సమీక్షలు & రేటింగ్స్' : 'Verified Customer Reviews & Ratings'}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    {isTelugu
+                      ? 'పూర్తయిన సర్వీస్ బుకింగ్‌ల తర్వాత కస్టమర్లు ఇచ్చిన నిజమైన అభిప్రాయాలు.'
+                      : 'Only customers with completed & billed jobs can rate and review your work.'}
+                  </p>
+                </div>
+              </div>
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black self-start sm:self-center">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <span>{isTelugu ? '100% ధృవీకృత సమీక్షలు' : '100% Verified Bookings'}</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Rating Breakdown Overview */}
+              <div className="lg:col-span-4 p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-[#142D52] to-slate-900 text-white space-y-4 shadow-lg">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-4xl font-black tracking-tight text-white leading-none block">
+                      {myProfile.rating}
+                    </span>
+                    <span className="text-xs text-amber-300 font-bold block mt-1">
+                      Out of 5.0 ★
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <div className="flex items-center gap-0.5 text-amber-400 justify-end">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} className="w-4 h-4 fill-current" />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-white/75 font-semibold block mt-1">
+                      {myProfile.reviewCount} {isTelugu ? 'మొత్తం సమీక్షలు' : 'Total Verified Reviews'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Star Distribution Bars */}
+                <div className="space-y-2 pt-3 border-t border-white/15">
+                  {ratingBreakdown.map((row) => (
+                    <div key={row.stars} className="flex items-center gap-2 text-xs">
+                      <span className="w-7 font-bold text-amber-300 shrink-0">{row.stars}★</span>
+                      <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all duration-500"
+                          style={{ width: `${row.pct}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right text-[11px] font-bold text-white/75 tabular-nums">
+                        {row.pct}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Customer Reviews Feed */}
+              <div className="lg:col-span-8">
+                {myProfile.reviewsList.length === 0 ? (
+                  <div className="py-10 px-4 rounded-3xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                    <MessageSquareQuote className="w-9 h-9 text-slate-300 mx-auto" />
+                    <p className="text-xs sm:text-sm font-bold text-slate-600">
+                      {isTelugu ? 'ఇంకా సమీక్షలు నమోదు కాలేదు.' : 'No verified reviews recorded yet.'}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {myProfile.reviewsList.map((r) => (
+                      <div
+                        key={r.id}
+                        className="card-interactive p-4 rounded-2xl bg-gradient-to-br from-slate-50/90 to-white border border-slate-200/90 space-y-3 shadow-2xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-600 text-white font-black text-xs flex items-center justify-center shrink-0">
+                              {r.author.charAt(0)}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="font-black text-xs sm:text-sm text-slate-900 truncate">
+                                {r.author}
+                              </h4>
+                              <span className="text-[10px] font-bold text-emerald-700 inline-flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Verified Customer</span>
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="px-2 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-black text-xs inline-flex items-center gap-1 shrink-0">
+                            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                            <span>{r.rating}.0</span>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded-xl border border-slate-100 italic">
+                          &ldquo;{r.comment}&rdquo;
+                        </p>
+
+                        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 pt-1">
+                          <span>Posted {r.date}</span>
+                          <span className="text-slate-500">Completion Confirmed ✓</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Add / Edit Service & Starting Price Modal */}
+      {serviceModalOpen && (
+        <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-black text-slate-900">
+                    {editingServiceId
+                      ? isTelugu
+                        ? 'సేవ & ధరను సవరించండి'
+                        : 'Edit Service & Starting Price'
+                      : isTelugu
+                      ? 'కొత్త సేవను జోడించండి'
+                      : 'Add Service with Starting Price'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {isTelugu ? 'కస్టమర్లకు స్పష్టమైన కనీస ధర కనిపిస్తుంది.' : 'Customers will see this offering and minimum starting rate.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setServiceModalOpen(false)}
+                className="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveService} className="space-y-3.5">
+              <div>
+                <label className="text-xs font-extrabold text-slate-700 block mb-1">
+                  {isTelugu ? 'సేవ పేరు *' : 'Service Name *'}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={srvName}
+                  onChange={(e) => setSrvName(e.target.value)}
+                  placeholder="e.g., Bike Full Periodic Service & Oil Tune"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1">
+                    {isTelugu ? 'ప్రారంభ ధర (₹) *' : 'Starting Price (₹) *'}
+                  </label>
+                  <div className="relative">
+                    <IndianRupee className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      value={srvStartingPrice}
+                      onChange={(e) => setSrvStartingPrice(e.target.value)}
+                      placeholder="399"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-extrabold text-slate-700 block mb-1">
+                    {isTelugu ? 'ధర యూనిట్' : 'Pricing Unit'}
+                  </label>
+                  <select
+                    value={srvUnit}
+                    onChange={(e) => setSrvUnit(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:outline-none focus:border-primary"
+                  >
+                    <option value="per visit">per visit</option>
+                    <option value="per service">per service</option>
+                    <option value="per hour">per hour</option>
+                    <option value="per unit">per unit</option>
+                    <option value="">Fixed Package</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-extrabold text-slate-700 block mb-1">
+                  {isTelugu ? 'సేవ వివరణ' : 'Service Description'}
+                </label>
+                <textarea
+                  rows={3}
+                  value={srvDescription}
+                  onChange={(e) => setSrvDescription(e.target.value)}
+                  placeholder="Describe what is included in this minimum starting price..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-extrabold text-slate-700 block mb-1">
+                  {isTelugu ? 'తెలుగు పేరు (ఐచ్ఛికం)' : 'Telugu Title (Optional)'}
+                </label>
+                <input
+                  type="text"
+                  value={srvTeluguName}
+                  onChange={(e) => setSrvTeluguName(e.target.value)}
+                  placeholder="ఉదా. బైక్ పూర్తి సర్వీసింగ్"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setServiceModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"
+                >
+                  {isTelugu ? 'రద్దు' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="btn-shimmer px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-black shadow-md"
+                >
+                  {editingServiceId
+                    ? isTelugu
+                      ? 'సేవను సేవ్ చేయండి'
+                      : 'Save Changes'
+                    : isTelugu
+                    ? 'సేవను ప్రచురించండి'
+                    : 'Publish Service'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Completion Modal for Providers to Enter Work Details & Final Amount Charged */}
       {completeModalTarget && (
@@ -622,7 +1304,20 @@ export default function ProviderDashboardPage() {
           vehicleDetails={completeModalTarget.vehicleDetails}
         />
       )}
-
     </div>
+  );
+}
+
+export default function ProviderDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-surface-bg flex items-center justify-center p-6">
+          <div className="w-10 h-10 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
+        </div>
+      }
+    >
+      <ProviderDashboardContent />
+    </Suspense>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import {
   Megaphone,
@@ -11,8 +12,10 @@ import {
   ShieldCheck,
   Sparkles,
   PhoneCall,
-  CheckCircle2,
-  MapPin,
+  IndianRupee,
+  Globe2,
+  LayoutGrid,
+  Star,
 } from 'lucide-react';
 
 interface MarketBrandPromoCardProps {
@@ -22,44 +25,73 @@ interface MarketBrandPromoCardProps {
 export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOpenPostAd }) => {
   const { t, isTelugu } = useLanguage();
 
+  const highlightMetrics = [
+    {
+      icon: IndianRupee,
+      value: '0% Fee',
+      labelEn: 'Direct Partner Booking',
+      labelTe: 'కమీషన్ లేని బుకింగ్',
+      iconGradient: 'from-emerald-400 to-teal-500',
+    },
+    {
+      icon: LayoutGrid,
+      value: '24+ Trades',
+      labelEn: 'Home, Auto & Events',
+      labelTe: 'ఇంటి & వాహన సేవలు',
+      iconGradient: 'from-sky-400 to-blue-500',
+    },
+    {
+      icon: PhoneCall,
+      value: '30–40%',
+      labelEn: 'Savings vs Aggregators',
+      labelTe: 'తక్కువ స్థానిక ధరలు',
+      iconGradient: 'from-amber-400 to-orange-500',
+    },
+    {
+      icon: Star,
+      value: '4.9 ★ Trust',
+      labelEn: 'Verified Local Experts',
+      labelTe: 'ధృవీకరించిన నిపుణులు',
+      iconGradient: 'from-purple-400 to-fuchsia-500',
+    },
+  ];
+
   return (
-    <div className="space-y-6 my-8">
-      
+    <div className="space-y-5 my-7">
       {/* 1. Market Your Brand Banner Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 border border-amber-200/90 p-6 sm:p-8 shadow-card flex flex-col md:flex-row items-center justify-between gap-6">
-        
-        <div className="space-y-4 max-w-xl text-center md:text-left">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 border border-amber-200/90 p-5 sm:p-7 shadow-card flex flex-col md:flex-row items-center justify-between gap-5">
+        <div className="space-y-3 max-w-xl text-center md:text-left">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-slate-900 text-xs font-black uppercase tracking-wider shadow-sm">
             <Megaphone className="w-3.5 h-3.5 fill-current" />
             <span>{isTelugu ? 'స్థానిక ప్రచారం' : 'Local Business Growth'}</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
             {t('promoBanner.marketTitle')}
-            <span className="block text-primary mt-1 font-extrabold text-xl sm:text-2xl">
+            <span className="block text-primary mt-1 font-extrabold text-lg sm:text-2xl">
               {t('promoBanner.toLocal')}
             </span>
           </h2>
 
           {/* 3 Circular Benefit Badges */}
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-1">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4 pt-0.5">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
-                <TrendingUp className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                <TrendingUp className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-bold text-slate-800">{t('promoBanner.moreLeads')}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-sm">
-                <Eye className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-sm">
+                <Eye className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-bold text-slate-800">{t('promoBanner.visibility')}</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm">
-                <Users className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm">
+                <Users className="w-3.5 h-3.5" />
               </div>
               <span className="text-xs font-bold text-slate-800">{t('promoBanner.reachLocal')}</span>
             </div>
@@ -72,149 +104,94 @@ export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOp
             type="button"
             onClick={onOpenPostAd}
             data-tooltip="Launch a sponsored local banner ad for your business"
-            className="btn-shimmer btn-cta-glow px-7 py-4 bg-primary hover:bg-primary-hover text-white text-sm sm:text-base font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
+            className="btn-shimmer btn-cta-glow px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
           >
-            <Megaphone className="w-5 h-5 text-amber-300 group-hover:rotate-12 transition-transform" />
+            <Megaphone className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
             <span>{t('promoBanner.postAdBtn')}</span>
             <ArrowRight className="w-4 h-4 text-white/80" />
           </button>
         </div>
-
       </div>
 
-      {/* 2. Completely Redesigned Flagship "Connecting India" Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B1736] via-[#122854] to-[#0A2C38] text-white p-5 sm:p-8 shadow-2xl border border-indigo-400/25 group">
-        {/* Tricolor Horizon Accent Strip */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
+      {/* 2. Clean Marketing-Focused "Connecting India" Flagship Card */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#081530] via-[#102652] to-[#0A3240] text-white p-5 sm:p-7 shadow-2xl border border-indigo-400/25">
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
+        <div className="absolute -right-14 -top-14 w-60 h-60 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+        <div className="absolute -left-14 -bottom-14 w-52 h-52 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
 
-        {/* Animated Soft Background Lights */}
-        <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl animate-pulse pointer-events-none" />
-        <div className="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl animate-pulse pointer-events-none" />
-
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          {/* Left Content Column */}
-          <div className="lg:col-span-7 space-y-4 text-center sm:text-left">
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-amber-300 text-[11px] font-black uppercase tracking-widest backdrop-blur-md">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                <span>Connecting INDIA</span>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
+          {/* Left: High-Impact Marketing Message + CTAs */}
+          <div className="lg:col-span-6 space-y-3.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-amber-300 text-[10px] sm:text-[11px] font-black uppercase tracking-widest">
+                <Globe2 className="w-3.5 h-3.5 text-amber-400" />
+                <span>{isTelugu ? 'భారతదేశాన్ని కలుపుతోంది' : 'Connecting India'}</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>Live Rural Network</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
+                <ShieldCheck className="w-3 h-3" />
+                <span>{isTelugu ? 'ప్రత్యక్ష నెట్‌వర్క్' : '150+ Verified Pros Live'}</span>
               </span>
             </div>
 
             <h3 className="text-xl sm:text-3xl font-black tracking-tight text-white leading-snug">
               {isTelugu
-                ? 'భారతదేశాన్ని అనుసంధానిస్తోంది — నేరుగా స్థానిక నిపుణులతో!'
-                : 'Direct Local-to-Town Automotive Connection'}
+                ? 'ప్రతి స్థానిక సేవ & నిపుణుడు — ఇప్పుడు నేరుగా మీ చేతిలో!'
+                : 'Trusted Local Services, Connected Directly at Honest Prices'}
             </h3>
 
-            <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed max-w-xl mx-auto sm:mx-0">
-              {t('hero.connectingIndia')}
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
+              {isTelugu
+                ? 'ఎలక్ట్రీషియన్లు, ప్లంబర్లు, క్లీనింగ్, ఈవెంట్లు, నిర్మాణం & వాహన సేవలను మధ్యవర్తి కమీషన్ లేకుండా నేరుగా బుక్ చేసుకోండి.'
+                : 'Skip expensive city middlemen. Connect straight with background-checked mechanics, home technicians, builders & shops across nearby hubs with transparent upfront rates.'}
             </p>
 
-            {/* 3 Highlight Badges */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>0% Commission</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">
-                <PhoneCall className="w-3.5 h-3.5 text-amber-300" />
-                <span>Direct Technician Call</span>
-              </span>
-              <span
-                data-tooltip="Transparent, verified local workshop pricing"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black shadow-lg shadow-emerald-500/25"
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link
+                href="/services"
+                className="btn-shimmer btn-cta-glow inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg"
               >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                <span>{isTelugu ? 'ధరల పారదర్శకత' : 'Best Local Rates'}</span>
-              </span>
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>{isTelugu ? 'సేవలను అన్వేషించండి' : 'Explore Services'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
+
+              <Link
+                href="/categories"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/18 border border-white/20 text-white text-xs sm:text-sm font-bold transition-colors"
+              >
+                <span>{isTelugu ? 'అన్ని విభాగాలు' : 'All 24 Categories'}</span>
+              </Link>
             </div>
           </div>
 
-          {/* Right Animated Constellation Network Graphic */}
-          <div className="lg:col-span-5">
-            <div className="relative rounded-2xl bg-slate-950/60 border border-white/15 p-4 backdrop-blur-md overflow-hidden">
-              <div className="flex items-center justify-between text-[11px] font-bold text-slate-300 mb-2">
-                <span className="flex items-center gap-1 text-amber-300">
-                  <MapPin className="w-3.5 h-3.5" />
-                  Andhra Pradesh Hubs
-                </span>
-                <span className="text-emerald-400 font-black">150+ Active Pros</span>
-              </div>
-
-              {/* Animated SVG Connection Mesh */}
-              <svg
-                viewBox="0 0 320 120"
-                className="w-full h-28 sm:h-32 overflow-visible"
-                aria-hidden="true"
-              >
-                {/* Glowing Connection Arcs */}
-                <path
-                  d="M40 85 Q100 20 160 58"
-                  fill="none"
-                  stroke="#38BDF8"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                  className="animate-pulse"
-                />
-                <path
-                  d="M160 58 Q220 18 280 78"
-                  fill="none"
-                  stroke="#34D399"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                  className="animate-pulse"
-                />
-                <path
-                  d="M40 85 Q160 112 280 78"
-                  fill="none"
-                  stroke="#FBBF24"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 4"
-                  opacity="0.7"
-                />
-                <path
-                  d="M160 58 L215 24"
-                  fill="none"
-                  stroke="#A78BFA"
-                  strokeWidth="1.8"
-                  strokeDasharray="4 4"
-                />
-
-                {/* Village Nodes */}
-                <g>
-                  <circle cx="40" cy="85" r="10" fill="#38BDF8" fillOpacity="0.25" className="animate-ping" />
-                  <circle cx="40" cy="85" r="5" fill="#38BDF8" stroke="white" strokeWidth="1.5" />
-                  <text x="40" y="106" fill="#E2E8F0" fontSize="10" fontWeight="700" textAnchor="middle">Kaza</text>
-                </g>
-
-                <g>
-                  <circle cx="160" cy="58" r="15" fill="#FBBF24" fillOpacity="0.25" className="animate-pulse" />
-                  <circle cx="160" cy="58" r="8" fill="#F59E0B" stroke="white" strokeWidth="2" />
-                  <text x="160" y="82" fill="#FDE047" fontSize="10.5" fontWeight="800" textAnchor="middle">Chinchinaada</text>
-                </g>
-
-                <g>
-                  <circle cx="215" cy="24" r="9" fill="#A78BFA" fillOpacity="0.25" className="animate-pulse" />
-                  <circle cx="215" cy="24" r="5" fill="#A78BFA" stroke="white" strokeWidth="1.5" />
-                  <text x="242" y="26" fill="#E2E8F0" fontSize="10" fontWeight="700">Palakollu</text>
-                </g>
-
-                <g>
-                  <circle cx="280" cy="78" r="11" fill="#34D399" fillOpacity="0.25" className="animate-ping" />
-                  <circle cx="280" cy="78" r="5.5" fill="#10B981" stroke="white" strokeWidth="1.5" />
-                  <text x="275" y="101" fill="#A7F3D0" fontSize="10" fontWeight="700" textAnchor="middle">Bhimavaram</text>
-                </g>
-              </svg>
-            </div>
+          {/* Right: 4 Polished Value Highlight Cards */}
+          <div className="lg:col-span-6 grid grid-cols-2 gap-2.5 sm:gap-3">
+            {highlightMetrics.map((m, idx) => {
+              const Icon = m.icon;
+              return (
+                <div
+                  key={idx}
+                  className="p-3.5 sm:p-4 rounded-2xl bg-white/8 hover:bg-white/12 border border-white/12 backdrop-blur-md flex items-center gap-3 transition-colors"
+                >
+                  <div
+                    className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br ${m.iconGradient} text-slate-950 flex items-center justify-center shrink-0 shadow-md`}
+                  >
+                    <Icon className="w-5 h-5 stroke-[2.4px]" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-sm sm:text-base font-black text-white block leading-tight">
+                      {m.value}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-300 block mt-0.5 leading-snug">
+                      {isTelugu ? m.labelTe : m.labelEn}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
-
     </div>
   );
 };

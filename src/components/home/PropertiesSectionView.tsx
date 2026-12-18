@@ -263,14 +263,14 @@ export const PropertiesSectionView: React.FC<{ onOpenPostProperty: () => void }>
               <Link
                 key={cat.id}
                 href={`/properties?type=${cat.slug}`}
-                className={`relative overflow-hidden p-4 rounded-2xl border bg-gradient-to-br transition-all duration-300 flex flex-col items-center text-center group hover:shadow-card hover:-translate-y-1 active:scale-[0.97] ${cat.bgTint}`}
+                className={`card-interactive relative overflow-hidden p-4 rounded-2xl border bg-gradient-to-br flex flex-col items-center text-center group hover:shadow-card ${cat.bgTint}`}
               >
                 <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${sq.accent} opacity-80 group-hover:opacity-100 transition-opacity`} />
 
                 <div
-                  className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl ${sq.iconGradient} text-white ring-4 ${sq.ring} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
+                  className={`icon-3d-pedestal w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${sq.iconGradient} text-white ring-4 ${sq.ring} flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-110 group-hover:rotate-3`}
                 >
-                  <PropertyCategoryRealisticIcon slug={cat.slug} className="w-7 h-7 sm:w-8 sm:h-8" />
+                  <PropertyCategoryRealisticIcon slug={cat.slug} className="w-8 h-8 sm:w-9 sm:h-9 relative z-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.28)]" />
                 </div>
                 <h4 className="font-extrabold text-xs sm:text-sm line-clamp-1">
                   {isTelugu ? cat.titleTe : cat.titleEn}

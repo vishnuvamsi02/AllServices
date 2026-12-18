@@ -4,23 +4,54 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { Megaphone, X, CheckCircle2, MapPin, Check, Sparkles } from 'lucide-react';
+import {
+  Megaphone,
+  X,
+  CheckCircle2,
+  MapPin,
+  Check,
+  Sparkles,
+  Image as ImageIcon,
+  UploadCloud,
+  Tag,
+} from 'lucide-react';
 
 interface PostAdModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const POSTER_TEMPLATES = [
+  {
+    id: 'tpl_home',
+    label: 'Home Care',
+    url: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=80&w=900',
+  },
+  {
+    id: 'tpl_auto',
+    label: 'Auto / Garage',
+    url: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=80&w=900',
+  },
+  {
+    id: 'tpl_store',
+    label: 'Shop / Festive',
+    url: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&q=80&w=900',
+  },
+];
+
 export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => {
   const { isTelugu } = useLanguage();
   const { villages } = useLocation();
-  const { showToast } = useMarketplace();
+  const { showToast, addPromoAd } = useMarketplace();
 
+  const [adType, setAdType] = useState<'poster' | 'offer'>('poster');
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState('');
+  const [offerTag, setOfferTag] = useState('SPECIAL PROMO OFFER');
   const [selectedVillageIds, setSelectedVillageIds] = useState<string[]>(['v_chinchinaada']);
   const [villageError, setVillageError] = useState(false);
   const [tagline, setTagline] = useState('');
+  const [posterImageUrl, setPosterImageUrl] = useState(POSTER_TEMPLATES[0].url);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   if (!isOpen) return null;
@@ -45,6 +76,18 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
     .filter((v) => selectedVillageIds.includes(v.id))
     .map((v) => (isTelugu ? v.teluguName : v.name));
 
+  const handlePosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setPosterImageUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedVillageIds.length === 0) {
@@ -52,7 +95,6 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
       return;
     }
 
-    setIsSubmitted(true);
     const areasText =
       selectedVillageIds.length === villages.length
         ? isTelugu
@@ -60,24 +102,46 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
           : 'All Local Areas'
         : selectedVillageNames.join(', ');
 
+    addPromoAd({
+      adType,
+      tagEn: adType === 'poster' ? `🖼️ ${offerTag || 'PROMO POSTER'}` : `⭐ ${offerTag || 'BUSINESS OFFER'}`,
+      tagTe: adType === 'poster' ? `🖼️ ${offerTag || 'ప్రత్యేక పోస్టర్'}` : `⭐ ${offerTag || 'వ్యాపార ఆఫర్'}`,
+      titleEn: businessName.trim(),
+      titleTe: businessName.trim(),
+      subtitleEn: tagline.trim(),
+      subtitleTe: tagline.trim(),
+      locationEn: areasText,
+      locationTe: areasText,
+      rating: 'New Featured Listing',
+      phone: phone.trim(),
+      posterImageUrl: adType === 'poster' ? posterImageUrl : undefined,
+      gradient: adType === 'poster' ? 'from-indigo-800 via-blue-900 to-slate-950' : 'from-emerald-700 via-teal-800 to-slate-900',
+      badgeBg: adType === 'poster' ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+      borderAccent: adType === 'poster' ? 'border-amber-400/60' : 'border-emerald-400/50',
+    });
+
+    setIsSubmitted(true);
     showToast(
       'success',
-      isTelugu ? 'ప్రకటన అభ్యర్థన అందింది!' : 'Ad Request Submitted!',
+      isTelugu ? 'మీ ప్రకటన లైవ్ అయింది!' : 'Ad & Poster Published Live!',
       isTelugu
-        ? `${businessName} ప్రకటన (${areasText}) లోకల్ అడ్మిన్ పరిశీలన అనంతరం లైవ్ చేయబడుతుంది.`
-        : `Your ad for ${businessName} (${areasText}) has been submitted for verification.`
+        ? `${businessName} (${areasText}) ప్రచార విభాగంలో ప్రదర్శించబడింది.`
+        : `Your ${adType === 'poster' ? 'promotional poster' : 'business offer'} for ${businessName} is now live in Featured Ads.`
     );
     setTimeout(() => {
       setIsSubmitted(false);
+      setBusinessName('');
+      setPhone('');
+      setTagline('');
       onClose();
-    }, 1800);
+    }, 1500);
   };
 
   const allSelected = villages.length > 0 && selectedVillageIds.length === villages.length;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-slate-900/65 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-2 sm:p-4 bg-slate-900/65 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
@@ -92,10 +156,10 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
             </div>
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight truncate">
-                {isTelugu ? 'మీ వ్యాపార ప్రకటనను పోస్ట్ చేయండి' : 'Post Your Business Ad'}
+                {isTelugu ? 'పోస్టర్ / వ్యాపార ప్రకటన పోస్ట్ చేయండి' : 'Post Business Offer or Poster'}
               </h3>
               <p className="text-[11px] text-slate-500 truncate">
-                {isTelugu ? 'స్థానిక ప్రజలకు మీ దుకాణం వివరాలు చేరవేయండి' : 'Reach local customers across selected areas'}
+                {isTelugu ? 'స్థానిక ప్రజలకు మీ దుకాణం & పోస్టర్ చేరవేయండి' : 'Publish offers or poster banners directly on Home'}
               </p>
             </div>
           </div>
@@ -117,29 +181,121 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <h3 className="font-black text-lg text-slate-900">
-                {isTelugu ? 'ధన్యవాదాలు! ప్రకటన నమోదైంది' : 'Ad Submitted Successfully!'}
+                {isTelugu ? 'ధన్యవాదాలు! ప్రకటన లైవ్ అయింది' : 'Published to Featured Ads!'}
               </h3>
               <p className="text-xs text-slate-500 max-w-xs mx-auto">
                 {isTelugu
-                  ? `ఎంచుకున్న ${selectedVillageIds.length} స్థానిక ప్రాంతాలలో త్వరలోనే లైవ్ అవుతుంది.`
-                  : `Live activation pending for ${selectedVillageIds.length} selected local area(s).`}
+                  ? `ఎంచుకున్న ${selectedVillageIds.length} స్థానిక ప్రాంతాలలో లైవ్ ప్రదర్శించబడుతోంది.`
+                  : `Now showcased live across ${selectedVillageIds.length} selected local area(s).`}
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Business Name */}
+              {/* Ad Format Switcher: Poster vs Business Offer */}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isTelugu ? 'దుకాణం / వ్యాపారం పేరు' : 'Business / Shop Name'} *
+                  {isTelugu ? 'ప్రకటన రకం ఎంచుకోండి' : 'Ad Format'}
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder={isTelugu ? 'ఉదా: శ్రీ లక్ష్మి ప్యాకర్స్ & మూవర్స్' : 'e.g. Lakshmi Packers & Movers'}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                />
+                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => setAdType('poster')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                      adType === 'poster'
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <ImageIcon className="w-4 h-4 shrink-0" />
+                    <span>{isTelugu ? 'పోస్టర్ ప్రకటన' : 'Poster Banner Ad'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAdType('offer')}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                      adType === 'offer'
+                        ? 'bg-emerald-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Tag className="w-4 h-4 shrink-0" />
+                    <span>{isTelugu ? 'బిజినెస్ ఆఫర్' : 'Business Offer Card'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Poster Image Uploader + Presets when adType === 'poster' */}
+              {adType === 'poster' && (
+                <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-indigo-950 flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4 text-primary" />
+                      <span>{isTelugu ? 'ప్రమోషనల్ పోస్టర్ చిత్రం' : 'Promotional Poster Image'}</span>
+                    </span>
+                    <label className="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary hover:bg-primary-hover text-white text-[11px] font-black shadow-2xs transition-colors">
+                      <UploadCloud className="w-3.5 h-3.5" />
+                      <span>{isTelugu ? 'పోస్టర్ అప్‌లోడ్' : 'Upload Poster'}</span>
+                      <input type="file" accept="image/*" onChange={handlePosterUpload} className="hidden" />
+                    </label>
+                  </div>
+
+                  {/* Preview */}
+                  <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden border border-indigo-200 bg-slate-900">
+                    <img src={posterImageUrl} alt="Poster preview" className="w-full h-full object-cover" />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-black uppercase">
+                      Poster Preview
+                    </span>
+                  </div>
+
+                  {/* Quick Poster Templates */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                    <span className="text-[10px] font-bold text-slate-500 shrink-0">Presets:</span>
+                    {POSTER_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => setPosterImageUrl(tpl.url)}
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 transition-colors ${
+                          posterImageUrl === tpl.url
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Business Name + Tag */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'దుకాణం / బ్రాండ్ పేరు' : 'Business / Brand Name'} *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    placeholder={isTelugu ? 'ఉదా: లక్ష్మి ఎలక్ట్రికల్స్' : 'e.g. Lakshmi Electricals'}
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'బ్యాడ్జ్ / ఆఫర్ ట్యాగ్' : 'Offer Badge Tag'}
+                  </label>
+                  <input
+                    type="text"
+                    value={offerTag}
+                    onChange={(e) => setOfferTag(e.target.value)}
+                    placeholder="e.g. 20% FESTIVE OFFER"
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  />
+                </div>
               </div>
 
               {/* Contact Phone */}
@@ -199,7 +355,7 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
 
                 {/* Interactive Multi-Select Grid */}
                 <div
-                  className={`grid grid-cols-1 xs:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1.5 rounded-2xl border ${
+                  className={`grid grid-cols-1 xs:grid-cols-2 gap-2 max-h-40 overflow-y-auto p-1.5 rounded-2xl border ${
                     villageError ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200/80 bg-slate-50/50'
                   }`}
                 >
@@ -243,29 +399,28 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
               {/* Tagline / Headline */}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">
-                  {isTelugu ? 'ప్రకటన ముఖ్యాంశం / ఆఫర్' : 'Ad Headline / Special Offer'} *
+                  {isTelugu ? 'ప్రకటన వివరాలు / ఆఫర్' : 'Offer Description / Details'} *
                 </label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   required
                   value={tagline}
                   onChange={(e) => setTagline(e.target.value)}
-                  placeholder={isTelugu ? 'ఉదా: ఆంధ్రప్రదేశ్ అంతటా సురక్షిత రవాణా సేవలు...' : 'e.g. 24x7 Reliable household moving and tractor services...'}
+                  placeholder={isTelugu ? 'ఉదా: 24x7 నమ్మకమైన గృహ మరియు వాహన సేవలు...' : 'e.g. Flat 20% off on home wiring, inverter installation & AC service...'}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-gradient-to-r from-primary to-indigo-700 hover:from-primary-hover hover:to-indigo-800 text-white text-sm font-black rounded-2xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
+                className="btn-shimmer btn-cta-glow w-full py-3.5 bg-gradient-to-r from-primary to-indigo-700 hover:from-primary-hover hover:to-indigo-800 text-white text-sm font-black rounded-2xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2"
               >
                 <Megaphone className="w-4 h-4 text-amber-300" />
-                <span>{isTelugu ? 'ప్రకటనను సమర్పించండి' : 'Submit Ad for Review'}</span>
+                <span>{isTelugu ? 'ప్రకటనను ప్రచురించండి' : 'Publish to Featured Ads'}</span>
               </button>
             </form>
           )}
         </div>
-
       </div>
     </div>
   );

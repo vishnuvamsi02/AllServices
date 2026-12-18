@@ -50,7 +50,10 @@ export interface ServiceItem {
   id: string;
   name: string;
   teluguName: string;
+  description?: string;
+  teluguDescription?: string;
   price: string;
+  startingPrice?: number;
   unit?: string;
 }
 
@@ -73,6 +76,7 @@ export interface ServiceProvider {
   about: string;
   aboutTelugu: string;
   services: ServiceItem[];
+  featuredServiceIds?: string[];
   workingHours: string;
   workingHoursTelugu: string;
   status: 'active' | 'pending' | 'rejected';
@@ -154,6 +158,26 @@ export interface LocalAdBanner {
   imageUrl: string;
   badge?: string;
   isSponsored: boolean;
+}
+
+export interface PromoCarouselAd {
+  id: string;
+  adType: 'offer' | 'poster';
+  tagEn: string;
+  tagTe: string;
+  titleEn: string;
+  titleTe: string;
+  subtitleEn: string;
+  subtitleTe: string;
+  locationEn: string;
+  locationTe: string;
+  rating: string;
+  phone: string;
+  altPhone?: string;
+  posterImageUrl?: string;
+  gradient: string;
+  badgeBg: string;
+  borderAccent: string;
 }
 
 export interface Enquiry {

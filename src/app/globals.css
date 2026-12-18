@@ -237,6 +237,101 @@ button, a, input, select, textarea {
   animation: toastDrain 4.2s linear forwards;
 }
 
+/* 3D Tactile Icon Pedestal & Gloss Sheen */
+.icon-3d-pedestal {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 12px 24px -6px rgba(15, 23, 42, 0.24),
+    0 4px 10px -2px rgba(15, 23, 42, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.icon-3d-pedestal::before {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: -25%;
+  width: 140%;
+  height: 70%;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 55%, transparent 100%);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+@keyframes fadeUpReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card-interactive {
+  will-change: transform;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-4px);
+}
+
+.card-interactive:active {
+  transform: scale(0.985);
+}
+
+/* Smooth GPU-composited animations specifically for Category Grid cards & 3D icons */
+.category-card-smooth {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.category-card-smooth:hover {
+  transform: translate3d(0, -5px, 0);
+}
+
+.category-card-smooth:active {
+  transform: translate3d(0, -1px, 0) scale(0.98);
+}
+
+.category-icon-smooth {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 260ms ease;
+}
+
+.group:hover .category-icon-smooth {
+  transform: translate3d(0, -2px, 0) scale(1.1) rotate(-3deg);
+}
+
+.category-svg-smooth {
+  will-change: transform;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .category-svg-smooth {
+  transform: scale(1.08);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-shimmer::after,
   .animate-float-gentle,

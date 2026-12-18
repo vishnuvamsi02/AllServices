@@ -20,6 +20,7 @@ import { MarketingValuePropsSection } from '@/components/home/MarketingValueProp
 import { SocialMediaCommunitySection } from '@/components/home/SocialMediaCommunitySection';
 import { SocialChannelsSection } from '@/components/home/SocialChannelsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
+import { BusinessGrowthSection } from '@/components/home/BusinessGrowthSection';
 import { RegisterCTASection } from '@/components/home/RegisterCTASection';
 import { PostAdModal } from '@/components/common/PostAdModal';
 import { PostPropertyModal } from '@/components/common/PostPropertyModal';
@@ -179,6 +180,7 @@ export default function HomePage() {
         )}
 
         <HowItWorksSection />
+        <BusinessGrowthSection />
         <SocialMediaCommunitySection />
         <SocialChannelsSection />
         <RegisterCTASection />

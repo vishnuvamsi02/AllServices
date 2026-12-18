@@ -300,11 +300,13 @@ export const ExploreServicesSection: React.FC = () => {
 
           <Link
             href="/services"
-            data-tooltip="Browse the complete directory of verified local mechanics"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white text-xs font-black transition-all whitespace-nowrap shrink-0 self-start sm:self-auto shadow-2xs"
+            data-tooltip="Browse the complete directory of verified local professionals"
+            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-black shadow-md hover:shadow-lg whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <span>{isTelugu ? 'అన్ని సేవలు చూడండి' : 'Explore All Services'}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-3 h-3 shrink-0" />
+            </span>
           </Link>
         </div>
       </div>

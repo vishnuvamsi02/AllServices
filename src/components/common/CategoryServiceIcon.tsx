@@ -10,242 +10,332 @@ interface CategoryServiceIconProps {
 
 export const CategoryServiceIcon: React.FC<CategoryServiceIconProps> = ({
   iconName,
-  className = 'w-7 h-7',
+  className = 'w-8 h-8',
 }) => {
   switch (iconName) {
-    case 'Sparkles': // House Cleaning (Home + sparkling broom stars)
+    case 'Sparkles': // 3D Glossy House + Golden Roof + Sparkling Magic Stars
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M9.5 18.5L18 9L26.5 18.5V28H9.5V18.5Z" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <path d="M6.5 19L18 7L29.5 19" stroke="#FDE047" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M27.5 6.5L28.5 9L31 10L28.5 11L27.5 13.5L26.5 11L24 10L26.5 9L27.5 6.5Z" fill="#FDE047" />
-          <path d="M18 19V25M15 22H21" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="hc_roof" x1="8" y1="7" x2="32" y2="21" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FEF08A" />
+              <stop offset="1" stopColor="#F59E0B" />
+            </linearGradient>
+            <linearGradient id="hc_wall" x1="11" y1="17" x2="29" y2="33" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="1" stopColor="#CBD5E1" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="20" cy="34.5" rx="11" ry="2.2" fill="black" fillOpacity="0.22" />
+          <path d="M11 19L20 11.5L29 19V32C29 32.8 28.3 33.5 27.5 33.5H12.5C11.7 33.5 11 32.8 11 32V19Z" fill="url(#hc_wall)" />
+          <path d="M20 11.5L29 19V32C29 32.8 28.3 33.5 27.5 33.5H20V11.5Z" fill="#94A3B8" fillOpacity="0.25" />
+          <path d="M7 19.5L20 8L33 19.5L30.5 22L20 12.8L9.5 22L7 19.5Z" fill="url(#hc_roof)" stroke="white" strokeWidth="1" strokeLinejoin="round" />
+          <rect x="17" y="23.5" width="6" height="10" rx="1.5" fill="#0F766E" />
+          <path d="M30.5 6.5L31.7 9.5L34.7 10.7L31.7 11.9L30.5 14.9L29.3 11.9L26.3 10.7L29.3 9.5L30.5 6.5Z" fill="#FEF08A" />
+          <circle cx="9.5" cy="11" r="1.8" fill="#BAE6FD" />
         </svg>
       );
 
-    case 'Zap': // Electricians
+    case 'Zap': // 3D Glass Orb + Glowing 3D Bolt
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <circle cx="18" cy="18" r="12" fill="white" fillOpacity="0.2" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M20 7.5L11 20H18L16 28.5L25 16H18L20 7.5Z" fill="#FDE047" stroke="white" strokeWidth="1.3" strokeLinejoin="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <radialGradient id="zap_orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(15 13) rotate(50) scale(22)">
+              <stop stopColor="#FFFFFF" stopOpacity="0.55" />
+              <stop offset="0.65" stopColor="#F59E0B" stopOpacity="0.2" />
+              <stop offset="1" stopColor="#7C2D12" stopOpacity="0.35" />
+            </radialGradient>
+            <linearGradient id="zap_bolt" x1="15" y1="8" x2="25" y2="32" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FEF9C3" />
+              <stop offset="0.5" stopColor="#FDE047" />
+              <stop offset="1" stopColor="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="20" cy="35" rx="10" ry="2" fill="black" fillOpacity="0.24" />
+          <circle cx="20" cy="19.5" r="13.5" fill="url(#zap_orb)" stroke="white" strokeWidth="1.6" strokeOpacity="0.85" />
+          <path d="M22.5 8L12.5 21H19.5L17.5 31.5L27.5 18.5H20.5L22.5 8Z" fill="url(#zap_bolt)" stroke="white" strokeWidth="1.3" strokeLinejoin="round" />
         </svg>
       );
 
-    case 'Droplets': // Plumbers (Tap + pipe wrench droplet)
+    case 'Droplets': // 3D Chrome Water Tap + Glistening Water Droplet
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M7.5 15H23.5V20H18L14 23V20H7.5V15Z" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <path d="M11.5 10H19.5M15.5 10V15" stroke="#FDE047" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M26 20C26 20 30 24.2 30 27C30 29.2 28.2 31 26 31C23.8 31 22 29.2 22 27C22 24.2 26 20 26 20Z" fill="#BAE6FD" stroke="white" strokeWidth="1.4" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="pl_pipe" x1="7" y1="15" x2="26" y2="25" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="1" stopColor="#94A3B8" />
+            </linearGradient>
+            <radialGradient id="pl_drop" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(27 25) rotate(65) scale(11)">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="0.45" stopColor="#7DD3FC" />
+              <stop offset="1" stopColor="#0284C7" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="20" cy="35" rx="11" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="13" y="9" width="10" height="3.2" rx="1.6" fill="#FDE047" stroke="white" strokeWidth="1" />
+          <rect x="16.5" y="12" width="3" height="4.5" fill="#CBD5E1" />
+          <path d="M7 16.5H24C26.2 16.5 28 18.3 28 20.5V22.5H22.5V20.5H7V16.5Z" fill="url(#pl_pipe)" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M27.5 22.5C27.5 22.5 32.5 27.6 32.5 30.8C32.5 33.4 30.3 35.2 27.5 35.2C24.7 35.2 22.5 33.4 22.5 30.8C22.5 27.6 27.5 22.5 27.5 22.5Z" fill="url(#pl_drop)" stroke="white" strokeWidth="1.2" />
+          <circle cx="26" cy="29.5" r="1.2" fill="white" fillOpacity="0.9" />
         </svg>
       );
 
-    case 'Snowflake': // AC Repair
+    case 'Snowflake': // 3D Split AC Unit + Cool Frost Airflow
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="5" y="9" width="26" height="12" rx="3.5" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M9 17.5H27" stroke="#FDE047" strokeWidth="2" strokeLinecap="round" />
-          <path d="M12 24C11.5 26 12.5 27.5 11.5 29.5M18 24C17.5 26 18.5 27.5 17.5 29.5M24 24C23.5 26 24.5 27.5 23.5 29.5" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ac_body" x1="5" y1="8" x2="35" y2="23" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="1" stopColor="#BAE6FD" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="20" cy="35" rx="12" ry="2" fill="black" fillOpacity="0.2" />
+          <rect x="5" y="9" width="30" height="13.5" rx="4" fill="url(#ac_body)" stroke="white" strokeWidth="1.4" />
+          <rect x="9" y="18" width="22" height="2.4" rx="1.2" fill="#0369A1" />
+          <circle cx="29.5" cy="13.2" r="1.6" fill="#22C55E" stroke="white" strokeWidth="0.8" />
+          <path d="M12.5 25C11.5 27.5 13 29.5 12 32M20 25C19 27.5 20.5 29.5 19.5 32M27.5 25C26.5 27.5 28 29.5 27 32" stroke="#E0F2FE" strokeWidth="2.5" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Refrigerator': // Fridge Repair
+    case 'Refrigerator': // 3D Stainless Two-Door Fridge
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="9" y="6" width="18" height="24" rx="3" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M9 15H27" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M13 10V12.5M13 18.5V23.5" stroke="#FDE047" strokeWidth="2.4" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="fr_body" x1="10" y1="6" x2="30" y2="34" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="0.6" stopColor="#E2E8F0" />
+              <stop offset="1" stopColor="#94A3B8" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="20" cy="35.5" rx="9" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="10" y="6.5" width="20" height="27.5" rx="4" fill="url(#fr_body)" stroke="white" strokeWidth="1.4" />
+          <path d="M10 16.5H30" stroke="#64748B" strokeWidth="1.8" />
+          <rect x="13" y="10" width="2.4" height="4" rx="1.2" fill="#F59E0B" />
+          <rect x="13" y="19.5" width="2.4" height="7" rx="1.2" fill="#F59E0B" />
+          <circle cx="24" cy="11.5" r="2" fill="#38BDF8" fillOpacity="0.6" />
         </svg>
       );
 
-    case 'WashingMachine': // Washing Machine
+    case 'WashingMachine': // 3D Front-Load Washer + Drum Depth
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="7" y="6" width="22" height="24" rx="3.5" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M7 12H29" stroke="currentColor" strokeWidth="2" />
-          <circle cx="11.5" cy="9" r="1.2" fill="#FDE047" />
-          <circle cx="15" cy="9" r="1.2" fill="#A7F3D0" />
-          <circle cx="18" cy="21" r="6" fill="white" fillOpacity="0.2" stroke="#FDE047" strokeWidth="2.1" />
-          <path d="M13.5 21.5C15.5 19.5 20.5 23.5 22.5 20.5" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="wm_box" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#FFFFFF" />
+              <stop offset="1" stopColor="#CBD5E1" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="20" cy="35.5" rx="11" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="8" y="6.5" width="24" height="27" rx="4" fill="url(#wm_box)" stroke="white" strokeWidth="1.4" />
+          <path d="M8 13H32" stroke="#94A3B8" strokeWidth="1.5" />
+          <circle cx="13" cy="9.8" r="1.4" fill="#F59E0B" />
+          <circle cx="17.5" cy="9.8" r="1.4" fill="#10B981" />
+          <circle cx="20" cy="23" r="7" fill="#0284C7" stroke="white" strokeWidth="2.2" />
+          <path d="M14.8 23.5C17.2 21 22.8 25.5 25.2 22.2" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Paintbrush': // Painters
+    case 'Paintbrush': // 3D Paint Roller + Yellow Paint Coat
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="7" y="7" width="18" height="7" rx="2.5" fill="#FDE047" stroke="currentColor" strokeWidth="2" />
-          <path d="M25 10.5H28.5V16.5L18 19.5V29" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="15.5" y="24" width="5" height="6" rx="1.5" fill="white" fillOpacity="0.35" stroke="currentColor" strokeWidth="1.8" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="35" rx="10" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="7" y="7" width="20" height="8" rx="3.5" fill="#FDE047" stroke="white" strokeWidth="1.5" />
+          <rect x="9" y="8.5" width="16" height="2" rx="1" fill="white" fillOpacity="0.55" />
+          <path d="M27 11H31V18L20 21.5V26" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="17" y="25" width="6" height="9" rx="2.5" fill="#1E293B" stroke="white" strokeWidth="1.4" />
         </svg>
       );
 
-    case 'Hammer': // Wood Works (Carpentry hammer + wood grain board)
+    case 'Hammer': // 3D Steel Hammer & Crafted Wood Block
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M12 10H24L27 14H15L12 10Z" fill="#FDE047" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <path d="M17.5 14V28.5C17.5 29.6 18.4 30.5 19.5 30.5C20.6 30.5 21.5 29.6 21.5 28.5V14" fill="white" fillOpacity="0.25" stroke="currentColor" strokeWidth="2" />
-          <path d="M7 22H14M7 26H13" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="35" rx="10" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M11 10H26L30 15H15L11 10Z" fill="#FEF08A" stroke="white" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="18" y="15" width="5" height="17" rx="2.5" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="1.2" />
+          <path d="M7.5 23.5H14.5M7.5 27.5H13.5" stroke="#BAE6FD" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Truck': // Packers & Movers
+    case 'Truck': // 3D Delivery & Moving Cargo Van
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="4.5" y="10" width="17" height="13" rx="2" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M21.5 14H27.5L31 18V23H21.5V14Z" fill="#FDE047" fillOpacity="0.9" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="10.5" cy="25.5" r="2.8" fill="#FDE047" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="26" cy="25.5" r="2.8" fill="#FDE047" stroke="currentColor" strokeWidth="1.8" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="33" rx="14" ry="2.2" fill="black" fillOpacity="0.25" />
+          <rect x="5" y="10.5" width="19" height="15" rx="3" fill="white" stroke="#CBD5E1" strokeWidth="1.2" />
+          <path d="M24 14.5H30.5L35 19.5V25.5H24V14.5Z" fill="#FDE047" stroke="white" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M26 16.5H29.8L32.5 19.5H26V16.5Z" fill="#38BDF8" />
+          <circle cx="11.5" cy="27.5" r="3.4" fill="#1E293B" stroke="white" strokeWidth="1.8" />
+          <circle cx="28.5" cy="27.5" r="3.4" fill="#1E293B" stroke="white" strokeWidth="1.8" />
         </svg>
       );
 
-    case 'Filter': // Water Purifier RO
+    case 'Filter': // 3D RO Water Purifier Dispenser
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="10" y="7" width="16" height="22" rx="3.5" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M10 15H26" stroke="currentColor" strokeWidth="2" />
-          <path d="M18 17.5C18 17.5 21.5 21 21.5 23.3C21.5 25.2 19.9 26.7 18 26.7C16.1 26.7 14.5 25.2 14.5 23.3C14.5 21 18 17.5 18 17.5Z" fill="#BAE6FD" stroke="white" strokeWidth="1.4" />
-          <circle cx="18" cy="11" r="1.5" fill="#FDE047" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="35" rx="9" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="10.5" y="7" width="19" height="26" rx="4" fill="white" stroke="#CBD5E1" strokeWidth="1.3" />
+          <path d="M10.5 16.5H29.5" stroke="#94A3B8" strokeWidth="1.5" />
+          <path d="M20 19C20 19 24 23.2 24 26C24 28.2 22.2 30 20 30C17.8 30 16 28.2 16 26C16 23.2 20 19 20 19Z" fill="#38BDF8" stroke="white" strokeWidth="1.2" />
+          <circle cx="20" cy="11.8" r="2" fill="#F59E0B" />
         </svg>
       );
 
-    case 'Bug': // Pest Control (Protective shield + target bug)
+    case 'Bug': // 3D Pest Shield Badge
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M18 6L28 10V18C28 24 23.6 28.5 18 30.5C12.4 28.5 8 24 8 18V10L18 6Z" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <circle cx="18" cy="18.5" r="4" fill="#FDE047" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M12.5 15.5L15 17M23.5 15.5L21 17M12.5 21.5L15 20M23.5 21.5L21 20" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="35" rx="10" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M20 6.5L31 11V20C31 27 26.2 31.8 20 34C13.8 31.8 9 27 9 20V11L20 6.5Z" fill="white" fillOpacity="0.92" stroke="white" strokeWidth="1.4" strokeLinejoin="round" />
+          <circle cx="20" cy="20.5" r="4.6" fill="#F59E0B" stroke="#78350F" strokeWidth="1.4" />
+          <path d="M14 17L16.5 18.8M26 17L23.5 18.8M14 24L16.5 22.2M26 24L23.5 22.2" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Car': // Car Drivers (Steering Wheel)
+    case 'Car': // 3D Glossy Steering Wheel
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <circle cx="18" cy="18" r="11.5" fill="white" fillOpacity="0.18" stroke="currentColor" strokeWidth="2.3" />
-          <circle cx="18" cy="18" r="3.2" fill="#FDE047" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M7.5 16.5H14.8M21.2 16.5H28.5M18 21.2V29.5" stroke="#BAE6FD" strokeWidth="2.3" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="35" rx="11" ry="2" fill="black" fillOpacity="0.22" />
+          <circle cx="20" cy="19.5" r="12.5" stroke="white" strokeWidth="4" />
+          <circle cx="20" cy="19.5" r="4" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <path d="M8.5 18H16M24 18H31.5M20 23.5V31.5" stroke="#BAE6FD" strokeWidth="3" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Key': // Car Travels & Taxis (Taxi cab with top sign)
+    case 'Key': // 3D Taxi / Travel Cab
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="14" y="8" width="8" height="3.5" rx="1" fill="#FDE047" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M8.5 17.5L11.5 12H24.5L27.5 17.5H8.5Z" fill="white" fillOpacity="0.3" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="6" y="17.5" width="24" height="7" rx="2.5" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" />
-          <circle cx="11" cy="25.5" r="2.6" fill="#FDE047" stroke="currentColor" strokeWidth="1.8" />
-          <circle cx="25" cy="25.5" r="2.6" fill="#FDE047" stroke="currentColor" strokeWidth="1.8" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="32.5" rx="13" ry="2.2" fill="black" fillOpacity="0.25" />
+          <rect x="15.5" y="8.5" width="9" height="4" rx="1.5" fill="#FDE047" stroke="white" strokeWidth="1.2" />
+          <path d="M9.5 18.5L13 12.5H27L30.5 18.5H9.5Z" fill="#BAE6FD" stroke="white" strokeWidth="1.5" strokeLinejoin="round" />
+          <rect x="6.5" y="18.5" width="27" height="8.5" rx="3" fill="white" stroke="#CBD5E1" strokeWidth="1.2" />
+          <circle cx="12" cy="27.5" r="3" fill="#1E293B" stroke="#FDE047" strokeWidth="1.6" />
+          <circle cx="28" cy="27.5" r="3" fill="#1E293B" stroke="#FDE047" strokeWidth="1.6" />
         </svg>
       );
 
-    case 'Wrench': // Bike Mechanic (Two-wheeler silhouette + spanner accent)
+    case 'Wrench': // 3D Two-Wheeler / Bike Care
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <circle cx="10" cy="24" r="4.5" fill="white" fillOpacity="0.22" stroke="#FDE047" strokeWidth="2.2" />
-          <circle cx="26" cy="24" r="4.5" fill="white" fillOpacity="0.22" stroke="#FDE047" strokeWidth="2.2" />
-          <path d="M10 24L15.5 15H22L26 24M14 15L11.5 11.5H14.5M20 11L23 14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="17.5" cy="22" r="2" fill="#BAE6FD" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="33" rx="13" ry="2" fill="black" fillOpacity="0.24" />
+          <circle cx="11" cy="26" r="5" fill="#1E293B" stroke="#FDE047" strokeWidth="2.4" />
+          <circle cx="29" cy="26" r="5" fill="#1E293B" stroke="#FDE047" strokeWidth="2.4" />
+          <path d="M11 26L17 16H24.5L29 26M15.5 16L13 12H16.5M22 11.5L25.5 15" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="19" cy="23.5" r="2.2" fill="#BAE6FD" />
         </svg>
       );
 
-    case 'CarFront': // Car Mechanic (Car front + wrench badge)
+    case 'CarFront': // 3D SUV Car Care Front View
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M8.5 16L11.5 10H24.5L27.5 16" fill="white" fillOpacity="0.25" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <rect x="6.5" y="16" width="23" height="9" rx="3" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" />
-          <circle cx="11" cy="20.5" r="1.8" fill="#FDE047" />
-          <circle cx="25" cy="20.5" r="1.8" fill="#FDE047" />
-          <path d="M15 20.5H21" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M9.5 25V28M26.5 25V28" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="33.5" rx="12" ry="2" fill="black" fillOpacity="0.24" />
+          <path d="M9.5 17.5L13 11H27L30.5 17.5" fill="#BAE6FD" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
+          <rect x="7" y="17.5" width="26" height="10.5" rx="3.5" fill="white" stroke="#CBD5E1" strokeWidth="1.2" />
+          <circle cx="12" cy="22.5" r="2.2" fill="#F59E0B" />
+          <circle cx="28" cy="22.5" r="2.2" fill="#F59E0B" />
+          <rect x="16" y="21.5" width="8" height="2.4" rx="1.2" fill="#475569" />
+          <path d="M10.5 28V31M29.5 28V31" stroke="#0F172A" strokeWidth="3.2" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Sun': // Purohith (Sacred Kalash / Sun Diya Flame)
+    case 'Sun': // 3D Sacred Kalash & Glowing Flame
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M18 7C18 7 21.5 11.2 21.5 14C21.5 15.9 19.9 17.5 18 17.5C16.1 17.5 14.5 15.9 14.5 14C14.5 11.2 18 7 18 7Z" fill="#FDE047" stroke="white" strokeWidth="1.4" />
-          <path d="M8 20H28C27 25 23 28 18 28C13 28 9 25 8 20Z" fill="white" fillOpacity="0.28" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <path d="M10 12L11.5 13.5M26 12L24.5 13.5M18 4.5V5.5" stroke="#FDE047" strokeWidth="2" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34" rx="10" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M20 7.5C20 7.5 24 12.2 24 15.5C24 17.8 22.2 19.5 20 19.5C17.8 19.5 16 17.8 16 15.5C16 12.2 20 7.5 20 7.5Z" fill="#FEF08A" stroke="white" strokeWidth="1.4" />
+          <path d="M9 22H31C29.8 27.8 25.4 31 20 31C14.6 31 10.2 27.8 9 22Z" fill="white" stroke="#FDE047" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M11 13L13 14.5M29 13L27 14.5M20 4.5V6" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
 
-    case 'Sparkle': // Beauty Services (Glowing Mirror + Beauty Stars)
+    case 'Sparkle': // 3D Glossy Beauty Mirror & Shine Stars
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <circle cx="16.5" cy="15" r="8.5" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M16.5 23.5V30.5M13.5 27H19.5" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M27.5 8L28.5 10.5L31 11.5L28.5 12.5L27.5 15L26.5 12.5L24 11.5L26.5 10.5L27.5 8Z" fill="#FDE047" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="18.5" cy="35" rx="8" ry="1.8" fill="black" fillOpacity="0.2" />
+          <circle cx="18.5" cy="16.5" r="9.5" fill="white" fillOpacity="0.92" stroke="#FDE047" strokeWidth="2" />
+          <circle cx="18.5" cy="16.5" r="6.5" fill="#BAE6FD" fillOpacity="0.45" />
+          <path d="M18.5 26V33.5M15 29.8H22" stroke="#FDE047" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M30.5 8L31.7 11L34.7 12.2L31.7 13.4L30.5 16.4L29.3 13.4L26.3 12.2L29.3 11L30.5 8Z" fill="#FEF08A" />
         </svg>
       );
 
-    case 'Camera': // Photographers (DSLR Lens)
+    case 'Camera': // 3D DSLR Camera Body & Glass Lens
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M7 13.5C7 12.1 8.1 11 9.5 11H12.5L14.5 8.5H21.5L23.5 11H26.5C27.9 11 29 12.1 29 13.5V25.5C29 26.9 27.9 28 26.5 28H9.5C8.1 28 7 26.9 7 25.5V13.5Z" fill="white" fillOpacity="0.22" stroke="currentColor" strokeWidth="2.1" />
-          <circle cx="18" cy="19.5" r="4.8" fill="#BAE6FD" fillOpacity="0.4" stroke="#FDE047" strokeWidth="2.2" />
-          <circle cx="24.5" cy="14.5" r="1.2" fill="#FDE047" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="33.5" rx="12" ry="2" fill="black" fillOpacity="0.24" />
+          <path d="M7.5 14.5C7.5 13 8.8 11.8 10.2 11.8H13.8L16 8.8H24L26.2 11.8H29.8C31.2 11.8 32.5 13 32.5 14.5V28C32.5 29.5 31.2 30.8 29.8 30.8H10.2C8.8 30.8 7.5 29.5 7.5 28V14.5Z" fill="white" stroke="#CBD5E1" strokeWidth="1.2" />
+          <circle cx="20" cy="21" r="5.6" fill="#1E293B" stroke="#FDE047" strokeWidth="2.2" />
+          <circle cx="18.5" cy="19.5" r="1.6" fill="#BAE6FD" />
+          <circle cx="27.5" cy="15.5" r="1.4" fill="#F59E0B" />
         </svg>
       );
 
-    case 'Utensils': // Catering & Cooks (Serving Cloche)
+    case 'Utensils': // 3D Silver Serving Cloche Dish
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M8 23C8 16.9 12.5 12 18 12C23.5 12 28 16.9 28 23H8Z" fill="white" fillOpacity="0.26" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <circle cx="18" cy="9.5" r="2" fill="#FDE047" stroke="white" strokeWidth="1.2" />
-          <path d="M6 26.5H30" stroke="#FDE047" strokeWidth="2.5" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="33" rx="13" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M8.5 25C8.5 18.2 13.6 13 20 13C26.4 13 31.5 18.2 31.5 25H8.5Z" fill="white" stroke="#CBD5E1" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="20" cy="10.2" r="2.4" fill="#FDE047" stroke="white" strokeWidth="1.2" />
+          <path d="M6.5 29H33.5" stroke="#FDE047" strokeWidth="3" strokeLinecap="round" />
         </svg>
       );
 
-    case 'HardHat': // Builders & Contractors (Safety Helmet + Trowel Brick)
+    case 'HardHat': // 3D Yellow Safety Helmet & Masonry Brick
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M9 21C9 15 13 10.5 18 10.5C23 10.5 27 15 27 21H9Z" fill="#FDE047" fillOpacity="0.9" stroke="currentColor" strokeWidth="2" />
-          <path d="M18 10.5V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M6.5 22.5H29.5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          <rect x="11" y="25.5" width="14" height="4" rx="1.2" fill="white" fillOpacity="0.3" stroke="currentColor" strokeWidth="1.6" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34.5" rx="11" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M9.5 22.5C9.5 15.8 14.2 10.5 20 10.5C25.8 10.5 30.5 15.8 30.5 22.5H9.5Z" fill="#FEF08A" stroke="white" strokeWidth="1.5" />
+          <path d="M20 10.5V18" stroke="#D97706" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M7 24.5H33" stroke="white" strokeWidth="3" strokeLinecap="round" />
+          <rect x="12" y="27.5" width="16" height="4.5" rx="1.5" fill="white" fillOpacity="0.88" />
         </svg>
       );
 
-    case 'Video': // CCTV Installation (Dome & Wall Security Camera)
+    case 'Video': // 3D Security CCTV Dome & Camera
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M7 13L23 8.5L26.5 18L10.5 22.5L7 13Z" fill="white" fillOpacity="0.26" stroke="currentColor" strokeWidth="2.1" strokeLinejoin="round" />
-          <circle cx="25.5" cy="14" r="2.2" fill="#FDE047" />
-          <path d="M15 21.5L13 27.5H8" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="14" cy="34" rx="7" ry="1.8" fill="black" fillOpacity="0.2" />
+          <path d="M7.5 14L25.5 9L29.5 19.5L11.5 24.5L7.5 14Z" fill="white" stroke="#CBD5E1" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="28" cy="15" r="2.6" fill="#FDE047" stroke="#0F172A" strokeWidth="1" />
+          <path d="M16.5 23.5L14 30.5H8.5" stroke="#BAE6FD" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
 
-    case 'Scissors': // Tailoring
+    case 'Scissors': // 3D Chrome Tailor Shears
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <circle cx="11" cy="24" r="3.8" fill="white" fillOpacity="0.25" stroke="#FDE047" strokeWidth="2.1" />
-          <circle cx="25" cy="24" r="3.8" fill="white" fillOpacity="0.25" stroke="#FDE047" strokeWidth="2.1" />
-          <path d="M13.5 21.2L24.5 9M22.5 21.2L11.5 9" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34" rx="11" ry="2" fill="black" fillOpacity="0.2" />
+          <circle cx="12" cy="26.5" r="4.4" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <circle cx="28" cy="26.5" r="4.4" fill="#FDE047" stroke="white" strokeWidth="1.6" />
+          <path d="M14.8 23.2L27 9.5M25.2 23.2L13 9.5" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="20" cy="17.5" r="1.6" fill="#BAE6FD" />
         </svg>
       );
 
-    case 'Tv': // TV & Dish
+    case 'Tv': // 3D Flat-Screen TV & Signal Dish
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="6" y="10" width="24" height="15" rx="2.5" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M13 28.5H23M18 25V28.5" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" />
-          <path d="M14 7.5L18 10L22 7.5" stroke="#BAE6FD" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34" rx="11" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="6.5" y="10.5" width="27" height="17" rx="3" fill="white" stroke="#CBD5E1" strokeWidth="1.2" />
+          <rect x="9" y="13" width="22" height="12" rx="1.5" fill="#1E293B" />
+          <path d="M14 31.5H26M20 27.5V31.5" stroke="#FDE047" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M15.5 7.5L20 10.5L24.5 7.5" stroke="#BAE6FD" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
 
-    case 'Flame': // Welders & Tiles (Torch Flame)
+    case 'Flame': // 3D Glowing Torch & Weld Flame
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <path d="M18 7C21.5 11.5 26 15.5 26 21C26 25.4 22.4 29 18 29C13.6 29 10 25.4 10 21C10 17.5 12.2 14.5 14 12.5C14.5 15 16 16 17 16C15.5 13 16.5 9.5 18 7Z" fill="#FDE047" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
-          <path d="M18 20C19.5 21.5 20.5 23 20.5 24.5C20.5 25.9 19.4 27 18 27C16.6 27 15.5 25.9 15.5 24.5C15.5 23 16.5 21.5 18 20Z" fill="#BAE6FD" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34" rx="9" ry="2" fill="black" fillOpacity="0.22" />
+          <path d="M20 7C24 12.2 29 16.8 29 23C29 28 25 32 20 32C15 32 11 28 11 23C11 19 13.5 15.5 15.5 13.2C16.1 16 17.8 17.2 18.8 17.2C17.2 13.8 18.2 9.8 20 7Z" fill="#FEF08A" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M20 21.5C21.8 23.2 23 25 23 26.8C23 28.4 21.7 29.8 20 29.8C18.3 29.8 17 28.4 17 26.8C17 25 18.2 23.2 20 21.5Z" fill="#BAE6FD" />
         </svg>
       );
 
-    case 'Home': // Water Tank & Home Care
+    case 'Home': // 3D Overhead Water Tank & Home Care
       return (
-        <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-          <rect x="9" y="10" width="18" height="19" rx="3" fill="white" fillOpacity="0.24" stroke="currentColor" strokeWidth="2.1" />
-          <path d="M12.5 7H23.5" stroke="#FDE047" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M18 14C18 14 22 18.2 22 21C22 23.2 20.2 25 18 25C15.8 25 14 23.2 14 21C14 18.2 18 14 18 14Z" fill="#BAE6FD" stroke="white" strokeWidth="1.4" />
+        <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+          <ellipse cx="20" cy="34" rx="10" ry="2" fill="black" fillOpacity="0.22" />
+          <rect x="10" y="11" width="20" height="20.5" rx="3.5" fill="white" stroke="#CBD5E1" strokeWidth="1.3" />
+          <path d="M13.5 8H26.5" stroke="#FDE047" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M20 15.5C20 15.5 24.5 20.2 24.5 23.3C24.5 25.8 22.5 27.8 20 27.8C17.5 27.8 15.5 25.8 15.5 23.3C15.5 20.2 20 15.5 20 15.5Z" fill="#38BDF8" stroke="#0284C7" strokeWidth="1" />
         </svg>
       );
 
