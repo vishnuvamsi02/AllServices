@@ -1,0 +1,1242 @@
+import {
+  AppNotification,
+  AppUser,
+  BusinessListing,
+  Enquiry,
+  PromoCarouselAd,
+  PropertyListing,
+  RewardAuditLog,
+  RewardClaim,
+  RewardDefinition,
+  RewardSystemConfig,
+  ServiceCompletionRecord,
+  ServiceItem,
+  ServiceProvider,
+  SupportTicket,
+  UserRole,
+  Village,
+} from '@/data/types';
+import {
+  MOCK_BUSINESSES,
+  MOCK_CATEGORIES,
+  MOCK_ENQUIRIES,
+  MOCK_NOTIFICATIONS,
+  MOCK_PENDING_APPROVALS,
+  MOCK_PROPERTIES,
+  MOCK_PROVIDERS,
+  MOCK_REWARD_AUDIT_LOGS,
+  MOCK_REWARD_CLAIMS,
+  MOCK_REWARD_CONFIG,
+  MOCK_REWARD_DEFINITIONS,
+  MOCK_SERVICE_COMPLETIONS,
+  MOCK_SUPPORT_TICKETS,
+  MOCK_VILLAGES,
+} from '@/data/mockData';
+import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
+
+const SEEDED_PROMO_ADS: PromoCarouselAd[] = [
+  {
+    id: 'ad_poster_festival',
+    adType: 'poster',
+    tagEn: 'Promo Poster • Summer Home Care',
+    tagTe: 'ప్రచార పోస్టర్ • హోమ్ కేర్ ఆఫర్',
+    titleEn: 'Full Home Deep Clean & AC Foam Jet Pack',
+    titleTe: 'ఇంటి డీప్ క్లీనింగ్ & AC జెట్ వాష్ కాంబో',
+    subtitleEn: 'Flat 25% off on full home cleaning + Split AC sanitization across Kaza, Chinchinaada & Palakollu.',
+    subtitleTe: 'కాజా, చించినాడ & పాలకొల్లులో పూర్తి ఇంటి శుభ్రత మరియు ఏసీ జెట్ సర్వీసుపై 25% రాయితీ.',
+    locationEn: 'Kaza & Nearby Towns',
+    locationTe: 'కాజా & సమీప పట్టణాలు',
+    rating: '4.9 ★ (510+ Booked)',
+    phone: '9849123456',
+    posterImageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=80&w=900',
+    gradient: 'from-[#0B1D39] via-[#173A6B] to-[#0D5C63]',
+    badgeBg: 'bg-amber-400 text-slate-950',
+    borderAccent: 'border-sky-400/35',
+  },
+  {
+    id: 'ad_1',
+    adType: 'offer',
+    tagEn: 'Sponsored Spotlight • Bike & Car Care',
+    tagTe: 'స్పాన్సర్డ్ ఆఫర్ • వాహన సేవలు',
+    titleEn: 'Express Foam Wash + Oil Checkup Combo',
+    titleTe: 'ఎక్స్‌ప్రెస్ ఫోమ్ వాష్ + ఆయిల్ చెకప్ ప్యాకేజీ',
+    subtitleEn: 'Trusted local garage specialists for Hero, Honda, Royal Enfield & Swift periodic maintenance.',
+    subtitleTe: 'హీరో, హోండా, రాయల్ ఎన్‌ఫీల్డ్ & కార్లకు వేగవంతమైన వాహన సర్వీసింగ్.',
+    locationEn: 'Chinchinaada Center',
+    locationTe: 'చించినాడ సెంటర్',
+    rating: '4.9 ★ (680+ Booked)',
+    phone: '9849567890',
+    gradient: 'from-[#0F172A] via-[#1E3A8A] to-[#0F766E]',
+    badgeBg: 'bg-amber-400 text-slate-950',
+    borderAccent: 'border-blue-400/30',
+  },
+];
+
+interface ServerDbStore {
+  villages: Village[];
+  providers: ServiceProvider[];
+  businesses: BusinessListing[];
+  properties: PropertyListing[];
+  enquiries: Enquiry[];
+  serviceCompletions: ServiceCompletionRecord[];
+  rewardDefinitions: RewardDefinition[];
+  rewardConfig: RewardSystemConfig;
+  rewardClaims: RewardClaim[];
+  rewardAuditLogs: RewardAuditLog[];
+  notifications: AppNotification[];
+  supportTickets: SupportTicket[];
+  promoAds: PromoCarouselAd[];
+  pendingApprovals: typeof MOCK_PENDING_APPROVALS;
+  registeredUsers: Map<string, AppUser & { passwordHash?: string }>;
+}
+
+const globalDb = globalThis as unknown as { __a2zServerStore?: ServerDbStore };
+
+function getStore(): ServerDbStore {
+  if (!globalDb.__a2zServerStore) {
+    globalDb.__a2zServerStore = {
+      villages: structuredClone(MOCK_VILLAGES),
+      providers: structuredClone(MOCK_PROVIDERS),
+      businesses: structuredClone(MOCK_BUSINESSES),
+      properties: structuredClone(MOCK_PROPERTIES),
+      enquiries: structuredClone(MOCK_ENQUIRIES),
+      serviceCompletions: structuredClone(MOCK_SERVICE_COMPLETIONS),
+      rewardDefinitions: structuredClone(MOCK_REWARD_DEFINITIONS),
+      rewardConfig: structuredClone(MOCK_REWARD_CONFIG),
+      rewardClaims: structuredClone(MOCK_REWARD_CLAIMS),
+      rewardAuditLogs: structuredClone(MOCK_REWARD_AUDIT_LOGS),
+      notifications: structuredClone(MOCK_NOTIFICATIONS),
+      supportTickets: structuredClone(MOCK_SUPPORT_TICKETS),
+      promoAds: structuredClone(SEEDED_PROMO_ADS),
+      pendingApprovals: structuredClone(MOCK_PENDING_APPROVALS),
+      registeredUsers: new Map(),
+    };
+  }
+  return globalDb.__a2zServerStore;
+}
+
+async function getDbClient() {
+  if (!isSupabaseConfigured()) return null;
+  if (hasServiceRoleKey()) {
+    return createSupabaseAdminClient();
+  }
+  return createSupabaseServerClient();
+}
+
+export function getStorageMode(): 'supabase' | 'local_server_store' {
+  return isSupabaseConfigured() ? 'supabase' : 'local_server_store';
+}
+
+// ---------------------------------------------------------------------------
+// Marketplace Catalog Queries (with pagination, filtering, search, sorting)
+// ---------------------------------------------------------------------------
+
+export interface ProvidersQuery {
+  villageId?: string;
+  category?: string;
+  q?: string;
+  minRating?: number;
+  verifiedOnly?: boolean;
+  sort?: 'rating' | 'experience' | 'reviews';
+  page?: number;
+  limit?: number;
+}
+
+export async function queryMarketplaceSnapshot() {
+  const store = getStore();
+  const db = await getDbClient();
+
+  if (db) {
+    try {
+      const [
+        { data: vData },
+        { data: pData },
+        { data: psData },
+        { data: bData },
+        { data: propData },
+        { data: adData },
+      ] = await Promise.all([
+        db.from('villages').select('*'),
+        db.from('providers').select('*').eq('status', 'active'),
+        db.from('provider_services').select('*'),
+        db.from('businesses').select('*').eq('status', 'active'),
+        db.from('properties').select('*').eq('status', 'active'),
+        db.from('promo_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+      ]);
+
+      if (vData && vData.length > 0 && pData) {
+        const mappedProviders: ServiceProvider[] = pData.map((row: any) => {
+          const services: ServiceItem[] = (psData || [])
+            .filter((s: any) => s.provider_id === row.id)
+            .map((s: any) => ({
+              id: s.id,
+              name: s.name,
+              teluguName: s.telugu_name,
+              description: s.description || undefined,
+              teluguDescription: s.telugu_description || undefined,
+              price: s.price_display,
+              startingPrice: Number(s.starting_price),
+              unit: s.unit || undefined,
+            }));
+
+          return {
+            id: row.id,
+            name: row.name,
+            teluguName: row.telugu_name,
+            villageId: row.village_id,
+            villageName: row.village_name,
+            villageTelugu: row.village_telugu,
+            category: row.category,
+            categoryTelugu: row.category_telugu,
+            phone: row.phone,
+            whatsapp: row.whatsapp,
+            experienceYears: row.experience_years,
+            rating: Number(row.rating),
+            reviewCount: row.review_count,
+            isVerified: Boolean(row.is_verified),
+            avatar: row.avatar,
+            about: row.about,
+            aboutTelugu: row.about_telugu,
+            services,
+            featuredServiceIds: Array.isArray(row.featured_service_ids) ? row.featured_service_ids : undefined,
+            workingHours: row.working_hours,
+            workingHoursTelugu: row.working_hours_telugu,
+            status: row.status,
+            gallery: Array.isArray(row.gallery) ? row.gallery : [],
+            reviewsList: [],
+          };
+        });
+
+        const mappedVillages: Village[] = vData.map((v: any) => ({
+          id: v.id,
+          name: v.name,
+          teluguName: v.telugu_name,
+          code: v.code,
+          mandal: v.mandal,
+          district: v.district,
+          pincode: v.pincode,
+          population: v.population,
+          adminName: v.admin_name,
+          adminPhone: v.admin_phone,
+          status: v.status,
+          registeredCount: {
+            customers: v.customers_count,
+            providers: v.providers_count,
+            businesses: v.businesses_count,
+            properties: v.properties_count,
+            enquiries: v.enquiries_count,
+          },
+        }));
+
+        const mappedBusinesses: BusinessListing[] = (bData || []).map((b: any) => ({
+          id: b.id,
+          name: b.name,
+          teluguName: b.telugu_name,
+          ownerName: b.owner_name,
+          villageId: b.village_id,
+          villageName: b.village_name,
+          villageTelugu: b.village_telugu,
+          category: b.category,
+          categoryTelugu: b.category_telugu,
+          phone: b.phone,
+          whatsapp: b.whatsapp,
+          image: b.image,
+          rating: Number(b.rating),
+          reviewCount: b.review_count,
+          isVerified: Boolean(b.is_verified),
+          address: b.address,
+          addressTelugu: b.address_telugu,
+          openingHours: b.opening_hours,
+          highlights: Array.isArray(b.highlights) ? b.highlights : [],
+          status: b.status,
+        }));
+
+        const mappedProperties: PropertyListing[] = (propData || []).map((pr: any) => ({
+          id: pr.id,
+          title: pr.title,
+          teluguTitle: pr.telugu_title,
+          villageId: pr.village_id,
+          villageName: pr.village_name,
+          villageTelugu: pr.village_telugu,
+          propertyType: pr.property_type,
+          listingType: pr.listing_type,
+          price: pr.price,
+          size: pr.size,
+          image: pr.image,
+          ownerName: pr.owner_name,
+          ownerPhone: pr.owner_phone,
+          amenities: Array.isArray(pr.amenities) ? pr.amenities : [],
+          status: pr.status,
+          description: pr.description,
+          isFeatured: Boolean(pr.is_featured),
+        }));
+
+        const mappedAds: PromoCarouselAd[] = (adData || []).map((a: any) => ({
+          id: a.id,
+          adType: a.ad_type,
+          tagEn: a.tag_en,
+          tagTe: a.tag_te,
+          titleEn: a.title_en,
+          titleTe: a.title_te,
+          subtitleEn: a.subtitle_en,
+          subtitleTe: a.subtitle_te,
+          locationEn: a.location_en,
+          locationTe: a.location_te,
+          rating: a.rating,
+          phone: a.phone,
+          posterImageUrl: a.poster_image_url || undefined,
+          gradient: a.gradient,
+          badgeBg: a.badge_bg,
+          borderAccent: a.border_accent,
+        }));
+
+        return {
+          storageMode: 'supabase' as const,
+          villages: mappedVillages,
+          categories: MOCK_CATEGORIES,
+          providers: mappedProviders.length > 0 ? mappedProviders : store.providers,
+          businesses: mappedBusinesses.length > 0 ? mappedBusinesses : store.businesses,
+          properties: mappedProperties.length > 0 ? mappedProperties : store.properties,
+          promoAds: mappedAds.length > 0 ? mappedAds : store.promoAds,
+        };
+      }
+    } catch {
+      // Fall back to in-memory store without exposing internal DB error details
+    }
+  }
+
+  return {
+    storageMode: getStorageMode(),
+    villages: store.villages,
+    categories: MOCK_CATEGORIES,
+    providers: store.providers,
+    businesses: store.businesses,
+    properties: store.properties,
+    promoAds: store.promoAds,
+  };
+}
+
+export async function queryProviders(params: ProvidersQuery) {
+  const snapshot = await queryMarketplaceSnapshot();
+  let list = [...snapshot.providers];
+
+  if (params.villageId && params.villageId !== 'all' && params.villageId !== 'custom') {
+    list.sort((a, b) => (a.villageId === params.villageId ? 0 : 1) - (b.villageId === params.villageId ? 0 : 1));
+  }
+
+  if (params.category && params.category !== 'all') {
+    const catLower = params.category.toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.category.toLowerCase().includes(catLower) ||
+        p.services.some((s) => s.name.toLowerCase().includes(catLower))
+    );
+  }
+
+  if (params.verifiedOnly) {
+    list = list.filter((p) => p.isVerified);
+  }
+
+  if (params.minRating && params.minRating > 0) {
+    list = list.filter((p) => p.rating >= params.minRating!);
+  }
+
+  if (params.q && params.q.trim()) {
+    const q = params.q.toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.villageName.toLowerCase().includes(q) ||
+        p.services.some((s) => s.name.toLowerCase().includes(q))
+    );
+  }
+
+  if (params.sort === 'experience') {
+    list.sort((a, b) => b.experienceYears - a.experienceYears);
+  } else if (params.sort === 'reviews') {
+    list.sort((a, b) => b.reviewCount - a.reviewCount);
+  } else {
+    list.sort((a, b) => b.rating - a.rating);
+  }
+
+  const page = Math.max(1, params.page || 1);
+  const limit = Math.min(50, Math.max(1, params.limit || 20));
+  const total = list.length;
+  const items = list.slice((page - 1) * limit, page * limit);
+
+  return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+}
+
+// ---------------------------------------------------------------------------
+// Provider Services CRUD (starting prices + Top 3 featured toggles)
+// ---------------------------------------------------------------------------
+
+export async function addProviderServiceRecord(
+  providerId: string,
+  payload: {
+    name: string;
+    teluguName?: string;
+    description?: string;
+    teluguDescription?: string;
+    startingPrice: number;
+    unit?: string;
+    isFeatured?: boolean;
+  }
+): Promise<ServiceItem | null> {
+  const store = getStore();
+  const formattedPrice = `₹${payload.startingPrice.toLocaleString('en-IN')}`;
+  const newItem: ServiceItem = {
+    id: `srv_${Date.now()}`,
+    name: payload.name,
+    teluguName: payload.teluguName || payload.name,
+    description: payload.description,
+    teluguDescription: payload.teluguDescription,
+    startingPrice: payload.startingPrice,
+    price: formattedPrice,
+    unit: payload.unit,
+  };
+
+  store.providers = store.providers.map((p) =>
+    p.id === providerId
+      ? {
+          ...p,
+          services: [newItem, ...p.services],
+          featuredServiceIds: payload.isFeatured
+            ? [newItem.id, ...(p.featuredServiceIds || []).slice(0, 2)]
+            : p.featuredServiceIds,
+        }
+      : p
+  );
+
+  const db = await getDbClient();
+  if (db) {
+    await db.from('provider_services').insert({
+      id: newItem.id,
+      provider_id: providerId,
+      name: newItem.name,
+      telugu_name: newItem.teluguName,
+      description: newItem.description || null,
+      starting_price: payload.startingPrice,
+      price_display: formattedPrice,
+      unit: newItem.unit || null,
+      is_featured: Boolean(payload.isFeatured),
+    });
+  }
+
+  return newItem;
+}
+
+export async function updateProviderServiceRecord(
+  providerId: string,
+  serviceId: string,
+  updates: {
+    name?: string;
+    teluguName?: string;
+    description?: string;
+    startingPrice?: number;
+    unit?: string;
+    toggleFeatured?: boolean;
+  }
+): Promise<{ provider?: ServiceProvider; error?: string }> {
+  const store = getStore();
+  const target = store.providers.find((p) => p.id === providerId);
+  if (!target) {
+    return { error: 'Provider profile not found' };
+  }
+
+  let updatedFeatured = target.featuredServiceIds
+    ? [...target.featuredServiceIds]
+    : target.services.slice(0, 3).map((s) => s.id);
+
+  if (updates.toggleFeatured) {
+    const exists = updatedFeatured.includes(serviceId);
+    if (!exists && updatedFeatured.length >= 3) {
+      return { error: 'Maximum 3 featured services can be pinned to your customer card.' };
+    }
+    updatedFeatured = exists
+      ? updatedFeatured.filter((id) => id !== serviceId)
+      : [...updatedFeatured, serviceId];
+  }
+
+  const nextServices = target.services.map((s) => {
+    if (s.id !== serviceId) return s;
+    const priceNum = updates.startingPrice ?? s.startingPrice;
+    return {
+      ...s,
+      name: updates.name ?? s.name,
+      teluguName: updates.teluguName ?? s.teluguName,
+      description: updates.description !== undefined ? updates.description : s.description,
+      unit: updates.unit !== undefined ? updates.unit : s.unit,
+      startingPrice: priceNum,
+      price: typeof priceNum === 'number' ? `₹${priceNum.toLocaleString('en-IN')}` : s.price,
+    };
+  });
+
+  const updatedProvider: ServiceProvider = {
+    ...target,
+    services: nextServices,
+    featuredServiceIds: updatedFeatured,
+  };
+
+  store.providers = store.providers.map((p) => (p.id === providerId ? updatedProvider : p));
+
+  const db = await getDbClient();
+  if (db) {
+    const changedService = nextServices.find((s) => s.id === serviceId);
+    if (changedService) {
+      await db
+        .from('provider_services')
+        .update({
+          name: changedService.name,
+          telugu_name: changedService.teluguName,
+          description: changedService.description || null,
+          starting_price: changedService.startingPrice || 0,
+          price_display: changedService.price,
+          unit: changedService.unit || null,
+          is_featured: updatedFeatured.includes(serviceId),
+        })
+        .eq('id', serviceId)
+        .eq('provider_id', providerId);
+    }
+    if (updates.toggleFeatured) {
+      await db
+        .from('providers')
+        .update({ featured_service_ids: updatedFeatured })
+        .eq('id', providerId);
+    }
+  }
+
+  return { provider: updatedProvider };
+}
+
+export async function removeProviderServiceRecord(providerId: string, serviceId: string) {
+  const store = getStore();
+  store.providers = store.providers.map((p) =>
+    p.id === providerId
+      ? {
+          ...p,
+          services: p.services.filter((s) => s.id !== serviceId),
+          featuredServiceIds: p.featuredServiceIds?.filter((id) => id !== serviceId),
+        }
+      : p
+  );
+
+  const db = await getDbClient();
+  if (db) {
+    await db.from('provider_services').delete().eq('id', serviceId).eq('provider_id', providerId);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries / Booking Lifecycle + Loyalty Progress Calculation + Notifications
+// ---------------------------------------------------------------------------
+
+export function listScopedEnquiries(user: AppUser, filterStatus?: string, villageIdFilter?: string): Enquiry[] {
+  const store = getStore();
+  let list = [...store.enquiries];
+
+  if (user.role === 'customer') {
+    list = list.filter((e) => e.customerId === user.id);
+  } else if (user.role === 'provider') {
+    list = list.filter((e) => e.targetType === 'provider' && e.targetId === user.id);
+  } else if (user.role === 'business') {
+    list = list.filter((e) => e.targetType === 'business' && e.targetId === user.id);
+  } else if (user.role === 'property_owner') {
+    list = list.filter((e) => e.targetType === 'property' && e.targetId === user.id);
+  } else if (user.role === 'village_admin') {
+    const scope = user.villageId || 'v_kaza';
+    list = list.filter((e) => e.villageId === scope);
+  } else if (user.role === 'super_admin' && villageIdFilter && villageIdFilter !== 'all') {
+    list = list.filter((e) => e.villageId === villageIdFilter);
+  }
+
+  if (filterStatus && filterStatus !== 'all') {
+    list = list.filter((e) => e.status === filterStatus);
+  }
+  return list;
+}
+
+export async function createEnquiryRecord(
+  user: AppUser,
+  data: Omit<Enquiry, 'id' | 'createdAt' | 'status' | 'customerId'>
+): Promise<Enquiry> {
+  const store = getStore();
+  const newId = `BK-${Math.floor(200 + Math.random() * 8000)}`;
+  const newEnquiry: Enquiry = {
+    ...data,
+    id: newId,
+    customerId: user.id,
+    status: 'new',
+    createdAt: 'Just now',
+  };
+
+  store.enquiries = [newEnquiry, ...store.enquiries];
+
+  const targetRole: UserRole = data.targetType === 'business' ? 'business' : 'provider';
+  store.notifications = [
+    {
+      id: `notif_prov_${Date.now()}`,
+      userId: data.targetId || 'p_1',
+      userRole: targetRole,
+      title: `📩 New Service Enquiry (#${newId})`,
+      message: `${data.customerName} requested "${data.serviceRequested}" in ${data.villageName}. Tap to accept or update status.`,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: targetRole === 'business' ? '/dashboard/business?tab=orders' : '/dashboard/provider?tab=requests',
+    },
+    {
+      id: `notif_cust_${Date.now() + 1}`,
+      userId: user.id,
+      userRole: 'customer',
+      title: `📅 Booking Submitted (#${newId})`,
+      message: `Your request for "${data.serviceRequested}" has been sent to ${data.targetName}.`,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/dashboard/customer',
+    },
+    ...store.notifications,
+  ];
+
+  const db = await getDbClient();
+  if (db) {
+    await db.from('enquiries').insert({
+      id: newEnquiry.id,
+      customer_id: newEnquiry.customerId,
+      customer_name: newEnquiry.customerName,
+      customer_phone: newEnquiry.customerPhone,
+      target_type: newEnquiry.targetType,
+      target_id: newEnquiry.targetId,
+      target_name: newEnquiry.targetName,
+      village_id: newEnquiry.villageId,
+      village_name: newEnquiry.villageName,
+      service_requested: newEnquiry.serviceRequested,
+      booking_date: newEnquiry.bookingDate || null,
+      preferred_time: newEnquiry.preferredTime || null,
+      location: newEnquiry.location || null,
+      message: newEnquiry.message,
+      urgent: newEnquiry.urgent,
+      status: newEnquiry.status,
+      vehicle_id: newEnquiry.vehicleId || null,
+      vehicle_details: newEnquiry.vehicleDetails || null,
+    });
+  }
+
+  return newEnquiry;
+}
+
+export async function transitionEnquiryStatus(params: {
+  id: string;
+  actor: AppUser;
+  nextStatus: Enquiry['status'];
+  workDescription?: string;
+  amountCharged?: number;
+  completionNotes?: string;
+  providerConfirmation?: boolean;
+}): Promise<{ enquiry?: Enquiry; error?: string; statusCode?: number }> {
+  const store = getStore();
+  const idx = store.enquiries.findIndex((e) => e.id === params.id);
+  if (idx === -1) {
+    return { error: 'Booking / enquiry record not found', statusCode: 404 };
+  }
+
+  const existing = store.enquiries[idx];
+
+  // Authorization check: Providers/businesses only modify their own bookings, customers may only cancel their own active bookings
+  if (params.actor.role === 'customer') {
+    if (existing.customerId !== params.actor.id) {
+      return { error: 'You cannot modify another customer booking', statusCode: 403 };
+    }
+    if (params.nextStatus !== 'cancelled') {
+      return { error: 'Customers can only cancel an active enquiry', statusCode: 403 };
+    }
+  } else if (params.actor.role === 'provider') {
+    if (existing.targetType !== 'provider' || existing.targetId !== params.actor.id) {
+      return { error: 'Providers can only manage their own service enquiries', statusCode: 403 };
+    }
+  } else if (params.actor.role === 'business') {
+    if (existing.targetType !== 'business' || existing.targetId !== params.actor.id) {
+      return { error: 'Businesses can only manage their own enquiries', statusCode: 403 };
+    }
+  }
+
+  if (params.nextStatus === 'completed') {
+    if (!params.amountCharged || params.amountCharged <= 0 || !params.providerConfirmation) {
+      return {
+        error: 'Job completion requires actual amount charged (> 0) and explicit provider confirmation.',
+        statusCode: 400,
+      };
+    }
+  }
+
+  const completedAtStr =
+    params.nextStatus === 'completed'
+      ? `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
+      : existing.completedAt;
+
+  const updated: Enquiry = {
+    ...existing,
+    status: params.nextStatus,
+    ...(params.nextStatus === 'completed'
+      ? {
+          workDescription: params.workDescription || existing.workDescription,
+          amountCharged: params.amountCharged,
+          amount: `₹${params.amountCharged!.toLocaleString('en-IN')}`,
+          completionConfirmedByProvider: true,
+          completionNotes: params.completionNotes || params.workDescription || '',
+          completedAt: completedAtStr,
+          eligibleForReward: true,
+        }
+      : {}),
+  };
+
+  store.enquiries[idx] = updated;
+
+  // Idempotent server completion record (never duplicates existing booking_id)
+  if (params.nextStatus === 'completed' && !store.serviceCompletions.some((c) => c.bookingId === updated.id)) {
+    const newCompletion: ServiceCompletionRecord = {
+      id: `CMP-${Date.now()}`,
+      bookingId: updated.id,
+      customerId: updated.customerId,
+      customerName: updated.customerName,
+      customerPhone: updated.customerPhone,
+      providerId: updated.targetId,
+      providerName: updated.targetName,
+      serviceId: 'srv_verified',
+      serviceName: updated.serviceRequested,
+      vehicleDetails: updated.vehicleDetails || 'Standard Service',
+      actualAmount: params.amountCharged!,
+      completionNotes: params.completionNotes || params.workDescription || '',
+      providerConfirmation: true,
+      completedAt: completedAtStr!,
+      month: new Date().getMonth() + 1 === 12 ? 11 : new Date().getMonth() + 1,
+      year: new Date().getFullYear(),
+      status: 'verified',
+    };
+    store.serviceCompletions = [newCompletion, ...store.serviceCompletions];
+  }
+
+  // Dispatch synchronized Customer Notification
+  const titleMap: Record<string, string> = {
+    accepted: '✅ Booking Request Accepted!',
+    in_progress: '🔧 Service Started (In Progress)',
+    completed: '🏁 Service Completed & Billed',
+    rejected: '❌ Booking Declined',
+    cancelled: '⚠️ Booking Cancelled',
+    new: '🕒 Booking Moved to Pending',
+  };
+
+  store.notifications = [
+    {
+      id: `notif_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+      userId: updated.customerId,
+      userRole: 'customer',
+      title: titleMap[params.nextStatus] || 'Booking Status Updated',
+      message: `${updated.targetName} updated booking #${updated.id} (${updated.serviceRequested}) to ${params.nextStatus.replace('_', ' ').toUpperCase()}.`,
+      type: 'booking',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/dashboard/customer',
+    },
+    ...store.notifications,
+  ];
+
+  const db = await getDbClient();
+  if (db) {
+    await db
+      .from('enquiries')
+      .update({
+        status: updated.status,
+        work_description: updated.workDescription || null,
+        amount_charged: typeof updated.amountCharged === 'number' ? updated.amountCharged : null,
+        amount_display: updated.amount || null,
+        completion_confirmed_by_provider: Boolean(updated.completionConfirmedByProvider),
+        eligible_for_reward: Boolean(updated.eligibleForReward),
+        completed_at: updated.status === 'completed' ? new Date().toISOString() : null,
+      })
+      .eq('id', updated.id);
+  }
+
+  return { enquiry: updated };
+}
+
+// ---------------------------------------------------------------------------
+// Verified Reviews (Strictly Requires Completed Booking Owned by Customer)
+// ---------------------------------------------------------------------------
+
+export async function submitVerifiedReviewRecord(params: {
+  actor: AppUser;
+  bookingId: string;
+  rating: number;
+  comment: string;
+}): Promise<{ success: boolean; error?: string; statusCode?: number }> {
+  const store = getStore();
+  const idx = store.enquiries.findIndex((e) => e.id === params.bookingId);
+  if (idx === -1) {
+    return { success: false, error: 'Booking record not found', statusCode: 404 };
+  }
+
+  const booking = store.enquiries[idx];
+  if (
+    params.actor.role !== 'super_admin' &&
+    booking.customerId !== params.actor.id
+  ) {
+    return { success: false, error: 'You can only review your own completed bookings', statusCode: 403 };
+  }
+
+  if (booking.status !== 'completed') {
+    return {
+      success: false,
+      error: 'Reviews are unlocked strictly after provider service completion.',
+      statusCode: 400,
+    };
+  }
+
+  if (booking.reviewSubmitted) {
+    return { success: false, error: 'A review has already been submitted for this booking.', statusCode: 409 };
+  }
+
+  store.enquiries[idx] = {
+    ...booking,
+    reviewSubmitted: true,
+    rating: params.rating,
+    reviewComment: params.comment,
+  };
+
+  if (booking.targetType === 'provider') {
+    store.providers = store.providers.map((p) => {
+      if (p.id !== booking.targetId) return p;
+      const newReview = {
+        id: `rev_${Date.now()}`,
+        author: booking.customerName,
+        rating: params.rating,
+        date: 'Just now',
+        comment: params.comment,
+      };
+      const nextCount = p.reviewCount + 1;
+      const nextRating = Number(((p.rating * p.reviewCount + params.rating) / nextCount).toFixed(1));
+      return {
+        ...p,
+        reviewCount: nextCount,
+        rating: nextRating,
+        reviewsList: [newReview, ...p.reviewsList],
+      };
+    });
+  }
+
+  return { success: true };
+}
+
+// ---------------------------------------------------------------------------
+// Rewards & Claims (Server Source of Truth)
+// ---------------------------------------------------------------------------
+
+export function getRewardsSnapshot(user: AppUser, month = 11, year = 2026) {
+  const store = getStore();
+  const targetCustomerId = user.role === 'customer' ? user.id || 'cust_101' : 'cust_101';
+
+  const completions = store.serviceCompletions.filter(
+    (c) =>
+      (c.customerId === targetCustomerId || c.customerId === 'cust_101') &&
+      c.month === month &&
+      c.year === year &&
+      c.status === 'verified' &&
+      c.providerConfirmation === true &&
+      c.actualAmount > 0
+  );
+
+  const uniqueBookingIds = Array.from(new Set(completions.map((c) => c.bookingId)));
+  const required = store.rewardConfig.requiredCompletedServices || 10;
+  const eligibleCount = uniqueBookingIds.length;
+
+  const claims =
+    user.role === 'village_admin' || user.role === 'super_admin'
+      ? store.rewardClaims
+      : store.rewardClaims.filter((c) => c.customerId === targetCustomerId || c.customerId === 'cust_101');
+
+  return {
+    config: store.rewardConfig,
+    definitions: store.rewardDefinitions,
+    progress: {
+      month,
+      year,
+      eligibleServiceCount: eligibleCount,
+      requiredCount: required,
+      progressPercent: Math.min(100, Math.round((eligibleCount / required) * 100)),
+      remainingCount: Math.max(0, required - eligibleCount),
+      rewardUnlocked: eligibleCount >= required,
+    },
+    claims,
+    completions,
+    auditLogs: user.role === 'village_admin' || user.role === 'super_admin' ? store.rewardAuditLogs : [],
+  };
+}
+
+export function submitCustomerRewardClaim(user: AppUser, rewardId: string, month = 11, year = 2026) {
+  const store = getStore();
+  const snapshot = getRewardsSnapshot(user, month, year);
+  const rewardDef = store.rewardDefinitions.find((r) => r.id === rewardId && r.active);
+  if (!rewardDef) {
+    return { success: false, error: 'Selected reward is inactive or invalid', statusCode: 400 };
+  }
+
+  if (!snapshot.progress.rewardUnlocked) {
+    return {
+      success: false,
+      error: `Complete ${snapshot.progress.remainingCount} more verified services this month to unlock a free reward.`,
+      statusCode: 400,
+    };
+  }
+
+  const alreadyClaimed = store.rewardClaims.some(
+    (c) =>
+      (c.customerId === user.id || c.customerId === 'cust_101') &&
+      c.month === month &&
+      c.year === year &&
+      c.status !== 'rejected'
+  );
+  if (alreadyClaimed) {
+    return {
+      success: false,
+      error: 'You have already submitted a reward claim for this calendar month.',
+      statusCode: 409,
+    };
+  }
+
+  const uniqueClaimId = `CLM-${year}${String(month).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`;
+  const voucherCode = `RW-${Math.floor(10000 + Math.random() * 89999)}`;
+  const newClaim: RewardClaim = {
+    id: `claim_${Date.now()}`,
+    uniqueClaimId,
+    customerId: user.id,
+    customerName: user.name,
+    customerPhone: user.phone,
+    month,
+    year,
+    rewardId,
+    rewardName: rewardDef.name,
+    rewardTitle: rewardDef.name,
+    status: store.rewardConfig.approvalRequired ? 'pending_admin_approval' : 'approved',
+    requestedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    voucherCode,
+    redemptionCode: voucherCode,
+    contributingBookingsCount: snapshot.progress.eligibleServiceCount,
+    totalServiceAmount: snapshot.completions.reduce((s, c) => s + Number(c.actualAmount || 0), 0),
+    contributingBookingIds: snapshot.completions.map((c) => c.bookingId),
+  };
+
+  store.rewardClaims = [newClaim, ...store.rewardClaims];
+  return { success: true, claim: newClaim };
+}
+
+export function performAdminRewardAction(
+  actor: AppUser,
+  input: {
+    action: 'approve' | 'reject' | 'redeem' | 'update_config';
+    claimId?: string;
+    reason?: string;
+    fulfilledBy?: string;
+    requiredCompletedServices?: number;
+    resetDayOfMonth?: number;
+    enabled?: boolean;
+  }
+) {
+  const store = getStore();
+  if (input.action === 'update_config') {
+    if (actor.role !== 'super_admin') {
+      return { success: false, error: 'Only Super Admin can modify global reward system settings', statusCode: 403 };
+    }
+    store.rewardConfig = {
+      ...store.rewardConfig,
+      ...(input.requiredCompletedServices ? { requiredCompletedServices: input.requiredCompletedServices, servicesRequiredCount: input.requiredCompletedServices } : {}),
+      ...(input.resetDayOfMonth ? { resetDayOfMonth: input.resetDayOfMonth } : {}),
+      ...(typeof input.enabled === 'boolean' ? { enabled: input.enabled } : {}),
+    };
+    return { success: true, config: store.rewardConfig };
+  }
+
+  const claimIdx = store.rewardClaims.findIndex(
+    (c) => c.id === input.claimId || c.uniqueClaimId === input.claimId
+  );
+  if (claimIdx === -1) {
+    return { success: false, error: 'Reward claim not found', statusCode: 404 };
+  }
+
+  const claim = store.rewardClaims[claimIdx];
+  const nowStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+  if (input.action === 'approve') {
+    const voucher = claim.voucherCode || `RW-${Math.floor(10000 + Math.random() * 89999)}`;
+    store.rewardClaims[claimIdx] = {
+      ...claim,
+      status: 'approved',
+      approvedBy: actor.name,
+      approvedAt: nowStr,
+      voucherCode: voucher,
+      redemptionCode: voucher,
+    };
+  } else if (input.action === 'reject') {
+    store.rewardClaims[claimIdx] = {
+      ...claim,
+      status: 'rejected',
+      approvedBy: actor.name,
+      approvedAt: nowStr,
+      rejectedReason: input.reason || 'Verification requirements not met',
+      rejectionReason: input.reason || 'Verification requirements not met',
+    };
+  } else if (input.action === 'redeem') {
+    store.rewardClaims[claimIdx] = {
+      ...claim,
+      status: 'redeemed',
+      redeemedAt: nowStr,
+      redeemedBy: input.fulfilledBy || actor.name,
+      fulfilledBy: input.fulfilledBy || actor.name,
+    };
+  }
+
+  store.rewardAuditLogs = [
+    {
+      id: `aud_${Date.now()}`,
+      actorId: actor.id,
+      actorName: actor.name,
+      actorRole: actor.role,
+      action: input.action.toUpperCase(),
+      entityId: claim.uniqueClaimId,
+      previousStatus: claim.status,
+      newStatus: store.rewardClaims[claimIdx].status,
+      notes: input.reason || `Action performed by ${actor.name}`,
+      timestamp: nowStr,
+    },
+    ...store.rewardAuditLogs,
+  ];
+
+  return { success: true, claim: store.rewardClaims[claimIdx] };
+}
+
+// ---------------------------------------------------------------------------
+// Notifications, Support Tickets, Promo Ads & Properties
+// ---------------------------------------------------------------------------
+
+export function listNotificationsForUser(user: AppUser): AppNotification[] {
+  const store = getStore();
+  if (user.role === 'super_admin') {
+    return store.notifications.filter((n) => n.userRole === 'super_admin' || n.userRole === 'village_admin');
+  }
+  if (user.role === 'provider') {
+    return store.notifications.filter((n) => n.userRole === 'provider' && (n.userId === user.id || n.userId === 'all'));
+  }
+  if (user.role === 'customer') {
+    return store.notifications.filter((n) => n.userRole === 'customer' && (n.userId === user.id || n.userId === 'all'));
+  }
+  return store.notifications.filter((n) => n.userRole === user.role && (n.userId === user.id || n.userId === 'all'));
+}
+
+export function markNotificationsRead(user: AppUser, notificationId?: string) {
+  const store = getStore();
+  store.notifications = store.notifications.map((n) => {
+    const isOwner = n.userId === user.id || n.userId === 'all' || n.userRole === user.role;
+    if (!isOwner) return n;
+    if (notificationId && n.id === notificationId) {
+      return { ...n, read: true };
+    }
+    if (!notificationId) {
+      return { ...n, read: true };
+    }
+    return n;
+  });
+}
+
+export function listSupportTicketsForUser(user: AppUser): SupportTicket[] {
+  const store = getStore();
+  if (user.role === 'village_admin' || user.role === 'super_admin') {
+    return store.supportTickets;
+  }
+  return store.supportTickets.filter((t) => t.customerId === user.id);
+}
+
+export function createSupportTicketRecord(
+  user: AppUser,
+  data: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status' | 'customerId'>
+): SupportTicket {
+  const store = getStore();
+  const ticket: SupportTicket = {
+    ...data,
+    id: `tkt_${Date.now()}`,
+    ticketCode: `TKT-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`,
+    customerId: user.id,
+    status: 'submitted',
+    createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+  };
+  store.supportTickets = [ticket, ...store.supportTickets];
+  return ticket;
+}
+
+export function updateSupportTicketRecord(
+  actor: AppUser,
+  ticketId: string,
+  updates: { status?: SupportTicket['status']; adminResponse?: string }
+): SupportTicket | null {
+  const store = getStore();
+  const idx = store.supportTickets.findIndex((t) => t.id === ticketId || t.ticketCode === ticketId);
+  if (idx === -1) return null;
+  const existing = store.supportTickets[idx];
+  const next: SupportTicket = {
+    ...existing,
+    ...updates,
+    resolvedBy: updates.status === 'resolved' ? actor.name : existing.resolvedBy,
+    resolvedAt:
+      updates.status === 'resolved'
+        ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : existing.resolvedAt,
+  };
+  store.supportTickets[idx] = next;
+  return next;
+}
+
+export function createPromoAdRecord(ad: Omit<PromoCarouselAd, 'id'>): PromoCarouselAd {
+  const store = getStore();
+  const created: PromoCarouselAd = { ...ad, id: `ad_${Date.now()}` };
+  store.promoAds = [created, ...store.promoAds];
+  return created;
+}
+
+export function createPropertyRecord(prop: Omit<PropertyListing, 'id' | 'status'>): PropertyListing {
+  const store = getStore();
+  const created: PropertyListing = { ...prop, id: `prop_${Date.now()}`, status: 'active' };
+  store.properties = [created, ...store.properties];
+  return created;
+}
+
+export function saveRegisteredUser(user: AppUser, passwordHash?: string) {
+  const store = getStore();
+  store.registeredUsers.set(user.phone, { ...user, passwordHash });
+}
+
+export function findRegisteredUser(phoneOrEmail: string): (AppUser & { passwordHash?: string }) | undefined {
+  const store = getStore();
+  const byPhone = store.registeredUsers.get(phoneOrEmail);
+  if (byPhone) return byPhone;
+  for (const u of Array.from(store.registeredUsers.values())) {
+    if (u.email && u.email.toLowerCase() === phoneOrEmail.toLowerCase()) {
+      return u;
+    }
+  }
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Admin Overview, Approvals & Regional Hubs (Scoped by Role)
+// ---------------------------------------------------------------------------
+
+export function getAdminOverview(user: AppUser) {
+  const store = getStore();
+  const isSuper = user.role === 'super_admin';
+  const scopedEnquiries = isSuper
+    ? store.enquiries
+    : store.enquiries.filter((e) => !user.villageId || e.villageId === user.villageId);
+  const scopedProviders = isSuper
+    ? store.providers
+    : store.providers.filter((p) => !user.villageId || p.villageId === user.villageId);
+  const scopedApprovals = isSuper
+    ? store.pendingApprovals
+    : store.pendingApprovals.filter((a) => !user.villageId || a.villageId === user.villageId);
+
+  const completedRevenue = scopedEnquiries
+    .filter((e) => e.status === 'completed')
+    .reduce((sum, e) => sum + Number(e.amountCharged || 0), 0);
+
+  return {
+    scope: isSuper ? 'state' : 'village',
+    villageId: user.villageId,
+    villages: isSuper
+      ? store.villages
+      : store.villages.filter((v) => !user.villageId || v.id === user.villageId),
+    pendingApprovals: scopedApprovals,
+    metrics: {
+      totalProviders: scopedProviders.length,
+      totalBusinesses: isSuper
+        ? store.businesses.length
+        : store.businesses.filter((b) => b.villageId === user.villageId).length,
+      totalProperties: isSuper
+        ? store.properties.length
+        : store.properties.filter((p) => p.villageId === user.villageId).length,
+      totalEnquiries: scopedEnquiries.length,
+      completedServices: scopedEnquiries.filter((e) => e.status === 'completed').length,
+      completedRevenue,
+      openSupportTickets: store.supportTickets.filter((t) => t.status !== 'resolved').length,
+      pendingRewardClaims: store.rewardClaims.filter((c) => c.status === 'pending_admin_approval').length,
+    },
+  };
+}
+
+export function processPendingApproval(
+  actor: AppUser,
+  id: string,
+  decision: 'approve' | 'reject'
+): { success: boolean; error?: string; statusCode?: number } {
+  const store = getStore();
+  const target = store.pendingApprovals.find((item) => item.id === id);
+  if (!target) {
+    return { success: false, error: 'Approval request not found', statusCode: 404 };
+  }
+  if (
+    actor.role === 'village_admin' &&
+    actor.villageId &&
+    target.villageId &&
+    target.villageId !== actor.villageId
+  ) {
+    return { success: false, error: 'Forbidden for another local hub', statusCode: 403 };
+  }
+
+  store.pendingApprovals = store.pendingApprovals.filter((item) => item.id !== id);
+  store.notifications = [
+    {
+      id: `notif_${Date.now()}`,
+      userId: 'all',
+      userRole: 'super_admin',
+      title: decision === 'approve' ? 'Approval Granted' : 'Approval Declined',
+      message: `${actor.name} ${decision === 'approve' ? 'approved' : 'declined'} "${target.name}" (${target.villageName}).`,
+      type: 'system',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/dashboard/super-admin',
+    },
+    ...store.notifications,
+  ];
+  return { success: true };
+}
+
+export function createVillageHubRecord(
+  actor: AppUser,
+  payload: { name: string; mandal: string; district: string; pincode: string; adminName: string; adminPhone: string }
+): { success: boolean; village?: Village; error?: string; statusCode?: number } {
+  if (actor.role !== 'super_admin') {
+    return { success: false, error: 'Only Super Admin can register new hubs', statusCode: 403 };
+  }
+  const store = getStore();
+  const created: Village = {
+    id: `vil_${Date.now()}`,
+    name: payload.name,
+    teluguName: payload.name,
+    code: payload.name.slice(0, 3).toUpperCase(),
+    mandal: payload.mandal,
+    district: payload.district,
+    pincode: payload.pincode,
+    population: 8500,
+    adminName: payload.adminName,
+    adminPhone: payload.adminPhone,
+    status: 'active',
+    registeredCount: {
+      customers: 0,
+      providers: 0,
+      businesses: 0,
+      properties: 0,
+      enquiries: 0,
+    },
+  };
+  store.villages = [created, ...store.villages];
+  return { success: true, village: created };
+}

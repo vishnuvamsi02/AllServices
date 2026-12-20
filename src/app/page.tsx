@@ -17,6 +17,7 @@ import { PropertiesSectionView } from '@/components/home/PropertiesSectionView';
 import { FeaturedProviders } from '@/components/home/FeaturedProviders';
 import { LocalBusinesses } from '@/components/home/LocalBusinesses';
 import { MarketingValuePropsSection } from '@/components/home/MarketingValuePropsSection';
+import { TraditionalVsAppSection } from '@/components/home/TraditionalVsAppSection';
 import { SocialMediaCommunitySection } from '@/components/home/SocialMediaCommunitySection';
 import { SocialChannelsSection } from '@/components/home/SocialChannelsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
@@ -173,6 +174,7 @@ export default function HomePage() {
             <MarketBrandPromoCard onOpenPostAd={() => setShowPostAdModal(true)} />
             <FeaturedProviders />
             <MarketingValuePropsSection />
+            <TraditionalVsAppSection />
             <LocalBusinesses />
           </>
         ) : (

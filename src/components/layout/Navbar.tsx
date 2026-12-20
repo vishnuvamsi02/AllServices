@@ -10,6 +10,7 @@ import { LanguageSelector } from '../common/LanguageSelector';
 import { LocationSelector } from '../common/LocationSelector';
 import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import { NotificationBell } from '../common/NotificationBell';
+import { PlatformEarningsPill } from '../common/PlatformEarningsPill';
 import {
   Menu,
   X,
@@ -123,6 +124,7 @@ export const Navbar: React.FC = () => {
             </h1>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            <PlatformEarningsPill compact />
             {isCustomer && (
               <Link
                 href="/rewards"
@@ -187,6 +189,7 @@ export const Navbar: React.FC = () => {
               <LanguageSelector />
               <NotificationBell />
 
+              <PlatformEarningsPill />
               <Link
                 href="/settings"
                 className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-primary transition-all"
@@ -196,70 +199,20 @@ export const Navbar: React.FC = () => {
               </Link>
 
               {isLoggedIn ? (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-sm font-medium transition-all min-h-[44px]"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center font-bold text-xs">
-                      {currentUser?.name?.charAt(0) || 'V'}
-                    </div>
-                    <div className="text-left hidden md:block max-w-[120px] truncate">
-                      <div className="font-bold text-xs truncate leading-tight">{currentUser?.name}</div>
-                      <div className="text-[10px] text-slate-500 font-semibold uppercase">{role.replace('_', ' ')}</div>
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-slate-500" />
-                  </button>
-
-                  {userDropdownOpen && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => setUserDropdownOpen(false)}
-                      />
-                      <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                        <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">{currentUser?.name}</p>
-                          <p className="text-[11px] text-slate-500">{currentUser?.phone}</p>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-primary/10 text-primary uppercase">
-                            {role.replace('_', ' ')}
-                          </span>
-                        </div>
-
-                        <Link
-                          href={getDashboardLink()}
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-primary" />
-                          <span>{t('nav.dashboard')}</span>
-                        </Link>
-
-                        <Link
-                          href="/settings"
-                          onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-primary transition-colors"
-                        >
-                          <Settings className="w-4 h-4 text-slate-500" />
-                          <span>{t('settings.title')}</span>
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUserDropdownOpen(false);
-                            logout();
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors text-left"
-                        >
-                          <LogOut className="w-4 h-4 text-red-500" />
-                          <span>{t('nav.logout')}</span>
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
+                <Link
+                  href="/settings"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-sm font-medium transition-all min-h-[44px]"
+                  title="Open Account Settings"
+                >
+                  <div className="w-7 h-7 rounded-lg bg-primary text-white flex items-center justify-center font-bold text-xs">
+                    {currentUser?.name?.charAt(0) || 'V'}
+                  </div>
+                  <div className="text-left hidden md:block max-w-[120px] truncate">
+                    <div className="font-bold text-xs truncate leading-tight">{currentUser?.name}</div>
+                    <div className="text-[10px] text-slate-500 font-semibold uppercase">{role.replace('_', ' ')}</div>
+                  </div>
+                  <Settings className="w-4 h-4 text-slate-500" />
+                </Link>
               ) : (
                 <div className="flex items-center gap-2">
                   <Link

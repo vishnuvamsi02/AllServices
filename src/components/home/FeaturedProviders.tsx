@@ -45,16 +45,6 @@ export const FeaturedProviders: React.FC = () => {
               {t('sections.featuredProvidersSubtitle')}
             </p>
           </div>
-
-          <Link
-            href="/services"
-            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 text-xs sm:text-sm font-black text-white px-4 py-2.5 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 shadow-md shrink-0 self-start sm:self-auto"
-          >
-            <span>{t('common.viewAll')}</span>
-            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
         </div>
 
         {/* Provider Cards Grid */}
@@ -62,6 +52,19 @@ export const FeaturedProviders: React.FC = () => {
           {displayProviders.slice(0, 3).map((provider) => (
             <ProviderCard key={provider.id} provider={provider} />
           ))}
+        </div>
+
+        {/* View All Placed Immediately After Last Visible Card */}
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/services"
+            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 text-xs sm:text-sm font-black text-white px-6 py-3 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 shadow-md"
+          >
+            <span>{t('common.viewAll')}</span>
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </Link>
         </div>
 
       </div>

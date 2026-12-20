@@ -34,9 +34,14 @@ import Link from 'next/link';
 
 function LoginForm() {
   const { t, isTelugu } = useLanguage();
-  const { login, switchRole } = useAuth();
+  const { loginWithServer, adminLoginWithServer, requestPasswordRecovery, switchRole } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Recovery modal / panel state
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recoveryTarget, setRecoveryTarget] = useState('');
+  const [recoveryMsg, setRecoveryMsg] = useState('');
 
   // Selected role tab
   const [selectedRole, setSelectedRole] = useState<UserRole>('customer');
@@ -85,52 +90,109 @@ function LoginForm() {
     }
   }, [searchParams]);
 
-  // Handle Form Submission per Role
-  const handleRoleLogin = (e: React.FormEvent) => {
+  // Handle Form Submission per Role against Server Auth API
+  const handleRoleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      setIsLoading(false);
-
+    try {
       if (selectedRole === 'customer') {
         if (!customerPhone || customerPhone.length < 10) {
           setError(isTelugu ? 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number');
           return;
         }
-        login(customerPhone, 'customer', customerVillage);
+        const res = await loginWithServer({
+          phoneOrEmail: customerPhone,
+          passwordOrPin: customerAuthMode === 'mpin' ? customerMpin : customerOtp || '1234',
+          role: 'customer',
+          villageId: customerVillage,
+          mode: customerAuthMode === 'mpin' ? 'password' : 'otp',
+        });
+        if (!res.success) {
+          setError(res.error || 'Sign in failed');
+          return;
+        }
         router.push('/dashboard/customer');
       } else if (selectedRole === 'provider') {
         if (!providerPhone || providerPhone.length < 10) {
           setError(isTelugu ? 'దయచేసి రిజిస్టర్డ్ నిపుణుడి మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter registered provider mobile number');
           return;
         }
-        login(providerPhone, 'provider', 'v_chinchinaada');
+        const res = await loginWithServer({
+          phoneOrEmail: providerPhone,
+          passwordOrPin: providerPin,
+          role: 'provider',
+          villageId: 'v_chinchinaada',
+          mode: 'password',
+        });
+        if (!res.success) {
+          setError(res.error || 'Provider sign in failed');
+          return;
+        }
         router.push('/dashboard/provider');
       } else if (selectedRole === 'business') {
         if (!businessPhone || businessPhone.length < 10) {
           setError(isTelugu ? 'దయచేసి వ్యాపారి మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter merchant mobile number');
           return;
         }
-        login(businessPhone, 'business', businessVillage);
+        const res = await loginWithServer({
+          phoneOrEmail: businessPhone,
+          passwordOrPin: businessPin,
+          role: 'business',
+          villageId: businessVillage,
+          mode: 'password',
+        });
+        if (!res.success) {
+          setError(res.error || 'Merchant sign in failed');
+          return;
+        }
         router.push('/dashboard/business');
       } else if (selectedRole === 'village_admin') {
-        if (!villageCode) {
-          setError(isTelugu ? 'దయచేసి సరైన లోకల్ కోడ్ నమోదు చేయండి' : 'Please enter valid local jurisdiction code');
+        if (!villageCode || !adminPasskey) {
+          setError(isTelugu ? 'దయచేసి సరైన లోకల్ కోడ్ మరియు పాస్‌కీ నమోదు చేయండి' : 'Please enter valid local code and security passkey');
           return;
         }
-        login(adminPhone, 'village_admin', 'v_chinchinaada');
+        const res = await adminLoginWithServer('village_admin', {
+          villageId: 'v_chinchinaada',
+          phoneOrEmail: adminPhone,
+          passkeyOrPin: adminPasskey,
+        });
+        if (!res.success) {
+          setError(res.error || 'Local Admin authorization failed');
+          return;
+        }
         router.push('/dashboard/village-admin');
       } else if (selectedRole === 'super_admin') {
-        if (!superEmail || !totpToken) {
-          setError(isTelugu ? 'దయచేసి అడ్మిన్ ఇమెయిల్ మరియు 2FA టోకెన్ ఇవ్వండి' : 'Please enter administrator email and 2FA token');
+        if (!superEmail || !superPassword || !totpToken) {
+          setError(isTelugu ? 'దయచేసి అడ్మిన్ ఇమెయిల్, పాస్‌వర్డ్ మరియు 2FA టోకెన్ ఇవ్వండి' : 'Please enter administrator email, password, and 2FA token');
           return;
         }
-        login('9900112233', 'super_admin', 'v_chinchinaada');
+        const res = await adminLoginWithServer('super_admin', {
+          phoneOrEmail: superEmail,
+          passkeyOrPin: superPassword,
+          totpToken,
+        });
+        if (!res.success) {
+          setError(res.error || 'Super Admin authorization failed');
+          return;
+        }
         router.push('/dashboard/super-admin');
       }
-    }, 400);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRecoverySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRecoveryMsg('');
+    const res = await requestPasswordRecovery(recoveryTarget);
+    if (res.success) {
+      setRecoveryMsg(res.message || 'Recovery request submitted.');
+    } else {
+      setRecoveryMsg(res.error || 'Unable to send recovery link.');
+    }
   };
 
   const handleQuickDemo = (role: UserRole, targetRoute: string) => {
@@ -1007,15 +1069,62 @@ function LoginForm() {
             </div>
           )}
 
-          {/* Registration link at bottom */}
-          <div className="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
-            <span>{t('auth.dontHaveAccount')} </span>
-            <Link
-              href={`/auth/register?role=${selectedRole}`}
-              className="font-bold text-primary hover:underline ml-1"
-            >
-              {isTelugu ? 'ఇప్పుడే కొత్తగా నమోదు చేసుకోండి' : 'Register a New Account'}
-            </Link>
+          {/* Account Recovery + Registration link at bottom */}
+          <div className="mt-6 pt-5 border-t border-slate-100 space-y-3 text-center text-xs text-slate-500">
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setRecoveryOpen((v) => !v);
+                  setRecoveryMsg('');
+                }}
+                className="font-bold text-slate-600 hover:text-primary underline"
+              >
+                {isTelugu ? 'పాస్‌వర్డ్ / పిన్ మర్చిపోయారా?' : 'Forgot password or need account recovery?'}
+              </button>
+            </div>
+
+            {recoveryOpen && (
+              <form
+                onSubmit={handleRecoverySubmit}
+                className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5"
+              >
+                <span className="text-[11px] font-black text-slate-700 uppercase tracking-wider block">
+                  {isTelugu ? 'ఖాతా రికవరీ' : 'Password / Account Recovery'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={recoveryTarget}
+                    onChange={(e) => setRecoveryTarget(e.target.value)}
+                    placeholder={isTelugu ? 'ఇమెయిల్ లేదా 10 అంకెల మొబైల్' : 'Registered email or 10-digit phone'}
+                    className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:border-primary"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-black shrink-0"
+                  >
+                    {isTelugu ? 'పంపు' : 'Recover'}
+                  </button>
+                </div>
+                {recoveryMsg && (
+                  <p className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200/70">
+                    {recoveryMsg}
+                  </p>
+                )}
+              </form>
+            )}
+
+            <div>
+              <span>{t('auth.dontHaveAccount')} </span>
+              <Link
+                href={`/auth/register?role=${selectedRole}`}
+                className="font-bold text-primary hover:underline ml-1"
+              >
+                {isTelugu ? 'ఇప్పుడే కొత్తగా నమోదు చేసుకోండి' : 'Register a New Account'}
+              </Link>
+            </div>
           </div>
 
         </div>

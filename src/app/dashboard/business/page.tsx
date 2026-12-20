@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
+import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import {
   Store,
   ShieldCheck,
@@ -162,6 +163,11 @@ export default function BusinessDashboardPage() {
               </div>
             );
           })}
+        </div>
+
+        {/* Membership, Lead Tracking & Total Platform Earnings (Business Portal) */}
+        <div className="mb-6">
+          <MembershipLeadsPanel role="business" />
         </div>
 
         {/* Navigation Tabs */}

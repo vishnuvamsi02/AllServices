@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { SmartImage } from '../common/SmartImage';
@@ -15,7 +15,6 @@ import {
   PlusCircle,
   Megaphone,
   Image as ImageIcon,
-  Tag,
 } from 'lucide-react';
 
 interface TopPromotionsCarouselProps {
@@ -25,20 +24,15 @@ interface TopPromotionsCarouselProps {
 export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ onOpenPostAd }) => {
   const { isTelugu } = useLanguage();
   const { promoAds } = useMarketplace();
-  const [adFilter, setAdFilter] = useState<'all' | 'poster' | 'offer'>('all');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number>(0);
 
-  const visibleAds = useMemo(() => {
-    if (adFilter === 'all') return promoAds;
-    const filtered = promoAds.filter((a) => a.adType === adFilter);
-    return filtered.length > 0 ? filtered : promoAds;
-  }, [promoAds, adFilter]);
+  const visibleAds = promoAds;
 
   useEffect(() => {
     setCurrentIndex(0);
-  }, [adFilter, promoAds.length]);
+  }, [promoAds.length]);
 
   useEffect(() => {
     if (isPaused || visibleAds.length <= 1) return;
@@ -87,39 +81,6 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
         </div>
 
         <div className="flex items-center gap-1.5 ml-auto flex-wrap">
-          {/* Format Filter Pills */}
-          <div className="inline-flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200/80 text-[10px] sm:text-[11px] font-extrabold">
-            <button
-              type="button"
-              onClick={() => setAdFilter('all')}
-              className={`px-2.5 py-1 rounded-full transition-all ${
-                adFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              {isTelugu ? 'అన్నీ' : 'All'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAdFilter('poster')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-all ${
-                adFilter === 'poster' ? 'bg-white text-primary shadow-2xs' : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <ImageIcon className="w-3 h-3" />
-              <span>{isTelugu ? 'పోస్టర్లు' : 'Posters'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAdFilter('offer')}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full transition-all ${
-                adFilter === 'offer' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Tag className="w-3 h-3" />
-              <span>{isTelugu ? 'ఆఫర్లు' : 'Offers'}</span>
-            </button>
-          </div>
-
           {onOpenPostAd && (
             <button
               type="button"

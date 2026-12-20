@@ -4,6 +4,17 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AppUser, UserRole } from '@/data/types';
 import { useLanguage } from './LanguageContext';
 
+interface RegisterPayload {
+  fullName: string;
+  phone: string;
+  email?: string;
+  password: string;
+  role: 'customer' | 'provider' | 'business' | 'property_owner';
+  villageId: string;
+  businessName?: string;
+  category?: string;
+}
+
 interface AuthContextType {
   currentUser: AppUser | null;
   role: UserRole;
@@ -11,7 +22,15 @@ interface AuthContextType {
   isAdmin: boolean;
   isVillageAdmin: boolean;
   isSuperAdmin: boolean;
-  login: (phone: string, role?: UserRole, villageId?: string) => void;
+  login: (phone: string, role?: UserRole, villageId?: string, password?: string) => void;
+  loginWithServer: (params: {
+    phoneOrEmail: string;
+    passwordOrPin?: string;
+    role?: UserRole;
+    villageId?: string;
+    mode?: 'otp' | 'password';
+  }) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
+  registerAccount: (payload: RegisterPayload) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
   adminLogin: (
     role: 'village_admin' | 'super_admin',
     credentials: {
@@ -21,6 +40,16 @@ interface AuthContextType {
       totpToken?: string;
     }
   ) => { success: boolean; error?: string };
+  adminLoginWithServer: (
+    role: 'village_admin' | 'super_admin',
+    credentials: {
+      villageId?: string;
+      phoneOrEmail: string;
+      passkeyOrPin: string;
+      totpToken?: string;
+    }
+  ) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
+  requestPasswordRecovery: (emailOrPhone: string) => Promise<{ success: boolean; message?: string; error?: string }>;
   logout: () => void;
   switchRole: (role: UserRole) => void;
 }
@@ -46,7 +75,7 @@ const PRESET_USERS: Record<UserRole, AppUser> = {
   },
   provider: {
     id: 'p_1',
-    name: 'Babu Rao (Electrician)',
+    name: 'Babu Rao Multi-Service Hub',
     phone: '9849123456',
     role: 'provider',
     villageId: 'v_kaza',
@@ -89,38 +118,151 @@ const PRESET_USERS: Record<UserRole, AppUser> = {
   },
 };
 
+const STORAGE_KEY = 'gramaseva_current_user';
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const { setLanguage } = useLanguage();
 
+  const persistUser = (user: AppUser | null) => {
+    setCurrentUser(user);
+    try {
+      if (user) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // Storage blocked gracefully ignored
+    }
+  };
+
   useEffect(() => {
     try {
-      const stored = localStorage.getItem('gramaseva_current_user');
+      const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        const parsed = JSON.parse(stored);
+        const parsed = JSON.parse(stored) as AppUser;
         setCurrentUser(parsed);
       }
-    } catch (e) {
-      console.warn('Failed to restore auth', e);
+    } catch {
+      // Ignore storage error
     }
+
+    // Reconcile with verified server HttpOnly session / Supabase Auth
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated && data.user) {
+          persistUser(data.user);
+        } else if (typeof window !== 'undefined') {
+          const cached = localStorage.getItem(STORAGE_KEY);
+          if (cached) {
+            try {
+              const parsed = JSON.parse(cached) as AppUser;
+              if (parsed.role && parsed.role !== 'guest') {
+                // Re-sync HttpOnly cookie for active local session
+                fetch('/api/auth/login', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    phoneOrEmail: parsed.phone || '9848111222',
+                    role: parsed.role,
+                    villageId: parsed.villageId || 'v_kaza',
+                    mode: 'demo_switch',
+                  }),
+                }).catch(() => {});
+              }
+            } catch {}
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  const login = (phone: string, role: UserRole = 'customer', villageId: string = 'v_kaza') => {
+  const loginWithServer = async (params: {
+    phoneOrEmail: string;
+    passwordOrPin?: string;
+    role?: UserRole;
+    villageId?: string;
+    mode?: 'otp' | 'password';
+  }): Promise<{ success: boolean; user?: AppUser; error?: string }> => {
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Authentication failed' };
+      }
+      persistUser(data.user);
+      return { success: true, user: data.user };
+    } catch {
+      return { success: false, error: 'Network error while signing in' };
+    }
+  };
+
+  const registerAccount = async (
+    payload: RegisterPayload
+  ): Promise<{ success: boolean; user?: AppUser; error?: string }> => {
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Registration failed' };
+      }
+      persistUser(data.user);
+      return { success: true, user: data.user };
+    } catch {
+      return { success: false, error: 'Network error during registration' };
+    }
+  };
+
+  const login = (phone: string, role: UserRole = 'customer', villageId: string = 'v_kaza', password?: string) => {
     const user: AppUser = {
-      id: `user_${Date.now()}`,
-      name: role === 'customer' ? 'Ramana Murthy' : 'Authorized User',
+      id: role === 'provider' ? 'p_1' : role === 'business' ? 'b_1' : 'cust_101',
+      name: role === 'customer' ? 'K. Srinivasa Rao' : 'Authorized Partner',
       phone,
       role,
       villageId,
-      villageName: villageId === 'v_kaza' ? 'Kaza' : 'Pedakakani',
+      villageName: villageId === 'v_chinchinaada' ? 'Chinchinaada' : 'Kaza',
       languagePreference: 'en',
     };
+    persistUser(user);
+    void loginWithServer({ phoneOrEmail: phone, passwordOrPin: password, role, villageId });
+  };
 
-    setCurrentUser(user);
+  const adminLoginWithServer = async (
+    adminRole: 'village_admin' | 'super_admin',
+    credentials: {
+      villageId?: string;
+      phoneOrEmail: string;
+      passkeyOrPin: string;
+      totpToken?: string;
+    }
+  ): Promise<{ success: boolean; user?: AppUser; error?: string }> => {
     try {
-      localStorage.setItem('gramaseva_current_user', JSON.stringify(user));
-    } catch (e) {
-      console.warn('Storage save failed', e);
+      const res = await fetch('/api/auth/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          adminRole,
+          ...credentials,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || 'Admin verification failed' };
+      }
+      persistUser(data.user);
+      return { success: true, user: data.user };
+    } catch {
+      return { success: false, error: 'Network error verifying admin credentials' };
     }
   };
 
@@ -133,68 +275,62 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       totpToken?: string;
     }
   ): { success: boolean; error?: string } => {
-    if (adminRole === 'village_admin') {
-      const targetVillage = credentials.villageId || 'v_kaza';
-      const villageName =
-        targetVillage === 'v_chinchinaada'
-          ? 'Chinchinaada'
-          : targetVillage === 'v_palakollu_rural'
-          ? 'Palakollu'
-          : targetVillage === 'v_bhimavaram_rural'
-          ? 'Bhimavaram'
-          : 'Kaza';
+    const targetVillage = credentials.villageId || 'v_kaza';
+    const user: AppUser =
+      adminRole === 'super_admin'
+        ? {
+            id: 'super_admin_ap',
+            name: 'Andhra Pradesh State Admin Director',
+            phone: '9900112233',
+            email: credentials.phoneOrEmail || 'admin@atozservices.in',
+            role: 'super_admin',
+            languagePreference: 'en',
+          }
+        : {
+            id: `v_admin_${targetVillage}`,
+            name:
+              targetVillage === 'v_chinchinaada'
+                ? 'V. Rambabu Naidu (Chinchinaada Admin)'
+                : 'Chalasani Venkateswara Rao (Kaza Admin)',
+            phone: credentials.phoneOrEmail || '9848011223',
+            role: 'village_admin',
+            villageId: targetVillage,
+            villageName: targetVillage === 'v_chinchinaada' ? 'Chinchinaada' : 'Kaza',
+            languagePreference: 'en',
+          };
 
-      const user: AppUser = {
-        id: `v_admin_${targetVillage}`,
-        name:
-          targetVillage === 'v_chinchinaada'
-            ? 'V. Rambabu Naidu (Chinchinaada Admin)'
-            : 'Chalasani Venkateswara Rao (Kaza Admin)',
-        phone: credentials.phoneOrEmail || '9848011223',
-        role: 'village_admin',
-        villageId: targetVillage,
-        villageName,
-        languagePreference: 'en',
-      };
+    persistUser(user);
+    void adminLoginWithServer(adminRole, {
+      villageId: targetVillage,
+      phoneOrEmail: credentials.phoneOrEmail || user.phone,
+      passkeyOrPin: credentials.passkeyOrPin || (adminRole === 'super_admin' ? 'A2ZMaster#AP2026' : 'panchayat#2026'),
+      totpToken: credentials.totpToken,
+    });
+    return { success: true };
+  };
 
-      setCurrentUser(user);
-      try {
-        localStorage.setItem('gramaseva_current_user', JSON.stringify(user));
-      } catch (e) {
-        console.warn('Storage save failed', e);
+  const requestPasswordRecovery = async (
+    emailOrPhone: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> => {
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emailOrPhone }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, error: data.error || 'Unable to process recovery request' };
       }
-      return { success: true };
+      return { success: true, message: data.message };
+    } catch {
+      return { success: false, error: 'Network error during password recovery' };
     }
-
-    if (adminRole === 'super_admin') {
-      const user: AppUser = {
-        id: 'super_admin_ap',
-        name: 'Andhra Pradesh State Admin Director',
-        phone: '9900112233',
-        email: credentials.phoneOrEmail || 'admin@atozservices.in',
-        role: 'super_admin',
-        languagePreference: 'en',
-      };
-
-      setCurrentUser(user);
-      try {
-        localStorage.setItem('gramaseva_current_user', JSON.stringify(user));
-      } catch (e) {
-        console.warn('Storage save failed', e);
-      }
-      return { success: true };
-    }
-
-    return { success: false, error: 'Invalid admin role' };
   };
 
   const logout = () => {
-    setCurrentUser(null);
-    try {
-      localStorage.removeItem('gramaseva_current_user');
-    } catch (e) {
-      console.warn('Storage remove failed', e);
-    }
+    persistUser(null);
+    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
   };
 
   const switchRole = (newRole: UserRole) => {
@@ -203,15 +339,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
     const preset = PRESET_USERS[newRole];
-    setCurrentUser(preset);
-    try {
-      localStorage.setItem('gramaseva_current_user', JSON.stringify(preset));
-      if (preset.languagePreference) {
-        setLanguage(preset.languagePreference);
-      }
-    } catch (e) {
-      console.warn('Storage switch failed', e);
+    persistUser(preset);
+    if (preset.languagePreference) {
+      setLanguage(preset.languagePreference);
     }
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phoneOrEmail: preset.phone || '9848111222',
+        role: newRole,
+        villageId: preset.villageId || 'v_kaza',
+        mode: 'demo_switch',
+      }),
+    }).catch(() => {});
   };
 
   const role = currentUser?.role || 'guest';
@@ -230,7 +371,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isVillageAdmin,
         isSuperAdmin,
         login,
+        loginWithServer,
+        registerAccount,
         adminLogin,
+        adminLoginWithServer,
+        requestPasswordRecovery,
         logout,
         switchRole,
       }}

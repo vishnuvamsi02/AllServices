@@ -11,6 +11,7 @@ import { MOCK_VILLAGES, MOCK_CATEGORIES } from '@/data/mockData';
 import { Village } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
 import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
+import { UserOnboardingPanel } from '@/components/admin/UserOnboardingPanel';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -48,7 +49,7 @@ import {
   MapPin,
 } from 'lucide-react';
 
-type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview';
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -75,7 +76,7 @@ function SuperAdminDashboardContent() {
     const tabParam = searchParams.get('tab');
     if (
       tabParam &&
-      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview'].includes(tabParam)
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding'].includes(tabParam)
     ) {
       setActiveTab(tabParam as SuperAdminTab);
     } else if (tabParam === 'overview') {
@@ -387,7 +388,23 @@ function SuperAdminDashboardContent() {
               {rewardConfig?.servicesRequiredCount || 10} Services
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('onboarding')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'onboarding'
+                ? 'bg-primary text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>User Onboarding</span>
+          </button>
         </div>
+
+        {/* TAB: SUPER ADMIN USER ONBOARDING */}
+        {activeTab === 'onboarding' && <UserOnboardingPanel />}
 
         {/* TAB: STATE HUB — Geographical, District & Administrative Operations (Distinct from Analytics) */}
         {activeTab === 'state_hub' && (

@@ -13,6 +13,7 @@ import { VehicleSelectorModal } from '../common/VehicleSelectorModal';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
 import { NotificationBell } from '../common/NotificationBell';
+import { PlatformEarningsPill } from '../common/PlatformEarningsPill';
 import {
   MapPin,
   Search,
@@ -330,8 +331,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             )}
           </div>
 
-          {/* Right Action: Animated Rewards Icon (Customers Only) + Notifications + Language + Auth */}
+          {/* Right Action: Platform Earnings (Providers/Businesses) + Animated Rewards Icon (Customers Only) + Notifications + Language + Settings */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <PlatformEarningsPill compact />
             {isLoggedIn && role === 'customer' && (
               <Link
                 href="/rewards"
@@ -348,19 +350,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
 
             {isLoggedIn && role !== 'guest' ? (
               <Link
-                href={
-                  role === 'provider'
-                    ? '/dashboard/provider'
-                    : role === 'business'
-                    ? '/dashboard/business'
-                    : role === 'village_admin'
-                    ? '/dashboard/village-admin'
-                    : role === 'super_admin'
-                    ? '/dashboard/super-admin'
-                    : '/dashboard/customer'
-                }
+                href="/settings"
                 className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center text-primary font-black text-sm hover:scale-105 hover:border-primary transition-all shrink-0"
-                title={`${currentUser?.name || 'Account'} (${role === 'village_admin' ? 'local admin' : role.replace('_', ' ')})`}
+                title={`${currentUser?.name || 'Account'} — Settings`}
               >
                 {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
               </Link>

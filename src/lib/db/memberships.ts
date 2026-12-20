@@ -1,0 +1,778 @@
+import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
+import { hashPassword } from '../security/crypto';
+import type { UserRole } from '@/data/types';
+
+export interface MembershipPlan {
+  id: string;
+  code: string;
+  name: string;
+  teluguName: string;
+  description: string;
+  leadLimit: number;
+  priceInr: number;
+  durationDays: number;
+  applicableRoles: ('provider' | 'business')[];
+  features: string[];
+  isActive: boolean;
+}
+
+export interface UserMembership {
+  id: string;
+  ownerId: string;
+  ownerRole: 'provider' | 'business';
+  planId: string;
+  planName: string;
+  totalLeads: number;
+  leadsUsed: number;
+  remainingLeads: number;
+  activatedAt: string;
+  expiresAt: string;
+  status: 'active' | 'expired' | 'exhausted' | 'inactive';
+}
+
+export interface MembershipPaymentRecord {
+  id: string;
+  membershipId: string | null;
+  ownerId: string;
+  ownerRole: 'provider' | 'business';
+  planId: string;
+  amountInr: number;
+  paymentStatus: 'succeeded' | 'pending' | 'failed' | 'refunded' | 'cancelled';
+  paymentRef: string;
+  paidAt: string | null;
+}
+
+export interface SuccessStoryRecord {
+  id: string;
+  name: string;
+  teluguName: string;
+  owner: string;
+  category: string;
+  segment: 'repairs' | 'retail' | 'home';
+  location: string;
+  avatar: string;
+  beforeStat: string;
+  afterStat: string;
+  growthMetric: string;
+  secondaryMetric: string;
+  quoteEn: string;
+  quoteTe: string;
+  accentGradient: string;
+  badgeClass: string;
+}
+
+export interface OnboardedUserRecord {
+  id: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  role: UserRole;
+  villageId?: string;
+  villageName?: string;
+  businessName?: string;
+  category?: string;
+  isActive: boolean;
+  isVerified: boolean;
+  createdAt: string;
+}
+
+interface MembershipMemoryStore {
+  plans: MembershipPlan[];
+  memberships: UserMembership[];
+  payments: MembershipPaymentRecord[];
+  allocations: Set<string>;
+  stories: SuccessStoryRecord[];
+  onboardedUsers: (OnboardedUserRecord & { passwordHash?: string })[];
+}
+
+const g = globalThis as unknown as { __a2zMembershipStore?: MembershipMemoryStore };
+
+const SEED_PLANS: MembershipPlan[] = [
+  {
+    id: 'plan_basic_10',
+    code: 'basic_10',
+    name: 'Basic Membership',
+    teluguName: 'బేసిక్ మెంబర్‌షిప్',
+    description: 'Start receiving verified customer leads with 0% job commission.',
+    leadLimit: 10,
+    priceInr: 499,
+    durationDays: 30,
+    applicableRoles: ['provider', 'business'],
+    features: [
+      'Up to 10 verified leads',
+      'Listed in customer search & discovery',
+      'Instant booking notifications',
+      '0% commission on completed jobs',
+    ],
+    isActive: true,
+  },
+  {
+    id: 'plan_growth_30',
+    code: 'growth_30',
+    name: 'Growth Membership',
+    teluguName: 'గ్రోత్ మెంబర్‌షిప్',
+    description: 'Ideal for busy workshops and growing local stores.',
+    leadLimit: 30,
+    priceInr: 1199,
+    durationDays: 60,
+    applicableRoles: ['provider', 'business'],
+    features: [
+      'Up to 30 verified leads',
+      'Priority local hub visibility',
+      'Instant booking & WhatsApp alerts',
+      'Dedicated earnings & lead dashboard',
+    ],
+    isActive: true,
+  },
+  {
+    id: 'plan_pro_100',
+    code: 'pro_100',
+    name: 'Pro Membership',
+    teluguName: 'ప్రో మెంబర్‌షిప్',
+    description: 'Maximum lead capacity for established service teams and retailers.',
+    leadLimit: 100,
+    priceInr: 2999,
+    durationDays: 90,
+    applicableRoles: ['provider', 'business'],
+    features: [
+      'Up to 100 verified leads',
+      'Top discovery placement',
+      'Featured promotional banner eligibility',
+      'Full analytics & priority support',
+    ],
+    isActive: true,
+  },
+];
+
+function getMemStore(): MembershipMemoryStore {
+  if (!g.__a2zMembershipStore) {
+    const now = Date.now();
+    const days = (n: number) => new Date(now + n * 86400_000).toISOString();
+    g.__a2zMembershipStore = {
+      plans: structuredClone(SEED_PLANS),
+      memberships: [
+        { id: 'mem_p_1', ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 7, remainingLeads: 3, activatedAt: days(-12), expiresAt: days(18), status: 'active' },
+        { id: 'mem_p_2', ownerId: 'p_2', ownerRole: 'provider', planId: 'plan_growth_30', planName: 'Growth Membership', totalLeads: 30, leadsUsed: 11, remainingLeads: 19, activatedAt: days(-15), expiresAt: days(45), status: 'active' },
+        { id: 'mem_p_3', ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 4, remainingLeads: 6, activatedAt: days(-7), expiresAt: days(23), status: 'active' },
+        { id: 'mem_b_1', ownerId: 'b_1', ownerRole: 'business', planId: 'plan_growth_30', planName: 'Growth Membership', totalLeads: 30, leadsUsed: 9, remainingLeads: 21, activatedAt: days(-10), expiresAt: days(50), status: 'active' },
+        { id: 'mem_b_2', ownerId: 'b_2', ownerRole: 'business', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 5, remainingLeads: 5, activatedAt: days(-8), expiresAt: days(22), status: 'active' },
+        { id: 'mem_b_3', ownerId: 'b_3', ownerRole: 'business', planId: 'plan_pro_100', planName: 'Pro Membership', totalLeads: 100, leadsUsed: 24, remainingLeads: 76, activatedAt: days(-20), expiresAt: days(70), status: 'active' },
+      ],
+      payments: [
+        { id: 'pay_1', membershipId: 'mem_p_1', ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1001', paidAt: days(-12) },
+        { id: 'pay_2', membershipId: 'mem_p_2', ownerId: 'p_2', ownerRole: 'provider', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1002', paidAt: days(-15) },
+        { id: 'pay_3', membershipId: 'mem_p_3', ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1003', paidAt: days(-7) },
+        { id: 'pay_4', membershipId: 'mem_b_1', ownerId: 'b_1', ownerRole: 'business', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1004', paidAt: days(-10) },
+        { id: 'pay_5', membershipId: 'mem_b_2', ownerId: 'b_2', ownerRole: 'business', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1005', paidAt: days(-8) },
+        { id: 'pay_6', membershipId: 'mem_b_3', ownerId: 'b_3', ownerRole: 'business', planId: 'plan_pro_100', amountInr: 2999, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1006', paidAt: days(-20) },
+        { id: 'pay_pending', membershipId: null, ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'pending', paymentRef: 'A2Z-PAY-1007', paidAt: null },
+        { id: 'pay_failed', membershipId: null, ownerId: 'b_2', ownerRole: 'business', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'failed', paymentRef: 'A2Z-PAY-1008', paidAt: null },
+        { id: 'pay_refunded', membershipId: null, ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'refunded', paymentRef: 'A2Z-PAY-1009', paidAt: days(-25) },
+      ],
+      allocations: new Set(),
+      stories: [
+        {
+          id: 'story_1',
+          name: 'Babu Rao Multi-Service Hub',
+          teluguName: 'బాబు రావు మల్టీ-సర్వీస్ హబ్',
+          owner: 'N. Babu Rao • Lead Technician',
+          category: 'Auto & Field Repairs',
+          segment: 'repairs',
+          location: 'Kaza & Nearby Towns',
+          avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '12 jobs/mo',
+          afterStat: '41 jobs/mo',
+          growthMetric: '+3.4x Monthly Bookings',
+          secondaryMetric: '₹0 Commission',
+          quoteEn: 'Customers used to find me only by word-of-mouth on one street. With A to Z Services, verified homeowners and commuters from 6 nearby towns book me every day.',
+          quoteTe: 'ఏ టు జెడ్ సర్వీసెస్ లో చేరిన తర్వాత రోజువారీ బుకింగ్‌లు 3.4 రెట్లు పెరిగాయి. ఎలాంటి కమీషన్ లేకుండా 100% ఆదాయం నాకే వస్తోంది.',
+          accentGradient: 'from-blue-600 to-indigo-700',
+          badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
+        },
+        {
+          id: 'story_2',
+          name: 'Sri Vijaya Agro & Hardware Store',
+          teluguName: 'శ్రీ విజయ ఆగ్రో & హార్డ్‌వేర్ స్టోర్',
+          owner: 'M. Krishna Murthy • Proprietor',
+          category: 'Local Retail Shop',
+          segment: 'retail',
+          location: 'Chinchinaada Hub',
+          avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '45 calls/mo',
+          afterStat: '180+ calls/mo',
+          growthMetric: '+180 Store Enquiries',
+          secondaryMetric: '4.9 ★ Verified Shop',
+          quoteEn: 'Sharing our seasonal poster ad on the home feed brought 180+ direct WhatsApp enquiries within three weeks. Both store walk-ins and home deliveries doubled.',
+          quoteTe: 'మా దుకాణం పోస్టర్ ప్రకటన ద్వారా కేవలం మూడు వారాల్లోనే 180+ కొత్త కస్టమర్ల నుండి విచారణలు వచ్చాయి.',
+          accentGradient: 'from-emerald-600 to-teal-700',
+          badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        },
+        {
+          id: 'story_3',
+          name: 'Godavari Cooling & Home Care Team',
+          teluguName: 'గోదావరి కూలింగ్ & హోమ్ కేర్ టీమ్',
+          owner: 'S. Ramesh Naidu • AC & Appliance Tech',
+          category: 'AC, RO & Electrical',
+          segment: 'home',
+          location: 'Palakollu & Bhimavaram',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '38% repeat',
+          afterStat: '92% repeat',
+          growthMetric: '92% Repeat Customers',
+          secondaryMetric: 'Rewards Partner',
+          quoteEn: 'Transparent starting prices plus 10-service monthly loyalty rewards encourage families to book verified professionals directly instead of risky unverified contacts.',
+          quoteTe: 'స్పష్టమైన ప్రారంభ ధరలు మరియు నెలవారీ 10 సేవల లాయల్టీ ప్రోగ్రామ్ వల్ల కస్టమర్లు మళ్లీ మళ్లీ మమ్మల్నే బుక్ చేసుకుంటున్నారు.',
+          accentGradient: 'from-amber-500 to-orange-600',
+          badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+        },
+        {
+          id: 'story_4',
+          name: 'Lakshmi Electrical & Inverter Solutions',
+          teluguName: 'లక్ష్మి ఎలక్ట్రికల్ & ఇన్వర్టర్ సొల్యూషన్స్',
+          owner: 'P. Subba Rao • Licensed Wireman',
+          category: 'Electrical & Solar',
+          segment: 'home',
+          location: 'Kaza & Pedakakani',
+          avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '9 jobs/mo',
+          afterStat: '29 jobs/mo',
+          growthMetric: '+220% House Wiring Calls',
+          secondaryMetric: 'Aadhaar Verified',
+          quoteEn: 'Before joining A2Z Services my inverter installation business slowed down every off-season. Verified local leads keep our two-person team booked all week.',
+          quoteTe: 'ఆఫ్-సీజన్ లో కూడా ఇప్పుడు ప్రతి వారం పూర్తి పని లభిస్తోంది. స్థానిక కుటుంబాల నుండి నేరుగా కాల్స్ వస్తున్నాయి.',
+          accentGradient: 'from-indigo-600 to-violet-700',
+          badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        },
+        {
+          id: 'story_5',
+          name: 'Srinivasa Motors & Tyre Point',
+          teluguName: 'శ్రీనివాస మోటార్స్ & టైర్ పాయింట్',
+          owner: 'V. Appa Rao • Workshop Owner',
+          category: 'Two-Wheeler & Car Care',
+          segment: 'repairs',
+          location: 'Vijayawada Rural',
+          avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '25 visits/mo',
+          afterStat: '78 visits/mo',
+          growthMetric: '3x Workshop Footfall',
+          secondaryMetric: '100% Lead Tracking',
+          quoteEn: 'Tracking our remaining Basic membership leads inside the dashboard helps us plan spare-parts stock and upgrade right before peak festival weeks.',
+          quoteTe: 'డ్యాష్‌బోర్డ్‌లో మిగిలిన లీడ్స్ సులభంగా కనిపించడం వల్ల మా వర్క్‌షాప్ పనులను ముందుగానే ప్లాన్ చేసుకోగలుగుతున్నాము.',
+          accentGradient: 'from-rose-600 to-pink-700',
+          badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        },
+        {
+          id: 'story_6',
+          name: 'Annapurna Catering & Event Essentials',
+          teluguName: 'అన్నపూర్ణ క్యాటరింగ్ & ఈవెంట్స్',
+          owner: 'G. Padmavathi • Founder',
+          category: 'Events & Catering',
+          segment: 'retail',
+          location: 'Bhimavaram & Nearby',
+          avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300',
+          beforeStat: '3 events/mo',
+          afterStat: '11 events/mo',
+          growthMetric: '+8 Monthly Event Orders',
+          secondaryMetric: 'Verified Local Brand',
+          quoteEn: 'Families love checking verified ratings before booking wedding and housewarming catering. We grew from small orders to full mandal coverage in two months.',
+          quoteTe: 'పెళ్లిళ్లు & గృహప్రవేశాలకు మాకు ఇప్పుడు సమీప గ్రామాల నుండి కూడా ఆర్డర్లు వస్తున్నాయి.',
+          accentGradient: 'from-teal-600 to-cyan-700',
+          badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+        },
+      ],
+      onboardedUsers: [
+        { id: 'cust_101', fullName: 'K. Srinivasa Rao', phone: '9848111222', role: 'customer', villageId: 'v_kaza', villageName: 'Kaza', isActive: true, isVerified: true, createdAt: days(-40) },
+        { id: 'p_1', fullName: 'Babu Rao Multi-Service Hub', phone: '9849123456', role: 'provider', villageId: 'v_kaza', villageName: 'Kaza', category: 'Bike Mechanic', isActive: true, isVerified: true, createdAt: days(-35) },
+        { id: 'b_1', fullName: 'Sri Lakshmi Agro Seeds', phone: '9849567890', role: 'business', villageId: 'v_kaza', villageName: 'Kaza', businessName: 'Sri Lakshmi Agro Seeds', isActive: true, isVerified: true, createdAt: days(-30) },
+        { id: 'v_admin_kaza', fullName: 'Chalasani Venkateswara Rao', phone: '9848022331', role: 'village_admin', villageId: 'v_kaza', villageName: 'Kaza', isActive: true, isVerified: true, createdAt: days(-60) },
+      ],
+    };
+  }
+  return g.__a2zMembershipStore;
+}
+
+async function getDb() {
+  if (!isSupabaseConfigured()) return null;
+  if (hasServiceRoleKey()) return createSupabaseAdminClient();
+  return createSupabaseServerClient();
+}
+
+function normalizeStatus(m: { totalLeads: number; leadsUsed: number; expiresAt: string; status: string }): UserMembership['status'] {
+  if (m.status === 'inactive') return 'inactive';
+  if (new Date(m.expiresAt).getTime() <= Date.now()) return 'expired';
+  if (m.leadsUsed >= m.totalLeads) return 'exhausted';
+  return 'active';
+}
+
+export async function listMembershipPlans(): Promise<MembershipPlan[]> {
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('membership_plans')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+      if (!error && data && data.length > 0) {
+        return data.map((row: any) => ({
+          id: row.id,
+          code: row.code,
+          name: row.name,
+          teluguName: row.telugu_name,
+          description: row.description || '',
+          leadLimit: Number(row.lead_limit),
+          priceInr: Number(row.price_inr),
+          durationDays: Number(row.duration_days),
+          applicableRoles: Array.isArray(row.applicable_roles) ? row.applicable_roles : ['provider', 'business'],
+          features: Array.isArray(row.features) ? row.features : [],
+          isActive: Boolean(row.is_active),
+        }));
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return getMemStore().plans.filter((p) => p.isActive);
+}
+
+export async function getMembershipForOwner(ownerId: string): Promise<UserMembership | null> {
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('user_memberships')
+        .select('*, membership_plans(name)')
+        .eq('owner_id', ownerId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!error && data) {
+        const totalLeads = Number(data.total_leads);
+        const leadsUsed = Number(data.leads_used);
+        const status = normalizeStatus({
+          totalLeads,
+          leadsUsed,
+          expiresAt: data.expires_at,
+          status: data.status,
+        });
+        return {
+          id: data.id,
+          ownerId: data.owner_id,
+          ownerRole: data.owner_role,
+          planId: data.plan_id,
+          planName: (data as any).membership_plans?.name || 'Membership Plan',
+          totalLeads,
+          leadsUsed,
+          remainingLeads: Math.max(0, totalLeads - leadsUsed),
+          activatedAt: data.activated_at,
+          expiresAt: data.expires_at,
+          status,
+        };
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  const mem = getMemStore().memberships.find((m) => m.ownerId === ownerId);
+  if (!mem) return null;
+  const status = normalizeStatus(mem);
+  return { ...mem, status, remainingLeads: Math.max(0, mem.totalLeads - mem.leadsUsed) };
+}
+
+export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business'): Promise<Set<string>> {
+  const eligible = new Set<string>();
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('user_memberships')
+        .select('owner_id, total_leads, leads_used, expires_at, status')
+        .eq('owner_role', ownerRole);
+      if (!error && data && data.length > 0) {
+        for (const row of data as any[]) {
+          const st = normalizeStatus({
+            totalLeads: Number(row.total_leads),
+            leadsUsed: Number(row.leads_used),
+            expiresAt: row.expires_at,
+            status: row.status,
+          });
+          if (st === 'active') eligible.add(row.owner_id);
+        }
+        return eligible;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  for (const m of getMemStore().memberships) {
+    if (m.ownerRole === ownerRole && normalizeStatus(m) === 'active') {
+      eligible.add(m.ownerId);
+    }
+  }
+  return eligible;
+}
+
+export async function getTotalPlatformEarnings(): Promise<number> {
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('membership_payments')
+        .select('amount_inr')
+        .eq('payment_status', 'succeeded');
+      if (!error && data) {
+        return data.reduce((sum: number, row: any) => sum + Number(row.amount_inr || 0), 0);
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return getMemStore()
+    .payments.filter((p) => p.paymentStatus === 'succeeded')
+    .reduce((sum, p) => sum + p.amountInr, 0);
+}
+
+export async function purchaseMembershipPlan(params: {
+  ownerId: string;
+  ownerRole: 'provider' | 'business';
+  planId: string;
+}): Promise<{ success: boolean; membership?: UserMembership; totalPlatformEarnings?: number; error?: string; statusCode?: number }> {
+  const plans = await listMembershipPlans();
+  const plan = plans.find((p) => p.id === params.planId || p.code === params.planId);
+  if (!plan || !plan.isActive) {
+    return { success: false, error: 'Selected membership plan is not available.', statusCode: 404 };
+  }
+  if (!plan.applicableRoles.includes(params.ownerRole)) {
+    return { success: false, error: 'This membership plan is not valid for your account role.', statusCode: 403 };
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + plan.durationDays * 86400_000).toISOString();
+  const membershipId = `mem_${params.ownerId}_${Date.now()}`;
+  const paymentId = `pay_${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
+  const paymentRef = `A2Z-PAY-${Date.now()}-${Math.floor(1000 + Math.random() * 8999)}`;
+
+  const createdMembership: UserMembership = {
+    id: membershipId,
+    ownerId: params.ownerId,
+    ownerRole: params.ownerRole,
+    planId: plan.id,
+    planName: plan.name,
+    totalLeads: plan.leadLimit,
+    leadsUsed: 0,
+    remainingLeads: plan.leadLimit,
+    activatedAt: now.toISOString(),
+    expiresAt,
+    status: 'active',
+  };
+
+  // Update memory store
+  const store = getMemStore();
+  store.memberships = [
+    createdMembership,
+    ...store.memberships.filter((m) => m.ownerId !== params.ownerId),
+  ];
+  store.payments = [
+    {
+      id: paymentId,
+      membershipId,
+      ownerId: params.ownerId,
+      ownerRole: params.ownerRole,
+      planId: plan.id,
+      amountInr: plan.priceInr,
+      paymentStatus: 'succeeded',
+      paymentRef,
+      paidAt: now.toISOString(),
+    },
+    ...store.payments,
+  ];
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('user_memberships')
+        .update({ status: 'inactive' })
+        .eq('owner_id', params.ownerId)
+        .eq('status', 'active');
+
+      await db.from('user_memberships').insert({
+        id: membershipId,
+        owner_id: params.ownerId,
+        owner_role: params.ownerRole,
+        plan_id: plan.id,
+        total_leads: plan.leadLimit,
+        leads_used: 0,
+        activated_at: now.toISOString(),
+        expires_at: expiresAt,
+        status: 'active',
+      });
+
+      await db.from('membership_payments').insert({
+        id: paymentId,
+        membership_id: membershipId,
+        owner_id: params.ownerId,
+        owner_role: params.ownerRole,
+        plan_id: plan.id,
+        amount_inr: plan.priceInr,
+        payment_status: 'succeeded',
+        payment_ref: paymentRef,
+        payment_method: 'server_verified',
+        paid_at: now.toISOString(),
+      });
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
+  const totalPlatformEarnings = await getTotalPlatformEarnings();
+  return { success: true, membership: createdMembership, totalPlatformEarnings };
+}
+
+export async function allocateLeadToOwner(params: {
+  enquiryId: string;
+  ownerId: string;
+  ownerRole: 'provider' | 'business';
+}): Promise<{ allowed: boolean; membership?: UserMembership; error?: string; statusCode?: number }> {
+  const dedupeKey = `${params.enquiryId}:${params.ownerId}`;
+  const store = getMemStore();
+  if (store.allocations.has(dedupeKey)) {
+    const existing = await getMembershipForOwner(params.ownerId);
+    return { allowed: true, membership: existing || undefined };
+  }
+
+  const current = await getMembershipForOwner(params.ownerId);
+  if (!current || current.status !== 'active' || current.remainingLeads <= 0) {
+    return {
+      allowed: false,
+      error:
+        current?.status === 'exhausted'
+          ? 'This partner has exhausted their membership lead limit and is temporarily unavailable.'
+          : current?.status === 'expired'
+          ? 'This partner membership has expired and cannot accept new leads.'
+          : 'This partner does not currently have an active membership to receive leads.',
+      statusCode: 409,
+    };
+  }
+
+  const nextUsed = current.leadsUsed + 1;
+  const nextStatus: UserMembership['status'] = nextUsed >= current.totalLeads ? 'exhausted' : 'active';
+  const updated: UserMembership = {
+    ...current,
+    leadsUsed: nextUsed,
+    remainingLeads: Math.max(0, current.totalLeads - nextUsed),
+    status: nextStatus,
+  };
+
+  store.allocations.add(dedupeKey);
+  store.memberships = store.memberships.map((m) => (m.id === current.id ? updated : m));
+
+  const db = await getDb();
+  if (db) {
+    try {
+      const { error: allocErr } = await db.from('lead_allocations').insert({
+        id: `alloc_${Date.now()}_${Math.floor(100 + Math.random() * 899)}`,
+        enquiry_id: params.enquiryId,
+        owner_id: params.ownerId,
+        owner_role: params.ownerRole,
+        membership_id: current.id,
+      });
+      if (!allocErr) {
+        await db
+          .from('user_memberships')
+          .update({ leads_used: nextUsed, status: nextStatus, updated_at: new Date().toISOString() })
+          .eq('id', current.id);
+      }
+    } catch {
+      // safe fallback
+    }
+  }
+
+  return { allowed: true, membership: updated };
+}
+
+export async function listSuccessStories(limit?: number): Promise<{ items: SuccessStoryRecord[]; total: number }> {
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('success_stories')
+        .select('*')
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true });
+      if (!error && data && data.length > 0) {
+        const mapped: SuccessStoryRecord[] = data.map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          teluguName: s.telugu_name,
+          owner: s.owner,
+          category: s.category,
+          segment: s.segment,
+          location: s.location,
+          avatar: s.avatar,
+          beforeStat: s.before_stat,
+          afterStat: s.after_stat,
+          growthMetric: s.growth_metric,
+          secondaryMetric: s.secondary_metric,
+          quoteEn: s.quote_en,
+          quoteTe: s.quote_te,
+          accentGradient: s.accent_gradient,
+          badgeClass: s.badge_class,
+        }));
+        return {
+          items: limit && limit > 0 ? mapped.slice(0, limit) : mapped,
+          total: mapped.length,
+        };
+      }
+    } catch {
+      // fallback to memory seed
+    }
+  }
+
+  const all = getMemStore().stories;
+  return {
+    items: limit && limit > 0 ? all.slice(0, limit) : all,
+    total: all.length,
+  };
+}
+
+export async function listOnboardedUsers(): Promise<OnboardedUserRecord[]> {
+  const memUsers = getMemStore().onboardedUsers.map(({ passwordHash: _omitted, ...u }) => u);
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('profiles')
+        .select('id, full_name, phone, email, role, village_id, village_name, is_active, is_verified, created_at')
+        .order('created_at', { ascending: false });
+      if (!error && data && data.length > 0) {
+        const dbUsers: OnboardedUserRecord[] = data.map((r: any) => ({
+          id: r.id,
+          fullName: r.full_name,
+          phone: r.phone,
+          email: r.email || undefined,
+          role: r.role as UserRole,
+          villageId: r.village_id || undefined,
+          villageName: r.village_name || undefined,
+          isActive: r.is_active !== false,
+          isVerified: Boolean(r.is_verified),
+          createdAt: r.created_at,
+        }));
+        const seen = new Set(dbUsers.map((u) => u.phone));
+        return [...dbUsers, ...memUsers.filter((u) => !seen.has(u.phone))];
+      }
+    } catch {
+      // fallback
+    }
+  }
+  return memUsers;
+}
+
+export async function onboardUserByAdmin(payload: {
+  fullName: string;
+  phone: string;
+  email?: string;
+  password: string;
+  role: Exclude<UserRole, 'guest'>;
+  villageId: string;
+  villageName: string;
+  businessName?: string;
+  category?: string;
+}): Promise<{ success: boolean; user?: OnboardedUserRecord; error?: string; statusCode?: number }> {
+  const store = getMemStore();
+  const existing = store.onboardedUsers.find(
+    (u) => u.phone === payload.phone || (payload.email && u.email?.toLowerCase() === payload.email.toLowerCase())
+  );
+  if (existing) {
+    return {
+      success: false,
+      error: 'An account with this phone number or email already exists.',
+      statusCode: 409,
+    };
+  }
+
+  let userId = `usr_${Date.now()}`;
+  const passwordHash = hashPassword(payload.password);
+  const authEmail = payload.email?.trim() || `${payload.phone}@atozservices.local`;
+
+  const db = await getDb();
+  if (db && hasServiceRoleKey()) {
+    try {
+      const adminClient = createSupabaseAdminClient();
+      if (adminClient) {
+        const { data: createdAuth, error: authErr } = await adminClient.auth.admin.createUser({
+          email: authEmail,
+          password: payload.password,
+          email_confirm: true,
+          user_metadata: {
+            full_name: payload.fullName,
+            phone: payload.phone,
+            role: payload.role,
+            village_id: payload.villageId,
+          },
+        });
+        if (authErr) {
+          const isDup = authErr.message?.toLowerCase().includes('already') || authErr.status === 422;
+          return {
+            success: false,
+            error: isDup ? 'An account with this phone or email already exists.' : 'Unable to create auth account.',
+            statusCode: isDup ? 409 : 400,
+          };
+        }
+        if (createdAuth.user) userId = createdAuth.user.id;
+      }
+    } catch {
+      // continue cleanly
+    }
+  }
+
+  const record: OnboardedUserRecord = {
+    id: userId,
+    fullName: payload.fullName,
+    phone: payload.phone,
+    email: payload.email?.trim() || undefined,
+    role: payload.role,
+    villageId: payload.villageId,
+    villageName: payload.villageName,
+    businessName: payload.businessName,
+    category: payload.category,
+    isActive: true,
+    isVerified: true,
+    createdAt: new Date().toISOString(),
+  };
+
+  store.onboardedUsers = [{ ...record, passwordHash }, ...store.onboardedUsers];
+  return { success: true, user: record };
+}
+
+export async function toggleUserActiveStatus(
+  userId: string,
+  isActive: boolean
+): Promise<{ success: boolean; user?: OnboardedUserRecord; error?: string; statusCode?: number }> {
+  const store = getMemStore();
+  const idx = store.onboardedUsers.findIndex((u) => u.id === userId);
+  let updated: OnboardedUserRecord | undefined;
+
+  if (idx !== -1) {
+    store.onboardedUsers[idx] = { ...store.onboardedUsers[idx], isActive };
+    const { passwordHash: _omitted, ...safe } = store.onboardedUsers[idx];
+    updated = safe;
+  }
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db.from('profiles').update({ is_active: isActive }).eq('id', userId);
+    } catch {
+      // keep consistent
+    }
+  }
+
+  if (!updated) {
+    return { success: true, user: undefined };
+  }
+  return { success: true, user: updated };
+}

@@ -23,7 +23,7 @@ import Link from 'next/link';
 
 function RegisterContent() {
   const { t, isTelugu } = useLanguage();
-  const { login } = useAuth();
+  const { registerAccount } = useAuth();
   const { villages } = useLocation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -37,17 +37,42 @@ function RegisterContent() {
   const [businessName, setBusinessName] = useState('');
   const [category, setCategory] = useState(MOCK_CATEGORIES[0]?.name || '');
   const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(phone, activeTab, villageId);
+    setErrorMsg('');
+    setIsSubmitting(true);
+
+    const safeRole =
+      activeTab === 'provider' || activeTab === 'business' || activeTab === 'property_owner'
+        ? activeTab
+        : 'customer';
+
+    const res = await registerAccount({
+      fullName: name,
+      phone,
+      password,
+      role: safeRole,
+      villageId,
+      businessName: activeTab === 'business' ? businessName : undefined,
+      category: activeTab === 'provider' ? category : undefined,
+    });
+
+    setIsSubmitting(false);
+    if (!res.success) {
+      setErrorMsg(res.error || 'Registration failed. Please check details.');
+      return;
+    }
+
     setIsDone(true);
     setTimeout(() => {
-      if (activeTab === 'provider') router.push('/dashboard/provider');
-      else if (activeTab === 'business') router.push('/dashboard/business');
+      if (safeRole === 'provider') router.push('/dashboard/provider');
+      else if (safeRole === 'business') router.push('/dashboard/business');
       else router.push('/dashboard/customer');
-    }, 1500);
+    }, 900);
   };
 
   const tabs: { key: UserRole; labelEn: string; labelTe: string; icon: any }[] = [
@@ -119,6 +144,11 @@ function RegisterContent() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                  {errorMsg}
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                   {t('auth.fullName')} *
@@ -223,9 +253,10 @@ function RegisterContent() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 pt-3"
+                disabled={isSubmitting}
+                className="w-full py-3.5 bg-primary hover:bg-primary-hover disabled:opacity-60 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 pt-3"
               >
-                <span>{t('auth.registerBtn')}</span>
+                <span>{isSubmitting ? 'Creating Account...' : t('auth.registerBtn')}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>

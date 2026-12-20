@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { SmartImage } from '../common/SmartImage';
 import Link from 'next/link';
@@ -105,12 +105,44 @@ const PARTNER_STORIES: PartnerStory[] = [
 export const BusinessGrowthSection: React.FC = () => {
   const { isTelugu } = useLanguage();
   const [segmentFilter, setSegmentFilter] = useState<'all' | 'repairs' | 'retail' | 'home'>('all');
+  const [allStories, setAllStories] = useState<PartnerStory[]>(PARTNER_STORIES);
+  const [showAllStories, setShowAllStories] = useState(false);
+  const [loadingStories, setLoadingStories] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string>(PARTNER_STORIES[0].id);
 
+  useEffect(() => {
+    let active = true;
+    const loadStories = async () => {
+      setLoadingStories(true);
+      try {
+        const res = await fetch('/api/success-stories?all=true', { cache: 'no-store' });
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.items) && data.items.length > 0) {
+          setAllStories(data.items);
+          setHighlightedId(data.items[0].id);
+        }
+      } catch {
+        // graceful fallback
+      } finally {
+        if (active) setLoadingStories(false);
+      }
+    };
+    void loadStories();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredStories = useMemo(() => {
+    if (segmentFilter === 'all') return allStories;
+    return allStories.filter((s) => s.segment === segmentFilter);
+  }, [allStories, segmentFilter]);
+
   const visibleStories = useMemo(() => {
-    if (segmentFilter === 'all') return PARTNER_STORIES;
-    return PARTNER_STORIES.filter((s) => s.segment === segmentFilter);
-  }, [segmentFilter]);
+    return showAllStories ? filteredStories : filteredStories.slice(0, 3);
+  }, [filteredStories, showAllStories]);
+
+  const hasMoreStories = filteredStories.length > 3;
 
   const stats = [
     {
@@ -356,6 +388,41 @@ export const BusinessGrowthSection: React.FC = () => {
             </div>
           );
         })}
+        {!loadingStories && visibleStories.length === 0 && (
+          <div className="col-span-full py-10 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70">
+            <p className="text-sm font-bold text-slate-600">
+              {isTelugu ? 'ఈ విభాగంలో ప్రస్తుతం మరిన్ని కథనాలు లేవు.' : 'No additional success stories available in this category yet.'}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* View All / Show Less Placed Immediately After Last Visible Card */}
+      <div className="relative z-10 mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+        {hasMoreStories ? (
+          <button
+            type="button"
+            onClick={() => setShowAllStories((prev) => !prev)}
+            className="btn-shimmer btn-cta-glow group inline-flex items-center gap-2 text-xs sm:text-sm font-black text-white px-6 py-3 rounded-2xl bg-gradient-to-r from-primary to-indigo-600 shadow-md"
+          >
+            <span>
+              {showAllStories
+                ? isTelugu
+                  ? 'తక్కువ కథనాలు చూపించు'
+                  : 'Show Less Stories'
+                : isTelugu
+                ? `అన్ని కథనాలు చూడండి (${filteredStories.length})`
+                : `View All Success Stories (${filteredStories.length})`}
+            </span>
+            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+              <ArrowRight className={`w-3.5 h-3.5 transition-transform ${showAllStories ? '-rotate-90' : ''}`} />
+            </span>
+          </button>
+        ) : (
+          <p className="text-xs font-semibold text-slate-400">
+            {isTelugu ? 'ప్రస్తుతం అందుబాటులో ఉన్న అన్ని కథనాలు చూపబడుతున్నాయి.' : 'Showing all verified success stories available.'}
+          </p>
+        )}
       </div>
     </section>
   );

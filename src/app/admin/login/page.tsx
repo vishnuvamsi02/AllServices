@@ -31,7 +31,7 @@ import Link from 'next/link';
 
 function AdminLoginContent() {
   const { isTelugu } = useLanguage();
-  const { adminLogin, role, isLoggedIn, switchRole } = useAuth();
+  const { adminLoginWithServer, role, isLoggedIn } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -64,7 +64,7 @@ function AdminLoginContent() {
     }
   }, [searchParams]);
 
-  const handleVillageAdminSubmit = (e: React.FormEvent) => {
+  const handleVillageAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setIsLoading(true);
@@ -81,26 +81,22 @@ function AdminLoginContent() {
       return;
     }
 
-    setTimeout(() => {
-      const res = adminLogin('village_admin', {
-        villageId: selectedVillageId,
-        phoneOrEmail: villageOfficerPhone,
-        passkeyOrPin: villagePasscode,
-      });
+    const res = await adminLoginWithServer('village_admin', {
+      villageId: selectedVillageId,
+      phoneOrEmail: villageOfficerPhone,
+      passkeyOrPin: villagePasscode,
+    });
 
-      setIsLoading(false);
-      if (res.success) {
-        setSuccessMessage(isTelugu ? 'ధృవీకరణ విజయవంతమైంది! లోకల్ అడ్మిన్ డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'Authorization verified! Redirecting to Local Admin Dashboard...');
-        setTimeout(() => {
-          router.push('/dashboard/village-admin');
-        }, 500);
-      } else {
-        setErrorMessage(res.error || 'Authentication failed');
-      }
-    }, 450);
+    setIsLoading(false);
+    if (res.success) {
+      setSuccessMessage(isTelugu ? 'ధృవీకరణ విజయవంతమైంది! లోకల్ అడ్మిన్ డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'Authorization verified! Redirecting to Local Admin Dashboard...');
+      router.push('/dashboard/village-admin');
+    } else {
+      setErrorMessage(res.error || 'Authentication failed');
+    }
   };
 
-  const handleSuperAdminSubmit = (e: React.FormEvent) => {
+  const handleSuperAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setIsLoading(true);
@@ -123,50 +119,42 @@ function AdminLoginContent() {
       return;
     }
 
-    setTimeout(() => {
-      const res = adminLogin('super_admin', {
-        phoneOrEmail: superEmail,
-        passkeyOrPin: superPassword,
-        totpToken: totpCode,
-      });
+    const res = await adminLoginWithServer('super_admin', {
+      phoneOrEmail: superEmail,
+      passkeyOrPin: superPassword,
+      totpToken: totpCode,
+    });
 
-      setIsLoading(false);
-      if (res.success) {
-        setSuccessMessage(isTelugu ? 'స్టేట్ అడ్మిన్ ధృవీకరణ పూర్తయింది! డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'State Command access granted! Redirecting to Super Admin Dashboard...');
-        setTimeout(() => {
-          router.push('/dashboard/super-admin');
-        }, 500);
-      } else {
-        setErrorMessage(res.error || 'Authentication failed');
-      }
-    }, 450);
+    setIsLoading(false);
+    if (res.success) {
+      setSuccessMessage(isTelugu ? 'స్టేట్ అడ్మిన్ ధృవీకరణ పూర్తయింది! డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'State Command access granted! Redirecting to Super Admin Dashboard...');
+      router.push('/dashboard/super-admin');
+    } else {
+      setErrorMessage(res.error || 'Authentication failed');
+    }
   };
 
   // Quick 1-Click Demo Login helpers
-  const handleQuickDemoVillageAdmin = (villageId: string) => {
+  const handleQuickDemoVillageAdmin = async (villageId: string) => {
     setIsLoading(true);
-    setTimeout(() => {
-      adminLogin('village_admin', {
-        villageId,
-        phoneOrEmail: '9848011223',
-        passkeyOrPin: 'panchayat#2026',
-      });
-      setIsLoading(false);
-      router.push('/dashboard/village-admin');
-    }, 300);
+    await adminLoginWithServer('village_admin', {
+      villageId,
+      phoneOrEmail: '9848011223',
+      passkeyOrPin: 'panchayat#2026',
+    });
+    setIsLoading(false);
+    router.push('/dashboard/village-admin');
   };
 
-  const handleQuickDemoSuperAdmin = () => {
+  const handleQuickDemoSuperAdmin = async () => {
     setIsLoading(true);
-    setTimeout(() => {
-      adminLogin('super_admin', {
-        phoneOrEmail: 'admin@atozservices.in',
-        passkeyOrPin: 'A2ZMaster#AP2026',
-        totpToken: '849201',
-      });
-      setIsLoading(false);
-      router.push('/dashboard/super-admin');
-    }, 300);
+    await adminLoginWithServer('super_admin', {
+      phoneOrEmail: 'admin@atozservices.in',
+      passkeyOrPin: 'A2ZMaster#AP2026',
+      totpToken: '849201',
+    });
+    setIsLoading(false);
+    router.push('/dashboard/super-admin');
   };
 
   return (

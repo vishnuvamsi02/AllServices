@@ -114,14 +114,19 @@ export default function SettingsPage() {
       icon: FileCheck,
       color: 'bg-sky-50 text-sky-600',
     },
-    {
-      id: 'subscription_model',
-      labelEn: 'Subscription Model',
-      labelTe: 'సభ్యత్వ విధానం (ప్లాన్లు)',
-      href: '/settings/subscription-model',
-      icon: CreditCard,
-      color: 'bg-sky-50 text-sky-600',
-    },
+    ...(role !== 'guest'
+      ? [
+          {
+            id: 'subscription_model',
+            labelEn: role === 'customer' ? 'Membership' : 'Membership & Lead Plans',
+            labelTe: role === 'customer' ? 'మెంబర్‌షిప్ (Pro)' : 'మెంబర్‌షిప్ & లీడ్ ప్లాన్లు',
+            href: '/settings/subscription-model',
+            icon: CreditCard,
+            color: role === 'customer' ? 'bg-amber-50 text-amber-600' : 'bg-sky-50 text-sky-600',
+            badge: role === 'customer' ? 'PRO • FREE' : undefined,
+          },
+        ]
+      : []),
     {
       id: 'properties_guidelines',
       labelEn: 'Properties Guidelines',

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useAuth } from './AuthContext';
 import {
   Enquiry,
   ServiceProvider,
@@ -289,6 +290,55 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const { isLoggedIn, role, currentUser } = useAuth();
+
+  // Hydrate catalog from /api/marketplace on initial mount
+  useEffect(() => {
+    fetch('/api/marketplace', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (Array.isArray(data.providers) && data.providers.length > 0) setProviders(data.providers);
+        if (Array.isArray(data.businesses) && data.businesses.length > 0) setBusinesses(data.businesses);
+        if (Array.isArray(data.properties) && data.properties.length > 0) setProperties(data.properties);
+        if (Array.isArray(data.promoAds) && data.promoAds.length > 0) setPromoAds(data.promoAds);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Re-sync protected role-scoped resources whenever authenticated session changes
+  useEffect(() => {
+    if (!isLoggedIn || role === 'guest') return;
+
+    Promise.allSettled([
+      fetch('/api/enquiries', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/notifications', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/rewards', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/support', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([enqRes, notifRes, rewRes, supRes]) => {
+      if (enqRes.status === 'fulfilled' && enqRes.value?.items) {
+        setEnquiries((prev) => (enqRes.value.items.length > 0 ? enqRes.value.items : prev));
+      }
+      if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.items) && notifRes.value.items.length > 0) {
+        setNotifications((prev) => {
+          const existingIds = new Set(notifRes.value.items.map((n: AppNotification) => n.id));
+          return [...notifRes.value.items, ...prev.filter((p) => !existingIds.has(p.id))];
+        });
+      }
+      if (rewRes.status === 'fulfilled' && rewRes.value?.config) {
+        setRewardConfig(rewRes.value.config);
+        if (Array.isArray(rewRes.value.definitions) && rewRes.value.definitions.length > 0) {
+          setRewardDefinitions(rewRes.value.definitions);
+        }
+        if (Array.isArray(rewRes.value.claims) && rewRes.value.claims.length > 0) {
+          setRewardClaims(rewRes.value.claims);
+        }
+      }
+      if (supRes.status === 'fulfilled' && Array.isArray(supRes.value?.items) && supRes.value.items.length > 0) {
+        setSupportTickets(supRes.value.items);
+      }
+    });
+  }, [isLoggedIn, role, currentUser?.id]);
 
   const showToast = (type: 'success' | 'error' | 'info', title: string, message: string) => {
     const id = `toast_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
@@ -326,10 +376,20 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Notifications
   const markNotificationRead = (id: string) => {
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notificationId: id }),
+    }).catch(() => {});
   };
 
   const markAllNotificationsRead = (userId: string) => {
     setNotifications((prev) => prev.map((n) => (n.userId === userId ? { ...n, read: true } : n)));
+    fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    }).catch(() => {});
   };
 
   const matchesNotificationRole = (n: AppNotification, userRole: UserRole, userId?: string) => {
@@ -356,6 +416,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setNotifications((prev) =>
       prev.map((n) => (matchesNotificationRole(n, userRole, userId) ? { ...n, read: true } : n))
     );
+    fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    }).catch(() => {});
   };
 
   // Provider Services CRUD (with starting prices & descriptions)
@@ -377,6 +442,18 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setProviders((prev) =>
       prev.map((p) => (p.id === providerId ? { ...p, services: [newService, ...p.services] } : p))
     );
+    fetch('/api/provider/services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        providerId,
+        name: service.name,
+        teluguName: service.teluguName,
+        description: service.description,
+        startingPrice: numericPrice > 0 ? numericPrice : 199,
+        unit: service.unit,
+      }),
+    }).catch(() => {});
     showToast('success', 'Service Added / సేవ జోడించబడింది', `"${service.name}" starting at ${formattedPrice} is now live for customers.`);
     return newId;
   };
@@ -408,6 +485,19 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
       })
     );
+    fetch('/api/provider/services', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        providerId,
+        serviceId,
+        name: updates.name,
+        teluguName: updates.teluguName,
+        description: updates.description,
+        startingPrice: updates.startingPrice,
+        unit: updates.unit,
+      }),
+    }).catch(() => {});
     showToast('success', 'Service Updated / సేవ నవీకరించబడింది', 'Service details and starting price saved.');
   };
 
@@ -423,6 +513,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           : p
       )
     );
+    fetch(`/api/provider/services?providerId=${encodeURIComponent(providerId)}&serviceId=${encodeURIComponent(serviceId)}`, {
+      method: 'DELETE',
+    }).catch(() => {});
     showToast('info', 'Service Removed', 'Service has been removed from your active offerings.');
   };
 
@@ -455,6 +548,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         p.id === providerId ? { ...p, featuredServiceIds: nextFeatured } : p
       )
     );
+
+    fetch('/api/provider/services', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ providerId, serviceId, toggleFeatured: true }),
+    }).catch(() => {});
 
     showToast(
       'success',
@@ -572,6 +671,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     setRewardClaims((prev) => [newClaim, ...prev]);
 
+    fetch('/api/rewards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rewardId, month: 11, year: 2026 }),
+    }).catch(() => {});
+
     // Audit Log
     const audit: RewardAuditLog = {
       id: `aud_${Date.now()}`,
@@ -663,6 +768,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       showToast('success', 'Claim Approved / రివార్డ్ ఆమోదించబడింది', `Claim ${targetClaim.uniqueClaimId} approved. Voucher code: ${code}`);
     }
+
+    void fetch('/api/rewards', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'approve', claimId }),
+    }).catch(() => {});
   };
 
   // Admin Rejects Claim
@@ -716,6 +827,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       showToast('error', 'Claim Rejected', `Claim ${targetClaim.uniqueClaimId} has been rejected.`);
     }
+
+    void fetch('/api/rewards', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reject', claimId, reason }),
+    }).catch(() => {});
   };
 
   // Fulfilment: Mark Reward as Redeemed
@@ -749,12 +866,28 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     setRewardAuditLogs((prev) => [audit, ...prev]);
 
+    fetch('/api/rewards', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'redeem', claimId, fulfilledBy }),
+    }).catch(() => {});
+
     showToast('success', 'Reward Redeemed / రివార్డ్ పూర్తయింది', `Claim marked as successfully redeemed by ${fulfilledBy}.`);
   };
 
   // Super Admin updates config
   const updateRewardConfig = (newConfig: Partial<RewardSystemConfig>, actorId = 'super_admin_ap', actorName = 'Super Admin') => {
     setRewardConfig((prev) => ({ ...prev, ...newConfig }));
+    fetch('/api/rewards', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'update_config',
+        requiredCompletedServices: newConfig.servicesRequiredCount || newConfig.requiredCompletedServices,
+        resetDayOfMonth: newConfig.resetDayOfMonth,
+        enabled: newConfig.enabled,
+      }),
+    }).catch(() => {});
     const audit: RewardAuditLog = {
       id: `aud_${Date.now()}`,
       actorId,
@@ -790,6 +923,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
 
     setSupportTickets((prev) => [newTicket, ...prev]);
+
+    fetch('/api/support', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    }).catch(() => {});
 
     const notif: AppNotification = {
       id: `notif_${Date.now()}`,
@@ -837,6 +976,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return t;
       })
     );
+    fetch('/api/support', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ticketId,
+        status: updates.status === 'open' ? 'submitted' : updates.status,
+        adminResponse: updates.adminResponse,
+      }),
+    }).catch(() => {});
     showToast('success', 'Ticket Updated', 'Support ticket status updated.');
   };
 
@@ -896,6 +1044,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     setEnquiries((prev) => [newEnquiry, ...prev]);
 
+    fetch('/api/enquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newEnquiry),
+    }).catch(() => {});
+
     // Notify target Provider / Business
     const targetRole: UserRole = data.targetType === 'business' ? 'business' : 'provider';
     const providerNotif: AppNotification = {
@@ -939,6 +1093,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prev.map((item) => (item.id === id ? { ...item, status } : item))
     );
     pushBookingStatusNotification(target, status);
+    fetch('/api/enquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status }),
+    }).catch(() => {});
     showToast('info', 'Status Updated / స్థితి నవీకరించబడింది', `Booking #${id} status changed to ${status.replace('_', ' ').toUpperCase()}`);
   };
 
@@ -948,6 +1107,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prev.map((item) => (item.id === id ? { ...item, status: 'accepted' } : item))
     );
     pushBookingStatusNotification(target, 'accepted');
+    fetch('/api/enquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'accepted' }),
+    }).catch(() => {});
     showToast('success', 'Booking Accepted / బుకింగ్ ఆమోదించబడింది!', `Booking #${id} has been accepted by provider.`);
   };
 
@@ -957,6 +1121,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prev.map((item) => (item.id === id ? { ...item, status: 'rejected' } : item))
     );
     pushBookingStatusNotification(target, 'rejected');
+    fetch('/api/enquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'rejected' }),
+    }).catch(() => {});
     showToast('error', 'Booking Declined / తిరస్కరించబడింది', `Booking #${id} has been declined.`);
   };
 
@@ -966,6 +1135,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prev.map((item) => (item.id === id ? { ...item, status: 'in_progress' } : item))
     );
     pushBookingStatusNotification(target, 'in_progress');
+    fetch('/api/enquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status: 'in_progress' }),
+    }).catch(() => {});
     showToast('info', 'Service In Progress / సేవ ప్రారంభమైంది', `Technician has started work on #${id}.`);
   };
 
@@ -1001,6 +1175,18 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     );
 
     if (completedBooking && providerConfirmation) {
+      fetch('/api/enquiries', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id,
+          status: 'completed',
+          workDescription,
+          amountCharged,
+          completionNotes,
+          providerConfirmation,
+        }),
+      }).catch(() => {});
       // Create new ServiceCompletionRecord
       const newCompletion: ServiceCompletionRecord = {
         id: `CMP-${Date.now()}`,
@@ -1128,6 +1314,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       );
     }
 
+    fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingId, rating, comment }),
+    }).catch(() => {});
+
     showToast('success', 'Verified Review Published / రేటింగ్ నమోదయింది!', 'Thank you for rating your service experience.');
     return true;
   };
@@ -1140,6 +1332,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       status: 'active',
     };
     setProperties((prev) => [newListing, ...prev]);
+    fetch('/api/properties', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(property),
+    }).catch(() => {});
     showToast('success', 'Property Published! / ప్రాపర్టీ పోస్ట్ చేయబడింది', 'Your local property listing is now live with zero brokerage.');
     return newId;
   };
@@ -1148,6 +1345,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const newId = `ad_${Date.now()}`;
     const newAd: PromoCarouselAd = { ...ad, id: newId };
     setPromoAds((prev) => [newAd, ...prev]);
+    fetch('/api/promo-ads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ad),
+    }).catch(() => {});
     return newId;
   };
 
@@ -1163,11 +1365,21 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const approvePendingItem = (id: string) => {
     setPendingApprovals((prev) => prev.filter((item) => item.id !== id));
     showToast('success', 'Item Approved', 'The pending listing or provider verification has been approved.');
+    void fetch('/api/admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, decision: 'approve' }),
+    }).catch(() => {});
   };
 
   const rejectPendingItem = (id: string) => {
     setPendingApprovals((prev) => prev.filter((item) => item.id !== id));
     showToast('info', 'Item Rejected', 'The pending item has been declined.');
+    void fetch('/api/admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, decision: 'reject' }),
+    }).catch(() => {});
   };
 
   return (

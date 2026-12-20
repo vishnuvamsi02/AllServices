@@ -9,6 +9,7 @@ import { CompleteJobModal } from '@/components/common/CompleteJobModal';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import { Enquiry, ServiceItem } from '@/data/types';
 import {
@@ -447,6 +448,16 @@ function ProviderDashboardContent() {
             })}
           </div>
         </div>
+
+        {/* Membership, Lead Tracking & Total Platform Earnings (Provider Portal) */}
+        {activeView === 'overview' && (
+          <MembershipLeadsPanel
+            role="provider"
+            onStatusMessage={(type, msg) =>
+              showToast(type, type === 'success' ? 'Membership Updated' : 'Membership Notice', msg)
+            }
+          />
+        )}
 
         {/* Compact KPI Summary Strip (Efficient Space Utilization) */}
         {activeView === 'overview' && (
