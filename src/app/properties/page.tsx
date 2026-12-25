@@ -106,7 +106,7 @@ function PropertiesContent() {
             <p className="text-xs sm:text-base text-slate-600 mt-1">
               {isTelugu
                 ? 'బ్రోకరేజ్ లేకుండా నేరుగా ఓనర్లతో మాట్లాడి అద్దె ఇళ్ళు, హాస్టల్స్, షాపులు & భూములు చూడండి'
-                : 'Zero brokerage: house rentals, executive PGs, commercial offices, long leases & verified plots'}
+                : 'Zero fee: house rentals, executive PGs, commercial offices, long leases & verified plots'}
             </p>
           </div>
 

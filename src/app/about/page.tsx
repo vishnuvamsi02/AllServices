@@ -57,7 +57,7 @@ export default function AboutPage() {
           <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-card text-center">
             <span className="text-2xl sm:text-3xl font-black text-secondary block">₹0</span>
             <span className="text-xs sm:text-sm font-bold text-slate-800 block mt-1">
-              {isTelugu ? 'నో బ్రోకరేజ్ / కమిషన్' : 'Zero Brokerage'}
+              {isTelugu ? 'నో బ్రోకరేజ్ / కమిషన్' : '0% Fee'}
             </span>
             <span className="text-[11px] text-slate-500">{isTelugu ? 'నేరుగా కాల్ & వాట్సాప్' : 'Direct Call & WhatsApp'}</span>
           </div>
@@ -130,7 +130,7 @@ export default function AboutPage() {
                 {isTelugu ? 'నేరుగా సంప్రదించండి' : 'Direct Connect'}
               </h3>
               <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                {isTelugu ? 'ఫోన్ కాల్ లేదా వాట్సాప్ ద్వారా ఎలాంటి బ్రోకరేజ్ లేకుండా ఉచితం' : 'Call or WhatsApp directly with 0% brokerage or platform cuts'}
+                {isTelugu ? 'ఫోన్ కాల్ లేదా వాట్సాప్ ద్వారా ఎలాంటి బ్రోకరేజ్ లేకుండా ఉచితం' : 'Call or WhatsApp directly with 0% fee or platform cuts'}
               </p>
             </div>
 

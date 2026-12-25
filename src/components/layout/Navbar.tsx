@@ -55,6 +55,8 @@ export const Navbar: React.FC = () => {
         return '/dashboard/provider';
       case 'business':
         return '/dashboard/business';
+      case 'property_owner':
+        return '/dashboard/property-owner';
       case 'customer':
       default:
         return '/dashboard/customer';
@@ -89,6 +91,7 @@ export const Navbar: React.FC = () => {
     if (pathname.startsWith('/dashboard/customer')) return isTelugu ? 'వినియోగదారు పోర్టల్' : 'Customer Portal';
     if (pathname.startsWith('/dashboard/provider')) return isTelugu ? 'సేవా నిపుణుడి పోర్టల్' : 'Provider Portal';
     if (pathname.startsWith('/dashboard/business')) return isTelugu ? 'వ్యాపార పోర్టల్' : 'Business Portal';
+    if (pathname.startsWith('/dashboard/property-owner')) return isTelugu ? 'ఆస్తి యజమాని పోర్టల్' : 'Property Owner Portal';
     if (pathname.startsWith('/dashboard/village-admin')) return isTelugu ? 'లోకల్ అడ్మిన్' : 'Local Admin';
     if (pathname.startsWith('/dashboard/super-admin')) return isTelugu ? 'సూపర్ అడ్మిన్' : 'Super Admin';
     if (pathname.startsWith('/auth/login')) return isTelugu ? 'లాగిన్' : 'Login';
@@ -164,14 +167,14 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="flex items-center gap-1 xl:gap-2">
+            <nav className="flex items-center gap-0.5 xl:gap-1.5 min-w-0">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all ${
+                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all ${
                       isActive
                         ? 'bg-primary/10 text-primary font-bold'
                         : 'text-slate-600 hover:text-primary hover:bg-slate-50'
@@ -184,7 +187,7 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* Right Action Controls: Location + Language + Role-Scoped Notifications + Auth */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
               <LocationSelector variant="header" />
               <LanguageSelector />
               <NotificationBell />

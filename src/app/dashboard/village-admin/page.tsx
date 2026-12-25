@@ -9,7 +9,9 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import { RewardClaim, SupportTicket } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
-import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
+import { AdminAdsManager } from '@/components/admin/AdminAdsManager';
+import { UserOnboardingPanel } from '@/components/admin/UserOnboardingPanel';
+import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -49,6 +51,7 @@ import {
   TrendingUp,
   LogIn,
   Search,
+  Sparkles,
 } from 'lucide-react';
 
 function VillageAdminDashboardContent() {
@@ -70,11 +73,11 @@ function VillageAdminDashboardContent() {
   } = useMarketplace();
 
   // Active admin tab
-  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'customer_preview'>('rewards');
+  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'ads' | 'users' | 'audit'>('rewards');
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics', 'customer_preview'].includes(tabParam)) {
+    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics', 'ads', 'users', 'audit'].includes(tabParam)) {
       setAdminTab(tabParam as any);
     }
   }, [searchParams]);
@@ -468,17 +471,56 @@ function VillageAdminDashboardContent() {
 
           <button
             type="button"
-            onClick={() => setAdminTab('customer_preview')}
+            onClick={() => setAdminTab('ads')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
-              adminTab === 'customer_preview'
-                ? 'bg-slate-900 text-amber-300 shadow-xs font-black'
+              adminTab === 'ads'
+                ? 'bg-primary text-white shadow-xs font-black'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Eye className="w-4 h-4 text-amber-500" />
-            <span>Customer Home Preview</span>
+            <Sparkles className="w-4 h-4" />
+            <span>Poster / Advertisement Management</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminTab('users')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              adminTab === 'users'
+                ? 'bg-primary text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Users & Logins</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminTab('audit')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              adminTab === 'audit'
+                ? 'bg-primary text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Audit Trail</span>
           </button>
         </div>
+
+        {/* TAB: LOCAL ADMIN AUDIT TRAIL */}
+        {adminTab === 'audit' && <AuditTrailPanel />}
+
+        {/* TAB: LOCAL ADMIN USERS & LOGINS */}
+        {adminTab === 'users' && (
+          <UserOnboardingPanel mode="village_admin" assignedVillageId={village.id} />
+        )}
+
+        {/* TAB: LOCAL ADMIN POSTER / ADVERTISEMENT MANAGEMENT */}
+        {adminTab === 'ads' && (
+          <AdminAdsManager adminRole="village_admin" assignedVillageId={village.id} />
+        )}
 
         {/* TAB 1: MONTHLY REWARD CLAIMS VERIFICATION (Req #7: Redesigned Individual Cards + Multi-Attribute Filters) */}
         {adminTab === 'rewards' && (
@@ -1147,11 +1189,6 @@ function VillageAdminDashboardContent() {
             initialVillageScope={village.id}
             isSuperAdmin={false}
           />
-        )}
-
-        {/* TAB 6: CUSTOMER HOME SCREEN PREVIEW (Scoped to Assigned Village) */}
-        {adminTab === 'customer_preview' && (
-          <CustomerHomePreview scopeVillageId={village.id} />
         )}
 
       </div>

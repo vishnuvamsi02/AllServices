@@ -167,7 +167,7 @@ export const BusinessGrowthSection: React.FC = () => {
       icon: IndianRupee,
       value: '₹0',
       sub: '100% kept by partner',
-      labelEn: 'Platform Brokerage',
+      labelEn: 'Platform Fee',
       labelTe: 'మధ్యవర్తి కమీషన్ లేదు',
       gradient: 'from-amber-500 to-orange-600',
       tint: 'from-amber-50/95 via-white to-orange-50/40 border-amber-200/80',

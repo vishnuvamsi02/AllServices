@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocation } from '@/context/LocationContext';
+import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import type { ManagedPromoAd } from '@/lib/db/promoAds';
 import { SmartImage } from '../common/SmartImage';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
@@ -12,27 +15,58 @@ import {
   MapPin,
   ChevronLeft,
   ChevronRight,
-  PlusCircle,
   Megaphone,
   Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 
-interface TopPromotionsCarouselProps {
-  onOpenPostAd?: () => void;
-}
-
-export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ onOpenPostAd }) => {
+export const TopPromotionsCarousel: React.FC = () => {
   const { isTelugu } = useLanguage();
+  const { selectedVillageId } = useLocation();
+  const { role } = useAuth();
   const { promoAds } = useMarketplace();
+  const [liveAds, setLiveAds] = useState<ManagedPromoAd[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number>(0);
 
-  const visibleAds = promoAds;
+  useEffect(() => {
+    let active = true;
+    const fetchAds = async () => {
+      try {
+        const res = await fetch(`/api/promo-ads?villageId=${encodeURIComponent(selectedVillageId || 'all')}`, {
+          cache: 'no-store',
+        });
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.items)) {
+          setLiveAds(data.items);
+        }
+      } catch {
+        // fallback cleanly
+      }
+    };
+    void fetchAds();
+    const onUpdated = () => void fetchAds();
+    window.addEventListener('a2z:promo-ads-updated', onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener('a2z:promo-ads-updated', onUpdated);
+    };
+  }, [selectedVillageId, role]);
+
+  const visibleAds: ManagedPromoAd[] =
+    liveAds.length > 0
+      ? liveAds
+      : promoAds.map((a) => ({
+          ...a,
+          isActive: true,
+          targetRoles: ['guest', 'customer', 'provider', 'business', 'property_owner'],
+          targetVillageIds: ['all'],
+        }));
 
   useEffect(() => {
     setCurrentIndex(0);
-  }, [promoAds.length]);
+  }, [visibleAds.length]);
 
   useEffect(() => {
     if (isPaused || visibleAds.length <= 1) return;
@@ -81,17 +115,9 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
         </div>
 
         <div className="flex items-center gap-1.5 ml-auto flex-wrap">
-          {onOpenPostAd && (
-            <button
-              type="button"
-              onClick={onOpenPostAd}
-              data-tooltip="Post a promotional poster or business offer"
-              className="btn-cta-glow inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-white text-[11px] font-extrabold shadow-xs whitespace-nowrap shrink-0"
-            >
-              <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{isTelugu ? 'పోస్టర్ వేయండి' : 'Post Poster / Ad'}</span>
-            </button>
-          )}
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-black">
+            Official Promotions
+          </span>
         </div>
       </div>
 
@@ -268,6 +294,18 @@ export const TopPromotionsCarousel: React.FC<TopPromotionsCarouselProps> = ({ on
                         <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
                         <span>{isTelugu ? 'వాట్సాప్' : 'WhatsApp'}</span>
                       </a>
+
+                      {ad.externalLink && (
+                        <a
+                          href={ad.externalLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2.5 sm:py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black rounded-2xl shadow-md inline-flex items-center justify-center gap-1.5"
+                        >
+                          <span>Visit Link</span>
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 )}

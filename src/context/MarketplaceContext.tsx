@@ -1337,7 +1337,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(property),
     }).catch(() => {});
-    showToast('success', 'Property Published! / ప్రాపర్టీ పోస్ట్ చేయబడింది', 'Your local property listing is now live with zero brokerage.');
+    showToast('success', 'Property Published! / ప్రాపర్టీ పోస్ట్ చేయబడింది', 'Your local property listing is now live with 0% fee.');
     return newId;
   };
 

@@ -28,7 +28,7 @@ export const AppCard: React.FC<AppCardProps> = ({
       } ${className}`}
     >
       {accent && (
-        <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500" />
+        <div className="h-1.5 w-full rounded-t-[22px] bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500" />
       )}
       <div className={padded ? 'p-4 sm:p-6' : ''}>{children}</div>
     </div>

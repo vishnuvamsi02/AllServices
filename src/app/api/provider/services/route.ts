@@ -10,13 +10,14 @@ import {
   providerServiceUpdateSchema,
   sanitizeText,
 } from '@/lib/security/sanitize';
+import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
 
 export async function POST(request: Request) {
   const auth = await requireApiAuth(['provider', 'super_admin']);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
-    const raw = await request.json();
+    const raw = stripClientAuditFields(await request.json());
     const parsed = providerServiceCreateSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
       startingPrice: parsed.data.startingPrice,
       unit: parsed.data.unit ? sanitizeText(parsed.data.unit, 40) : undefined,
       isFeatured: parsed.data.isFeatured,
-    });
+    }, actorFromUser(auth.user));
 
     return NextResponse.json({ success: true, service: created }, { status: 201 });
   } catch {
@@ -61,7 +62,7 @@ export async function PATCH(request: Request) {
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
-    const raw = await request.json();
+    const raw = stripClientAuditFields(await request.json());
     const parsed = providerServiceUpdateSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
@@ -93,7 +94,8 @@ export async function PATCH(request: Request) {
         startingPrice: parsed.data.startingPrice,
         unit: parsed.data.unit !== undefined ? sanitizeText(parsed.data.unit, 40) : undefined,
         toggleFeatured: parsed.data.toggleFeatured,
-      }
+      },
+      actorFromUser(auth.user)
     );
 
     if (result.error) {
@@ -130,6 +132,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: 'serviceId query parameter is required' }, { status: 400 });
   }
 
-  await removeProviderServiceRecord(providerId, serviceId);
+  await removeProviderServiceRecord(providerId, serviceId, actorFromUser(auth.user));
   return NextResponse.json({ success: true });
 }

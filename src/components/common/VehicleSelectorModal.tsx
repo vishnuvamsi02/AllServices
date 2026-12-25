@@ -5,14 +5,11 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { CustomerVehicle } from '@/data/types';
 import {
-  Car,
   Bike,
   Plus,
   X,
   Check,
-  ShieldCheck,
   Trash2,
-  CheckCircle2,
 } from 'lucide-react';
 
 interface VehicleSelectorModalProps {
@@ -30,7 +27,7 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
   const [isAddingNew, setIsAddingNew] = useState(false);
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
-  const [type, setType] = useState<'bike' | 'car'>('bike');
+  const type = 'bike' as const;
   const [regNumber, setRegNumber] = useState('');
   const [fuelType, setFuelType] = useState<'petrol' | 'diesel' | 'ev'>('petrol');
   const [year, setYear] = useState('2023');
@@ -71,14 +68,14 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
 
         <div className="flex items-center gap-2.5 mb-4">
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            <Car className="w-5 h-5" />
+            <Bike className="w-5 h-5" />
           </div>
           <div>
             <h3 className="text-base font-black text-slate-900">
-              {isTelugu ? 'మీ వాహనాన్ని ఎంచుకోండి' : 'Select Your Vehicle'}
+              {isTelugu ? 'మీ బైక్‌ను ఎంచుకోండి' : 'Select Your Bike'}
             </h3>
             <p className="text-xs text-slate-500">
-              {isTelugu ? 'సేవ కోసం యాక్టివ్ వాహనాన్ని సెట్ చేయండి' : 'Service bookings and loyalty rewards will link to this vehicle'}
+              {isTelugu ? 'బైక్ సేవల కోసం యాక్టివ్ బైక్‌ను సెట్ చేయండి' : 'Bike service bookings and loyalty rewards will link to this bike'}
             </p>
           </div>
         </div>
@@ -86,9 +83,9 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
         {!isAddingNew ? (
           <div className="space-y-4">
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-              {vehicles.map((v) => {
+              {vehicles.filter((v) => v.type === 'bike').map((v) => {
                 const isSelected = activeVehicle?.id === v.id;
-                const Icon = v.type === 'car' ? Car : Bike;
+                const Icon = Bike;
 
                 return (
                   <div
@@ -156,32 +153,14 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
               className="w-full py-2.5 rounded-xl border border-dashed border-slate-300 hover:border-primary text-primary text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              <span>{isTelugu ? 'కొత్త వాహనాన్ని జోడించండి (+)' : '+ Add Another Vehicle'}</span>
+              <span>{isTelugu ? 'కొత్త బైక్‌ను జోడించండి' : 'Add Another Bike'}</span>
             </button>
           </div>
         ) : (
           <form onSubmit={handleAddNew} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setType('bike')}
-                className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border ${
-                  type === 'bike' ? 'bg-primary text-white border-primary' : 'bg-slate-50 text-slate-700 border-slate-200'
-                }`}
-              >
-                <Bike className="w-4 h-4" />
-                <span>Bike / Scooter</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setType('car')}
-                className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border ${
-                  type === 'car' ? 'bg-primary text-white border-primary' : 'bg-slate-50 text-slate-700 border-slate-200'
-                }`}
-              >
-                <Car className="w-4 h-4" />
-                <span>Car / 4-Wheeler</span>
-              </button>
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/5 border border-primary/20 text-primary text-xs font-extrabold">
+              <Bike className="w-4 h-4" />
+              <span>{isTelugu ? 'బైక్ / స్కూటర్ వివరాలు' : 'Bike / Scooter Details'}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -189,7 +168,7 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
                 <label className="text-[10px] font-bold text-slate-500 uppercase">Make / Brand</label>
                 <input
                   type="text"
-                  placeholder="Hero / Honda / Hyundai"
+                  placeholder="Hero / Honda / Bajaj"
                   value={make}
                   onChange={(e) => setMake(e.target.value)}
                   className="w-full px-3 py-2 text-xs border rounded-xl font-medium focus:ring-2 focus:ring-primary/20"
@@ -200,7 +179,7 @@ export const VehicleSelectorModal: React.FC<VehicleSelectorModalProps> = ({
                 <label className="text-[10px] font-bold text-slate-500 uppercase">Model</label>
                 <input
                   type="text"
-                  placeholder="Splendor / Creta"
+                  placeholder="Splendor / Activa"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full px-3 py-2 text-xs border rounded-xl font-medium focus:ring-2 focus:ring-primary/20"

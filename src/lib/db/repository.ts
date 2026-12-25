@@ -34,6 +34,15 @@ import {
 } from '@/data/mockData';
 import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
+import {
+  actorFromUser,
+  recordAuditHistory,
+  stampCreate,
+  stampSoftDelete,
+  stampUpdate,
+  SYSTEM_ACTOR,
+  type AuditActor,
+} from './audit';
 
 const SEEDED_PROMO_ADS: PromoCarouselAd[] = [
   {
@@ -383,9 +392,12 @@ export async function addProviderServiceRecord(
     startingPrice: number;
     unit?: string;
     isFeatured?: boolean;
-  }
+  },
+  actor?: AuditActor
 ): Promise<ServiceItem | null> {
   const store = getStore();
+  const auditActor = actor || { id: providerId, role: 'provider', name: providerId };
+  const audit = stampCreate(auditActor);
   const formattedPrice = `₹${payload.startingPrice.toLocaleString('en-IN')}`;
   const newItem: ServiceItem = {
     id: `srv_${Date.now()}`,
@@ -422,8 +434,24 @@ export async function addProviderServiceRecord(
       price_display: formattedPrice,
       unit: newItem.unit || null,
       is_featured: Boolean(payload.isFeatured),
+      created_by: audit.createdBy,
+      created_at: audit.createdAt,
+      updated_by: audit.updatedBy,
+      updated_at: audit.updatedAt,
     });
   }
+
+  await recordAuditHistory({
+    entityType: 'provider_service',
+    entityId: newItem.id,
+    action: 'create',
+    actor: auditActor,
+    changes: {
+      name: { before: null, after: newItem.name },
+      startingPrice: { before: null, after: payload.startingPrice },
+    },
+    createdAt: audit.createdAt,
+  });
 
   return newItem;
 }
@@ -438,7 +466,8 @@ export async function updateProviderServiceRecord(
     startingPrice?: number;
     unit?: string;
     toggleFeatured?: boolean;
-  }
+  },
+  actor?: AuditActor
 ): Promise<{ provider?: ServiceProvider; error?: string }> {
   const store = getStore();
   const target = store.providers.find((p) => p.id === providerId);
@@ -482,6 +511,9 @@ export async function updateProviderServiceRecord(
 
   store.providers = store.providers.map((p) => (p.id === providerId ? updatedProvider : p));
 
+  const auditActor = actor || { id: providerId, role: 'provider', name: providerId };
+  const audit = stampUpdate(undefined, auditActor);
+
   const db = await getDbClient();
   if (db) {
     const changedService = nextServices.find((s) => s.id === serviceId);
@@ -496,6 +528,8 @@ export async function updateProviderServiceRecord(
           price_display: changedService.price,
           unit: changedService.unit || null,
           is_featured: updatedFeatured.includes(serviceId),
+          updated_by: audit.updatedBy,
+          updated_at: audit.updatedAt,
         })
         .eq('id', serviceId)
         .eq('provider_id', providerId);
@@ -503,16 +537,38 @@ export async function updateProviderServiceRecord(
     if (updates.toggleFeatured) {
       await db
         .from('providers')
-        .update({ featured_service_ids: updatedFeatured })
+        .update({ featured_service_ids: updatedFeatured, updated_by: audit.updatedBy, updated_at: audit.updatedAt })
         .eq('id', providerId);
     }
   }
 
+  await recordAuditHistory({
+    entityType: 'provider_service',
+    entityId: serviceId,
+    action: 'update',
+    actor: auditActor,
+    changes: {
+      ...(updates.name ? { name: { before: null, after: updates.name } } : {}),
+      ...(updates.startingPrice !== undefined
+        ? { startingPrice: { before: null, after: updates.startingPrice } }
+        : {}),
+      ...(updates.toggleFeatured ? { featured: { before: null, after: updatedFeatured.includes(serviceId) } } : {}),
+    },
+    createdAt: audit.updatedAt || undefined,
+  });
+
   return { provider: updatedProvider };
 }
 
-export async function removeProviderServiceRecord(providerId: string, serviceId: string) {
+export async function removeProviderServiceRecord(
+  providerId: string,
+  serviceId: string,
+  actor?: AuditActor
+) {
   const store = getStore();
+  const auditActor = actor || { id: providerId, role: 'provider', name: providerId };
+  const audit = stampSoftDelete(undefined, auditActor);
+
   store.providers = store.providers.map((p) =>
     p.id === providerId
       ? {
@@ -525,8 +581,29 @@ export async function removeProviderServiceRecord(providerId: string, serviceId:
 
   const db = await getDbClient();
   if (db) {
-    await db.from('provider_services').delete().eq('id', serviceId).eq('provider_id', providerId);
+    await db
+      .from('provider_services')
+      .update({
+        updated_by: audit.updatedBy,
+        updated_at: audit.updatedAt,
+        deleted_by: audit.deletedBy,
+        deleted_at: audit.deletedAt,
+      })
+      .eq('id', serviceId)
+      .eq('provider_id', providerId);
   }
+
+  await recordAuditHistory({
+    entityType: 'provider_service',
+    entityId: serviceId,
+    action: 'soft_delete',
+    actor: auditActor,
+    changes: {
+      deletedBy: { before: null, after: audit.deletedBy },
+      deletedAt: { before: null, after: audit.deletedAt },
+    },
+    createdAt: audit.deletedAt || undefined,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -601,6 +678,9 @@ export async function createEnquiryRecord(
     ...store.notifications,
   ];
 
+  const auditActor = actorFromUser(user);
+  const audit = stampCreate(auditActor);
+
   const db = await getDbClient();
   if (db) {
     await db.from('enquiries').insert({
@@ -622,8 +702,25 @@ export async function createEnquiryRecord(
       status: newEnquiry.status,
       vehicle_id: newEnquiry.vehicleId || null,
       vehicle_details: newEnquiry.vehicleDetails || null,
+      created_by: audit.createdBy,
+      created_at: audit.createdAt,
+      updated_by: audit.updatedBy,
+      updated_at: audit.updatedAt,
     });
   }
+
+  await recordAuditHistory({
+    entityType: 'enquiry',
+    entityId: newEnquiry.id,
+    action: 'create',
+    actor: auditActor,
+    changes: {
+      targetId: { before: null, after: newEnquiry.targetId },
+      serviceRequested: { before: null, after: newEnquiry.serviceRequested },
+      status: { before: null, after: newEnquiry.status },
+    },
+    createdAt: audit.createdAt,
+  });
 
   return newEnquiry;
 }
@@ -744,6 +841,9 @@ export async function transitionEnquiryStatus(params: {
     ...store.notifications,
   ];
 
+  const auditActor = actorFromUser(params.actor);
+  const audit = stampUpdate(undefined, auditActor);
+
   const db = await getDbClient();
   if (db) {
     await db
@@ -756,9 +856,23 @@ export async function transitionEnquiryStatus(params: {
         completion_confirmed_by_provider: Boolean(updated.completionConfirmedByProvider),
         eligible_for_reward: Boolean(updated.eligibleForReward),
         completed_at: updated.status === 'completed' ? new Date().toISOString() : null,
+        updated_by: audit.updatedBy,
+        updated_at: audit.updatedAt,
       })
       .eq('id', updated.id);
   }
+
+  await recordAuditHistory({
+    entityType: 'enquiry',
+    entityId: updated.id,
+    action: 'status_change',
+    actor: auditActor,
+    changes: {
+      status: { before: existing.status, after: updated.status },
+      ...(params.amountCharged ? { amountCharged: { before: existing.amountCharged ?? null, after: params.amountCharged } } : {}),
+    },
+    createdAt: audit.updatedAt || undefined,
+  });
 
   return { enquiry: updated };
 }
@@ -1013,6 +1127,16 @@ export function performAdminRewardAction(
     ...store.rewardAuditLogs,
   ];
 
+  void recordAuditHistory({
+    entityType: 'reward_claim',
+    entityId: claim.id,
+    action: input.action === 'approve' ? 'approve' : input.action === 'reject' ? 'reject' : 'status_change',
+    actor: actorFromUser(actor),
+    changes: {
+      status: { before: claim.status, after: store.rewardClaims[claimIdx].status },
+    },
+  });
+
   return { success: true, claim: store.rewardClaims[claimIdx] };
 }
 
@@ -1071,6 +1195,16 @@ export function createSupportTicketRecord(
     createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
   };
   store.supportTickets = [ticket, ...store.supportTickets];
+  void recordAuditHistory({
+    entityType: 'support_ticket',
+    entityId: ticket.id,
+    action: 'create',
+    actor: actorFromUser(user),
+    changes: {
+      subject: { before: null, after: ticket.subject },
+      status: { before: null, after: ticket.status },
+    },
+  });
   return ticket;
 }
 
@@ -1093,6 +1227,16 @@ export function updateSupportTicketRecord(
         : existing.resolvedAt,
   };
   store.supportTickets[idx] = next;
+  void recordAuditHistory({
+    entityType: 'support_ticket',
+    entityId: next.id,
+    action: 'update',
+    actor: actorFromUser(actor),
+    changes: {
+      status: { before: existing.status, after: next.status },
+      ...(updates.adminResponse ? { adminResponse: { before: existing.adminResponse ?? null, after: updates.adminResponse } } : {}),
+    },
+  });
   return next;
 }
 
@@ -1103,11 +1247,215 @@ export function createPromoAdRecord(ad: Omit<PromoCarouselAd, 'id'>): PromoCarou
   return created;
 }
 
-export function createPropertyRecord(prop: Omit<PropertyListing, 'id' | 'status'>): PropertyListing {
+export function createPropertyRecord(
+  prop: Omit<PropertyListing, 'id' | 'status'>,
+  actor?: AuditActor
+): PropertyListing {
   const store = getStore();
   const created: PropertyListing = { ...prop, id: `prop_${Date.now()}`, status: 'active' };
   store.properties = [created, ...store.properties];
+  void recordAuditHistory({
+    entityType: 'property',
+    entityId: created.id,
+    action: 'create',
+    actor: actor || SYSTEM_ACTOR,
+    changes: {
+      title: { before: null, after: created.title },
+      price: { before: null, after: created.price },
+      status: { before: null, after: created.status },
+    },
+  });
   return created;
+}
+
+export async function registerOnboardedListingInCatalog(params: {
+  id: string;
+  role: 'provider' | 'business' | 'property_owner';
+  fullName: string;
+  phone: string;
+  villageId: string;
+  villageName: string;
+  businessName?: string;
+  category: string;
+}) {
+  const store = getStore();
+  const villageObj = store.villages.find((v) => v.id === params.villageId) || store.villages[0];
+  const villageTelugu = villageObj?.teluguName || params.villageName;
+  const displayName = params.businessName?.trim() || params.fullName;
+
+  const db = await getDbClient();
+
+  if (params.role === 'provider') {
+    const newProvider: ServiceProvider = {
+      id: params.id,
+      name: displayName,
+      teluguName: displayName,
+      villageId: params.villageId,
+      villageName: params.villageName,
+      villageTelugu,
+      category: params.category,
+      categoryTelugu: params.category,
+      phone: params.phone,
+      whatsapp: params.phone,
+      experienceYears: 5,
+      rating: 4.9,
+      reviewCount: 1,
+      isVerified: true,
+      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300',
+      about: `Verified ${params.category} specialist serving ${params.villageName} & nearby areas.`,
+      aboutTelugu: `${params.villageName} లో ధృవీకరించిన ${params.category} నిపుణుడు.`,
+      services: [
+        {
+          id: `srv_${Date.now()}`,
+          name: `${params.category} Standard Service`,
+          teluguName: `${params.category} సేవ`,
+          description: `Verified ${params.category} doorstep inspection & repair.`,
+          price: 'Starts ₹299',
+          startingPrice: 299,
+        },
+      ],
+      workingHours: '8:00 AM - 8:00 PM',
+      workingHoursTelugu: 'ఉదయం 8:00 - రాత్రి 8:00',
+      status: 'active',
+      gallery: [],
+      reviewsList: [],
+    };
+    store.providers = [newProvider, ...store.providers.filter((p) => p.id !== params.id)];
+
+    if (db) {
+      await db.from('providers').upsert({
+        id: newProvider.id,
+        name: newProvider.name,
+        telugu_name: newProvider.teluguName,
+        village_id: newProvider.villageId,
+        village_name: newProvider.villageName,
+        village_telugu: newProvider.villageTelugu,
+        category: newProvider.category,
+        category_telugu: newProvider.categoryTelugu,
+        phone: newProvider.phone,
+        whatsapp: newProvider.whatsapp,
+        experience_years: newProvider.experienceYears,
+        rating: newProvider.rating,
+        review_count: newProvider.reviewCount,
+        is_verified: true,
+        avatar: newProvider.avatar,
+        about: newProvider.about,
+        about_telugu: newProvider.aboutTelugu,
+        working_hours: newProvider.workingHours,
+        working_hours_telugu: newProvider.workingHoursTelugu,
+        status: 'active',
+      });
+    }
+    return;
+  }
+
+  if (params.role === 'business') {
+    const newBiz: BusinessListing = {
+      id: params.id,
+      name: displayName,
+      teluguName: displayName,
+      ownerName: params.fullName,
+      villageId: params.villageId,
+      villageName: params.villageName,
+      villageTelugu,
+      category: params.category,
+      categoryTelugu: params.category,
+      phone: params.phone,
+      whatsapp: params.phone,
+      image: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&q=80&w=600',
+      rating: 4.8,
+      reviewCount: 1,
+      isVerified: true,
+      address: `Main Road, ${params.villageName}`,
+      addressTelugu: `మెయిన్ రోడ్, ${villageTelugu}`,
+      openingHours: '8:30 AM - 9:00 PM',
+      highlights: ['Admin Verified', params.category],
+      status: 'active',
+    };
+    store.businesses = [newBiz, ...store.businesses.filter((b) => b.id !== params.id)];
+
+    if (db) {
+      await db.from('businesses').upsert({
+        id: newBiz.id,
+        name: newBiz.name,
+        telugu_name: newBiz.teluguName,
+        owner_name: newBiz.ownerName,
+        village_id: newBiz.villageId,
+        village_name: newBiz.villageName,
+        village_telugu: newBiz.villageTelugu,
+        category: newBiz.category,
+        category_telugu: newBiz.categoryTelugu,
+        phone: newBiz.phone,
+        whatsapp: newBiz.whatsapp,
+        image: newBiz.image,
+        rating: newBiz.rating,
+        review_count: newBiz.reviewCount,
+        is_verified: true,
+        address: newBiz.address,
+        address_telugu: newBiz.addressTelugu,
+        opening_hours: newBiz.openingHours,
+        highlights: newBiz.highlights,
+        status: 'active',
+      });
+    }
+    return;
+  }
+
+  if (params.role === 'property_owner') {
+    const catLower = params.category.toLowerCase();
+    const propertyType: PropertyListing['propertyType'] = catLower.includes('pg')
+      ? 'pg'
+      : catLower.includes('lease')
+      ? 'lease'
+      : catLower.includes('plot')
+      ? 'plot'
+      : catLower.includes('agri')
+      ? 'agricultural'
+      : catLower.includes('comm')
+      ? 'commercial'
+      : 'residential';
+
+    const newProp: PropertyListing = {
+      id: `prop_${params.id}`,
+      title: `${displayName} — ${params.category}`,
+      teluguTitle: `${displayName} — ${params.category}`,
+      villageId: params.villageId,
+      villageName: params.villageName,
+      villageTelugu,
+      propertyType,
+      listingType: propertyType === 'lease' ? 'lease' : propertyType === 'pg' ? 'rent' : 'sale',
+      price: propertyType === 'pg' ? '₹5,500/mo' : 'Contact Owner',
+      size: 'Verified Direct Listing',
+      image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=600',
+      ownerName: params.fullName,
+      ownerPhone: params.phone,
+      amenities: ['0% Fee', 'Direct Owner'],
+      status: 'active',
+      description: `Verified ${params.category} listed by ${params.fullName} in ${params.villageName}.`,
+    };
+    store.properties = [newProp, ...store.properties];
+
+    if (db) {
+      await db.from('properties').upsert({
+        id: newProp.id,
+        title: newProp.title,
+        telugu_title: newProp.teluguTitle,
+        village_id: newProp.villageId,
+        village_name: newProp.villageName,
+        village_telugu: newProp.villageTelugu,
+        property_type: newProp.propertyType,
+        listing_type: newProp.listingType,
+        price: newProp.price,
+        size: newProp.size,
+        image: newProp.image,
+        owner_name: newProp.ownerName,
+        owner_phone: newProp.ownerPhone,
+        amenities: newProp.amenities,
+        status: 'active',
+        description: newProp.description,
+      });
+    }
+  }
 }
 
 export function saveRegisteredUser(user: AppUser, passwordHash?: string) {
@@ -1192,6 +1540,16 @@ export function processPendingApproval(
   }
 
   store.pendingApprovals = store.pendingApprovals.filter((item) => item.id !== id);
+  void recordAuditHistory({
+    entityType: 'approval',
+    entityId: id,
+    action: decision,
+    actor: actorFromUser(actor),
+    changes: {
+      name: { before: target.name, after: target.name },
+      decision: { before: 'pending', after: decision },
+    },
+  });
   store.notifications = [
     {
       id: `notif_${Date.now()}`,
@@ -1238,5 +1596,15 @@ export function createVillageHubRecord(
     },
   };
   store.villages = [created, ...store.villages];
+  void recordAuditHistory({
+    entityType: 'village_hub',
+    entityId: created.id,
+    action: 'create',
+    actor: actorFromUser(actor),
+    changes: {
+      name: { before: null, after: created.name },
+      district: { before: null, after: created.district },
+    },
+  });
   return { success: true, village: created };
 }

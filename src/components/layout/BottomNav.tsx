@@ -22,6 +22,7 @@ import {
   BarChart3,
   HelpCircle,
   Briefcase,
+  Building2,
 } from 'lucide-react';
 
 interface NavItem {
@@ -125,6 +126,45 @@ const BottomNavInner: React.FC = () => {
         labelTe: 'సెట్టింగ్స్',
         icon: Settings,
         isActive: pathname.startsWith('/settings'),
+        activeGradient: 'from-emerald-500 to-teal-600',
+      },
+    ];
+  } else if (role === 'property_owner') {
+    navItems = [
+      {
+        id: 'prop_hub',
+        href: '/dashboard/property-owner',
+        labelEn: 'Owner Hub',
+        labelTe: 'ఓనర్ హబ్',
+        icon: Building2,
+        isActive: pathname === '/dashboard/property-owner',
+        activeGradient: 'from-cyan-500 to-sky-600',
+      },
+      {
+        id: 'properties',
+        href: '/properties',
+        labelEn: 'Properties',
+        labelTe: 'ఆస్తులు',
+        icon: Search,
+        isActive: pathname.startsWith('/properties'),
+        activeGradient: 'from-blue-500 to-indigo-600',
+      },
+      {
+        id: 'membership',
+        href: '/settings/subscription-model',
+        labelEn: 'Leads Pack',
+        labelTe: 'లీడ్స్ ప్యాక్',
+        icon: Crown,
+        isActive: pathname.startsWith('/settings/subscription-model'),
+        activeGradient: 'from-amber-500 to-orange-500',
+      },
+      {
+        id: 'settings',
+        href: '/settings',
+        labelEn: 'Settings',
+        labelTe: 'సెట్టింగ్స్',
+        icon: Settings,
+        isActive: pathname.startsWith('/settings') && !pathname.startsWith('/settings/subscription-model'),
         activeGradient: 'from-emerald-500 to-teal-600',
       },
     ];

@@ -1,9 +1,9 @@
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https://images.unsplash.com https://images.pexels.com https://avatar.iran.liara.run https://pbzdxgceouxlddmdjaht.supabase.co",
-  "font-src 'self' data:",
+  "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://pbzdxgceouxlddmdjaht.supabase.co wss://pbzdxgceouxlddmdjaht.supabase.co",
   "frame-ancestors 'self'",
   "base-uri 'self'",

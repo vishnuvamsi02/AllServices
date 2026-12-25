@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSessionUser, requireApiAuth } from '@/lib/auth/session';
+import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
 import {
   getMembershipForOwner,
   getTotalPlatformEarnings,
@@ -28,13 +29,13 @@ export async function GET() {
 
   const plans = await listMembershipPlans();
   const membership =
-    user && (user.role === 'provider' || user.role === 'business')
+    user && (user.role === 'provider' || user.role === 'business' || user.role === 'property_owner')
       ? await getMembershipForOwner(user.id)
       : null;
 
   // Strictly aggregate sum of succeeded membership payments (never exposing individual payments)
   const totalPlatformEarnings =
-    user && (user.role === 'provider' || user.role === 'business' || user.role === 'village_admin' || user.role === 'super_admin')
+    user && (user.role === 'provider' || user.role === 'business' || user.role === 'property_owner' || user.role === 'village_admin' || user.role === 'super_admin')
       ? await getTotalPlatformEarnings()
       : null;
 
@@ -47,11 +48,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireApiAuth(['provider', 'business']);
+  const auth = await requireApiAuth(['provider', 'business', 'property_owner']);
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
-    const raw = await request.json();
+    const raw = stripClientAuditFields(await request.json());
     const parsed = purchaseSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json({ error: 'Please select a valid membership plan.' }, { status: 400 });
@@ -59,8 +60,9 @@ export async function POST(request: Request) {
 
     const result = await purchaseMembershipPlan({
       ownerId: auth.user.id,
-      ownerRole: auth.user.role as 'provider' | 'business',
+      ownerRole: auth.user.role as 'provider' | 'business' | 'property_owner',
       planId: parsed.data.planId,
+      actor: actorFromUser(auth.user),
     });
 
     if (!result.success) {

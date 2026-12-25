@@ -143,7 +143,7 @@ export const MarketingValuePropsSection: React.FC = () => {
         isTelugu ? 'గ్రామీణ & పట్టణ కుటుంబాలకు అనువైన బడ్జెట్ సేవలు' : 'Budget-friendly packages for home, events, construction & vehicles',
         isTelugu ? 'పని పూర్తయిన తర్వాతే నేరుగా నిపుణుడికి చెల్లింపు' : 'Direct payment to your verified local expert only upon job completion',
       ],
-      stats: 'Zero Brokerage & Transparent Local Rates',
+      stats: '0% Fee & Transparent Local Rates',
     },
     {
       id: 'experienced',
@@ -203,7 +203,7 @@ export const MarketingValuePropsSection: React.FC = () => {
       feature: isTelugu ? 'సౌలభ్యం' : 'All-in-One Access',
       icon: LayoutGrid,
       iconGradient: 'from-sky-400 to-blue-600',
-      sevaseu: isTelugu ? '24 సేవలు & ప్రాపర్టీలు ఒకే చోట' : '24 service categories + zero-brokerage properties',
+      sevaseu: isTelugu ? '24 సేవలు & ప్రాపర్టీలు ఒకే చోట' : '24 service categories + 0% fee properties',
       traditional: isTelugu ? 'ప్రతి పనికి వేర్వేరు మనుషులను వెతకాలి' : 'Hours wasted calling multiple distant agents',
       highlightMetric: '24+ Trades',
     },

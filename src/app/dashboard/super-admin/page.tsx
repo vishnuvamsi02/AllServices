@@ -12,6 +12,8 @@ import { Village } from '@/data/types';
 import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardView';
 import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
 import { UserOnboardingPanel } from '@/components/admin/UserOnboardingPanel';
+import { AdminAdsManager } from '@/components/admin/AdminAdsManager';
+import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -49,7 +51,7 @@ import {
   MapPin,
 } from 'lucide-react';
 
-type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding';
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'audit';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -76,7 +78,7 @@ function SuperAdminDashboardContent() {
     const tabParam = searchParams.get('tab');
     if (
       tabParam &&
-      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding'].includes(tabParam)
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'audit'].includes(tabParam)
     ) {
       setActiveTab(tabParam as SuperAdminTab);
     } else if (tabParam === 'overview') {
@@ -399,12 +401,44 @@ function SuperAdminDashboardContent() {
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>User Onboarding</span>
+            <span>Users & Onboarding</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('ads')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'ads'
+                ? 'bg-primary text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Poster / Advertisement Management</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('audit')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'audit'
+                ? 'bg-primary text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>Audit Trail</span>
           </button>
         </div>
 
+        {/* TAB: SUPER ADMIN AUDIT TRAIL */}
+        {activeTab === 'audit' && <AuditTrailPanel />}
+
         {/* TAB: SUPER ADMIN USER ONBOARDING */}
         {activeTab === 'onboarding' && <UserOnboardingPanel />}
+
+        {/* TAB: SUPER ADMIN ADVERTISEMENT MANAGEMENT */}
+        {activeTab === 'ads' && <AdminAdsManager adminRole="super_admin" />}
 
         {/* TAB: STATE HUB — Geographical, District & Administrative Operations (Distinct from Analytics) */}
         {activeTab === 'state_hub' && (

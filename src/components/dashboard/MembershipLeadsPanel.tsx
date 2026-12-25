@@ -20,7 +20,7 @@ import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import type { MembershipPlan, UserMembership } from '@/lib/db/memberships';
 
 interface MembershipLeadsPanelProps {
-  role: 'provider' | 'business';
+  role: 'provider' | 'business' | 'property_owner';
   onStatusMessage?: (type: 'success' | 'error', message: string) => void;
 }
 
@@ -99,9 +99,6 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
   const progressPct = membership
     ? Math.min(100, Math.round((membership.leadsUsed / Math.max(1, membership.totalLeads)) * 100))
     : 0;
-  const daysLeft = membership
-    ? Math.max(0, Math.ceil((new Date(membership.expiresAt).getTime() - Date.now()) / 86400_000))
-    : 0;
   const isEligible = membership?.status === 'active' && membership.remainingLeads > 0;
 
   return (
@@ -121,9 +118,9 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
                     {membership ? membership.planName : 'Membership Required'}
                   </span>
                   {membership && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black">
-                      <Clock className="w-3 h-3" />
-                      {daysLeft} Days Left
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black">
+                      <Zap className="w-3 h-3" />
+                      No Expiry • Lead-Based
                     </span>
                   )}
                 </div>
@@ -140,8 +137,14 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
 
                 <p className="text-xs text-slate-600 leading-snug">
                   {isEligible
-                    ? `Active for ${role === 'provider' ? 'Service Provider' : 'Local Business'} discovery. Leads deduct automatically per verified booking.`
-                    : 'Currently hidden from customer search until an eligible paid membership is active.'}
+                    ? `Active for ${
+                        role === 'provider'
+                          ? 'Service Provider'
+                          : role === 'property_owner'
+                          ? 'Property Owner'
+                          : 'Local Business'
+                      } discovery. No time expiry — renew only when your lead limit ends.`
+                    : 'Lead limit reached or no active pack. Renew a membership pack to resume customer leads.'}
                 </p>
               </div>
             </div>
@@ -245,9 +248,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
             <AppCardChip>
               <Calendar className="w-3.5 h-3.5 text-amber-600" />
               <span>
-                {membership
-                  ? `Expires ${new Date(membership.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
-                  : 'No Active Term'}
+                {membership ? 'Valid Until Leads End' : 'No Active Lead Pack'}
               </span>
             </AppCardChip>
             <AppCardChip>
@@ -284,7 +285,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
                 <span>{loading ? '—' : platformEarnings.toLocaleString('en-IN')}</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-1.5 leading-snug">
-                Combined revenue from verified Provider & Business memberships (excludes pending, failed, cancelled & refunded transactions).
+                Combined revenue from verified Provider, Business & Property Owner memberships (excludes pending, failed, cancelled & refunded transactions).
               </p>
             </div>
           </div>
@@ -359,7 +360,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
                       </div>
                       <div>
                         <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200">
-                          {isPopular ? 'Most Popular' : `${plan.durationDays} Days`}
+                          {isPopular ? 'Most Popular' : 'No Expiry Date'}
                         </span>
                         <h4 className="text-base font-black text-slate-900 mt-1">{plan.name}</h4>
                       </div>

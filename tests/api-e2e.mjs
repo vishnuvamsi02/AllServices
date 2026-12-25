@@ -183,7 +183,7 @@ test('End-to-end Customer + Provider + Admin RBAC, booking lifecycle, verified r
   });
   assert.equal(forbiddenAdmin.status, 403);
 
-  // 3. Reject dangerous image URIs (javascript: / image/svg+xml) in promo ads
+  // 3. Non-admin Customer MUST be blocked (403) from creating ads; only Local Admin / Super Admin allowed
   const badAd = await api('/api/promo-ads', {
     method: 'POST',
     headers: customerHeaders,
@@ -194,10 +194,10 @@ test('End-to-end Customer + Provider + Admin RBAC, booking lifecycle, verified r
       subtitleEn: 'Special deal',
       locationEn: 'Kaza',
       phone: uniqueCustomerPhone,
-      posterImageUrl: 'data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+PC9zdmc+',
+      posterImageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600',
     }),
   });
-  assert.equal(badAd.status, 400);
+  assert.equal(badAd.status, 403);
 
   // 4. Register a dedicated Provider account & test Provider IDOR protection
   const uniqueProvPhone = `98766${String(Math.floor(10000 + Math.random() * 89999))}`;

@@ -52,7 +52,7 @@ export const PlatformEarningsPill: React.FC<PlatformEarningsPillProps> = ({ comp
       active = false;
       window.removeEventListener('a2z:platform-earnings-updated', handleUpdated);
     };
-  }, [shouldShow]);
+  }, [shouldShow, role]);
 
   if (!shouldShow || amount === null) return null;
 

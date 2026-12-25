@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   UserPlus,
   Users,
@@ -21,9 +21,16 @@ import {
   Lock,
   MapPin,
   Briefcase,
+  ChevronDown,
+  BedDouble,
+  FileText,
+  Trees,
+  Building2,
+  Check,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
-import { MOCK_VILLAGES } from '@/data/mockData';
+import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
+import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES, MOCK_VILLAGES } from '@/data/mockData';
 import type { UserRole } from '@/data/types';
 import type { OnboardedUserRecord } from '@/lib/db/memberships';
 
@@ -42,13 +49,26 @@ const ROLE_OPTIONS: {
   { value: 'super_admin', label: 'Super Admin', desc: 'Full console', icon: Crown, gradient: 'from-slate-800 to-slate-950' },
 ];
 
-export const UserOnboardingPanel: React.FC = () => {
+interface UserOnboardingPanelProps {
+  mode?: 'super_admin' | 'village_admin';
+  assignedVillageId?: string;
+}
+
+export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
+  mode = 'super_admin',
+  assignedVillageId,
+}) => {
+  const isSuper = mode === 'super_admin';
   const [users, setUsers] = useState<OnboardedUserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('all');
+  const [roleFilterOpen, setRoleFilterOpen] = useState(false);
+  const roleFilterRef = useRef<HTMLDivElement>(null);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [categoryQuery, setCategoryQuery] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const initialForm = {
@@ -57,10 +77,14 @@ export const UserOnboardingPanel: React.FC = () => {
     email: '',
     password: '',
     role: 'provider' as Exclude<UserRole, 'guest'>,
-    villageId: MOCK_VILLAGES[0]?.id || 'v_kaza',
+    villageId: assignedVillageId || MOCK_VILLAGES[0]?.id || 'v_kaza',
     businessName: '',
     category: '',
   };
+
+  const visibleRoleOptions = isSuper
+    ? ROLE_OPTIONS
+    : ROLE_OPTIONS.filter((r) => r.value !== 'village_admin' && r.value !== 'super_admin');
 
   const [form, setForm] = useState(initialForm);
 
@@ -83,6 +107,24 @@ export const UserOnboardingPanel: React.FC = () => {
     void loadUsers();
   }, []);
 
+  useEffect(() => {
+    if (!roleFilterOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (roleFilterRef.current && !roleFilterRef.current.contains(event.target as Node)) {
+        setRoleFilterOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setRoleFilterOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [roleFilterOpen]);
+
   const handleReset = () => {
     setForm(initialForm);
     setMessage(null);
@@ -90,6 +132,22 @@ export const UserOnboardingPanel: React.FC = () => {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.fullName.trim() || !form.phone.trim() || !form.email.trim() || !form.password.trim()) {
+      setMessage({ type: 'error', text: 'Please fill in all mandatory fields.' });
+      return;
+    }
+    if (needsPartnerFields && form.businessName.trim().length < 2) {
+      setMessage({
+        type: 'error',
+        text: form.role === 'business' ? 'Shop / Business Name is required.' : 'Workshop / Brand Name is required.',
+      });
+      return;
+    }
+    if (needsCategoryField && !form.category.trim()) {
+      setCategoryOpen(true);
+      setMessage({ type: 'error', text: 'Please select a category for this account.' });
+      return;
+    }
     setSubmitting(true);
     setMessage(null);
     try {
@@ -144,11 +202,25 @@ export const UserOnboardingPanel: React.FC = () => {
   });
 
   const needsPartnerFields = form.role === 'provider' || form.role === 'business';
+  const needsCategoryField =
+    form.role === 'provider' || form.role === 'business' || form.role === 'property_owner';
   const needsHubField = form.role !== 'super_admin';
+
+  const getPropertyCategoryIcon = (title: string) => {
+    const t = title.toLowerCase();
+    if (t.includes('pg')) return { Icon: BedDouble, gradient: 'from-purple-500 to-fuchsia-600' };
+    if (t.includes('lease')) return { Icon: FileText, gradient: 'from-teal-500 to-emerald-600' };
+    if (t.includes('plot') || t.includes('land') || t.includes('agri')) return { Icon: Trees, gradient: 'from-emerald-500 to-green-600' };
+    if (t.includes('comm')) return { Icon: Building2, gradient: 'from-amber-500 to-orange-600' };
+    return { Icon: Home, gradient: 'from-blue-500 to-indigo-600' };
+  };
+
+  const selectedServiceCat = MOCK_CATEGORIES.find((c) => c.name === form.category);
+  const selectedPropCat = MOCK_PROPERTY_CATEGORIES.find((p) => p.titleEn === form.category);
 
   return (
     <div className="space-y-6">
-      {/* Redesigned Create User Form inside Signature AppCard */}
+      {/* Redesigned Create User Form inside Signature AppCard (Super Admin & Local Admin) */}
       <AppCard>
         <form onSubmit={handleCreate} className="space-y-6">
           {/* Header */}
@@ -169,7 +241,7 @@ export const UserOnboardingPanel: React.FC = () => {
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A] text-amber-300 text-[10px] font-black uppercase">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Super Admin Only
+              {isSuper ? 'Super Admin' : 'Local Admin'}
             </span>
           </div>
 
@@ -199,14 +271,17 @@ export const UserOnboardingPanel: React.FC = () => {
               <span>Select Account Role *</span>
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-              {ROLE_OPTIONS.map((opt) => {
+              {visibleRoleOptions.map((opt) => {
                 const Icon = opt.icon;
                 const active = form.role === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setForm({ ...form, role: opt.value })}
+                    onClick={() => {
+                      setForm({ ...form, role: opt.value, category: '' });
+                      setCategoryOpen(false);
+                    }}
                     className={`rounded-2xl p-3 border text-left transition-all flex flex-col gap-2 ${
                       active
                         ? 'bg-white border-amber-400 ring-2 ring-amber-300/60 shadow-md scale-[1.02]'
@@ -258,7 +333,7 @@ export const UserOnboardingPanel: React.FC = () => {
                 <input
                   required
                   type="tel"
-                  pattern="[0-9+\s-]{10,15}"
+                  pattern="[0-9+\-\s]{10,15}"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="10-digit mobile number"
@@ -268,9 +343,10 @@ export const UserOnboardingPanel: React.FC = () => {
 
               <div>
                 <label className="text-[11px] font-extrabold text-slate-700 uppercase block mb-1">
-                  Email Address <span className="text-slate-400 font-semibold">(Optional)</span>
+                  Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
+                  required
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -282,15 +358,15 @@ export const UserOnboardingPanel: React.FC = () => {
           </div>
 
           {/* Section 3: Dynamic Role-Specific Details */}
-          {(needsHubField || needsPartnerFields) && (
+          {(needsHubField || needsCategoryField) && (
             <div className="space-y-3">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                 <span className="w-5 h-5 rounded-full bg-[#0F172A] text-amber-300 text-[10px] flex items-center justify-center">
                   3
                 </span>
                 <span>
-                  {needsPartnerFields
-                    ? 'Partner Trade & Hub Assignment'
+                  {needsCategoryField
+                    ? 'Category & Hub Assignment'
                     : form.role === 'village_admin'
                     ? 'Assigned Local Admin Hub'
                     : 'Preferred Hub Location'}
@@ -304,9 +380,11 @@ export const UserOnboardingPanel: React.FC = () => {
                       <span>Assigned Hub <span className="text-rose-500">*</span></span>
                     </label>
                     <select
+                      required
+                      disabled={!isSuper}
                       value={form.villageId}
                       onChange={(e) => setForm({ ...form, villageId: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:border-primary outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:border-primary outline-none disabled:opacity-75"
                     >
                       {MOCK_VILLAGES.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -318,33 +396,217 @@ export const UserOnboardingPanel: React.FC = () => {
                 )}
 
                 {needsPartnerFields && (
-                  <>
-                    <div>
-                      <label className="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1 mb-1">
-                        <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{form.role === 'business' ? 'Shop / Business Name' : 'Workshop / Brand Name'}</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={form.businessName}
-                        onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                        placeholder={form.role === 'business' ? 'e.g. Sri Lakshmi Hardware' : 'e.g. Raju Electrical Care'}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-primary outline-none"
+                  <div>
+                    <label className="text-[11px] font-extrabold text-slate-700 uppercase flex items-center gap-1 mb-1">
+                      <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>
+                        {form.role === 'business' ? 'Shop / Business Name' : 'Workshop / Brand Name'}{' '}
+                        <span className="text-rose-500">*</span>
+                      </span>
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      minLength={2}
+                      value={form.businessName}
+                      onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                      placeholder={form.role === 'business' ? 'e.g. Sri Lakshmi Hardware' : 'e.g. Raju Electrical Care'}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-primary outline-none"
+                    />
+                  </div>
+                )}
+
+                {needsCategoryField && (
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="text-[11px] font-extrabold text-slate-700 uppercase block mb-1.5">
+                      Category <span className="text-rose-500">*</span>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setCategoryOpen((o) => !o)}
+                      className={`w-full px-4 py-3 rounded-2xl border-2 text-left flex items-center justify-between gap-3 transition-all ${
+                        form.category
+                          ? 'bg-gradient-to-r from-[#FFFDF5] to-white border-amber-300 shadow-xs'
+                          : categoryOpen
+                          ? 'bg-white border-primary shadow-sm'
+                          : 'bg-slate-50 border-slate-200 hover:border-amber-300 hover:bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {selectedServiceCat ? (
+                          (() => {
+                            const selStyle = getCategoryStyle(selectedServiceCat.icon);
+                            return (
+                              <>
+                                <span
+                                  className={`w-10 h-10 rounded-xl ${selStyle.iconGradient} ${selStyle.iconShadow} text-white flex items-center justify-center shrink-0`}
+                                >
+                                  <CategoryServiceIcon
+                                    iconName={selectedServiceCat.icon}
+                                    className="w-6 h-6"
+                                  />
+                                </span>
+                                <div className="min-w-0">
+                                  <span className="text-sm font-black text-slate-900 block truncate">
+                                    {selectedServiceCat.name}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500 font-medium block truncate">
+                                    {selectedServiceCat.popularServices.slice(0, 2).join(' • ')}
+                                  </span>
+                                </div>
+                              </>
+                            );
+                          })()
+                        ) : selectedPropCat ? (
+                          (() => {
+                            const meta = getPropertyCategoryIcon(selectedPropCat.titleEn);
+                            const PIcon = meta.Icon;
+                            return (
+                              <>
+                                <span
+                                  className={`w-10 h-10 rounded-xl bg-gradient-to-br ${meta.gradient} text-white flex items-center justify-center shrink-0 shadow-md`}
+                                >
+                                  <PIcon className="w-5 h-5" />
+                                </span>
+                                <div className="min-w-0">
+                                  <span className="text-sm font-black text-slate-900 block truncate">
+                                    {selectedPropCat.titleEn}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500 font-medium block truncate">
+                                    {selectedPropCat.subEn}
+                                  </span>
+                                </div>
+                              </>
+                            );
+                          })()
+                        ) : (
+                          <span className="text-sm font-semibold text-slate-400">
+                            Click to choose a category with icons...
+                          </span>
+                        )}
+                      </div>
+                      <ChevronDown
+                        className={`w-5 h-5 text-slate-500 shrink-0 transition-transform duration-200 ${
+                          categoryOpen ? 'rotate-180 text-primary' : ''
+                        }`}
                       />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-extrabold text-slate-700 uppercase block mb-1">
-                        Primary Category
-                      </label>
-                      <input
-                        type="text"
-                        value={form.category}
-                        onChange={(e) => setForm({ ...form, category: e.target.value })}
-                        placeholder="e.g. Electricians, Bike Repair"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:bg-white focus:border-primary outline-none"
-                      />
-                    </div>
-                  </>
+                    </button>
+
+                    {/* Hidden required input for native form validation */}
+                    <input
+                      type="text"
+                      required
+                      value={form.category}
+                      onChange={() => {}}
+                      className="sr-only"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+
+                    {categoryOpen && (
+                      <div className="mt-3 w-full bg-gradient-to-br from-[#FFFDF5] via-white to-slate-50 rounded-2xl shadow-lg border-2 border-amber-200/90 p-3.5 sm:p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-150">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="relative flex-1 min-w-[200px]">
+                            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+                            <input
+                              type="text"
+                              value={categoryQuery}
+                              onChange={(e) => setCategoryQuery(e.target.value)}
+                              placeholder="Search all categories..."
+                              className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-medium outline-none focus:border-primary"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setCategoryOpen(false)}
+                            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+                          >
+                            Close
+                          </button>
+                        </div>
+
+                        <div className="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pr-1">
+                          {form.role === 'property_owner'
+                            ? MOCK_PROPERTY_CATEGORIES.filter((pc) =>
+                                pc.titleEn.toLowerCase().includes(categoryQuery.toLowerCase())
+                              ).map((pc) => {
+                                const meta = getPropertyCategoryIcon(pc.titleEn);
+                                const PIcon = meta.Icon;
+                                const isSel = form.category === pc.titleEn;
+                                return (
+                                  <button
+                                    key={pc.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setForm({ ...form, category: pc.titleEn });
+                                      setCategoryOpen(false);
+                                      setCategoryQuery('');
+                                    }}
+                                    className={`group flex items-center gap-3 p-3 rounded-2xl text-left border-2 transition-all ${
+                                      isSel
+                                        ? 'bg-amber-50 border-amber-400 shadow-sm'
+                                        : 'bg-white border-slate-100 hover:border-amber-300 hover:shadow-xs'
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${meta.gradient} text-white flex items-center justify-center shrink-0 shadow-md transition-transform duration-200 group-hover:scale-105`}
+                                    >
+                                      <PIcon className="w-6 h-6" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="text-xs sm:text-sm font-black text-slate-900 block truncate">
+                                        {pc.titleEn}
+                                      </span>
+                                      <span className="text-[11px] text-slate-500 block truncate mt-0.5">
+                                        {pc.subEn}
+                                      </span>
+                                    </div>
+                                  </button>
+                                );
+                              })
+                            : MOCK_CATEGORIES.filter((cat) =>
+                                cat.name.toLowerCase().includes(categoryQuery.toLowerCase())
+                              ).map((cat) => {
+                                const style = getCategoryStyle(cat.icon);
+                                const isSel = form.category === cat.name;
+                                return (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => {
+                                      setForm({ ...form, category: cat.name });
+                                      setCategoryOpen(false);
+                                      setCategoryQuery('');
+                                    }}
+                                    className={`group flex items-center gap-3 p-3 rounded-2xl text-left border-2 transition-all ${
+                                      isSel
+                                        ? 'bg-amber-50 border-amber-400 shadow-sm'
+                                        : `${style.cardBg} border-slate-100 hover:border-amber-300 hover:shadow-xs`
+                                    }`}
+                                  >
+                                    <span
+                                      className={`w-12 h-12 rounded-2xl ${style.iconGradient} ${style.iconShadow} text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
+                                    >
+                                      <CategoryServiceIcon
+                                        iconName={cat.icon}
+                                        className="w-7 h-7"
+                                      />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="text-xs sm:text-sm font-black text-slate-900 block truncate">
+                                        {cat.name}
+                                      </span>
+                                      <span className="text-[11px] text-slate-500 block truncate mt-0.5">
+                                        {cat.popularServices[0] || cat.description}
+                                      </span>
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -410,7 +672,7 @@ export const UserOnboardingPanel: React.FC = () => {
       </AppCard>
 
       {/* Managed Accounts Directory */}
-      <AppCard>
+      <AppCard className="!overflow-visible">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-amber-200/60">
             <div className="flex items-center gap-2.5">
@@ -418,8 +680,12 @@ export const UserOnboardingPanel: React.FC = () => {
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-slate-900">Onboarded Accounts</h3>
-                <p className="text-[11px] text-slate-500 font-medium">{filtered.length} matching records</p>
+                <h3 className="text-base font-black text-slate-900">
+                  {isSuper ? 'All Users & Onboarded Logins' : 'Local Users & Logins'}
+                </h3>
+                <p className="text-[11px] text-slate-500 font-medium">
+                  {filtered.length} matching accounts {assignedVillageId && !isSuper ? `in ${MOCK_VILLAGES.find((v) => v.id === assignedVillageId)?.name || 'your hub'}` : 'across all roles'}
+                </p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -433,18 +699,128 @@ export const UserOnboardingPanel: React.FC = () => {
                   className="pl-8 pr-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-medium outline-none focus:border-primary"
                 />
               </div>
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-              >
-                <option value="all">All Roles</option>
-                {ROLE_OPTIONS.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
-                  </option>
-                ))}
-              </select>
+              <div className="relative" ref={roleFilterRef}>
+                {(() => {
+                  const selectedRoleMeta = ROLE_OPTIONS.find((r) => r.value === roleFilter);
+                  const SelectedIcon = selectedRoleMeta?.icon || Users;
+                  const filterableRoles = isSuper
+                    ? ROLE_OPTIONS
+                    : ROLE_OPTIONS.filter((r) => r.value !== 'super_admin' && r.value !== 'village_admin');
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setRoleFilterOpen((o) => !o)}
+                        aria-expanded={roleFilterOpen}
+                        className={`inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border text-xs font-bold transition-all shadow-2xs ${
+                          roleFilterOpen || roleFilter !== 'all'
+                            ? 'bg-amber-50/90 border-amber-400 text-slate-900 ring-2 ring-amber-200/70'
+                            : 'bg-white border-amber-200 text-slate-700 hover:border-amber-300 hover:bg-amber-50/40'
+                        }`}
+                      >
+                        <span
+                          className={`w-6 h-6 rounded-full bg-gradient-to-br ${
+                            selectedRoleMeta?.gradient || 'from-amber-500 to-orange-500'
+                          } text-white flex items-center justify-center shrink-0 shadow-xs`}
+                        >
+                          <SelectedIcon className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="whitespace-nowrap">
+                          {selectedRoleMeta ? selectedRoleMeta.label : 'All Roles'}
+                        </span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
+                            roleFilterOpen ? 'rotate-180 text-amber-700' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {roleFilterOpen && (
+                        <div className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-64 rounded-2xl bg-white border-2 border-amber-200/90 shadow-xl p-2 z-40 space-y-1 animate-in fade-in slide-in-from-top-1 duration-150">
+                          <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                            Filter by Account Role
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRoleFilter('all');
+                              setRoleFilterOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition-all ${
+                              roleFilter === 'all'
+                                ? 'bg-amber-50 border border-amber-300/80 shadow-2xs'
+                                : 'hover:bg-slate-50 border border-transparent'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+                                <Users className="w-4 h-4" />
+                              </span>
+                              <div className="min-w-0">
+                                <span className="text-xs font-black text-slate-900 block leading-tight">
+                                  All Roles
+                                </span>
+                                <span className="text-[10px] text-slate-500 font-medium block">
+                                  Show every account
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-black text-slate-600">
+                                {users.length}
+                              </span>
+                              {roleFilter === 'all' && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                            </div>
+                          </button>
+
+                          {filterableRoles.map((r) => {
+                            const RoleIcon = r.icon;
+                            const isActive = roleFilter === r.value;
+                            const roleCount = users.filter((u) => u.role === r.value).length;
+                            return (
+                              <button
+                                key={r.value}
+                                type="button"
+                                onClick={() => {
+                                  setRoleFilter(r.value);
+                                  setRoleFilterOpen(false);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition-all ${
+                                  isActive
+                                    ? 'bg-amber-50 border border-amber-300/80 shadow-2xs'
+                                    : 'hover:bg-slate-50 border border-transparent'
+                                }`}
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`w-8 h-8 rounded-xl bg-gradient-to-br ${r.gradient} text-white flex items-center justify-center shrink-0 shadow-xs`}
+                                  >
+                                    <RoleIcon className="w-4 h-4" />
+                                  </span>
+                                  <div className="min-w-0">
+                                    <span className="text-xs font-black text-slate-900 block leading-tight truncate">
+                                      {r.label}
+                                    </span>
+                                    <span className="text-[10px] text-slate-500 font-medium block truncate">
+                                      {r.desc}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[10px] font-black text-slate-600">
+                                    {roleCount}
+                                  </span>
+                                  {isActive && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
               <button
                 type="button"
                 onClick={loadUsers}
@@ -468,6 +844,11 @@ export const UserOnboardingPanel: React.FC = () => {
                     <AppCardChip className="py-0.5 px-2.5 text-[10px] uppercase text-primary border-primary/25 bg-blue-50/70">
                       {u.role.replace('_', ' ')}
                     </AppCardChip>
+                    {u.category && (
+                      <AppCardChip className="py-0.5 px-2.5 text-[10px] text-emerald-800 border-emerald-200 bg-emerald-50/70">
+                        {u.category}
+                      </AppCardChip>
+                    )}
                   </div>
                   <p className="text-[11px] text-slate-500 font-semibold truncate">
                     {u.phone} {u.villageName ? `• ${u.villageName}` : ''}

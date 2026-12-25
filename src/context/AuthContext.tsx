@@ -19,6 +19,7 @@ interface AuthContextType {
   currentUser: AppUser | null;
   role: UserRole;
   isLoggedIn: boolean;
+  isAuthLoading: boolean;
   isAdmin: boolean;
   isVillageAdmin: boolean;
   isSuperAdmin: boolean;
@@ -122,6 +123,7 @@ const STORAGE_KEY = 'gramaseva_current_user';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const { setLanguage } = useLanguage();
 
   const persistUser = (user: AppUser | null) => {
@@ -176,7 +178,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setIsAuthLoading(false));
   }, []);
 
   const loginWithServer = async (params: {
@@ -367,6 +370,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentUser,
         role,
         isLoggedIn,
+        isAuthLoading,
         isAdmin,
         isVillageAdmin,
         isSuperAdmin,

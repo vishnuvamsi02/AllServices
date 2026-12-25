@@ -27,7 +27,7 @@ import Link from 'next/link';
 
 export default function MonthlyRewardsPage() {
   const { isTelugu } = useLanguage();
-  const { currentUser, role, isLoggedIn } = useAuth();
+  const { currentUser, role, isLoggedIn, isAuthLoading } = useAuth();
   const {
     getMonthlyRewardProgress,
     rewardClaims,
@@ -60,6 +60,18 @@ export default function MonthlyRewardsPage() {
     }
     prevCountRef.current = progress.eligibleServiceCount;
   }, [progress.eligibleServiceCount, lastCompletionEvent]);
+
+  if (isAuthLoading) {
+    return (
+      <div className="bg-surface-bg min-h-[75vh] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-amber-200/80 shadow-card text-center space-y-4 animate-pulse">
+          <div className="w-12 h-12 rounded-2xl bg-amber-100 mx-auto" />
+          <div className="h-5 w-48 bg-slate-200 rounded-full mx-auto" />
+          <div className="h-3.5 w-64 bg-slate-100 rounded-full mx-auto" />
+        </div>
+      </div>
+    );
+  }
 
   // Customer-exclusive access guard: hide Free Rewards from non-customers & guests
   if (!isLoggedIn || role !== 'customer') {

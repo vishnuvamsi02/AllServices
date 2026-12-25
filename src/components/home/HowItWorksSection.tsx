@@ -40,7 +40,7 @@ export const HowItWorksSection: React.FC = () => {
       titleTe: 'ధృవీకరించిన నిపుణులను ఎంచుకోండి',
       descEn: 'Check ratings, local experience & neighborhood reviews. Call or book directly with zero middleman fees.',
       descTe: 'రేటింగ్స్ & అనుభవం చూసి ఎలాంటి కమిషన్ లేకుండా నేరుగా బుక్ చేయండి.',
-      tagEn: '0% Brokerage',
+      tagEn: '0% Fee',
       tagTe: '0% కమిషన్',
       href: '/services',
       ctaEn: 'Find Local Experts',

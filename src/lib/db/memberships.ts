@@ -1,6 +1,15 @@
 import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
 import { hashPassword } from '../security/crypto';
+import { registerOnboardedListingInCatalog } from './repository';
+import {
+  recordAuditHistory,
+  stampCreate,
+  stampUpdate,
+  SYSTEM_ACTOR,
+  type AuditActor,
+  type AuditFields,
+} from './audit';
 import type { UserRole } from '@/data/types';
 
 export interface MembershipPlan {
@@ -12,7 +21,7 @@ export interface MembershipPlan {
   leadLimit: number;
   priceInr: number;
   durationDays: number;
-  applicableRoles: ('provider' | 'business')[];
+  applicableRoles: ('provider' | 'business' | 'property_owner')[];
   features: string[];
   isActive: boolean;
 }
@@ -20,7 +29,7 @@ export interface MembershipPlan {
 export interface UserMembership {
   id: string;
   ownerId: string;
-  ownerRole: 'provider' | 'business';
+  ownerRole: 'provider' | 'business' | 'property_owner';
   planId: string;
   planName: string;
   totalLeads: number;
@@ -28,14 +37,14 @@ export interface UserMembership {
   remainingLeads: number;
   activatedAt: string;
   expiresAt: string;
-  status: 'active' | 'expired' | 'exhausted' | 'inactive';
+  status: 'active' | 'exhausted' | 'inactive';
 }
 
 export interface MembershipPaymentRecord {
   id: string;
   membershipId: string | null;
   ownerId: string;
-  ownerRole: 'provider' | 'business';
+  ownerRole: 'provider' | 'business' | 'property_owner';
   planId: string;
   amountInr: number;
   paymentStatus: 'succeeded' | 'pending' | 'failed' | 'refunded' | 'cancelled';
@@ -97,8 +106,8 @@ const SEED_PLANS: MembershipPlan[] = [
     description: 'Start receiving verified customer leads with 0% job commission.',
     leadLimit: 10,
     priceInr: 499,
-    durationDays: 30,
-    applicableRoles: ['provider', 'business'],
+    durationDays: 0,
+    applicableRoles: ['provider', 'business', 'property_owner'],
     features: [
       'Up to 10 verified leads',
       'Listed in customer search & discovery',
@@ -115,8 +124,8 @@ const SEED_PLANS: MembershipPlan[] = [
     description: 'Ideal for busy workshops and growing local stores.',
     leadLimit: 30,
     priceInr: 1199,
-    durationDays: 60,
-    applicableRoles: ['provider', 'business'],
+    durationDays: 0,
+    applicableRoles: ['provider', 'business', 'property_owner'],
     features: [
       'Up to 30 verified leads',
       'Priority local hub visibility',
@@ -133,8 +142,8 @@ const SEED_PLANS: MembershipPlan[] = [
     description: 'Maximum lead capacity for established service teams and retailers.',
     leadLimit: 100,
     priceInr: 2999,
-    durationDays: 90,
-    applicableRoles: ['provider', 'business'],
+    durationDays: 0,
+    applicableRoles: ['provider', 'business', 'property_owner'],
     features: [
       'Up to 100 verified leads',
       'Top discovery placement',
@@ -298,9 +307,8 @@ async function getDb() {
   return createSupabaseServerClient();
 }
 
-function normalizeStatus(m: { totalLeads: number; leadsUsed: number; expiresAt: string; status: string }): UserMembership['status'] {
+function normalizeStatus(m: { totalLeads: number; leadsUsed: number; expiresAt?: string; status: string }): UserMembership['status'] {
   if (m.status === 'inactive') return 'inactive';
-  if (new Date(m.expiresAt).getTime() <= Date.now()) return 'expired';
   if (m.leadsUsed >= m.totalLeads) return 'exhausted';
   return 'active';
 }
@@ -381,7 +389,7 @@ export async function getMembershipForOwner(ownerId: string): Promise<UserMember
   return { ...mem, status, remainingLeads: Math.max(0, mem.totalLeads - mem.leadsUsed) };
 }
 
-export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business'): Promise<Set<string>> {
+export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business' | 'property_owner'): Promise<Set<string>> {
   const eligible = new Set<string>();
   const db = await getDb();
   if (db) {
@@ -437,8 +445,9 @@ export async function getTotalPlatformEarnings(): Promise<number> {
 
 export async function purchaseMembershipPlan(params: {
   ownerId: string;
-  ownerRole: 'provider' | 'business';
+  ownerRole: 'provider' | 'business' | 'property_owner';
   planId: string;
+  actor?: AuditActor;
 }): Promise<{ success: boolean; membership?: UserMembership; totalPlatformEarnings?: number; error?: string; statusCode?: number }> {
   const plans = await listMembershipPlans();
   const plan = plans.find((p) => p.id === params.planId || p.code === params.planId);
@@ -450,7 +459,10 @@ export async function purchaseMembershipPlan(params: {
   }
 
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + plan.durationDays * 86400_000).toISOString();
+  const auditActor = params.actor || { id: params.ownerId, role: params.ownerRole, name: params.ownerRole };
+  const audit = stampCreate(auditActor, now.toISOString());
+  // Lead-based memberships do not expire by date; keep far-future timestamp for schema compatibility
+  const expiresAt = new Date(now.getTime() + 36500 * 86400_000).toISOString();
   const membershipId = `mem_${params.ownerId}_${Date.now()}`;
   const paymentId = `pay_${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
   const paymentRef = `A2Z-PAY-${Date.now()}-${Math.floor(1000 + Math.random() * 8999)}`;
@@ -464,7 +476,7 @@ export async function purchaseMembershipPlan(params: {
     totalLeads: plan.leadLimit,
     leadsUsed: 0,
     remainingLeads: plan.leadLimit,
-    activatedAt: now.toISOString(),
+    activatedAt: audit.createdAt,
     expiresAt,
     status: 'active',
   };
@@ -485,7 +497,7 @@ export async function purchaseMembershipPlan(params: {
       amountInr: plan.priceInr,
       paymentStatus: 'succeeded',
       paymentRef,
-      paidAt: now.toISOString(),
+      paidAt: audit.createdAt,
     },
     ...store.payments,
   ];
@@ -495,7 +507,7 @@ export async function purchaseMembershipPlan(params: {
     try {
       await db
         .from('user_memberships')
-        .update({ status: 'inactive' })
+        .update({ status: 'inactive', updated_by: auditActor.id, updated_at: audit.createdAt })
         .eq('owner_id', params.ownerId)
         .eq('status', 'active');
 
@@ -506,9 +518,13 @@ export async function purchaseMembershipPlan(params: {
         plan_id: plan.id,
         total_leads: plan.leadLimit,
         leads_used: 0,
-        activated_at: now.toISOString(),
+        activated_at: audit.createdAt,
         expires_at: expiresAt,
         status: 'active',
+        created_by: audit.createdBy,
+        created_at: audit.createdAt,
+        updated_by: audit.updatedBy,
+        updated_at: audit.updatedAt,
       });
 
       await db.from('membership_payments').insert({
@@ -521,12 +537,42 @@ export async function purchaseMembershipPlan(params: {
         payment_status: 'succeeded',
         payment_ref: paymentRef,
         payment_method: 'server_verified',
-        paid_at: now.toISOString(),
+        paid_at: audit.createdAt,
+        created_by: audit.createdBy,
+        created_at: audit.createdAt,
+        updated_by: audit.updatedBy,
+        updated_at: audit.updatedAt,
       });
     } catch {
       // keep memory store synchronized
     }
   }
+
+  await recordAuditHistory({
+    entityType: 'membership',
+    entityId: membershipId,
+    action: 'create',
+    actor: auditActor,
+    changes: {
+      planId: { before: null, after: plan.id },
+      totalLeads: { before: null, after: plan.leadLimit },
+      status: { before: null, after: 'active' },
+    },
+    createdAt: audit.createdAt,
+  });
+
+  await recordAuditHistory({
+    entityType: 'payment',
+    entityId: paymentId,
+    action: 'payment',
+    actor: auditActor,
+    changes: {
+      amountInr: { before: null, after: plan.priceInr },
+      paymentStatus: { before: null, after: 'succeeded' },
+      paymentRef: { before: null, after: paymentRef },
+    },
+    createdAt: audit.createdAt,
+  });
 
   const totalPlatformEarnings = await getTotalPlatformEarnings();
   return { success: true, membership: createdMembership, totalPlatformEarnings };
@@ -551,8 +597,6 @@ export async function allocateLeadToOwner(params: {
       error:
         current?.status === 'exhausted'
           ? 'This partner has exhausted their membership lead limit and is temporarily unavailable.'
-          : current?.status === 'expired'
-          ? 'This partner membership has expired and cannot accept new leads.'
           : 'This partner does not currently have an active membership to receive leads.',
       statusCode: 409,
     };
@@ -681,7 +725,8 @@ export async function onboardUserByAdmin(payload: {
   villageName: string;
   businessName?: string;
   category?: string;
-}): Promise<{ success: boolean; user?: OnboardedUserRecord; error?: string; statusCode?: number }> {
+  actor?: AuditActor;
+}): Promise<{ success: boolean; user?: OnboardedUserRecord & Partial<AuditFields>; error?: string; statusCode?: number }> {
   const store = getMemStore();
   const existing = store.onboardedUsers.find(
     (u) => u.phone === payload.phone || (payload.email && u.email?.toLowerCase() === payload.email.toLowerCase())
@@ -729,7 +774,10 @@ export async function onboardUserByAdmin(payload: {
     }
   }
 
-  const record: OnboardedUserRecord = {
+  const auditActor = payload.actor || SYSTEM_ACTOR;
+  const audit = stampCreate(auditActor);
+
+  const record: OnboardedUserRecord & Partial<AuditFields> = {
     id: userId,
     fullName: payload.fullName,
     phone: payload.phone,
@@ -741,23 +789,94 @@ export async function onboardUserByAdmin(payload: {
     category: payload.category,
     isActive: true,
     isVerified: true,
-    createdAt: new Date().toISOString(),
+    ...audit,
   };
 
   store.onboardedUsers = [{ ...record, passwordHash }, ...store.onboardedUsers];
+
+  await recordAuditHistory({
+    entityType: 'user',
+    entityId: userId,
+    action: 'create',
+    actor: auditActor,
+    changes: {
+      fullName: { before: null, after: payload.fullName },
+      role: { before: null, after: payload.role },
+      villageId: { before: null, after: payload.villageId },
+      category: { before: null, after: payload.category || null },
+    },
+    createdAt: audit.createdAt,
+  });
+
+  // Register onboarded Provider / Business / Property Owner in the selected category catalog
+  if (
+    (payload.role === 'provider' || payload.role === 'business' || payload.role === 'property_owner') &&
+    payload.category
+  ) {
+    await registerOnboardedListingInCatalog({
+      id: userId,
+      role: payload.role,
+      fullName: payload.fullName,
+      phone: payload.phone,
+      villageId: payload.villageId,
+      villageName: payload.villageName,
+      businessName: payload.businessName,
+      category: payload.category,
+    });
+
+    if (payload.role === 'provider' || payload.role === 'business' || payload.role === 'property_owner') {
+      const starterMem: UserMembership = {
+        id: `mem_${userId}`,
+        ownerId: userId,
+        ownerRole: payload.role,
+        planId: 'plan_basic_10',
+        planName: 'Basic Membership',
+        totalLeads: 10,
+        leadsUsed: 0,
+        remainingLeads: 10,
+        activatedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 36500 * 86400_000).toISOString(),
+        status: 'active',
+      };
+      store.memberships = [starterMem, ...store.memberships.filter((m) => m.ownerId !== userId)];
+      if (db) {
+        await db.from('user_memberships').upsert({
+          id: starterMem.id,
+          owner_id: starterMem.ownerId,
+          owner_role: starterMem.ownerRole,
+          plan_id: starterMem.planId,
+          total_leads: starterMem.totalLeads,
+          leads_used: 0,
+          activated_at: starterMem.activatedAt,
+          expires_at: starterMem.expiresAt,
+          status: 'active',
+        });
+      }
+    }
+  }
+
   return { success: true, user: record };
 }
 
 export async function toggleUserActiveStatus(
   userId: string,
-  isActive: boolean
+  isActive: boolean,
+  actor?: AuditActor
 ): Promise<{ success: boolean; user?: OnboardedUserRecord; error?: string; statusCode?: number }> {
   const store = getMemStore();
   const idx = store.onboardedUsers.findIndex((u) => u.id === userId);
   let updated: OnboardedUserRecord | undefined;
+  const auditActor = actor || SYSTEM_ACTOR;
+  const prevActive = idx !== -1 ? store.onboardedUsers[idx].isActive : !isActive;
+  const audit = stampUpdate(idx !== -1 ? (store.onboardedUsers[idx] as any) : undefined, auditActor);
 
   if (idx !== -1) {
-    store.onboardedUsers[idx] = { ...store.onboardedUsers[idx], isActive };
+    store.onboardedUsers[idx] = {
+      ...store.onboardedUsers[idx],
+      isActive,
+      updatedBy: audit.updatedBy,
+      updatedAt: audit.updatedAt,
+    } as any;
     const { passwordHash: _omitted, ...safe } = store.onboardedUsers[idx];
     updated = safe;
   }
@@ -765,11 +884,25 @@ export async function toggleUserActiveStatus(
   const db = await getDb();
   if (db) {
     try {
-      await db.from('profiles').update({ is_active: isActive }).eq('id', userId);
+      await db
+        .from('profiles')
+        .update({ is_active: isActive, updated_by: audit.updatedBy, updated_at: audit.updatedAt })
+        .eq('id', userId);
     } catch {
       // keep consistent
     }
   }
+
+  await recordAuditHistory({
+    entityType: 'user',
+    entityId: userId,
+    action: 'status_change',
+    actor: auditActor,
+    changes: {
+      isActive: { before: prevActive, after: isActive },
+    },
+    createdAt: audit.updatedAt || undefined,
+  });
 
   if (!updated) {
     return { success: true, user: undefined };

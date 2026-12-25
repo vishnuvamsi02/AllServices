@@ -31,7 +31,7 @@ export default function SubscriptionModelPage() {
   const { role, isLoggedIn } = useAuth();
 
   const isCustomer = role === 'customer';
-  const isPartner = role === 'provider' || role === 'business';
+  const isPartner = role === 'provider' || role === 'business' || role === 'property_owner';
   const isAdmin = role === 'village_admin' || role === 'super_admin';
 
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
@@ -116,7 +116,7 @@ export default function SubscriptionModelPage() {
       icon: Phone,
       color: 'from-emerald-500 to-teal-600',
       title: isTelugu ? 'డైరెక్ట్ కాల్ & వాట్సాప్' : 'Direct Call & WhatsApp Access',
-      desc: isTelugu ? 'ఎలాంటి మధ్యవర్తి కమీషన్ లేకుండా' : 'Connect directly with verified pros at zero brokerage',
+      desc: isTelugu ? 'ఎలాంటి మధ్యవర్తి కమీషన్ లేకుండా' : 'Connect directly with verified pros at 0% fee',
     },
     {
       icon: Gift,
@@ -134,7 +134,7 @@ export default function SubscriptionModelPage() {
       icon: Car,
       color: 'from-cyan-500 to-sky-600',
       title: isTelugu ? 'సేవ్ చేసిన వాహనాలు & చిరునామాలు' : 'Saved Vehicles & Properties',
-      desc: isTelugu ? 'సులభమైన బుకింగ్ & షార్ట్‌లిస్ట్ ఫీచర్లు' : 'Fast repeat bookings and zero-brokerage property saves',
+      desc: isTelugu ? 'సులభమైన బుకింగ్ & షార్ట్‌లిస్ట్ ఫీచర్లు' : 'Fast repeat bookings and 0% fee property saves',
     },
     {
       icon: Headphones,
@@ -275,7 +275,7 @@ export default function SubscriptionModelPage() {
                       {isTelugu ? 'పెయిడ్ మెంబర్‌షిప్ & లీడ్ ప్యాక్‌లు' : 'Paid Membership & Lead Packs'}
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                      Providers and businesses need an active paid membership to appear in discovery and receive customer leads.
+                      Providers, businesses & property owners purchase lead packs with no expiry date — renew only when your lead limit ends.
                     </p>
                   </div>
                 </div>
@@ -320,7 +320,7 @@ export default function SubscriptionModelPage() {
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
-                              {plan.durationDays} Days Validity
+                              No Expiry • Valid Until Leads End
                             </span>
                             <h3 className="text-lg font-black text-slate-900 mt-2">{plan.name}</h3>
                           </div>
@@ -335,7 +335,7 @@ export default function SubscriptionModelPage() {
                           <span className="text-3xl font-black text-slate-900 tabular-nums">
                             {plan.priceInr.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-xs font-bold text-slate-500">/ term</span>
+                          <span className="text-xs font-bold text-slate-500">/ lead pack</span>
                         </div>
 
                         <p className="text-xs text-slate-600 leading-relaxed">{plan.description}</p>

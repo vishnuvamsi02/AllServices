@@ -20,7 +20,7 @@ import {
 
 export default function NotificationsPage() {
   const { isTelugu } = useLanguage();
-  const { currentUser, role, isLoggedIn } = useAuth();
+  const { currentUser, role, isLoggedIn, isAuthLoading } = useAuth();
   const {
     getNotificationsForRole,
     getUnreadCountForRole,
@@ -78,6 +78,18 @@ export default function NotificationsPage() {
       label: 'Update',
     };
   };
+
+  if (isAuthLoading) {
+    return (
+      <div className="bg-surface-bg min-h-screen py-8 px-4">
+        <div className="max-w-4xl mx-auto space-y-4 animate-pulse">
+          <div className="h-28 rounded-3xl bg-slate-200/80" />
+          <div className="h-20 rounded-2xl bg-white border border-slate-200" />
+          <div className="h-20 rounded-2xl bg-white border border-slate-200" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface-bg min-h-screen py-6 sm:py-8 pb-24">

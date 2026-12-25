@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { useLocation, EXPANDED_SUGGESTED_AREAS } from '@/context/LocationContext';
+import { useLocation } from '@/context/LocationContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { HomeMode } from '@/data/types';
@@ -21,7 +21,7 @@ import {
   ChevronDown,
   LogIn,
   X,
-  Car,
+  Bike,
   Sparkles,
   LayoutGrid,
   Home,
@@ -280,36 +280,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                           );
                         })}
 
-                      {/* Expanding Nearby Towns Quick Chips */}
-                      <div className="pt-2 mt-2 border-t border-slate-100 px-1.5 pb-1">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-1.5">
-                          {isTelugu ? 'కొత్తగా విస్తరించిన పట్టణాలు' : 'Expanding Nearby Towns'}
-                        </span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {EXPANDED_SUGGESTED_AREAS.slice(0, 6).map((town) => {
-                            const isSelectedTown =
-                              selectedVillageId === 'custom' &&
-                              customAreaName.toLowerCase() === town.toLowerCase();
-                            return (
-                              <button
-                                key={town}
-                                type="button"
-                                onClick={() => {
-                                  setCustomArea(town);
-                                  setShowVillagePicker(false);
-                                }}
-                                className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
-                                  isSelectedTown
-                                    ? 'bg-primary text-white border-primary'
-                                    : 'bg-slate-50 hover:bg-primary/10 text-slate-700 hover:text-primary border-slate-200'
-                                }`}
-                              >
-                                {town}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
                     </div>
                   </div>
                 </>
@@ -324,7 +294,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                 className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
                 title="Manage Saved Vehicles for Auto Services"
               >
-                <Car className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                <Bike className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
                 <span className="truncate max-w-[140px]">{vehicleLabel}</span>
                 <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-primary shrink-0" />
               </button>
@@ -390,7 +360,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                     {mode === 'properties'
                       ? isTelugu
                         ? 'డైరెక్ట్ ఓనర్ ప్రాపర్టీలు • జీరో బ్రోకరేజ్'
-                        : 'Direct Owner Properties • Zero Brokerage'
+                        : 'Direct Owner Properties • 0% Fee'
                       : isTelugu
                       ? '24+ గృహ, నిర్మాణ, ఈవెంట్ & వాహన సేవలు'
                       : '24+ Home, Event, Construction & Auto Services'}
@@ -409,7 +379,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                     : 'Book trusted electricians, cleaners, painters, purohiths & mechanics, browse rentals, and earn 10-service monthly loyalty rewards.'
                   : isTelugu
                   ? 'మీ సమీపంలోని ధృవీకరించబడిన నిపుణులు, గృహ సేవలు మరియు బ్రోకరేజ్ లేని అద్దె ఇళ్లను సులభంగా కనుగొనండి.'
-                  : 'Discover verified local professionals across 24 service categories and zero-brokerage local properties in one place.'}
+                  : 'Discover verified local professionals across 24 service categories and 0% fee local properties in one place.'}
               </p>
             </div>
 

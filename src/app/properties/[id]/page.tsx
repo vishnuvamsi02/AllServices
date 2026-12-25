@@ -224,7 +224,7 @@ export default function PropertyDetailPage() {
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                   <span className="text-[11px] font-bold text-slate-400 uppercase block mb-1">
-                    {isTelugu ? 'కమిషన్' : 'Brokerage'}
+                    {isTelugu ? 'కమిషన్' : 'Fee'}
                   </span>
                   <span className="text-sm sm:text-base font-black text-secondary">
                     {isTelugu ? '₹0 ఉచితం (నో బ్రోకరేజ్)' : '0% Direct Connect'}
@@ -256,7 +256,7 @@ export default function PropertyDetailPage() {
                 <p className="text-xs sm:text-sm text-emerald-900 font-medium">
                   {isTelugu
                     ? 'గమనిక: ఈ ఆస్తి స్థానిక గ్రామ సచివాలయం / గ్రామ అడ్మిన్ ద్వారా ప్రాథమికంగా పరిశీలించబడింది. రిజిస్ట్రేషన్ లేదా చెల్లింపులకు ముందు అన్ని ఒరిజినల్ పత్రాలు స్వయంగా పరిశీలించండి.'
-                    : 'Safe Rural Direct Guarantee: Zero brokerage application. Contact the land owner directly via Phone or WhatsApp for site visit.'}
+                    : 'Safe Rural Direct Guarantee: Zero fee application. Contact the land owner directly via Phone or WhatsApp for site visit.'}
                 </p>
               </div>
             </div>

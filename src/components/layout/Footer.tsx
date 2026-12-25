@@ -72,7 +72,7 @@ export const Footer: React.FC = () => {
         <p className="relative z-10 text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
           {isTelugu
             ? 'మీ ప్రాంతంలో నమ్మకమైన నిపుణులు & బ్రోకరేజ్ లేని ఆస్తులు — నేరుగా ఒకే చోట.'
-            : 'Trusted local experts & zero-brokerage properties across Andhra Pradesh.'}
+            : 'Trusted local experts & 0% fee properties across Andhra Pradesh.'}
         </p>
 
         {/* Social Media Icons Only (No Platform Names) */}

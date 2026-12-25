@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireApiAuth } from '@/lib/auth/session';
 import { createPropertyRecord, queryMarketplaceSnapshot } from '@/lib/db/repository';
 import { createPropertySchema, normalizeIndianPhone, sanitizeSafeImageUrl, sanitizeText } from '@/lib/security/sanitize';
+import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
-    const raw = await request.json();
+    const raw = stripClientAuditFields(await request.json());
     const parsed = createPropertySchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
@@ -56,7 +57,7 @@ export async function POST(request: Request) {
       ownerPhone: normalizeIndianPhone(d.ownerPhone),
       amenities: d.amenities.map((a) => sanitizeText(a, 60)),
       description: sanitizeText(d.description, 1500),
-    });
+    }, actorFromUser(auth.user));
 
     return NextResponse.json({ success: true, property: created }, { status: 201 });
   } catch {

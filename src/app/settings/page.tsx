@@ -41,14 +41,18 @@ export default function SettingsPage() {
   const userSubtitle = isGuest ? (isTelugu ? 'లాగిన్ లేదా సైన్ అప్ చేయండి' : 'Login or Sign up to access account') : (currentUser?.phone || currentUser?.email || 'Logged in');
 
   const menuItems = [
-    {
-      id: 'market_brand',
-      labelEn: 'Market Your Product/Brand',
-      labelTe: 'వ్యాపార ప్రమోషన్ / ప్రకటనలు',
-      href: '/settings/market-brand',
-      icon: Megaphone,
-      color: 'bg-sky-50 text-sky-600',
-    },
+    ...(role === 'village_admin' || role === 'super_admin'
+      ? [
+          {
+            id: 'market_brand',
+            labelEn: 'Poster / Advertisement Management',
+            labelTe: 'ప్రకటనలు & పోస్టర్ల నిర్వహణ',
+            href: role === 'super_admin' ? '/dashboard/super-admin?tab=ads' : '/dashboard/village-admin?tab=ads',
+            icon: Megaphone,
+            color: 'bg-amber-50 text-amber-600',
+          },
+        ]
+      : []),
     {
       id: 'shortlisted_properties',
       labelEn: 'Shortlisted Properties',

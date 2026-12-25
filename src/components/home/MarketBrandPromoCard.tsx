@@ -18,11 +18,7 @@ import {
   Star,
 } from 'lucide-react';
 
-interface MarketBrandPromoCardProps {
-  onOpenPostAd: () => void;
-}
-
-export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOpenPostAd }) => {
+export const MarketBrandPromoCard: React.FC = () => {
   const { t, isTelugu } = useLanguage();
 
   const highlightMetrics = [
@@ -98,18 +94,16 @@ export const MarketBrandPromoCard: React.FC<MarketBrandPromoCardProps> = ({ onOp
           </div>
         </div>
 
-        {/* CTA Button */}
+        {/* CTA Button (Direct Discovery — Ad creation restricted to Admins) */}
         <div className="shrink-0">
-          <button
-            type="button"
-            onClick={onOpenPostAd}
-            data-tooltip="Launch a sponsored local banner ad for your business"
+          <Link
+            href="/services"
             className="btn-shimmer btn-cta-glow px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
           >
-            <Megaphone className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
-            <span>{t('promoBanner.postAdBtn')}</span>
+            <Sparkles className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
+            <span>{isTelugu ? 'నిపుణులను చూడండి' : 'Explore Verified Pros'}</span>
             <ArrowRight className="w-4 h-4 text-white/80" />
-          </button>
+          </Link>
         </div>
       </div>
 

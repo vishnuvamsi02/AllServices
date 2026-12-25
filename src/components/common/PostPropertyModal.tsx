@@ -109,7 +109,7 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
         'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=800',
       ownerName: ownerName.trim() || 'Direct Owner',
       ownerPhone: ownerPhone.trim(),
-      amenities: ['Zero Brokerage', 'Direct Owner Contact', 'Local Verified'],
+      amenities: ['0% Fee', 'Direct Owner Contact', 'Local Verified'],
       description:
         description.trim() ||
         'Available directly from owner with clear documents and instant inspection.',
@@ -144,7 +144,7 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
                 {isTelugu ? 'ఉచితంగా ప్రాపర్టీ పోస్ట్ చేయండి' : 'Post Local Property Free'}
               </h3>
               <p className="text-[11px] font-semibold text-slate-500 truncate">
-                {isTelugu ? 'జీరో బ్రోకరేజ్ • డైరెక్ట్ ఓనర్ లిస్టింగ్' : 'Zero Brokerage • Direct Owner Listing'}
+                {isTelugu ? 'జీరో బ్రోకరేజ్ • డైరెక్ట్ ఓనర్ లిస్టింగ్' : '0% Fee • Direct Owner Listing'}
               </p>
             </div>
           </div>

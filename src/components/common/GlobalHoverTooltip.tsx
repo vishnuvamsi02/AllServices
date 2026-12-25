@@ -47,7 +47,7 @@ export const GlobalHoverTooltip: React.FC = () => {
         if (href.startsWith('/categories')) return 'View all 24 local service categories';
         if (href.startsWith('/rewards')) return 'View your Monthly Loyalty Rewards progress';
         if (href.startsWith('/businesses')) return 'Explore verified local shops & hardware stores';
-        if (href.startsWith('/properties')) return 'Browse zero-brokerage rentals, PGs & plots';
+        if (href.startsWith('/properties')) return 'Browse 0% fee rentals, PGs & plots';
         if (href.startsWith('/dashboard')) return rawText ? `Open ${rawText}` : 'Open your account dashboard';
         if (href.startsWith('/settings')) return 'Open app preferences & account settings';
         if (href.startsWith('/support')) return 'Submit feedback or report an issue';

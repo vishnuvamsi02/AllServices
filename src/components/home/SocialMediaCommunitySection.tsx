@@ -56,7 +56,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
 
   const handleShareWhatsApp = () => {
     const text = encodeURIComponent(
-      'Follow A to Z Services for trusted local services & zero-brokerage properties across Andhra Pradesh: https://whatsapp.com/channel/atozservices-ap'
+      'Follow A to Z Services for trusted local services & 0% fee properties across Andhra Pradesh: https://whatsapp.com/channel/atozservices-ap'
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };

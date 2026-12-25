@@ -55,7 +55,7 @@ export default function SettingsTermsPage() {
               <p className="text-[11px] text-slate-500 leading-normal">
                 {isTelugu
                   ? 'సేవా నిపుణులు మరియు ఆస్తి యజమానులు ఖచ్చితమైన సమాచారం మరియు నిజమైన ధరలను మాత్రమే నమోదు చేయాలి.'
-                  : 'Providers and sellers must state genuine rates without hidden brokerage fees.'}
+                  : 'Providers and sellers must state genuine rates without hidden fee fees.'}
               </p>
             </div>
 
@@ -66,7 +66,7 @@ export default function SettingsTermsPage() {
               <p className="text-[11px] text-slate-500 leading-normal">
                 {isTelugu
                   ? 'కస్టమర్లు మరియు నిపుణులు నేరుగా సంప్రదించి సేవా ఒప్పందాలను పూర్తి చేసుకోవాలి. ఏ టు జెడ్ సర్వీసెస్ మధ్యవర్తి కాదు.'
-                  : 'Citizens and technicians deal directly with mutual agreement. A to Z Services does not take brokerage cuts.'}
+                  : 'Citizens and technicians deal directly with mutual agreement. A to Z Services does not take fee cuts.'}
               </p>
             </div>
 

@@ -23,7 +23,6 @@ import { SocialChannelsSection } from '@/components/home/SocialChannelsSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { BusinessGrowthSection } from '@/components/home/BusinessGrowthSection';
 import { RegisterCTASection } from '@/components/home/RegisterCTASection';
-import { PostAdModal } from '@/components/common/PostAdModal';
 import { PostPropertyModal } from '@/components/common/PostPropertyModal';
 import { ProviderCard } from '@/components/cards/ProviderCard';
 import { PropertyCard } from '@/components/cards/PropertyCard';
@@ -36,7 +35,6 @@ export default function HomePage() {
 
   const [mode, setMode] = useState<HomeMode>('services');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showPostAdModal, setShowPostAdModal] = useState(false);
   const [showPostPropertyModal, setShowPostPropertyModal] = useState(false);
 
   const trimmedQuery = searchQuery.trim().toLowerCase();
@@ -87,7 +85,7 @@ export default function HomePage() {
         <MonthlyRewardProgressWidget />
 
         {/* 2. Ads Section */}
-        <TopPromotionsCarousel onOpenPostAd={() => setShowPostAdModal(true)} />
+        <TopPromotionsCarousel />
 
         {/* 3. Search Bar Section */}
         <LaunchSearchSection
@@ -171,7 +169,7 @@ export default function HomePage() {
           <>
             <ExploreServicesSection />
             <TopCategoriesGrid />
-            <MarketBrandPromoCard onOpenPostAd={() => setShowPostAdModal(true)} />
+            <MarketBrandPromoCard />
             <FeaturedProviders />
             <MarketingValuePropsSection />
             <TraditionalVsAppSection />
@@ -188,7 +186,6 @@ export default function HomePage() {
         <RegisterCTASection />
       </div>
 
-      <PostAdModal isOpen={showPostAdModal} onClose={() => setShowPostAdModal(false)} />
       <PostPropertyModal
         isOpen={showPostPropertyModal}
         onClose={() => setShowPostPropertyModal(false)}

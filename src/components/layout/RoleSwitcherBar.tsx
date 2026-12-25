@@ -4,7 +4,7 @@ import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { UserRole } from '@/data/types';
-import { ShieldCheck, UserCheck, Wrench, Store, Landmark, Crown, Eye, ArrowUpRight } from 'lucide-react';
+import { ShieldCheck, UserCheck, Wrench, Store, Building2, Landmark, Crown, Eye, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -18,6 +18,7 @@ export const RoleSwitcherBar: React.FC = () => {
     { key: 'customer', labelEn: 'Customer', labelTe: 'వినియోగదారుడు', icon: UserCheck, color: 'text-blue-600', href: '/dashboard/customer' },
     { key: 'provider', labelEn: 'Provider', labelTe: 'సేవా నిపుణుడు', icon: Wrench, color: 'text-emerald-600', href: '/dashboard/provider' },
     { key: 'business', labelEn: 'Business', labelTe: 'వ్యాపారస్తుడు', icon: Store, color: 'text-amber-600', href: '/dashboard/business' },
+    { key: 'property_owner', labelEn: 'Property', labelTe: 'ఆస్తి యజమాని', icon: Building2, color: 'text-cyan-400', href: '/dashboard/property-owner' },
     { key: 'village_admin', labelEn: 'Local Admin', labelTe: 'లోకల్ అడ్మిన్', icon: Landmark, color: 'text-indigo-600', href: '/dashboard/village-admin' },
     { key: 'super_admin', labelEn: 'Super Admin', labelTe: 'సూపర్ అడ్మిన్', icon: Crown, color: 'text-purple-600', href: '/dashboard/super-admin' },
   ];
@@ -28,6 +29,8 @@ export const RoleSwitcherBar: React.FC = () => {
         return '/dashboard/provider';
       case 'business':
         return '/dashboard/business';
+      case 'property_owner':
+        return '/dashboard/property-owner';
       case 'village_admin':
         return '/dashboard/village-admin';
       case 'super_admin':

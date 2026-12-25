@@ -71,6 +71,7 @@ function RegisterContent() {
     setTimeout(() => {
       if (safeRole === 'provider') router.push('/dashboard/provider');
       else if (safeRole === 'business') router.push('/dashboard/business');
+      else if (safeRole === 'property_owner') router.push('/dashboard/property-owner');
       else router.push('/dashboard/customer');
     }, 900);
   };

@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Timer,
   RotateCcw,
-  AlertTriangle,
   Calendar,
   Sparkles,
 } from 'lucide-react';
@@ -170,19 +169,33 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
         </Link>
       </div>
 
-      {/* Bottom Row: Symmetrical 3-Column Visual Rules Strip (Zero Orphan Wrapping) */}
-      <div className="relative z-10 mt-4 pt-3 border-t border-amber-200/60 grid grid-cols-3 gap-1.5 sm:gap-2.5 text-[10px] sm:text-[11px] font-bold text-slate-700">
-        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
-          <Calendar className="w-3.5 h-3.5 text-primary shrink-0 hidden xs:block" />
-          <span className="leading-tight truncate">{isTelugu ? 'ఒకే నెలలో 10' : '10 Same Month'}</span>
+      {/* Bottom Row: Redesigned 3-Column Rule Badges with Vibrant Gradient Icons */}
+      <div className="relative z-10 mt-4 pt-3.5 border-t border-amber-200/60 grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="group flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-gradient-to-br from-white to-blue-50/80 border border-blue-200/80 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm hover:border-blue-300">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </span>
+          <span className="text-[10px] sm:text-xs font-extrabold text-slate-800 text-center sm:text-left leading-tight">
+            {isTelugu ? 'ఒకే నెలలో 10' : '10 Same Month'}
+          </span>
         </div>
-        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 hidden xs:block" />
-          <span className="leading-tight truncate">{isTelugu ? '<10 నెలాఖరుకు ముగుస్తుంది' : 'Month-End Cutoff'}</span>
+
+        <div className="group flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-gradient-to-br from-white to-amber-50/80 border border-amber-200/80 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm hover:border-amber-300">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </span>
+          <span className="text-[10px] sm:text-xs font-extrabold text-slate-800 text-center sm:text-left leading-tight">
+            {isTelugu ? 'ఉచిత రివార్డు పొందండి' : 'Unlock Free Reward'}
+          </span>
         </div>
-        <div className="flex items-center justify-center sm:justify-start gap-1.5 px-2 py-1.5 rounded-xl bg-white/90 border border-amber-200/70 text-center sm:text-left shadow-2xs">
-          <RotateCcw className="w-3.5 h-3.5 text-emerald-600 shrink-0 hidden xs:block" />
-          <span className="leading-tight truncate">{isTelugu ? '1న ఆటో రీసెట్' : 'Resets 1st Monthly'}</span>
+
+        <div className="group flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-gradient-to-br from-white to-emerald-50/80 border border-emerald-200/80 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm hover:border-emerald-300">
+          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
+            <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </span>
+          <span className="text-[10px] sm:text-xs font-extrabold text-slate-800 text-center sm:text-left leading-tight">
+            {isTelugu ? '1న ఆటో రీసెట్' : 'Resets 1st Monthly'}
+          </span>
         </div>
       </div>
     </div>

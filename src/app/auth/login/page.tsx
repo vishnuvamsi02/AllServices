@@ -68,6 +68,12 @@ function LoginForm() {
   const [storeOpenToday, setStoreOpenToday] = useState(true);
   const [tradeLicenseId, setTradeLicenseId] = useState('AP-SHOP-2026-88');
 
+  // Property Owner state
+  const [propertyPhone, setPropertyPhone] = useState('9849890123');
+  const [propertyVillage, setPropertyVillage] = useState('v_kaza');
+  const [propertyPin, setPropertyPin] = useState('6789');
+  const [propertyType, setPropertyType] = useState('Houses / Flats for Rent');
+
   // Village Admin state
   const [adminPhone, setAdminPhone] = useState('9848011223');
   const [villageCode, setVillageCode] = useState('AP-WG-CH01');
@@ -85,7 +91,10 @@ function LoginForm() {
   // Sync role from query param on load
   useEffect(() => {
     const roleParam = searchParams.get('role');
-    if (roleParam && ['customer', 'provider', 'business', 'village_admin', 'super_admin'].includes(roleParam)) {
+    if (
+      roleParam &&
+      ['customer', 'provider', 'business', 'property_owner', 'village_admin', 'super_admin'].includes(roleParam)
+    ) {
       setSelectedRole(roleParam as UserRole);
     }
   }, [searchParams]);
@@ -148,6 +157,23 @@ function LoginForm() {
           return;
         }
         router.push('/dashboard/business');
+      } else if (selectedRole === 'property_owner') {
+        if (!propertyPhone || propertyPhone.length < 10) {
+          setError(isTelugu ? 'దయచేసి ఆస్తి యజమాని మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter property owner mobile number');
+          return;
+        }
+        const res = await loginWithServer({
+          phoneOrEmail: propertyPhone,
+          passwordOrPin: propertyPin,
+          role: 'property_owner',
+          villageId: propertyVillage,
+          mode: 'password',
+        });
+        if (!res.success) {
+          setError(res.error || 'Property Owner sign in failed');
+          return;
+        }
+        router.push('/dashboard/property-owner');
       } else if (selectedRole === 'village_admin') {
         if (!villageCode || !adminPasskey) {
           setError(isTelugu ? 'దయచేసి సరైన లోకల్ కోడ్ మరియు పాస్‌కీ నమోదు చేయండి' : 'Please enter valid local code and security passkey');
@@ -261,7 +287,7 @@ function LoginForm() {
           )}
 
           {/* Interactive Role Selector Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-4 text-xs font-bold">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-4 text-xs font-bold">
             
             <button
               type="button"
@@ -304,6 +330,19 @@ function LoginForm() {
 
             <button
               type="button"
+              onClick={() => setSelectedRole('property_owner')}
+              className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
+                selectedRole === 'property_owner'
+                  ? 'bg-cyan-600 text-white shadow-sm scale-[1.02]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <Building className="w-4 h-4" />
+              <span className="truncate">{isTelugu ? 'ఆస్తి యజమాని' : 'Property'}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSelectedRole('village_admin')}
               className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'village_admin'
@@ -318,7 +357,7 @@ function LoginForm() {
             <button
               type="button"
               onClick={() => setSelectedRole('super_admin')}
-              className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 col-span-2 sm:col-span-1 ${
+              className={`py-2 px-2.5 rounded-xl transition-all flex flex-col items-center justify-center gap-1 ${
                 selectedRole === 'super_admin'
                   ? 'bg-slate-900 text-white shadow-sm scale-[1.02]'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -810,6 +849,132 @@ function LoginForm() {
                 </button>
               </div>
 
+            </div>
+          )}
+
+          {/* ========================================================= */}
+          {/* 3B. PROPERTY OWNER LOGIN EXPERIENCE                       */}
+          {/* ========================================================= */}
+          {selectedRole === 'property_owner' && (
+            <div className="space-y-5">
+              {/* Role Hero Banner */}
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-cyan-50 via-sky-50 to-blue-50 border border-cyan-200/80 flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Building className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-extrabold text-cyan-950">
+                    {isTelugu ? 'ఆస్తి యజమాని పోర్టల్ (0% ఫీజు)' : 'Property Owner & Direct Listings Portal'}
+                  </h2>
+                  <p className="text-xs text-cyan-800/90 mt-0.5 leading-relaxed">
+                    {isTelugu
+                      ? 'ఇళ్లు, ఫ్లాట్లు, ప్లాట్లు & వాణిజ్య స్థలాలను 0% ఫీజుతో నేరుగా కస్టమర్లకు జాబితా చేయండి.'
+                      : 'List houses, flats, PG hostels, plots & commercial properties directly to verified local buyers and tenants with 0% fee.'}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleRoleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'ఆస్తి యజమాని మొబైల్ నంబర్' : 'Property Owner Mobile Number'} *
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      value={propertyPhone}
+                      onChange={(e) => setPropertyPhone(e.target.value)}
+                      placeholder="9849890123"
+                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-600 transition-all"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'ఆస్తి ఉన్న ప్రాంతం' : 'Primary Property Hub / Area'}
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <select
+                      value={propertyVillage}
+                      onChange={(e) => setPropertyVillage(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-600 transition-all"
+                    >
+                      {MOCK_VILLAGES.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {isTelugu ? `${v.teluguName} హబ్` : `${v.name} Hub`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'ప్రధాన ఆస్తి రకం' : 'Property Category'}
+                  </label>
+                  <select
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-600 transition-all"
+                  >
+                    <option value="Houses / Flats for Rent">Houses / Flats for Rent</option>
+                    <option value="PG / Hostels / Rooms">PG / Hostels / Rooms</option>
+                    <option value="Plots & Agricultural Lands">Plots & Agricultural Lands</option>
+                    <option value="Commercial Shops & Offices">Commercial Shops & Offices</option>
+                    <option value="Lease Properties">Lease Properties</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {isTelugu ? 'యజమాని పిన్ / పాస్‌వర్డ్' : 'Owner PIN / Password'} *
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <input
+                      type="password"
+                      value={propertyPin}
+                      onChange={(e) => setPropertyPin(e.target.value)}
+                      placeholder="••••••"
+                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-600 tracking-widest text-center transition-all"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  <span>
+                    {isLoading
+                      ? 'Verifying Property Owner...'
+                      : isTelugu
+                      ? 'ఆస్తి యజమాని పోర్టల్‌లోకి ప్రవేశించండి'
+                      : 'Enter Property Owner Portal'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span className="text-xs text-slate-500">
+                  {isTelugu ? 'పరీక్షించడానికి డైరెక్ట్ లింక్:' : 'Quick Testing Demo:'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleQuickDemo('property_owner', '/dashboard/property-owner')}
+                  className="px-3 py-1.5 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-xs font-bold transition-colors"
+                >
+                  {isTelugu ? 'సాంబశివరావు (ఆస్తి యజమాని)' : 'M. Sambasiva Rao (Property Owner)'}
+                </button>
+              </div>
             </div>
           )}
 

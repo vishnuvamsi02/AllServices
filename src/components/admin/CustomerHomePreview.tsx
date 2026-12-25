@@ -178,7 +178,7 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
               <p className="text-xs text-white/80 max-w-xl">
                 {isTelugu
                   ? 'మీ ప్రాంతంలోని ధృవీకరించబడిన నిపుణులు, దుకాణాలు & ఆస్తులను నేరుగా కనుగొనండి.'
-                  : `Showing verified home services, local retail offers & zero-brokerage properties for ${activeVillage ? activeVillage.name : 'your area'}.`}
+                  : `Showing verified home services, local retail offers & 0% fee properties for ${activeVillage ? activeVillage.name : 'your area'}.`}
               </p>
             </div>
 
@@ -354,7 +354,7 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
                 <Building2 className="w-4 h-4 text-emerald-600" />
-                <span>Zero-Brokerage Properties in {activeVillage ? activeVillage.name : 'All Areas'} ({scopedProperties.length})</span>
+                <span>0% Fee Properties in {activeVillage ? activeVillage.name : 'All Areas'} ({scopedProperties.length})</span>
               </h4>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
