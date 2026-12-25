@@ -181,7 +181,22 @@ export async function queryMarketplaceSnapshot() {
             category: row.category,
             categoryTelugu: row.category_telugu,
             phone: row.phone,
+            callingCountryCode: row.calling_country_code || '+91',
             whatsapp: row.whatsapp,
+            whatsappCountryCode: row.whatsapp_country_code || '+91',
+            whatsappSameAsCalling:
+              typeof row.whatsapp_same_as_calling === 'boolean'
+                ? row.whatsapp_same_as_calling
+                : row.whatsapp === row.phone,
+            email: row.email || undefined,
+            subcategory: row.subcategory || undefined,
+            address: row.address || undefined,
+            city: row.city || row.village_name || undefined,
+            state: row.state || 'Andhra Pradesh',
+            pincode: row.pincode || undefined,
+            serviceAreas: Array.isArray(row.service_areas) ? row.service_areas : [],
+            workingDays: Array.isArray(row.working_days) ? row.working_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            certifications: Array.isArray(row.certifications) ? row.certifications : [],
             experienceYears: row.experience_years,
             rating: Number(row.rating),
             reviewCount: row.review_count,
@@ -354,7 +369,11 @@ export async function queryProviders(params: ProvidersQuery) {
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
+        (p.subcategory && p.subcategory.toLowerCase().includes(q)) ||
+        p.about.toLowerCase().includes(q) ||
         p.villageName.toLowerCase().includes(q) ||
+        (p.city && p.city.toLowerCase().includes(q)) ||
+        (Array.isArray(p.serviceAreas) && p.serviceAreas.some((a) => a.toLowerCase().includes(q))) ||
         p.services.some((s) => s.name.toLowerCase().includes(q))
     );
   }
@@ -451,6 +470,104 @@ export async function addProviderServiceRecord(
   });
 
   return newItem;
+}
+
+export async function updateProviderProfileRecord(
+  providerId: string,
+  updates: Partial<ServiceProvider>,
+  actor?: AuditActor
+): Promise<{ provider?: ServiceProvider; error?: string }> {
+  const store = getStore();
+  const idx = store.providers.findIndex((p) => p.id === providerId);
+  if (idx === -1) {
+    return { error: 'Provider profile not found' };
+  }
+  const existing = store.providers[idx];
+  const auditActor = actor || SYSTEM_ACTOR;
+  const audit = stampUpdate(existing as any, auditActor);
+
+  const updated: ServiceProvider = {
+    ...existing,
+    ...(updates.name ? { name: updates.name, teluguName: updates.name } : {}),
+    ...(updates.avatar ? { avatar: updates.avatar } : {}),
+    ...(updates.category ? { category: updates.category, categoryTelugu: updates.category } : {}),
+    ...(updates.subcategory !== undefined ? { subcategory: updates.subcategory } : {}),
+    ...(updates.callingCountryCode ? { callingCountryCode: updates.callingCountryCode } : {}),
+    ...(updates.phone ? { phone: updates.phone } : {}),
+    ...(updates.whatsappCountryCode ? { whatsappCountryCode: updates.whatsappCountryCode } : {}),
+    ...(updates.whatsapp ? { whatsapp: updates.whatsapp } : {}),
+    ...(typeof updates.whatsappSameAsCalling === 'boolean'
+      ? { whatsappSameAsCalling: updates.whatsappSameAsCalling }
+      : {}),
+    ...(updates.email !== undefined ? { email: updates.email } : {}),
+    ...(updates.address !== undefined ? { address: updates.address } : {}),
+    ...(updates.city !== undefined ? { city: updates.city } : {}),
+    ...(updates.state !== undefined ? { state: updates.state } : {}),
+    ...(updates.pincode !== undefined ? { pincode: updates.pincode } : {}),
+    ...(Array.isArray(updates.serviceAreas) ? { serviceAreas: updates.serviceAreas } : {}),
+    ...(Array.isArray(updates.workingDays) ? { workingDays: updates.workingDays } : {}),
+    ...(updates.workingHours ? { workingHours: updates.workingHours, workingHoursTelugu: updates.workingHours } : {}),
+    ...(typeof updates.experienceYears === 'number' ? { experienceYears: updates.experienceYears } : {}),
+    ...(updates.about ? { about: updates.about, aboutTelugu: updates.about } : {}),
+    ...(Array.isArray(updates.gallery) ? { gallery: updates.gallery } : {}),
+    ...(Array.isArray(updates.certifications) ? { certifications: updates.certifications } : {}),
+  };
+  store.providers[idx] = updated;
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      await db
+        .from('providers')
+        .update({
+          name: updated.name,
+          telugu_name: updated.teluguName,
+          avatar: updated.avatar,
+          category: updated.category,
+          category_telugu: updated.categoryTelugu,
+          subcategory: updated.subcategory || null,
+          calling_country_code: updated.callingCountryCode || '+91',
+          phone: updated.phone,
+          whatsapp_country_code: updated.whatsappCountryCode || '+91',
+          whatsapp: updated.whatsapp,
+          whatsapp_same_as_calling: updated.whatsappSameAsCalling ?? true,
+          email: updated.email || null,
+          address: updated.address || null,
+          city: updated.city || null,
+          state: updated.state || null,
+          pincode: updated.pincode || null,
+          service_areas: updated.serviceAreas || [],
+          working_days: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          working_hours: updated.workingHours,
+          working_hours_telugu: updated.workingHoursTelugu,
+          experience_years: updated.experienceYears,
+          about: updated.about,
+          about_telugu: updated.aboutTelugu,
+          gallery: updated.gallery || [],
+          certifications: updated.certifications || [],
+          updated_by: audit.updatedBy,
+          updated_at: audit.updatedAt,
+        })
+        .eq('id', providerId);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
+  await recordAuditHistory({
+    entityType: 'provider',
+    entityId: providerId,
+    action: 'update',
+    actor: auditActor,
+    changes: {
+      experienceYears: { before: existing.experienceYears, after: updated.experienceYears },
+      workingHours: { before: existing.workingHours, after: updated.workingHours },
+      whatsapp: { before: existing.whatsapp, after: updated.whatsapp },
+    },
+    createdAt: audit.updatedAt || undefined,
+  });
+
+  return { provider: updated };
 }
 
 export async function updateProviderServiceRecord(

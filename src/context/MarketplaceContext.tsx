@@ -92,6 +92,10 @@ interface MarketplaceContextType {
   markRewardRedeemed: (claimId: string, fulfilledBy?: string) => void;
   updateRewardConfig: (newConfig: Partial<RewardSystemConfig>, actorId?: string, actorName?: string) => void;
   updateRewardDefinition: (rewardId: string, updates: Partial<RewardDefinition>) => void;
+  updateProviderProfile: (
+    providerId: string,
+    updates: Partial<ServiceProvider>
+  ) => void;
 
   // Notifications
   markNotificationRead: (id: string) => void;
@@ -1335,6 +1339,31 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newId;
   };
 
+  const updateProviderProfile = (
+    providerId: string,
+    updates: Partial<ServiceProvider>
+  ) => {
+    setProviders((prev) =>
+      prev.map((p) => {
+        if (p.id !== providerId) return p;
+        return {
+          ...p,
+          ...updates,
+          ...(updates.name ? { teluguName: updates.name } : {}),
+          ...(updates.category ? { categoryTelugu: updates.category } : {}),
+          ...(updates.workingHours ? { workingHoursTelugu: updates.workingHours } : {}),
+          ...(updates.about ? { aboutTelugu: updates.about } : {}),
+        };
+      })
+    );
+    fetch('/api/provider/services', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'update_profile', providerId, ...updates }),
+    }).catch(() => {});
+    showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
+  };
+
   const toggleFavorite = (type: 'providers' | 'businesses' | 'properties', id: string) => {
     setFavorites((prev) => {
       const list = prev[type];
@@ -1405,6 +1434,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateProviderService,
         removeProviderService,
         toggleProviderFeaturedService,
+        updateProviderProfile,
         addEnquiry,
         updateEnquiryStatus,
         acceptBooking,

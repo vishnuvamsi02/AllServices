@@ -4,6 +4,7 @@ import { requireApiAuth } from '@/lib/auth/session';
 import {
   listOnboardedUsers,
   onboardUserByAdmin,
+  resetUserPasswordByAdmin,
   softDeleteOnboardedUser,
   toggleUserActiveStatus,
 } from '@/lib/db/memberships';
@@ -24,7 +25,8 @@ const onboardSchema = z.object({
 
 const toggleStatusSchema = z.object({
   userId: z.string().trim().min(2).max(120),
-  isActive: z.boolean(),
+  isActive: z.boolean().optional(),
+  newPassword: z.string().min(6, 'Password must be at least 6 characters').max(128).optional(),
 });
 
 export async function GET() {
@@ -144,6 +146,25 @@ export async function PATCH(request: Request) {
           { status: 403 }
         );
       }
+    }
+
+    if (typeof parsed.data.newPassword === 'string') {
+      const resetRes = await resetUserPasswordByAdmin(
+        parsed.data.userId,
+        parsed.data.newPassword,
+        actorFromUser(auth.user)
+      );
+      if (!resetRes.success) {
+        return NextResponse.json(
+          { error: resetRes.error || 'Failed to reset password.' },
+          { status: resetRes.statusCode || 400 }
+        );
+      }
+      return NextResponse.json({ success: true, passwordReset: true });
+    }
+
+    if (typeof parsed.data.isActive !== 'boolean') {
+      return NextResponse.json({ error: 'isActive or newPassword is required.' }, { status: 400 });
     }
 
     const result = await toggleUserActiveStatus(

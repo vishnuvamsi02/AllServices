@@ -155,7 +155,7 @@ export default function ProviderDetailPage() {
             {/* Single Unified Contact Action Bar (No duplicate buttons elsewhere on page, no raw phone text) */}
             <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <a
-                href={`tel:${provider.phone}`}
+                href={`tel:${provider.callingCountryCode || '+91'}${provider.phone}`}
                 aria-label="Call service provider"
                 className="btn-shimmer btn-cta-glow py-3.5 px-4 bg-gradient-to-r from-primary to-indigo-700 text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
               >
@@ -164,7 +164,7 @@ export default function ProviderDetailPage() {
               </a>
 
               <a
-                href={`https://wa.me/91${provider.whatsapp}?text=${encodeURIComponent(
+                href={`https://wa.me/${(provider.whatsappCountryCode || '+91').replace(/\D/g, '')}${provider.whatsapp}?text=${encodeURIComponent(
                   isTelugu 
                     ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
                     : `Hello ${provider.name}, I found your profile on A to Z Services.`
@@ -195,21 +195,110 @@ export default function ProviderDetailPage() {
           {/* Main Info */}
           <div className="lg:col-span-2 space-y-6">
             
-            {/* About Section */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
-              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight mb-3">
-                {isTelugu ? 'పరిచయం & నైపుణ్యాలు' : 'About & Experience'}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                {about}
-              </p>
-
-              <div className="mt-5 pt-5 border-t border-slate-100 flex items-center gap-2 text-xs sm:text-sm text-slate-600">
-                <Clock className="w-4 h-4 text-primary shrink-0" />
-                <span className="font-semibold">{t('common.workingHours')}:</span>
-                <span>{isTelugu ? provider.workingHoursTelugu : provider.workingHours}</span>
+            {/* About & Complete Business Information */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card space-y-5">
+              <div>
+                <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                    {isTelugu ? 'పరిచయం & నైపుణ్యాలు' : 'About & Business Details'}
+                  </h2>
+                  {provider.subcategory && (
+                    <span className="px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold">
+                      {provider.subcategory}
+                    </span>
+                  )}
+                </div>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  {about}
+                </p>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs sm:text-sm">
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-primary" /> Working Schedule
+                  </span>
+                  <p className="font-bold text-slate-900">
+                    {isTelugu ? provider.workingHoursTelugu : provider.workingHours}
+                  </p>
+                  {provider.workingDays && provider.workingDays.length > 0 && (
+                    <p className="text-xs text-slate-600 font-medium">
+                      Days: {provider.workingDays.join(', ')}
+                    </p>
+                  )}
+                </div>
+
+                {(provider.address || provider.city || provider.pincode) && (
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" /> Business Address
+                    </span>
+                    {provider.address && <p className="font-bold text-slate-900">{provider.address}</p>}
+                    <p className="text-xs text-slate-600 font-medium">
+                      {[provider.city || localArea, provider.state || 'Andhra Pradesh', provider.pincode]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {provider.serviceAreas && provider.serviceAreas.length > 0 && (
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 block">
+                    Service Areas Covered
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {provider.serviceAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {provider.certifications && provider.certifications.length > 0 && (
+                <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-amber-600" /> Certifications &amp; Licenses
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {provider.certifications.map((cert) => (
+                      <span
+                        key={cert}
+                        className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
+                      >
+                        {cert}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
+
+            {/* Portfolio / Work Samples */}
+            {provider.gallery && provider.gallery.length > 0 && (
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card space-y-4">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  {isTelugu ? 'పని నమూనాలు (పోర్ట్‌ఫోలియో)' : 'Portfolio & Work Samples'}
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {provider.gallery.map((imgUrl, idx) => (
+                    <div key={idx} className="rounded-2xl overflow-hidden border border-slate-200 aspect-video bg-slate-100">
+                      <SmartImage
+                        src={imgUrl}
+                        alt={`${name} work sample ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Services Offered & Starting Prices */}
             <div id="services-list" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card scroll-mt-24">

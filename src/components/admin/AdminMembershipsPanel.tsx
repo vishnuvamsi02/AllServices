@@ -158,7 +158,7 @@ export const AdminMembershipsPanel: React.FC<AdminMembershipsPanelProps> = ({ mo
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
-              <option value="not_purchased">Not Purchased</option>
+              <option value="not_purchased">Inactive Membership</option>
               <option value="pending_payment">Pending Payment</option>
               <option value="payment_failed">Payment Failed</option>
               <option value="exhausted">Leads Exhausted</option>
@@ -216,7 +216,9 @@ export const AdminMembershipsPanel: React.FC<AdminMembershipsPanelProps> = ({ mo
                     </p>
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full border text-[10px] font-black uppercase shrink-0 ${badgeCls}`}>
-                    {item.effectiveStatus.replace('_', ' ')}
+                    {item.effectiveStatus === 'not_purchased'
+                      ? 'Inactive Membership'
+                      : item.effectiveStatus.replace('_', ' ')}
                   </span>
                 </div>
 

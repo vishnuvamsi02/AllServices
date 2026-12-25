@@ -7,6 +7,10 @@ import { useLanguage } from './LanguageContext';
 interface RegisterPayload {
   fullName: string;
   phone: string;
+  callingCountryCode?: string;
+  whatsapp?: string;
+  whatsappCountryCode?: string;
+  whatsappSameAsCalling?: boolean;
   email?: string;
   password: string;
   role: 'customer' | 'provider' | 'business' | 'property_owner';

@@ -51,7 +51,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
 
   return (
     <>
-      <div className="card-interactive bg-white rounded-3xl border border-slate-200/90 hover:border-primary/40 shadow-card hover:shadow-lift flex flex-col justify-between overflow-hidden group">
+      <div className="card-interactive h-full bg-white rounded-3xl border border-slate-200/90 hover:border-primary/40 shadow-card hover:shadow-lift flex flex-col overflow-hidden group">
         
         {/* Modern Top Accent Strip */}
         <div className="h-1.5 bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 opacity-90" />
@@ -196,9 +196,9 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
         </div>
 
         {/* Clean Action Buttons (No phone numbers rendered in text) */}
-        <div className="p-4 pt-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-3 gap-2">
+        <div className="mt-auto p-4 pt-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-3 gap-2">
           <a
-            href={`tel:${provider.phone}`}
+            href={`tel:${provider.callingCountryCode || '+91'}${provider.phone}`}
             aria-label={`Call ${provider.name}`}
             className="btn-shimmer btn-cta-glow min-h-[42px] px-2.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5"
           >
@@ -207,7 +207,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
           </a>
 
           <a
-            href={`https://wa.me/91${provider.whatsapp}?text=${encodeURIComponent(
+            href={`https://wa.me/${(provider.whatsappCountryCode || '+91').replace(/\D/g, '')}${provider.whatsapp}?text=${encodeURIComponent(
               isTelugu 
                 ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services పోర్టల్ లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
                 : `Hello ${provider.name}, I found your contact on A to Z Services portal and need your service.`

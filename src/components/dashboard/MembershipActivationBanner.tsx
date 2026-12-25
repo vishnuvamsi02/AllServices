@@ -20,7 +20,7 @@ interface MembershipActivationBannerProps {
 }
 
 const STATUS_LABELS: Record<MembershipStatus, { label: string; cls: string }> = {
-  not_purchased: { label: 'Not Purchased', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+  not_purchased: { label: 'Inactive Membership', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
   pending_payment: { label: 'Pending Payment', cls: 'bg-sky-100 text-sky-900 border-sky-300' },
   payment_failed: { label: 'Payment Failed', cls: 'bg-rose-100 text-rose-800 border-rose-300' },
   active: { label: 'Active', cls: 'bg-emerald-100 text-emerald-800 border-emerald-300' },

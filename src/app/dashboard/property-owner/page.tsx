@@ -35,9 +35,12 @@ export default function PropertyOwnerDashboardPage() {
   const isGuest = !isLoggedIn || role === 'guest';
   const [activeTab, setActiveTab] = useState<'leads' | 'properties' | 'promote' | 'membership'>('leads');
 
-  const ownerProperties = properties.slice(0, 6);
-  const propertyEnquiries = enquiries.filter(
-    (e) => e.targetType === 'property' || ownerProperties.some((p) => p.id === e.targetId)
+  const ownerProperties =
+    currentUser?.id && currentUser.id !== 'prop_owner_1'
+      ? properties.filter((p) => p.ownerId === currentUser.id)
+      : properties.slice(0, 6);
+  const propertyEnquiries = enquiries.filter((e) =>
+    ownerProperties.some((p) => p.id === e.targetId)
   );
 
   const stats = [

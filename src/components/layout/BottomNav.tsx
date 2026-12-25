@@ -41,7 +41,7 @@ const BottomNavInner: React.FC = () => {
   const searchParams = useSearchParams();
   const currentTab = searchParams?.get('tab') || '';
   const { isTelugu } = useLanguage();
-  const { role, isLoggedIn } = useAuth();
+  const { currentUser, role, isLoggedIn } = useAuth();
   const { enquiries } = useMarketplace();
 
   if (pathname?.startsWith('/auth') || pathname?.startsWith('/admin/login')) {
@@ -49,7 +49,7 @@ const BottomNavInner: React.FC = () => {
   }
 
   const pendingProviderCount = enquiries.filter(
-    (e) => (e.targetType === 'provider' || e.targetId === 'p_1') && e.status === 'new'
+    (e) => e.targetId === (currentUser?.id || 'p_1') && e.status === 'new'
   ).length;
 
   let navItems: NavItem[] = [];

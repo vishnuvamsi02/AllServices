@@ -15,6 +15,8 @@ import {
   EyeOff,
   Wrench,
   Trash2,
+  KeyRound,
+  Copy,
   Store,
   Home,
   Landmark,
@@ -73,6 +75,11 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [categoryQuery, setCategoryQuery] = useState('');
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [resetTargetId, setResetTargetId] = useState<string | null>(null);
+  const [resetPasswordInput, setResetPasswordInput] = useState('');
+  const [resettingPassword, setResettingPassword] = useState(false);
+  // Session-only one-time display for newly created or just-reset passwords (never stored or returned by API)
+  const [sessionTempPasswords, setSessionTempPasswords] = useState<Record<string, string>>({});
 
   const initialForm = {
     fullName: '',
@@ -173,6 +180,7 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
         text: successText,
       });
       showToast('success', 'User Onboarded Successfully', `${data.user.fullName} (${roleLabel}) has been onboarded and is ready to sign in.`);
+      setSessionTempPasswords((prev) => ({ ...prev, [data.user.id]: form.password }));
       setUsers((prev) => [data.user, ...prev]);
       setForm(initialForm);
     } catch {
@@ -224,6 +232,35 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
       showToast('success', 'User Deleted', `${user.fullName} has been soft deleted and removed from active users.`);
     } catch {
       showToast('error', 'Delete Failed', 'Network error while deleting user account.');
+    }
+  };
+
+  const handleResetPassword = async (user: OnboardedUserRecord) => {
+    const pwd = resetPasswordInput.trim();
+    if (pwd.length < 6) {
+      showToast('error', 'Invalid Password', 'New password must be at least 6 characters.');
+      return;
+    }
+    setResettingPassword(true);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id, newPassword: pwd }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast('error', 'Reset Failed', data.error || 'Could not reset user password.');
+        return;
+      }
+      setSessionTempPasswords((prev) => ({ ...prev, [user.id]: pwd }));
+      setResetTargetId(null);
+      setResetPasswordInput('');
+      showToast('success', 'Password Updated', `New temporary password set for ${user.fullName}.`);
+    } catch {
+      showToast('error', 'Reset Failed', 'Network error while resetting password.');
+    } finally {
+      setResettingPassword(false);
     }
   };
 
@@ -874,57 +911,109 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
             {filtered.map((u) => (
               <div
                 key={u.id}
-                className="p-4 rounded-2xl border border-amber-200/75 bg-white flex items-center justify-between gap-3 shadow-2xs hover:shadow-sm transition-all"
+                className="p-4 rounded-2xl border border-amber-200/75 bg-white space-y-3 shadow-2xs hover:shadow-sm transition-all"
               >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <p className="text-sm font-black text-slate-900 truncate">{u.fullName}</p>
-                    <AppCardChip className="py-0.5 px-2.5 text-[10px] uppercase text-primary border-primary/25 bg-blue-50/70">
-                      {u.role.replace('_', ' ')}
-                    </AppCardChip>
-                    {u.category && (
-                      <AppCardChip className="py-0.5 px-2.5 text-[10px] text-emerald-800 border-emerald-200 bg-emerald-50/70">
-                        {u.category}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm font-black text-slate-900 truncate">{u.fullName}</p>
+                      <AppCardChip className="py-0.5 px-2.5 text-[10px] uppercase text-primary border-primary/25 bg-blue-50/70">
+                        {u.role.replace('_', ' ')}
                       </AppCardChip>
-                    )}
+                      {u.category && (
+                        <AppCardChip className="py-0.5 px-2.5 text-[10px] text-emerald-800 border-emerald-200 bg-emerald-50/70">
+                          {u.category}
+                        </AppCardChip>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-500 font-semibold truncate">
+                      {u.phone} {u.villageName ? `• ${u.villageName}` : ''}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-semibold truncate">
-                    {u.phone} {u.villageName ? `• ${u.villageName}` : ''}
-                  </p>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(u.id, !u.isActive)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-black border shrink-0 transition-colors ${
+                        u.isActive
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
+                      }`}
+                    >
+                      {u.isActive ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Active
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-3.5 h-3.5" />
+                          Inactive
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetTargetId(resetTargetId === u.id ? null : u.id);
+                        setResetPasswordInput('');
+                      }}
+                      className="p-2 rounded-full border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white transition-colors"
+                      title="Set / Reset temporary password"
+                      aria-label={`Reset password for ${u.fullName}`}
+                    >
+                      <KeyRound className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSoftDeleteUser(u)}
+                      className="p-2 rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors"
+                      title="Soft delete user"
+                      aria-label={`Delete ${u.fullName}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleActive(u.id, !u.isActive)}
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-black border shrink-0 transition-colors ${
-                      u.isActive
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
-                    }`}
-                  >
-                    {u.isActive ? (
-                      <>
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Active
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-3.5 h-3.5" />
-                        Inactive
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSoftDeleteUser(u)}
-                    className="p-2 rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors"
-                    title="Soft delete user"
-                    aria-label={`Delete ${u.fullName}`}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                {sessionTempPasswords[u.id] && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                    <span className="font-bold text-emerald-900">
+                      Temporary Password: <code className="font-mono bg-white px-2 py-0.5 rounded border border-emerald-200">{sessionTempPasswords[u.id]}</code>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(sessionTempPasswords[u.id]);
+                        showToast('info', 'Copied', 'Temporary password copied to clipboard.');
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-black text-emerald-700 hover:underline"
+                    >
+                      <Copy className="w-3 h-3" /> Copy
+                    </button>
+                  </div>
+                )}
+
+                {resetTargetId === u.id && (
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={resetPasswordInput}
+                      onChange={(e) => setResetPasswordInput(e.target.value)}
+                      placeholder="New password (min 6 chars)"
+                      className="flex-1 px-3 py-2 text-xs rounded-xl border border-amber-200 bg-amber-50/40 focus:border-amber-500 outline-none font-semibold"
+                    />
+                    <button
+                      type="button"
+                      disabled={resettingPassword}
+                      onClick={() => handleResetPassword(u)}
+                      className="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-black hover:bg-slate-800 disabled:opacity-60"
+                    >
+                      {resettingPassword ? 'Saving...' : 'Set Password'}
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
             {!loading && filtered.length === 0 && (

@@ -1066,6 +1066,95 @@ export async function softDeleteOnboardedUser(
   return { success: true };
 }
 
+export async function resetUserPasswordByAdmin(
+  userId: string,
+  newPassword: string,
+  actor?: AuditActor
+): Promise<{ success: boolean; error?: string; statusCode?: number }> {
+  const store = getMemStore();
+  const idx = store.onboardedUsers.findIndex((u) => u.id === userId && !u.deletedAt);
+  const auditActor = actor || SYSTEM_ACTOR;
+  const passwordHash = hashPassword(newPassword);
+
+  let targetUser: OnboardedUserRecord | undefined;
+  if (idx !== -1) {
+    const audit = stampUpdate(store.onboardedUsers[idx] as any, auditActor);
+    store.onboardedUsers[idx] = {
+      ...store.onboardedUsers[idx],
+      passwordHash,
+      updatedBy: audit.updatedBy,
+      updatedAt: audit.updatedAt,
+    };
+    const { passwordHash: _omit, ...safe } = store.onboardedUsers[idx];
+    targetUser = safe;
+  }
+
+  const db = await getDb();
+  if (db) {
+    try {
+      const { data: profile } = await db
+        .from('profiles')
+        .select('id, auth_user_id, full_name, phone, email, role, village_id, village_name, is_verified')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (profile) {
+        if (profile.auth_user_id && hasServiceRoleKey()) {
+          await db.auth.admin.updateUserById(profile.auth_user_id, { password: newPassword });
+        }
+        if (!targetUser) {
+          targetUser = {
+            id: profile.id,
+            fullName: profile.full_name,
+            phone: profile.phone,
+            email: profile.email || undefined,
+            role: profile.role as UserRole,
+            villageId: profile.village_id || undefined,
+            villageName: profile.village_name || undefined,
+            isActive: true,
+            isVerified: Boolean(profile.is_verified),
+            createdAt: new Date().toISOString(),
+          };
+        }
+      }
+    } catch {
+      // Fallback to registeredUsers store below
+    }
+  }
+
+  if (!targetUser) {
+    return { success: false, error: 'User account not found.', statusCode: 404 };
+  }
+
+  saveRegisteredUser(
+    {
+      id: targetUser.id,
+      name: targetUser.fullName,
+      phone: targetUser.phone,
+      email: targetUser.email,
+      role: targetUser.role,
+      villageId: targetUser.villageId,
+      villageName: targetUser.villageName,
+      languagePreference: 'en',
+      isVerified: targetUser.isVerified,
+    },
+    passwordHash
+  );
+
+  await recordAuditHistory({
+    entityType: 'user',
+    entityId: userId,
+    action: 'update',
+    actor: auditActor,
+    changes: {
+      passwordReset: { before: '[REDACTED]', after: '[RESET_BY_ADMIN]' },
+    },
+    createdAt: new Date().toISOString(),
+  });
+
+  return { success: true };
+}
+
 export interface AdminMembershipView {
   ownerId: string;
   ownerName: string;

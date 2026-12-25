@@ -35,12 +35,12 @@ export default function BusinessDashboardPage() {
   const { businesses, enquiries, updateEnquiryStatus } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
-  const myBusiness = businesses[0];
+  const myBusiness =
+    (currentUser?.id ? businesses.find((b) => b.id === currentUser.id) : undefined) ||
+    businesses[0];
 
-  // Inquiries for this business
-  const businessEnquiries = enquiries.filter(
-    (e) => e.targetId === myBusiness.id || e.targetType === 'business'
-  );
+  // Inquiries for this business only
+  const businessEnquiries = enquiries.filter((e) => e.targetId === myBusiness?.id);
 
   const [activeTab, setActiveTab] = useState<'orders' | 'catalog' | 'profile' | 'reviews'>('orders');
 

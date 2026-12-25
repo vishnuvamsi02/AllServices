@@ -38,7 +38,7 @@ export default function RootLayout({
               <MarketplaceProvider>
                 <RoleSwitcherBar />
                 <Navbar />
-                <main className="flex-1 pb-24 sm:pb-28">
+                <main className="flex-1 px-2 sm:px-0 pb-24 sm:pb-28">
                   {children}
                 </main>
                 <Footer />

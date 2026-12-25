@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { attachSessionCookie } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
-import { findRegisteredUser, registerOnboardedListingInCatalog, saveRegisteredUser } from '@/lib/db/repository';
+import { findRegisteredUser, registerOnboardedListingInCatalog, saveRegisteredUser, updateProviderProfileRecord } from '@/lib/db/repository';
 import { hashPassword } from '@/lib/security/crypto';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
 import { normalizeIndianPhone, publicRegisterSchema, sanitizeText } from '@/lib/security/sanitize';
@@ -122,6 +122,21 @@ export async function POST(request: Request) {
         businessName: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : undefined,
         category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : undefined,
       });
+      if (parsed.data.role === 'provider') {
+        const waDigits =
+          typeof raw?.whatsapp === 'string' && raw.whatsapp.replace(/\D/g, '').length >= 7
+            ? raw.whatsapp.replace(/\D/g, '').slice(-15)
+            : cleanPhone;
+        await updateProviderProfileRecord(userId, {
+          callingCountryCode: typeof raw?.callingCountryCode === 'string' ? sanitizeText(raw.callingCountryCode, 8) : '+91',
+          phone: cleanPhone,
+          whatsappCountryCode:
+            typeof raw?.whatsappCountryCode === 'string' ? sanitizeText(raw.whatsappCountryCode, 8) : '+91',
+          whatsapp: waDigits,
+          whatsappSameAsCalling: typeof raw?.whatsappSameAsCalling === 'boolean' ? raw.whatsappSameAsCalling : true,
+          email: cleanEmail,
+        });
+      }
     }
 
     logServerEvent('info', 'auth/register', 'User registered', { userId, role: appUser.role });

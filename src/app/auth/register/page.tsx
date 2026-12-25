@@ -99,7 +99,11 @@ function RegisterContent() {
   // Step 1 fields
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [callingCode, setCallingCode] = useState('+91');
   const [phone, setPhone] = useState('');
+  const [whatsappSameAsCalling, setWhatsappSameAsCalling] = useState(true);
+  const [whatsappCode, setWhatsappCode] = useState('+91');
+  const [whatsapp, setWhatsapp] = useState('');
   const [villageId, setVillageId] = useState('v_kaza');
   const [password, setPassword] = useState('');
 
@@ -128,7 +132,11 @@ function RegisterContent() {
     }
     const cleanPhone = phone.replace(/\D/g, '');
     if (cleanPhone.length < 10) {
-      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number.');
+      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit calling mobile number.');
+      return;
+    }
+    if (!whatsappSameAsCalling && whatsapp.replace(/\D/g, '').length < 10) {
+      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల వాట్సాప్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit WhatsApp number.');
       return;
     }
     if (password.length < 6) {
@@ -154,10 +162,17 @@ function RegisterContent() {
 
     setIsSubmitting(true);
 
+    const cleanCall = phone.replace(/\D/g, '').slice(-10);
+    const cleanWa = whatsappSameAsCalling ? cleanCall : whatsapp.replace(/\D/g, '').slice(-10);
+
     const res = await registerAccount({
       fullName: name.trim(),
       email: email.trim(),
-      phone: phone.replace(/\D/g, '').slice(-10),
+      phone: cleanCall,
+      callingCountryCode: callingCode,
+      whatsapp: cleanWa,
+      whatsappCountryCode: whatsappSameAsCalling ? callingCode : whatsappCode,
+      whatsappSameAsCalling,
       password,
       role: activeRole,
       villageId,
@@ -326,19 +341,81 @@ function RegisterContent() {
 
                 <div>
                   <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                    {t('auth.phone')} *
+                    {isTelugu ? 'కాలింగ్ మొబైల్ నంబర్ *' : 'Calling Number *'}
                   </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      required
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="10-digit mobile number"
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
-                    />
+                  <div className="flex gap-2">
+                    <select
+                      value={callingCode}
+                      onChange={(e) => setCallingCode(e.target.value)}
+                      className="px-2.5 py-2.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-none focus:border-primary"
+                    >
+                      <option value="+91">+91</option>
+                      <option value="+1">+1</option>
+                      <option value="+971">+971</option>
+                    </select>
+                    <div className="relative flex-1">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        required
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="10-digit calling number"
+                        className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                      />
+                    </div>
                   </div>
+                </div>
+
+                <div className="sm:col-span-2 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">
+                      {isTelugu
+                        ? 'మీ వాట్సాప్ నంబర్ కాలింగ్ నంబర్ లాగే ఉందా?'
+                        : 'Is your WhatsApp number the same as your calling number?'}
+                    </span>
+                    <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setWhatsappSameAsCalling(true)}
+                        className={`px-3 py-1 rounded-md transition-colors ${
+                          whatsappSameAsCalling ? 'bg-emerald-600 text-white' : 'text-slate-600'
+                        }`}
+                      >
+                        Yes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWhatsappSameAsCalling(false)}
+                        className={`px-3 py-1 rounded-md transition-colors ${
+                          !whatsappSameAsCalling ? 'bg-slate-900 text-white' : 'text-slate-600'
+                        }`}
+                      >
+                        No
+                      </button>
+                    </div>
+                  </div>
+                  {!whatsappSameAsCalling && (
+                    <div className="flex gap-2">
+                      <select
+                        value={whatsappCode}
+                        onChange={(e) => setWhatsappCode(e.target.value)}
+                        className="px-2.5 py-2.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-none focus:border-primary"
+                      >
+                        <option value="+91">+91</option>
+                        <option value="+1">+1</option>
+                        <option value="+971">+971</option>
+                      </select>
+                      <input
+                        required
+                        type="tel"
+                        value={whatsapp}
+                        onChange={(e) => setWhatsapp(e.target.value)}
+                        placeholder="Separate 10-digit WhatsApp number"
+                        className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>

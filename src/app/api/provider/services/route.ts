@@ -3,6 +3,7 @@ import { requireApiAuth } from '@/lib/auth/session';
 import {
   addProviderServiceRecord,
   removeProviderServiceRecord,
+  updateProviderProfileRecord,
   updateProviderServiceRecord,
 } from '@/lib/db/repository';
 import {
@@ -63,6 +64,70 @@ export async function PATCH(request: Request) {
 
   try {
     const raw = stripClientAuditFields(await request.json());
+
+    if (raw?.action === 'update_profile') {
+      const targetProviderId =
+        auth.user.role === 'super_admin' && typeof raw.providerId === 'string' && raw.providerId.trim()
+          ? raw.providerId.trim()
+          : auth.user.id;
+      const exp = Number(raw.experienceYears);
+      const cleanStr = (v: unknown, max = 120) =>
+        typeof v === 'string' && v.trim() ? sanitizeText(v, max) : undefined;
+      const cleanArr = (v: unknown, max = 80) =>
+        Array.isArray(v)
+          ? v
+              .filter((x) => typeof x === 'string' && x.trim())
+              .map((x) => sanitizeText(String(x), max))
+              .slice(0, 20)
+          : undefined;
+
+      const phoneDigits = typeof raw.phone === 'string' ? raw.phone.replace(/\D/g, '').slice(-15) : undefined;
+      const whatsappDigits =
+        typeof raw.whatsapp === 'string' ? raw.whatsapp.replace(/\D/g, '').slice(-15) : undefined;
+
+      const res = await updateProviderProfileRecord(
+        targetProviderId,
+        {
+          ...(cleanStr(raw.name, 120) ? { name: cleanStr(raw.name, 120) } : {}),
+          ...(typeof raw.avatar === 'string' && raw.avatar.trim().startsWith('http')
+            ? { avatar: raw.avatar.trim().slice(0, 500) }
+            : {}),
+          ...(cleanStr(raw.category, 80) ? { category: cleanStr(raw.category, 80) } : {}),
+          ...(typeof raw.subcategory === 'string' ? { subcategory: sanitizeText(raw.subcategory, 80) } : {}),
+          ...(cleanStr(raw.callingCountryCode, 8) ? { callingCountryCode: cleanStr(raw.callingCountryCode, 8) } : {}),
+          ...(phoneDigits && phoneDigits.length >= 7 ? { phone: phoneDigits } : {}),
+          ...(cleanStr(raw.whatsappCountryCode, 8) ? { whatsappCountryCode: cleanStr(raw.whatsappCountryCode, 8) } : {}),
+          ...(whatsappDigits && whatsappDigits.length >= 7 ? { whatsapp: whatsappDigits } : {}),
+          ...(typeof raw.whatsappSameAsCalling === 'boolean'
+            ? { whatsappSameAsCalling: raw.whatsappSameAsCalling }
+            : {}),
+          ...(typeof raw.email === 'string' ? { email: sanitizeText(raw.email, 120) } : {}),
+          ...(typeof raw.address === 'string' ? { address: sanitizeText(raw.address, 250) } : {}),
+          ...(typeof raw.city === 'string' ? { city: sanitizeText(raw.city, 80) } : {}),
+          ...(typeof raw.state === 'string' ? { state: sanitizeText(raw.state, 80) } : {}),
+          ...(typeof raw.pincode === 'string' ? { pincode: sanitizeText(raw.pincode, 12) } : {}),
+          ...(cleanArr(raw.serviceAreas, 60) ? { serviceAreas: cleanArr(raw.serviceAreas, 60) } : {}),
+          ...(cleanArr(raw.workingDays, 12) ? { workingDays: cleanArr(raw.workingDays, 12) } : {}),
+          ...(cleanStr(raw.workingHours, 100) ? { workingHours: cleanStr(raw.workingHours, 100) } : {}),
+          ...(Number.isFinite(exp) && exp >= 0 && exp <= 60 ? { experienceYears: Math.round(exp) } : {}),
+          ...(cleanStr(raw.about, 600) ? { about: cleanStr(raw.about, 600) } : {}),
+          ...(Array.isArray(raw.gallery)
+            ? {
+                gallery: raw.gallery
+                  .filter((u: unknown) => typeof u === 'string' && u.trim().startsWith('http'))
+                  .slice(0, 12),
+              }
+            : {}),
+          ...(cleanArr(raw.certifications, 100) ? { certifications: cleanArr(raw.certifications, 100) } : {}),
+        },
+        actorFromUser(auth.user)
+      );
+      if (res.error) {
+        return NextResponse.json({ error: res.error }, { status: 400 });
+      }
+      return NextResponse.json({ success: true, provider: res.provider });
+    }
+
     const parsed = providerServiceUpdateSchema.safeParse(raw);
     if (!parsed.success) {
       return NextResponse.json(
