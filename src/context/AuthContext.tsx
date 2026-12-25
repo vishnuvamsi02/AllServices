@@ -51,7 +51,7 @@ interface AuthContextType {
     }
   ) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
   requestPasswordRecovery: (emailOrPhone: string) => Promise<{ success: boolean; message?: string; error?: string }>;
-  logout: () => void;
+  logout: () => Promise<void>;
   switchRole: (role: UserRole) => Promise<void>;
 }
 
@@ -317,15 +317,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     persistUser(null);
-    void fetch('/api/auth/logout', { method: 'POST' })
-      .catch(() => {})
-      .finally(() => {
-        if (typeof window !== 'undefined') {
-          window.location.replace('/auth/login');
-        }
-      });
+    try {
+      await Promise.race([
+        fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    } catch {
+      // Ignore network error; proceed to clear client view and redirect
+    }
+    if (typeof window !== 'undefined') {
+      window.location.replace('/auth/login');
+    }
   };
 
   const switchRole = async (newRole: UserRole) => {

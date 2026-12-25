@@ -158,14 +158,14 @@ export default function SettingsPage() {
     },
   ];
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     setShowLogoutConfirm(false);
     showToast(
       'info',
       isTelugu ? 'లాగౌట్ విజయవంతం' : 'Logged Out',
       isTelugu ? 'మీరు విజయవంతంగా లాగౌట్ అయ్యారు.' : 'You have been logged out safely.'
     );
+    await logout();
   };
 
   return (
