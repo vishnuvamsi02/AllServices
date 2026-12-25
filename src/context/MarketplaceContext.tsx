@@ -278,7 +278,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const { isLoggedIn, role, currentUser } = useAuth();
 
-  // Hydrate catalog from /api/marketplace on initial mount
+  // Hydrate catalog from /api/marketplace on mount and whenever authenticated session changes
   useEffect(() => {
     fetch('/api/marketplace', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
@@ -290,7 +290,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (Array.isArray(data.promoAds) && data.promoAds.length > 0) setPromoAds(data.promoAds);
       })
       .catch(() => {});
-  }, []);
+  }, [currentUser?.id, role]);
 
   // Re-sync protected role-scoped resources whenever authenticated session changes
   useEffect(() => {
@@ -302,8 +302,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       fetch('/api/rewards', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch('/api/support', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
     ]).then(([enqRes, notifRes, rewRes, supRes]) => {
-      if (enqRes.status === 'fulfilled' && enqRes.value?.items) {
-        setEnquiries((prev) => (enqRes.value.items.length > 0 ? enqRes.value.items : prev));
+      if (enqRes.status === 'fulfilled' && Array.isArray(enqRes.value?.items)) {
+        setEnquiries(enqRes.value.items);
       }
       if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.items) && notifRes.value.items.length > 0) {
         setNotifications((prev) => {
@@ -428,19 +428,42 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setProviders((prev) =>
       prev.map((p) => (p.id === providerId ? { ...p, services: [newService, ...p.services] } : p))
     );
-    fetch('/api/provider/services', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        providerId,
-        name: service.name,
-        teluguName: service.teluguName,
-        description: service.description,
-        startingPrice: numericPrice > 0 ? numericPrice : 199,
-        unit: service.unit,
-      }),
-    }).catch(() => {});
-    showToast('success', 'Service Added / సేవ జోడించబడింది', `"${service.name}" starting at ${formattedPrice} is now live for customers.`);
+    void (async () => {
+      try {
+        const res = await fetch('/api/provider/services', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            providerId,
+            name: service.name,
+            teluguName: service.teluguName,
+            description: service.description,
+            startingPrice: numericPrice > 0 ? numericPrice : 199,
+            unit: service.unit,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setProviders((prev) =>
+            prev.map((p) => (p.id === providerId ? { ...p, services: p.services.filter((s) => s.id !== newId) } : p))
+          );
+          showToast('error', 'Save Failed', data.error || 'Could not save new service to server.');
+          return;
+        }
+        if (data.service?.id) {
+          setProviders((prev) =>
+            prev.map((p) =>
+              p.id === providerId
+                ? { ...p, services: p.services.map((s) => (s.id === newId ? data.service : s)) }
+                : p
+            )
+          );
+        }
+        showToast('success', 'Service Added / సేవ జోడించబడింది', `"${service.name}" starting at ${formattedPrice} is now live for customers.`);
+      } catch {
+        showToast('error', 'Save Failed', 'Network error while adding service.');
+      }
+    })();
     return newId;
   };
 
@@ -471,20 +494,31 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
       })
     );
-    fetch('/api/provider/services', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        providerId,
-        serviceId,
-        name: updates.name,
-        teluguName: updates.teluguName,
-        description: updates.description,
-        startingPrice: updates.startingPrice,
-        unit: updates.unit,
-      }),
-    }).catch(() => {});
-    showToast('success', 'Service Updated / సేవ నవీకరించబడింది', 'Service details and starting price saved.');
+    void (async () => {
+      try {
+        const res = await fetch('/api/provider/services', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            providerId,
+            serviceId,
+            name: updates.name,
+            teluguName: updates.teluguName,
+            description: updates.description,
+            startingPrice: updates.startingPrice,
+            unit: updates.unit,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast('error', 'Update Failed', data.error || 'Could not update service.');
+          return;
+        }
+        showToast('success', 'Service Updated / సేవ నవీకరించబడింది', 'Service details and starting price saved.');
+      } catch {
+        showToast('error', 'Update Failed', 'Network error while updating service.');
+      }
+    })();
   };
 
   const removeProviderService = (providerId: string, serviceId: string) => {
@@ -499,10 +533,22 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           : p
       )
     );
-    fetch(`/api/provider/services?providerId=${encodeURIComponent(providerId)}&serviceId=${encodeURIComponent(serviceId)}`, {
-      method: 'DELETE',
-    }).catch(() => {});
-    showToast('info', 'Service Removed', 'Service has been removed from your active offerings.');
+    void (async () => {
+      try {
+        const res = await fetch(
+          `/api/provider/services?providerId=${encodeURIComponent(providerId)}&serviceId=${encodeURIComponent(serviceId)}`,
+          { method: 'DELETE' }
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          showToast('error', 'Delete Failed', data.error || 'Could not remove service.');
+          return;
+        }
+        showToast('info', 'Service Removed', 'Service has been removed from your active offerings.');
+      } catch {
+        showToast('error', 'Delete Failed', 'Network error while removing service.');
+      }
+    })();
   };
 
   const toggleProviderFeaturedService = (providerId: string, serviceId: string) => {
@@ -1356,12 +1402,26 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
       })
     );
-    fetch('/api/provider/services', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'update_profile', providerId, ...updates }),
-    }).catch(() => {});
-    showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
+    void (async () => {
+      try {
+        const res = await fetch('/api/provider/services', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update_profile', providerId, ...updates }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast('error', 'Save Failed', data.error || 'Unable to save business profile.');
+          return;
+        }
+        if (data.provider) {
+          setProviders((prev) => prev.map((p) => (p.id === providerId ? data.provider : p)));
+        }
+        showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
+      } catch {
+        showToast('error', 'Save Failed', 'Network error while saving business profile.');
+      }
+    })();
   };
 
   const toggleFavorite = (type: 'providers' | 'businesses' | 'properties', id: string) => {

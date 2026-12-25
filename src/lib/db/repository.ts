@@ -450,9 +450,7 @@ export async function addProviderServiceRecord(
       price_display: formattedPrice,
       unit: newItem.unit || null,
       is_featured: Boolean(payload.isFeatured),
-      created_by: audit.createdBy,
       created_at: audit.createdAt,
-      updated_by: audit.updatedBy,
       updated_at: audit.updatedAt,
     });
   }
@@ -517,6 +515,7 @@ export async function updateProviderProfileRecord(
   const db = await getDbClient();
   if (db) {
     try {
+      // 1. Always persist guaranteed core columns first
       await db
         .from('providers')
         .update({
@@ -525,11 +524,25 @@ export async function updateProviderProfileRecord(
           avatar: updated.avatar,
           category: updated.category,
           category_telugu: updated.categoryTelugu,
+          phone: updated.phone,
+          whatsapp: updated.whatsapp,
+          experience_years: updated.experienceYears,
+          about: updated.about,
+          about_telugu: updated.aboutTelugu,
+          working_hours: updated.workingHours,
+          working_hours_telugu: updated.workingHoursTelugu,
+          gallery: updated.gallery || [],
+          updated_at: audit.updatedAt,
+        })
+        .eq('id', providerId);
+
+      // 2. Best-effort persist extended 011 profile columns if migration 011 is applied
+      await db
+        .from('providers')
+        .update({
           subcategory: updated.subcategory || null,
           calling_country_code: updated.callingCountryCode || '+91',
-          phone: updated.phone,
           whatsapp_country_code: updated.whatsappCountryCode || '+91',
-          whatsapp: updated.whatsapp,
           whatsapp_same_as_calling: updated.whatsappSameAsCalling ?? true,
           email: updated.email || null,
           address: updated.address || null,
@@ -538,15 +551,7 @@ export async function updateProviderProfileRecord(
           pincode: updated.pincode || null,
           service_areas: updated.serviceAreas || [],
           working_days: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-          working_hours: updated.workingHours,
-          working_hours_telugu: updated.workingHoursTelugu,
-          experience_years: updated.experienceYears,
-          about: updated.about,
-          about_telugu: updated.aboutTelugu,
-          gallery: updated.gallery || [],
           certifications: updated.certifications || [],
-          updated_by: audit.updatedBy,
-          updated_at: audit.updatedAt,
         })
         .eq('id', providerId);
     } catch {
@@ -642,7 +647,6 @@ export async function updateProviderServiceRecord(
           price_display: changedService.price,
           unit: changedService.unit || null,
           is_featured: updatedFeatured.includes(serviceId),
-          updated_by: audit.updatedBy,
           updated_at: audit.updatedAt,
         })
         .eq('id', serviceId)
@@ -697,12 +701,7 @@ export async function removeProviderServiceRecord(
   if (db) {
     await db
       .from('provider_services')
-      .update({
-        updated_by: audit.updatedBy,
-        updated_at: audit.updatedAt,
-        deleted_by: audit.deletedBy,
-        deleted_at: audit.deletedAt,
-      })
+      .delete()
       .eq('id', serviceId)
       .eq('provider_id', providerId);
   }

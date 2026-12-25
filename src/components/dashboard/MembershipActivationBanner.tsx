@@ -12,6 +12,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { AppCard } from '@/components/common/AppCard';
+import { useAuth } from '@/context/AuthContext';
 import type { MembershipStatus, UserMembership } from '@/lib/db/memberships';
 
 interface MembershipActivationBannerProps {
@@ -35,6 +36,7 @@ export const MembershipActivationBanner: React.FC<MembershipActivationBannerProp
   role,
   onActivateClick,
 }) => {
+  const { currentUser } = useAuth();
   const [membership, setMembership] = useState<UserMembership | null | undefined>(undefined);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export const MembershipActivationBanner: React.FC<MembershipActivationBannerProp
     return () => {
       active = false;
     };
-  }, []);
+  }, [role, currentUser?.id]);
 
   if (membership === undefined) return null;
   const isEligible = membership?.status === 'active' && membership.remainingLeads > 0;

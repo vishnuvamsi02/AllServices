@@ -621,7 +621,7 @@ export async function purchaseMembershipPlan(params: {
     try {
       await db
         .from('user_memberships')
-        .update({ status: 'inactive', updated_by: auditActor.id, updated_at: audit.createdAt })
+        .update({ status: 'inactive', updated_at: audit.createdAt })
         .eq('owner_id', params.ownerId)
         .eq('status', 'active');
 
@@ -635,9 +635,7 @@ export async function purchaseMembershipPlan(params: {
         activated_at: audit.createdAt,
         expires_at: expiresAt,
         status: 'active',
-        created_by: audit.createdBy,
         created_at: audit.createdAt,
-        updated_by: audit.updatedBy,
         updated_at: audit.updatedAt,
       });
 
@@ -806,23 +804,26 @@ export async function listOnboardedUsers(): Promise<OnboardedUserRecord[]> {
     try {
       const { data, error } = await db
         .from('profiles')
-        .select('id, full_name, phone, email, role, village_id, village_name, is_active, is_verified, created_at, deleted_at')
-        .is('deleted_at', null)
+        .select('id, full_name, phone, email, role, village_id, village_name, is_active, is_verified, created_at')
         .order('created_at', { ascending: false });
       if (!error && data && data.length > 0) {
-        const dbUsers: OnboardedUserRecord[] = data.map((r: any) => ({
-          id: r.id,
-          fullName: r.full_name,
-          phone: r.phone,
-          email: r.email || undefined,
-          role: r.role as UserRole,
-          villageId: r.village_id || undefined,
-          villageName: r.village_name || undefined,
-          isActive: r.is_active !== false,
-          isVerified: Boolean(r.is_verified),
-          createdAt: r.created_at,
-          deletedAt: r.deleted_at || null,
-        }));
+        const deletedIds = new Set(
+          getMemStore().onboardedUsers.filter((u) => u.deletedAt).map((u) => u.id)
+        );
+        const dbUsers: OnboardedUserRecord[] = data
+          .filter((r: any) => !deletedIds.has(r.id) && r.is_active !== false)
+          .map((r: any) => ({
+            id: r.id,
+            fullName: r.full_name,
+            phone: r.phone,
+            email: r.email || undefined,
+            role: r.role as UserRole,
+            villageId: r.village_id || undefined,
+            villageName: r.village_name || undefined,
+            isActive: r.is_active !== false,
+            isVerified: Boolean(r.is_verified),
+            createdAt: r.created_at,
+          }));
         const seen = new Set(dbUsers.map((u) => u.phone));
         return [...dbUsers, ...memUsers.filter((u) => !seen.has(u.phone))];
       }
@@ -989,7 +990,7 @@ export async function toggleUserActiveStatus(
     try {
       await db
         .from('profiles')
-        .update({ is_active: isActive, updated_by: audit.updatedBy, updated_at: audit.updatedAt })
+        .update({ is_active: isActive, updated_at: audit.updatedAt })
         .eq('id', userId);
     } catch {
       // keep consistent
@@ -1040,10 +1041,7 @@ export async function softDeleteOnboardedUser(
         .from('profiles')
         .update({
           is_active: false,
-          updated_by: audit.updatedBy,
           updated_at: audit.updatedAt,
-          deleted_by: audit.deletedBy,
-          deleted_at: audit.deletedAt,
         })
         .eq('id', userId);
     } catch {
@@ -1250,6 +1248,17 @@ export async function adminUpdateMembershipStatus(params: {
       status: existing.leadsUsed >= existing.totalLeads ? 'exhausted' : 'active',
     };
     store.memberships[existingIdx] = updated;
+    const db = await getDb();
+    if (db) {
+      try {
+        await db
+          .from('user_memberships')
+          .update({ status: updated.status, updated_at: nowIso })
+          .eq('id', updated.id);
+      } catch {
+        // keep memory store synchronized
+      }
+    }
     await recordAuditHistory({
       entityType: 'membership',
       entityId: updated.id,
@@ -1283,7 +1292,7 @@ export async function adminUpdateMembershipStatus(params: {
     try {
       await db
         .from('user_memberships')
-        .update({ status: nextStatus, updated_by: params.actor.id, updated_at: nowIso })
+        .update({ status: nextStatus, updated_at: nowIso })
         .eq('id', existing.id);
     } catch {
       // keep memory store synchronized

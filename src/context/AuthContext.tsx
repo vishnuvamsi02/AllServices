@@ -57,6 +57,7 @@ interface AuthContextType {
   requestPasswordRecovery: (emailOrPhone: string) => Promise<{ success: boolean; message?: string; error?: string }>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => Promise<void>;
+  updateSessionUser: (user: AppUser) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -420,6 +421,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         requestPasswordRecovery,
         logout,
         switchRole,
+      updateSessionUser: (user: AppUser) => persistUser(user),
       }}
     >
       {children}

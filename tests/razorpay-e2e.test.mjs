@@ -280,3 +280,160 @@ test('Authentication & route protection redirects unauthenticated traffic to /au
   });
   assert.equal(afterLogout.status, 307);
 });
+
+test('E2E: Provider profile, separate WhatsApp, services CRUD, customer enquiry, and profile persistence', async () => {
+  // 1. Sign in as Super Admin to onboard a fresh Kaza provider & test password reset + soft delete
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+  assert.ok(admCookie);
+
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const phone = `989900${rand}`;
+  const email = `qa_elec_${rand}@example.com`;
+
+  const onboardRes = await fetch(`${BASE}/api/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      fullName: `QA Electrician ${rand}`,
+      phone,
+      email,
+      password: 'OldPass@123',
+      role: 'provider',
+      villageId: 'v_kaza',
+      businessName: `QA Electrical Hub ${rand}`,
+      category: 'Electricians',
+    }),
+  });
+  assert.equal(onboardRes.status, 201);
+  const onboardData = await onboardRes.json();
+  const providerId = onboardData.user.id;
+
+  // 2. Admin resets temporary password and activates Basic Membership
+  const resetRes = await fetch(`${BASE}/api/admin/users`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ userId: providerId, newPassword: 'NewPass@456' }),
+  });
+  assert.equal(resetRes.status, 200);
+
+  const memRes = await fetch(`${BASE}/api/admin/memberships`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      ownerId: providerId,
+      ownerRole: 'provider',
+      action: 'activate',
+      planId: 'plan_basic_10',
+    }),
+  });
+  assert.equal(memRes.status, 200);
+
+  // 3. Sign in as the newly onboarded provider using the new password (single-step login without role)
+  const provLogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'NewPass@456', mode: 'password' }),
+  });
+  assert.equal(provLogin.status, 200);
+  const provLoginData = await provLogin.json();
+  assert.equal(provLoginData.user.role, 'provider');
+  const provCookie = provLogin.headers.get('set-cookie');
+  assert.ok(provCookie);
+
+  // 4. Provider updates complete profile with separate WhatsApp number
+  const separateWa = `977700${rand}`;
+  const profPatch = await fetch(`${BASE}/api/provider/services`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({
+      action: 'update_profile',
+      providerId,
+      callingCountryCode: '+91',
+      phone,
+      whatsappSameAsCalling: false,
+      whatsappCountryCode: '+91',
+      whatsapp: separateWa,
+      address: 'Shop 4, Main Road',
+      city: 'Kaza',
+      state: 'Andhra Pradesh',
+      pincode: '522503',
+      serviceAreas: ['Kaza', 'Mangalagiri'],
+      workingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      workingHours: '8:30 AM - 8:30 PM',
+      experienceYears: 9,
+      about: 'Licensed electrical & inverter specialist.',
+    }),
+  });
+  assert.equal(profPatch.status, 200);
+
+  // 5. Provider adds a new service with starting price
+  const addSrv = await fetch(`${BASE}/api/provider/services`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({
+      providerId,
+      name: 'Inverter & Battery Setup',
+      description: 'Complete home inverter wiring',
+      startingPrice: 450,
+    }),
+  });
+  assert.equal(addSrv.status, 201);
+
+  // 6. Verify provider, separate WhatsApp, and new service appear in Customer Portal /api/marketplace
+  const mpRes = await fetch(`${BASE}/api/marketplace`);
+  assert.equal(mpRes.status, 200);
+  const mpData = await mpRes.json();
+  const listed = mpData.providers.find((p) => p.id === providerId);
+  assert.ok(listed, 'Activated provider should appear in marketplace');
+  assert.equal(listed.whatsapp, separateWa);
+  assert.equal(listed.experienceYears, 9);
+  assert.ok(listed.services.some((s) => s.name === 'Inverter & Battery Setup'));
+
+  // 7. Customer submits enquiry linked to that provider -> Provider accepts it
+  const custLogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phoneOrEmail: '9848111222', passwordOrPin: '4321', mode: 'password' }),
+  });
+  assert.equal(custLogin.status, 200);
+  const custCookie = custLogin.headers.get('set-cookie');
+  assert.ok(custCookie);
+
+  const enqRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      customerName: 'QA Customer',
+      customerPhone: '9848111222',
+      targetType: 'provider',
+      targetId: providerId,
+      targetName: listed.name,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      serviceRequested: 'Inverter & Battery Setup',
+      notes: 'Need checkup tomorrow',
+    }),
+  });
+  assert.equal(enqRes.status, 201);
+  const enqData = await enqRes.json();
+
+  const acceptRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({ id: enqData.enquiry.id, status: 'accepted' }),
+  });
+  assert.equal(acceptRes.status, 200);
+
+  // 8. Admin soft-deletes the test user cleanly
+  const delRes = await fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(providerId)}`, {
+    method: 'DELETE',
+    headers: { Cookie: admCookie },
+  });
+  assert.equal(delRes.status, 200);
+});

@@ -25,7 +25,6 @@ import {
   HelpCircle,
   FileText,
   Settings,
-  ArrowLeft,
   Bell,
   Gift,
   CheckCircle2,
@@ -113,14 +112,6 @@ export const Navbar: React.FC = () => {
       {!isCategoriesPage && (
         <div className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2 shadow-xs">
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="w-9 h-9 rounded-xl bg-slate-100/80 text-slate-700 hover:bg-slate-200 flex items-center justify-center shrink-0 transition-colors active:scale-95"
-              title="Go back"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
             <Link
               href="/"
               className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-800 text-white font-black text-[10px] tracking-tighter flex items-center justify-center shrink-0 shadow-xs"
