@@ -36,7 +36,7 @@ function ServicesContent() {
   const filteredProviders = useMemo(() => {
     return providers
       .filter((p) => {
-        if (!matchesSelectedLocation(p.villageId, p.villageName)) {
+        if (!matchesSelectedLocation(p.villageId, p.villageName, p.serviceAreas)) {
           return false;
         }
 
@@ -84,11 +84,20 @@ function ServicesContent() {
       return true;
     })
     .sort((a, b) => {
-      const aExact = a.villageId === selectedVillageId ? 0 : 1;
-      const bExact = b.villageId === selectedVillageId ? 0 : 1;
-      return aExact - bExact;
+      const selectedHubName = villages.find((v) => v.id === selectedVillageId)?.name.toLowerCase();
+      const aCovers =
+        a.villageId === selectedVillageId ||
+        (selectedHubName &&
+          Array.isArray(a.serviceAreas) &&
+          a.serviceAreas.some((area) => area.trim().toLowerCase() === selectedHubName));
+      const bCovers =
+        b.villageId === selectedVillageId ||
+        (selectedHubName &&
+          Array.isArray(b.serviceAreas) &&
+          b.serviceAreas.some((area) => area.trim().toLowerCase() === selectedHubName));
+      return (aCovers ? 0 : 1) - (bCovers ? 0 : 1);
     });
-  }, [providers, selectedVillageId, selectedCategory, onlyVerified, minRating, searchTerm, matchesSelectedLocation]);
+  }, [providers, villages, selectedVillageId, selectedCategory, onlyVerified, minRating, searchTerm, matchesSelectedLocation]);
 
   return (
     <div className="bg-surface-bg pb-10 pt-4 sm:pt-6">

@@ -476,15 +476,28 @@ test('E2E: Provider avatar upload/delete, structured businessSchedule, and multi
   const cookie = loginRes.headers.get('set-cookie');
   assert.ok(cookie);
 
-  // 1. Reject non-JPG/PNG avatar
+  // 1. Reject non-image payload
   const badAvatar = await fetch(`${BASE}/api/provider/avatar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify({ dataUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }),
+    body: JSON.stringify({ dataUrl: 'data:text/plain;base64,SGVsbG8=' }),
   });
   assert.equal(badAvatar.status, 400);
 
-  // 2. Upload valid 1x1 PNG avatar
+  // 2. Upload valid GIF via multipart/form-data (verifies httpGuard allows multipart/form-data + all image types)
+  const gifBytes = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  const fd = new FormData();
+  fd.append('file', new Blob([gifBytes], { type: 'image/gif' }), 'avatar.gif');
+  const mpAvatar = await fetch(`${BASE}/api/provider/avatar`, {
+    method: 'POST',
+    headers: { Cookie: cookie },
+    body: fd,
+  });
+  assert.equal(mpAvatar.status, 200);
+  const mpAvatarData = await mpAvatar.json();
+  assert.ok(mpAvatarData.avatarUrl);
+
+  // 2b. Upload valid 1x1 PNG avatar via JSON
   const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
   const goodAvatar = await fetch(`${BASE}/api/provider/avatar`, {
     method: 'POST',
@@ -513,12 +526,28 @@ test('E2E: Provider avatar upload/delete, structured businessSchedule, and multi
   });
   assert.equal(badSched.status, 400);
 
-  // 5. Save valid structured businessSchedule + multi-select serviceAreas
+  // 5. Save all Edit Profile fields (structured businessSchedule, multi-select serviceAreas, villageId, address, etc.)
   const goodSched = await fetch(`${BASE}/api/provider/services`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Cookie: cookie },
     body: JSON.stringify({
       action: 'update_profile',
+      name: `QA Updated Hub ${rand}`,
+      email: `qa_updated_${rand}@example.com`,
+      callingCountryCode: '+91',
+      phone,
+      whatsappSameAsCalling: false,
+      whatsappCountryCode: '+91',
+      whatsapp: `988811${rand}`,
+      category: 'Plumbers',
+      subcategory: 'Pipe & Tank Repair',
+      experienceYears: 11,
+      about: 'Full-service plumbing & solar water heater repairs.',
+      villageId: 'v_kaza',
+      address: 'Door 12-4, Main Bazaar',
+      city: 'Kaza',
+      state: 'Andhra Pradesh',
+      pincode: '522503',
       serviceAreas: ['Kaza', 'Mangalagiri', 'Guntur'],
       businessSchedule: [
         { day: 'Mon', closed: false, openTime: '09:00 AM', closeTime: '06:00 PM' },
@@ -527,6 +556,16 @@ test('E2E: Provider avatar upload/delete, structured businessSchedule, and multi
     }),
   });
   assert.equal(goodSched.status, 200);
+  const updatedPayload = await goodSched.json();
+  assert.equal(updatedPayload.provider.name, `QA Updated Hub ${rand}`);
+  assert.equal(updatedPayload.provider.category, 'Plumbers');
+  assert.equal(updatedPayload.provider.subcategory, 'Pipe & Tank Repair');
+  assert.equal(updatedPayload.provider.experienceYears, 11);
+  assert.equal(updatedPayload.provider.whatsapp, `988811${rand}`);
+  assert.equal(updatedPayload.provider.address, 'Door 12-4, Main Bazaar');
+  assert.equal(updatedPayload.provider.pincode, '522503');
+  assert.deepEqual(updatedPayload.provider.serviceAreas, ['Kaza', 'Mangalagiri', 'Guntur']);
+  assert.equal(updatedPayload.provider.businessSchedule.length, 2);
 
   // Cleanup test user
   await fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(providerId)}`, {

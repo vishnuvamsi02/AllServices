@@ -17,6 +17,7 @@ import {
 import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
 import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
 import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
+import { WhatsAppNumberField } from '@/components/provider/WhatsAppNumberField';
 import { ArrowLeft, User, Mail, Phone, MapPin, Check, ShieldCheck } from 'lucide-react';
 
 export default function EditProfilePage() {
@@ -24,7 +25,7 @@ export default function EditProfilePage() {
   const { isTelugu } = useLanguage();
   const { currentUser, role, updateSessionUser } = useAuth();
   const { villages } = useLocation();
-  const { providers, updateProviderProfile, showToast } = useMarketplace();
+  const { providers, updateProviderProfile, syncProviderAvatar, showToast } = useMarketplace();
 
   const isProvider = role === 'provider';
   const myProvider = isProvider
@@ -47,7 +48,7 @@ export default function EditProfilePage() {
   const [about, setAbout] = useState(myProvider?.about || '');
   const [address, setAddress] = useState(myProvider?.address || '');
   const [city, setCity] = useState(myProvider?.city || myProvider?.villageName || currentUser?.villageName || '');
-  const [stateName, setStateName] = useState(myProvider?.state || '');
+  const [stateName, setStateName] = useState('Andhra Pradesh');
   const [pincode, setPincode] = useState(myProvider?.pincode || '');
   const [serviceAreas, setServiceAreas] = useState<string[]>(myProvider?.serviceAreas || []);
   const [businessSchedule, setBusinessSchedule] = useState<BusinessDaySchedule[]>(
@@ -73,7 +74,7 @@ export default function EditProfilePage() {
       setAbout(myProvider.about || '');
       setAddress(myProvider.address || '');
       setCity(myProvider.city || myProvider.villageName || '');
-      setStateName(myProvider.state || '');
+      setStateName('Andhra Pradesh');
       setPincode(myProvider.pincode || '');
       setServiceAreas(myProvider.serviceAreas || []);
       setBusinessSchedule(
@@ -147,17 +148,23 @@ export default function EditProfilePage() {
         }),
       });
       const profileData = await profileRes.json().catch(() => ({}));
-      if (profileRes.ok && profileData.user) {
+      if (!profileRes.ok) {
+        showToast('error', 'Save Failed', profileData.error || 'Could not save profile changes.');
+        return;
+      }
+      if (profileData.user) {
         updateSessionUser(profileData.user);
       }
 
-      if (isProvider && myProvider) {
+      if (isProvider && (myProvider?.id || currentUser?.id)) {
+        const targetId = myProvider?.id || currentUser!.id;
         const cleanCall = phone.replace(/\D/g, '').slice(-15);
         const cleanWa = whatsapp.replace(/\D/g, '').slice(-15);
-        updateProviderProfile(myProvider.id, {
-          name: name.trim() || myProvider.name,
+        updateProviderProfile(targetId, {
+          name: name.trim() || myProvider?.name || currentUser?.name || 'Service Provider',
+          villageId,
           avatar: avatarUrl.trim(),
-          category: category.trim() || myProvider.category,
+          category: category.trim() || myProvider?.category || 'Electricians',
           subcategory: subcategory.trim(),
           email: email.trim(),
           callingCountryCode: callingCode,
@@ -174,17 +181,15 @@ export default function EditProfilePage() {
           workingDays: scheduleSummary.workingDays,
           workingHours: scheduleSummary.workingHours,
           experienceYears: Math.max(0, Math.min(60, Math.round(Number(expYears) || 0))),
-          about: about.trim() || myProvider.about,
+          about: about.trim() || myProvider?.about || '',
         });
-      } else if (profileRes.ok) {
+      } else {
         showToast(
           'success',
           isTelugu ? 'విజయవంతం' : 'Profile Updated',
           isTelugu ? 'మీ ప్రొఫైల్ విజయవంతంగా నవీకరించబడింది!' : 'Your profile details have been saved successfully.'
         );
         router.back();
-      } else {
-        showToast('error', 'Save Failed', profileData.error || 'Could not save profile changes.');
       }
     } catch {
       showToast('error', 'Save Failed', 'Network error while saving profile.');
@@ -218,7 +223,12 @@ export default function EditProfilePage() {
             avatarUrl={avatarUrl}
             displayName={name || currentUser?.name || 'Provider'}
             providerId={myProvider?.id}
-            onChange={(url) => setAvatarUrl(url)}
+            onChange={(url) => {
+              setAvatarUrl(url);
+              if (myProvider?.id) {
+                syncProviderAvatar(myProvider.id, url);
+              }
+            }}
             onError={(msg) => showToast('error', 'Photo Error', msg)}
           />
         ) : (
@@ -319,7 +329,7 @@ export default function EditProfilePage() {
                   <select
                     value={callingCode}
                     onChange={(e) => setCallingCode(e.target.value)}
-                    className="h-11 px-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
+                    className="px-2.5 py-2.5 leading-5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
                   >
                     <option value="+91">+91</option>
                     <option value="+1">+1</option>
@@ -342,39 +352,14 @@ export default function EditProfilePage() {
             {isProvider && (
               <>
                 <div className="sm:col-span-2">
-                  <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                      WhatsApp Number *
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWaCode(callingCode);
-                        setWhatsapp(phone);
-                      }}
-                      className="text-[11px] font-black text-emerald-700 hover:underline"
-                    >
-                      Use same as calling number
-                    </button>
-                  </div>
-                  <div className="flex gap-2">
-                    <select
-                      value={waCode}
-                      onChange={(e) => setWaCode(e.target.value)}
-                      className="h-11 px-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
-                    >
-                      <option value="+91">+91</option>
-                      <option value="+1">+1</option>
-                      <option value="+971">+971</option>
-                    </select>
-                    <input
-                      type="tel"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      placeholder="Enter your WhatsApp number if it is different from your calling number"
-                      className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:border-primary outline-none"
-                    />
-                  </div>
+                  <WhatsAppNumberField
+                    callingCode={callingCode}
+                    callingPhone={phone}
+                    waCode={waCode}
+                    whatsapp={whatsapp}
+                    onWaCodeChange={setWaCode}
+                    onWhatsappChange={setWhatsapp}
+                  />
                 </div>
 
                 <div>
@@ -384,7 +369,7 @@ export default function EditProfilePage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
+                    className="w-full px-3 py-2.5 leading-5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                   >
                     {MOCK_CATEGORIES.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -444,7 +429,7 @@ export default function EditProfilePage() {
                 <select
                   value={villageId}
                   onChange={(e) => setVillageId(e.target.value)}
-                  className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
+                  className="w-full pl-10 pr-3 py-2.5 leading-5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
                 >
                   {villages.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -485,12 +470,13 @@ export default function EditProfilePage() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     State *
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={stateName}
                     onChange={(e) => setStateName(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
-                  />
+                    className="w-full px-3 py-2.5 leading-5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
+                  >
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">

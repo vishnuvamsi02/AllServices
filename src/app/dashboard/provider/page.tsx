@@ -22,6 +22,7 @@ import {
 import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
 import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
 import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
+import { WhatsAppNumberField } from '@/components/provider/WhatsAppNumberField';
 import { MOCK_CATEGORIES } from '@/data/mockData';
 import { BusinessDaySchedule, Enquiry, ServiceItem } from '@/data/types';
 import {
@@ -79,6 +80,7 @@ function ProviderDashboardContent() {
     removeProviderService,
     toggleProviderFeaturedService,
     updateProviderProfile,
+    syncProviderAvatar,
     showToast,
   } = useMarketplace();
 
@@ -1177,7 +1179,12 @@ function ProviderDashboardContent() {
                 avatarUrl={avatarInput}
                 displayName={bizNameInput || myProfile.name}
                 providerId={myProfile.id}
-                onChange={(url) => setAvatarInput(url)}
+                onChange={(url) => {
+                  setAvatarInput(url);
+                  if (myProfile?.id) {
+                    syncProviderAvatar(myProfile.id, url);
+                  }
+                }}
                 onError={(msg) => showToast('error', 'Photo Error', msg)}
               />
 
@@ -1299,39 +1306,14 @@ function ProviderDashboardContent() {
                   </div>
 
                   <div className="sm:col-span-12">
-                    <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-                      <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
-                        WhatsApp Number <span className="text-rose-600">*</span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setWaCodeInput(callingCodeInput);
-                          setWaPhoneInput(callingPhoneInput);
-                        }}
-                        className="text-[11px] font-black text-emerald-700 hover:underline"
-                      >
-                        Use same as calling number
-                      </button>
-                    </div>
-                    <div className="flex gap-2">
-                      <select
-                        value={waCodeInput}
-                        onChange={(e) => setWaCodeInput(e.target.value)}
-                        className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-primary"
-                      >
-                        <option value="+91">+91 (IN)</option>
-                        <option value="+1">+1 (US)</option>
-                        <option value="+971">+971 (UAE)</option>
-                      </select>
-                      <input
-                        type="tel"
-                        value={waPhoneInput}
-                        onChange={(e) => setWaPhoneInput(e.target.value)}
-                        placeholder="Enter your WhatsApp number if it is different from your calling number"
-                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:border-primary outline-none"
-                      />
-                    </div>
+                    <WhatsAppNumberField
+                      callingCode={callingCodeInput}
+                      callingPhone={callingPhoneInput}
+                      waCode={waCodeInput}
+                      whatsapp={waPhoneInput}
+                      onWaCodeChange={setWaCodeInput}
+                      onWhatsappChange={setWaPhoneInput}
+                    />
                   </div>
                 </div>
               </div>
@@ -1370,13 +1352,13 @@ function ProviderDashboardContent() {
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                       State <span className="text-rose-600">*</span>
                     </label>
-                    <input
-                      type="text"
-                      value={stateInput}
+                    <select
+                      value="Andhra Pradesh"
                       onChange={(e) => setStateInput(e.target.value)}
-                      placeholder="Andhra Pradesh"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:border-primary outline-none"
-                    />
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white focus:border-primary outline-none"
+                    >
+                      <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    </select>
                   </div>
                   <div className="sm:col-span-4">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">

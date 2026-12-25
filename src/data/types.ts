@@ -69,6 +69,7 @@ export interface ServiceProvider {
   name: string;
   teluguName: string;
   villageId: string;
+  operatingVillageIds?: string[];
   villageName: string;
   villageTelugu: string;
   category: string;
@@ -116,6 +117,7 @@ export interface BusinessListing {
   teluguName: string;
   ownerName: string;
   villageId: string;
+  operatingVillageIds?: string[];
   villageName: string;
   villageTelugu: string;
   category: string;
@@ -150,6 +152,7 @@ export interface PropertyListing {
   title: string;
   teluguTitle: string;
   villageId: string;
+  operatingVillageIds?: string[];
   villageName: string;
   villageTelugu: string;
   propertyType: 'agricultural' | 'residential' | 'commercial' | 'plot' | 'pg' | 'lease';
@@ -389,6 +392,7 @@ export interface AppUser {
   phone: string;
   role: UserRole;
   villageId?: string;
+  operatingVillageIds?: string[];
   villageName?: string;
   languagePreference: Language;
   isVerified?: boolean;

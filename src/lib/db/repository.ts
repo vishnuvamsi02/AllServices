@@ -33,6 +33,7 @@ import {
   MOCK_VILLAGES,
 } from '@/data/mockData';
 import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
+import { matchesOperatingHub, normalizeOperatingHubIds } from '@/lib/locations/hubs';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
 import {
   actorFromUser,
@@ -134,6 +135,55 @@ export interface ProvidersQuery {
   limit?: number;
 }
 
+function mapDbProviderRow(row: any, services: ServiceItem[] = []): ServiceProvider {
+  return {
+    id: row.id,
+    name: row.name,
+    teluguName: row.telugu_name,
+    villageId: row.village_id,
+    operatingVillageIds:
+      Array.isArray(row.operating_village_ids) && row.operating_village_ids.length > 0
+        ? row.operating_village_ids
+        : [row.village_id],
+    villageName: row.village_name,
+    villageTelugu: row.village_telugu,
+    category: row.category,
+    categoryTelugu: row.category_telugu,
+    phone: row.phone,
+    callingCountryCode: row.calling_country_code || '+91',
+    whatsapp: row.whatsapp,
+    whatsappCountryCode: row.whatsapp_country_code || '+91',
+    whatsappSameAsCalling:
+      typeof row.whatsapp_same_as_calling === 'boolean'
+        ? row.whatsapp_same_as_calling
+        : row.whatsapp === row.phone,
+    email: row.email || undefined,
+    subcategory: row.subcategory || undefined,
+    address: row.address || undefined,
+    city: row.city || row.village_name || undefined,
+    state: row.state || 'Andhra Pradesh',
+    pincode: row.pincode || undefined,
+    serviceAreas: Array.isArray(row.service_areas) ? row.service_areas : [],
+    workingDays: Array.isArray(row.working_days) ? row.working_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    businessSchedule: Array.isArray(row.business_schedule) ? row.business_schedule : undefined,
+    certifications: Array.isArray(row.certifications) ? row.certifications : [],
+    experienceYears: row.experience_years,
+    rating: Number(row.rating),
+    reviewCount: row.review_count,
+    isVerified: Boolean(row.is_verified),
+    avatar: row.avatar,
+    about: row.about,
+    aboutTelugu: row.about_telugu,
+    services,
+    featuredServiceIds: Array.isArray(row.featured_service_ids) ? row.featured_service_ids : undefined,
+    workingHours: row.working_hours,
+    workingHoursTelugu: row.working_hours_telugu,
+    status: row.status,
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
+    reviewsList: [],
+  };
+}
+
 export async function queryMarketplaceSnapshot() {
   const store = getStore();
   const db = await getDbClient();
@@ -171,48 +221,7 @@ export async function queryMarketplaceSnapshot() {
               unit: s.unit || undefined,
             }));
 
-          return {
-            id: row.id,
-            name: row.name,
-            teluguName: row.telugu_name,
-            villageId: row.village_id,
-            villageName: row.village_name,
-            villageTelugu: row.village_telugu,
-            category: row.category,
-            categoryTelugu: row.category_telugu,
-            phone: row.phone,
-            callingCountryCode: row.calling_country_code || '+91',
-            whatsapp: row.whatsapp,
-            whatsappCountryCode: row.whatsapp_country_code || '+91',
-            whatsappSameAsCalling:
-              typeof row.whatsapp_same_as_calling === 'boolean'
-                ? row.whatsapp_same_as_calling
-                : row.whatsapp === row.phone,
-            email: row.email || undefined,
-            subcategory: row.subcategory || undefined,
-            address: row.address || undefined,
-            city: row.city || row.village_name || undefined,
-            state: row.state || 'Andhra Pradesh',
-            pincode: row.pincode || undefined,
-            serviceAreas: Array.isArray(row.service_areas) ? row.service_areas : [],
-            workingDays: Array.isArray(row.working_days) ? row.working_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-            businessSchedule: Array.isArray(row.business_schedule) ? row.business_schedule : undefined,
-            certifications: Array.isArray(row.certifications) ? row.certifications : [],
-            experienceYears: row.experience_years,
-            rating: Number(row.rating),
-            reviewCount: row.review_count,
-            isVerified: Boolean(row.is_verified),
-            avatar: row.avatar,
-            about: row.about,
-            aboutTelugu: row.about_telugu,
-            services,
-            featuredServiceIds: Array.isArray(row.featured_service_ids) ? row.featured_service_ids : undefined,
-            workingHours: row.working_hours,
-            workingHoursTelugu: row.working_hours_telugu,
-            status: row.status,
-            gallery: Array.isArray(row.gallery) ? row.gallery : [],
-            reviewsList: [],
-          };
+          return mapDbProviderRow(row, services);
         });
 
         const mappedVillages: Village[] = vData.map((v: any) => ({
@@ -242,6 +251,10 @@ export async function queryMarketplaceSnapshot() {
           teluguName: b.telugu_name,
           ownerName: b.owner_name,
           villageId: b.village_id,
+          operatingVillageIds:
+            Array.isArray(b.operating_village_ids) && b.operating_village_ids.length > 0
+              ? b.operating_village_ids
+              : [b.village_id],
           villageName: b.village_name,
           villageTelugu: b.village_telugu,
           category: b.category,
@@ -265,6 +278,10 @@ export async function queryMarketplaceSnapshot() {
           title: pr.title,
           teluguTitle: pr.telugu_title,
           villageId: pr.village_id,
+          operatingVillageIds:
+            Array.isArray(pr.operating_village_ids) && pr.operating_village_ids.length > 0
+              ? pr.operating_village_ids
+              : [pr.village_id],
           villageName: pr.village_name,
           villageTelugu: pr.village_telugu,
           propertyType: pr.property_type,
@@ -344,7 +361,15 @@ export async function queryProviders(params: ProvidersQuery) {
   let list = [...snapshot.providers];
 
   if (params.villageId && params.villageId !== 'all' && params.villageId !== 'custom') {
-    list.sort((a, b) => (a.villageId === params.villageId ? 0 : 1) - (b.villageId === params.villageId ? 0 : 1));
+    const targetVillageName = snapshot.villages
+      .find((v) => v.id === params.villageId)
+      ?.name.toLowerCase();
+    const coversHub = (p: ServiceProvider) =>
+      matchesOperatingHub(p, params.villageId!) ||
+      (targetVillageName &&
+        Array.isArray(p.serviceAreas) &&
+        p.serviceAreas.some((a) => a.trim().toLowerCase() === targetVillageName));
+    list.sort((a, b) => (coversHub(a) ? 0 : 1) - (coversHub(b) ? 0 : 1));
   }
 
   if (params.category && params.category !== 'all') {
@@ -477,7 +502,69 @@ export async function updateProviderProfileRecord(
   actor?: AuditActor
 ): Promise<{ provider?: ServiceProvider; error?: string }> {
   const store = getStore();
-  const idx = store.providers.findIndex((p) => p.id === providerId);
+  let idx = store.providers.findIndex((p) => p.id === providerId);
+  const db = await getDbClient();
+
+  if (idx === -1 && db) {
+    try {
+      const [{ data: dbRow }, { data: psData }] = await Promise.all([
+        db.from('providers').select('*').eq('id', providerId).maybeSingle(),
+        db.from('provider_services').select('*').eq('provider_id', providerId),
+      ]);
+      if (dbRow) {
+        const services: ServiceItem[] = (psData || []).map((s: any) => ({
+          id: s.id,
+          name: s.name,
+          teluguName: s.telugu_name,
+          description: s.description || undefined,
+          teluguDescription: s.telugu_description || undefined,
+          price: s.price_display,
+          startingPrice: Number(s.starting_price),
+          unit: s.unit || undefined,
+        }));
+        store.providers.push(mapDbProviderRow(dbRow, services));
+        idx = store.providers.length - 1;
+      }
+    } catch {
+      // Ignore lookup failure and fall through to store check
+    }
+  }
+
+  if (idx === -1) {
+    await queryMarketplaceSnapshot();
+    idx = store.providers.findIndex((p) => p.id === providerId);
+  }
+  if (idx === -1) {
+    // Auto-provision a provider catalog record if the authenticated user or DB profile is a provider
+    let profileRow: any = null;
+    if (db) {
+      try {
+        const { data } = await db
+          .from('profiles')
+          .select('id, full_name, phone, role, village_id')
+          .eq('id', providerId)
+          .maybeSingle();
+        profileRow = data;
+      } catch {
+        // Ignore lookup error
+      }
+    }
+    const isProviderActor = actor?.role === 'provider' || profileRow?.role === 'provider';
+    if (isProviderActor) {
+      const vId = profileRow?.village_id || 'v_kaza';
+      const vObj = store.villages.find((v) => v.id === vId) || store.villages[0];
+      await registerOnboardedListingInCatalog({
+        id: providerId,
+        role: 'provider',
+        fullName: profileRow?.full_name || actor?.name || 'Service Provider',
+        phone: profileRow?.phone || '',
+        villageId: vId,
+        villageName: vObj?.name || 'Kaza',
+        category: updates.category || 'Electricians',
+      });
+      idx = store.providers.findIndex((p) => p.id === providerId);
+    }
+  }
   if (idx === -1) {
     return { error: 'Provider profile not found' };
   }
@@ -485,10 +572,32 @@ export async function updateProviderProfileRecord(
   const auditActor = actor || SYSTEM_ACTOR;
   const audit = stampUpdate(existing as any, auditActor);
 
+  const normalizedHubIds = Array.isArray(updates.operatingVillageIds) && updates.operatingVillageIds.length > 0
+    ? normalizeOperatingHubIds(updates.operatingVillageIds, updates.villageId || existing.villageId, store.villages)
+    : undefined;
+  const effectivePrimaryVillageId = normalizedHubIds ? normalizedHubIds[0] : updates.villageId;
+  const villageOverride = effectivePrimaryVillageId
+    ? store.villages.find((v) => v.id === effectivePrimaryVillageId)
+    : undefined;
+
   const updated: ServiceProvider = {
     ...existing,
     ...(updates.name ? { name: updates.name, teluguName: updates.name } : {}),
     ...(updates.avatar !== undefined ? { avatar: updates.avatar } : {}),
+    ...(normalizedHubIds ? { operatingVillageIds: normalizedHubIds } : {}),
+    ...(villageOverride
+      ? {
+          villageId: villageOverride.id,
+          villageName: villageOverride.name,
+          villageTelugu: villageOverride.teluguName,
+        }
+      : effectivePrimaryVillageId
+      ? {
+          villageId: effectivePrimaryVillageId,
+          ...(updates.villageName ? { villageName: updates.villageName } : {}),
+          ...(updates.villageTelugu ? { villageTelugu: updates.villageTelugu } : {}),
+        }
+      : {}),
     ...(updates.category ? { category: updates.category, categoryTelugu: updates.category } : {}),
     ...(updates.subcategory !== undefined ? { subcategory: updates.subcategory } : {}),
     ...(updates.callingCountryCode ? { callingCountryCode: updates.callingCountryCode } : {}),
@@ -514,7 +623,6 @@ export async function updateProviderProfileRecord(
   };
   store.providers[idx] = updated;
 
-  const db = await getDbClient();
   if (db) {
     try {
       // 1. Always persist guaranteed core columns first
@@ -524,6 +632,9 @@ export async function updateProviderProfileRecord(
           name: updated.name,
           telugu_name: updated.teluguName,
           avatar: updated.avatar,
+          village_id: updated.villageId,
+          village_name: updated.villageName,
+          village_telugu: updated.villageTelugu,
           category: updated.category,
           category_telugu: updated.categoryTelugu,
           phone: updated.phone,
@@ -555,6 +666,7 @@ export async function updateProviderProfileRecord(
           working_days: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
           business_schedule: updated.businessSchedule || [],
           certifications: updated.certifications || [],
+          ...(updated.operatingVillageIds ? { operating_village_ids: updated.operatingVillageIds } : {}),
         })
         .eq('id', providerId);
     } catch {
@@ -576,6 +688,103 @@ export async function updateProviderProfileRecord(
   });
 
   return { provider: updated };
+}
+
+export async function updateBusinessHubsRecord(
+  ownerId: string,
+  ownerPhone: string,
+  operatingVillageIds: string[]
+) {
+  const store = getStore();
+  const normalized = normalizeOperatingHubIds(operatingVillageIds, undefined, store.villages);
+  if (normalized.length === 0) return;
+  const primary = store.villages.find((v) => v.id === normalized[0]) || store.villages[0];
+
+  const matchedIds: string[] = [];
+  store.businesses = store.businesses.map((b) => {
+    if (b.id === ownerId || (ownerPhone && b.phone === ownerPhone)) {
+      matchedIds.push(b.id);
+      return {
+        ...b,
+        villageId: primary.id,
+        villageName: primary.name,
+        villageTelugu: primary.teluguName,
+        operatingVillageIds: normalized,
+      };
+    }
+    return b;
+  });
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      const targetIds = matchedIds.length > 0 ? matchedIds : [ownerId];
+      for (const bid of targetIds) {
+        await db
+          .from('businesses')
+          .update({
+            village_id: primary.id,
+            village_name: primary.name,
+            village_telugu: primary.teluguName,
+          })
+          .eq('id', bid);
+        await db
+          .from('businesses')
+          .update({ operating_village_ids: normalized })
+          .eq('id', bid);
+      }
+    } catch {
+      // Keep memory store synchronized
+    }
+  }
+}
+
+export async function updatePropertyOwnerHubsRecord(
+  ownerId: string,
+  ownerPhone: string,
+  operatingVillageIds: string[]
+) {
+  const store = getStore();
+  const normalized = normalizeOperatingHubIds(operatingVillageIds, undefined, store.villages);
+  if (normalized.length === 0) return;
+  const primary = store.villages.find((v) => v.id === normalized[0]) || store.villages[0];
+
+  const matchedIds: string[] = [];
+  store.properties = store.properties.map((pr) => {
+    if (pr.ownerId === ownerId || (ownerPhone && pr.ownerPhone === ownerPhone)) {
+      matchedIds.push(pr.id);
+      return {
+        ...pr,
+        villageId: primary.id,
+        villageName: primary.name,
+        villageTelugu: primary.teluguName,
+        operatingVillageIds: normalized,
+      };
+    }
+    return pr;
+  });
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      for (const pid of matchedIds) {
+        await db
+          .from('properties')
+          .update({
+            village_id: primary.id,
+            village_name: primary.name,
+            village_telugu: primary.teluguName,
+          })
+          .eq('id', pid);
+        await db
+          .from('properties')
+          .update({ operating_village_ids: normalized })
+          .eq('id', pid);
+      }
+    } catch {
+      // Keep memory store synchronized
+    }
+  }
 }
 
 export async function updateProviderServiceRecord(

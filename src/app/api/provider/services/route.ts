@@ -113,10 +113,19 @@ export async function PATCH(request: Request) {
             : undefined
           : undefined;
 
+      const operatingVillageIds = Array.isArray(raw.operatingVillageIds)
+        ? raw.operatingVillageIds
+            .filter((x: unknown) => typeof x === 'string' && x.trim())
+            .map((x: unknown) => sanitizeText(String(x), 64))
+            .slice(0, 20)
+        : undefined;
+
       const res = await updateProviderProfileRecord(
         targetProviderId,
         {
           ...(cleanStr(raw.name, 120) ? { name: cleanStr(raw.name, 120) } : {}),
+          ...(cleanStr(raw.villageId, 64) ? { villageId: cleanStr(raw.villageId, 64) } : {}),
+          ...(operatingVillageIds && operatingVillageIds.length > 0 ? { operatingVillageIds } : {}),
           ...(avatarVal !== undefined ? { avatar: avatarVal } : {}),
           ...(cleanStr(raw.category, 80) ? { category: cleanStr(raw.category, 80) } : {}),
           ...(typeof raw.subcategory === 'string' ? { subcategory: sanitizeText(raw.subcategory, 80) } : {}),

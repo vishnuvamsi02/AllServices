@@ -30,7 +30,7 @@ import { Search, ArrowRight, X } from 'lucide-react';
 
 export default function HomePage() {
   const { isTelugu } = useLanguage();
-  const { selectedVillageId } = useLocation();
+  const { selectedVillageId, selectedVillage } = useLocation();
   const { providers, properties } = useMarketplace();
 
   const [mode, setMode] = useState<HomeMode>('services');
@@ -45,7 +45,16 @@ export default function HomePage() {
     }
 
     const matchingProviders = providers.filter((p) => {
-      if (selectedVillageId !== 'all' && p.villageId !== selectedVillageId) return false;
+      if (selectedVillageId !== 'all') {
+        const coversArea =
+          p.villageId === selectedVillageId ||
+          (selectedVillage &&
+            Array.isArray(p.serviceAreas) &&
+            p.serviceAreas.some(
+              (a) => a.trim().toLowerCase() === selectedVillage.name.toLowerCase()
+            ));
+        if (!coversArea) return false;
+      }
       return (
         p.name.toLowerCase().includes(trimmedQuery) ||
         p.teluguName.toLowerCase().includes(trimmedQuery) ||

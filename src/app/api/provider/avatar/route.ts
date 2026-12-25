@@ -7,8 +7,43 @@ import { actorFromUser } from '@/lib/db/audit';
 
 export const dynamic = 'force-dynamic';
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/jpg', 'image/png']);
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+  avif: 'image/avif',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  ico: 'image/x-icon',
+  tif: 'image/tiff',
+  tiff: 'image/tiff',
+};
+
+function resolveImageMime(rawType: string, fileName?: string): string | null {
+  const lower = rawType.toLowerCase().trim();
+  if (lower.startsWith('image/')) {
+    return lower === 'image/jpg' ? 'image/jpeg' : lower;
+  }
+  if (fileName) {
+    const ext = fileName.split('.').pop()?.toLowerCase() || '';
+    if (EXT_TO_MIME[ext]) return EXT_TO_MIME[ext];
+  }
+  return null;
+}
+
+function extFromMime(mimeType: string): string {
+  if (mimeType === 'image/jpeg') return 'jpg';
+  if (mimeType === 'image/svg+xml') return 'svg';
+  if (mimeType === 'image/x-icon') return 'ico';
+  const sub = mimeType.split('/')[1] || 'png';
+  return sub.replace(/[^a-z0-9]/gi, '').slice(0, 8) || 'png';
+}
 
 export async function POST(request: Request) {
   const auth = await requireApiAuth(['provider', 'super_admin']);
@@ -28,14 +63,15 @@ export async function POST(request: Request) {
         targetProviderId = pid.trim();
       }
       if (!(file instanceof File)) {
-        return NextResponse.json({ error: 'Please select a valid JPG or PNG image file.' }, { status: 400 });
+        return NextResponse.json({ error: 'Please select a valid image file.' }, { status: 400 });
       }
-      mimeType = file.type.toLowerCase();
-      if (!ALLOWED_MIME.has(mimeType)) {
-        return NextResponse.json({ error: 'Only JPG, JPEG, and PNG images are supported.' }, { status: 400 });
+      const resolved = resolveImageMime(file.type || '', file.name);
+      if (!resolved) {
+        return NextResponse.json({ error: 'Please select a valid image file.' }, { status: 400 });
       }
+      mimeType = resolved;
       if (file.size > MAX_AVATAR_BYTES) {
-        return NextResponse.json({ error: 'Image size must be 2 MB or smaller.' }, { status: 400 });
+        return NextResponse.json({ error: 'Image size must be 5 MB or smaller.' }, { status: 400 });
       }
       buffer = Buffer.from(await file.arrayBuffer());
     } else {
@@ -44,14 +80,14 @@ export async function POST(request: Request) {
         targetProviderId = body.providerId.trim();
       }
       const dataUrl = typeof body?.dataUrl === 'string' ? body.dataUrl.trim() : '';
-      const match = /^data:(image\/(?:jpeg|jpg|png));base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
+      const match = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
       if (!match) {
-        return NextResponse.json({ error: 'Only valid JPG, JPEG, or PNG images are supported.' }, { status: 400 });
+        return NextResponse.json({ error: 'Please provide a valid image file.' }, { status: 400 });
       }
-      mimeType = match[1].toLowerCase();
+      mimeType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
       buffer = Buffer.from(match[2], 'base64');
       if (buffer.byteLength > MAX_AVATAR_BYTES) {
-        return NextResponse.json({ error: 'Image size must be 2 MB or smaller.' }, { status: 400 });
+        return NextResponse.json({ error: 'Image size must be 5 MB or smaller.' }, { status: 400 });
       }
     }
 
@@ -62,7 +98,7 @@ export async function POST(request: Request) {
       try {
         const sb = createSupabaseAdminClient();
         if (sb) {
-          const ext = mimeType === 'image/png' ? 'png' : 'jpg';
+          const ext = extFromMime(mimeType);
           const objectPath = `${targetProviderId}/${Date.now()}.${ext}`;
           const { error: uploadErr } = await sb.storage
             .from('provider-avatars')
@@ -79,11 +115,14 @@ export async function POST(request: Request) {
       }
     }
 
-    await updateProviderProfileRecord(
+    const res = await updateProviderProfileRecord(
       targetProviderId,
       { avatar: avatarUrl },
       actorFromUser(auth.user)
     );
+    if (res.error) {
+      return NextResponse.json({ error: res.error }, { status: 400 });
+    }
 
     return NextResponse.json({ success: true, avatarUrl });
   } catch {

@@ -96,6 +96,7 @@ interface MarketplaceContextType {
     providerId: string,
     updates: Partial<ServiceProvider>
   ) => void;
+  syncProviderAvatar: (providerId: string, avatarUrl: string) => void;
 
   // Notifications
   markNotificationRead: (id: string) => void;
@@ -1415,13 +1416,23 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           return;
         }
         if (data.provider) {
-          setProviders((prev) => prev.map((p) => (p.id === providerId ? data.provider : p)));
+          setProviders((prev) =>
+            prev.some((p) => p.id === providerId)
+              ? prev.map((p) => (p.id === providerId ? data.provider : p))
+              : [data.provider, ...prev]
+          );
         }
         showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
       } catch {
         showToast('error', 'Save Failed', 'Network error while saving business profile.');
       }
     })();
+  };
+
+  const syncProviderAvatar = (providerId: string, avatarUrl: string) => {
+    setProviders((prev) =>
+      prev.map((p) => (p.id === providerId ? { ...p, avatar: avatarUrl } : p))
+    );
   };
 
   const toggleFavorite = (type: 'providers' | 'businesses' | 'properties', id: string) => {
@@ -1495,6 +1506,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         removeProviderService,
         toggleProviderFeaturedService,
         updateProviderProfile,
+        syncProviderAvatar,
         addEnquiry,
         updateEnquiryStatus,
         acceptBooking,

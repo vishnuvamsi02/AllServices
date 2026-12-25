@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { attachSessionCookie, requireApiAuth } from '@/lib/auth/session';
 import { hasServiceRoleKey, isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
-import { saveRegisteredUser } from '@/lib/db/repository';
+import {
+  saveRegisteredUser,
+  updateBusinessHubsRecord,
+  updatePropertyOwnerHubsRecord,
+} from '@/lib/db/repository';
+import { normalizeOperatingHubIds } from '@/lib/locations/hubs';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import { normalizeIndianPhone, sanitizeText } from '@/lib/security/sanitize';
 import type { AppUser } from '@/data/types';
@@ -15,6 +20,7 @@ const profilePatchSchema = z.object({
   email: z.string().trim().email('Valid email is required').max(120).optional().or(z.literal('')),
   phone: z.string().trim().min(7, 'Valid phone number is required').max(20),
   villageId: z.string().trim().min(2).max(64).optional(),
+  operatingVillageIds: z.array(z.string().trim().min(2).max(64)).min(1).max(20).optional(),
   address: z.string().trim().max(300).optional().default(''),
 });
 
@@ -85,18 +91,35 @@ export async function PATCH(request: Request) {
     const cleanName = sanitizeText(parsed.data.name, 120);
     const cleanPhone = normalizeIndianPhone(parsed.data.phone);
     const cleanEmail = parsed.data.email ? sanitizeText(parsed.data.email, 120) : auth.user.email;
-    const village = MOCK_VILLAGES.find((v) => v.id === (parsed.data.villageId || auth.user.villageId));
+    const normalizedHubIds = parsed.data.operatingVillageIds
+      ? normalizeOperatingHubIds(
+          parsed.data.operatingVillageIds,
+          parsed.data.villageId || auth.user.villageId,
+          MOCK_VILLAGES
+        )
+      : undefined;
+    const primaryVillageId = normalizedHubIds
+      ? normalizedHubIds[0]
+      : parsed.data.villageId || auth.user.villageId;
+    const village = MOCK_VILLAGES.find((v) => v.id === primaryVillageId);
 
     const updatedUser: AppUser = {
       ...auth.user,
       name: cleanName,
       email: cleanEmail,
       phone: cleanPhone || auth.user.phone,
-      villageId: village?.id || parsed.data.villageId || auth.user.villageId,
+      villageId: village?.id || primaryVillageId,
+      ...(normalizedHubIds ? { operatingVillageIds: normalizedHubIds } : {}),
       villageName: village?.name || auth.user.villageName,
     };
 
     saveRegisteredUser(updatedUser);
+
+    if (normalizedHubIds && auth.user.role === 'business') {
+      await updateBusinessHubsRecord(auth.user.id, updatedUser.phone, normalizedHubIds);
+    } else if (normalizedHubIds && auth.user.role === 'property_owner') {
+      await updatePropertyOwnerHubsRecord(auth.user.id, updatedUser.phone, normalizedHubIds);
+    }
 
     if (isSupabaseConfigured()) {
       try {

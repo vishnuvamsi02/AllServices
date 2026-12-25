@@ -19,7 +19,11 @@ interface LocationContextType {
   setCustomArea: (areaName: string) => void;
   getVillageName: (id: string, isTelugu?: boolean) => string;
   getActiveLocationLabel: (isTelugu?: boolean) => string;
-  matchesSelectedLocation: (itemVillageId: string, itemVillageName?: string) => boolean;
+  matchesSelectedLocation: (
+    itemVillageId: string,
+    itemVillageName?: string,
+    serviceAreas?: string[]
+  ) => boolean;
 }
 
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
@@ -159,20 +163,34 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   // Scalable matching: never leaves expanding/custom areas blank when nearby discovery is active
-  const matchesSelectedLocation = (itemVillageId: string, itemVillageName?: string): boolean => {
+  const matchesSelectedLocation = (
+    itemVillageId: string,
+    itemVillageName?: string,
+    serviceAreas?: string[]
+  ): boolean => {
     if (selectedVillageId === 'all' || coverageMode === 'all') return true;
     if (selectedVillageId === 'custom') {
       if (!customAreaName) return true;
-      // Match custom name if any pro belongs there, or include nearby pros within radius
+      const customLower = customAreaName.toLowerCase();
+      if (itemVillageName && itemVillageName.toLowerCase().includes(customLower)) {
+        return true;
+      }
       if (
-        itemVillageName &&
-        itemVillageName.toLowerCase().includes(customAreaName.toLowerCase())
+        Array.isArray(serviceAreas) &&
+        serviceAreas.some((area) => area.toLowerCase().includes(customLower))
       ) {
         return true;
       }
       return coverageMode === 'nearby';
     }
     if (itemVillageId === selectedVillageId) return true;
+    if (
+      selectedVillage &&
+      Array.isArray(serviceAreas) &&
+      serviceAreas.some((area) => area.trim().toLowerCase() === selectedVillage.name.toLowerCase())
+    ) {
+      return true;
+    }
     return coverageMode === 'nearby';
   };
 
