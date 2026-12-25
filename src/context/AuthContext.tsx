@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AppUser, UserRole } from '@/data/types';
-import { useLanguage } from './LanguageContext';
+import { useLanguage, getCachedUserLanguage, setCachedUserLanguage } from './LanguageContext';
 
 interface RegisterPayload {
   fullName: string;
@@ -132,16 +132,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { setLanguage } = useLanguage();
 
   const persistUser = (user: AppUser | null) => {
-    setCurrentUser(user);
-    try {
-      if (user) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      } else {
+    if (!user) {
+      setCurrentUser(null);
+      try {
         localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Storage blocked gracefully ignored
+      }
+      return;
+    }
+
+    const cachedLang = getCachedUserLanguage(user.id);
+    const resolvedLang = cachedLang ?? (user.languagePreference === 'te' ? 'te' : 'en');
+    const hydratedUser: AppUser = { ...user, languagePreference: resolvedLang };
+
+    setCurrentUser(hydratedUser);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(hydratedUser));
+      if (user.role !== 'guest') {
+        setCachedUserLanguage(user.id, resolvedLang);
       }
     } catch {
       // Storage blocked gracefully ignored
     }
+    setLanguage(resolvedLang);
   };
 
   useEffect(() => {
@@ -363,9 +377,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const data = await res.json();
         if (res.ok && data.success && data.user) {
           persistUser(data.user);
-          if (data.user.languagePreference) {
-            setLanguage(data.user.languagePreference);
-          }
         }
       } catch {
         // Keep existing verified session on network failure
@@ -388,9 +399,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const data = await res.json();
       if (res.ok && data.success && data.user) {
         persistUser(data.user);
-        if (data.user.languagePreference) {
-          setLanguage(data.user.languagePreference);
-        }
       }
     } catch {
       // Keep existing verified session on network failure

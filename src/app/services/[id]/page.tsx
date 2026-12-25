@@ -214,17 +214,36 @@ export default function ProviderDetailPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-slate-100 text-xs sm:text-sm">
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-primary" /> Working Schedule
+                    <Clock className="w-3.5 h-3.5 text-primary" /> Business Hours
                   </span>
-                  <p className="font-bold text-slate-900">
-                    {isTelugu ? provider.workingHoursTelugu : provider.workingHours}
-                  </p>
-                  {provider.workingDays && provider.workingDays.length > 0 && (
-                    <p className="text-xs text-slate-600 font-medium">
-                      Days: {provider.workingDays.join(', ')}
-                    </p>
+                  {provider.businessSchedule && provider.businessSchedule.length > 0 ? (
+                    <div className="space-y-1 text-xs">
+                      {provider.businessSchedule.map((d) => (
+                        <div key={d.day} className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-slate-700 w-9">{d.day}</span>
+                          {d.closed ? (
+                            <span className="text-rose-600 font-semibold">Closed</span>
+                          ) : (
+                            <span className="font-semibold text-slate-900">
+                              {d.openTime} – {d.closeTime}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="font-bold text-slate-900">
+                        {isTelugu ? provider.workingHoursTelugu : provider.workingHours}
+                      </p>
+                      {provider.workingDays && provider.workingDays.length > 0 && (
+                        <p className="text-xs text-slate-600 font-medium">
+                          Days: {provider.workingDays.join(', ')}
+                        </p>
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -260,45 +279,7 @@ export default function ProviderDetailPage() {
                   </div>
                 </div>
               )}
-
-              {provider.certifications && provider.certifications.length > 0 && (
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-amber-600" /> Certifications &amp; Licenses
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {provider.certifications.map((cert) => (
-                      <span
-                        key={cert}
-                        className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold"
-                      >
-                        {cert}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
-
-            {/* Portfolio / Work Samples */}
-            {provider.gallery && provider.gallery.length > 0 && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card space-y-4">
-                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                  {isTelugu ? 'పని నమూనాలు (పోర్ట్‌ఫోలియో)' : 'Portfolio & Work Samples'}
-                </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {provider.gallery.map((imgUrl, idx) => (
-                    <div key={idx} className="rounded-2xl overflow-hidden border border-slate-200 aspect-video bg-slate-100">
-                      <SmartImage
-                        src={imgUrl}
-                        alt={`${name} work sample ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Services Offered & Starting Prices */}
             <div id="services-list" className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card scroll-mt-24">

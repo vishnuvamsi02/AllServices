@@ -196,6 +196,7 @@ export async function queryMarketplaceSnapshot() {
             pincode: row.pincode || undefined,
             serviceAreas: Array.isArray(row.service_areas) ? row.service_areas : [],
             workingDays: Array.isArray(row.working_days) ? row.working_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            businessSchedule: Array.isArray(row.business_schedule) ? row.business_schedule : undefined,
             certifications: Array.isArray(row.certifications) ? row.certifications : [],
             experienceYears: row.experience_years,
             rating: Number(row.rating),
@@ -487,7 +488,7 @@ export async function updateProviderProfileRecord(
   const updated: ServiceProvider = {
     ...existing,
     ...(updates.name ? { name: updates.name, teluguName: updates.name } : {}),
-    ...(updates.avatar ? { avatar: updates.avatar } : {}),
+    ...(updates.avatar !== undefined ? { avatar: updates.avatar } : {}),
     ...(updates.category ? { category: updates.category, categoryTelugu: updates.category } : {}),
     ...(updates.subcategory !== undefined ? { subcategory: updates.subcategory } : {}),
     ...(updates.callingCountryCode ? { callingCountryCode: updates.callingCountryCode } : {}),
@@ -504,6 +505,7 @@ export async function updateProviderProfileRecord(
     ...(updates.pincode !== undefined ? { pincode: updates.pincode } : {}),
     ...(Array.isArray(updates.serviceAreas) ? { serviceAreas: updates.serviceAreas } : {}),
     ...(Array.isArray(updates.workingDays) ? { workingDays: updates.workingDays } : {}),
+    ...(Array.isArray(updates.businessSchedule) ? { businessSchedule: updates.businessSchedule } : {}),
     ...(updates.workingHours ? { workingHours: updates.workingHours, workingHoursTelugu: updates.workingHours } : {}),
     ...(typeof updates.experienceYears === 'number' ? { experienceYears: updates.experienceYears } : {}),
     ...(updates.about ? { about: updates.about, aboutTelugu: updates.about } : {}),
@@ -551,6 +553,7 @@ export async function updateProviderProfileRecord(
           pincode: updated.pincode || null,
           service_areas: updated.serviceAreas || [],
           working_days: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          business_schedule: updated.businessSchedule || [],
           certifications: updated.certifications || [],
         })
         .eq('id', providerId);

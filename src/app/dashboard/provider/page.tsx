@@ -14,8 +14,16 @@ import { MembershipActivationBanner } from '@/components/dashboard/MembershipAct
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import { calculateProviderProfileCompletion } from '@/lib/providers/profileCompletion';
+import {
+  DEFAULT_WEEKLY_SCHEDULE,
+  summarizeSchedule,
+  validateBusinessSchedule,
+} from '@/lib/providers/schedule';
+import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
+import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
+import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
 import { MOCK_CATEGORIES } from '@/data/mockData';
-import { Enquiry, ServiceItem } from '@/data/types';
+import { BusinessDaySchedule, Enquiry, ServiceItem } from '@/data/types';
 import {
   Wrench,
   CheckCircle2,
@@ -140,33 +148,26 @@ function ProviderDashboardContent() {
   const [emailInput, setEmailInput] = useState(myProfile?.email || '');
   const [callingCodeInput, setCallingCodeInput] = useState(myProfile?.callingCountryCode || '+91');
   const [callingPhoneInput, setCallingPhoneInput] = useState(myProfile?.phone || '');
-  const [waSameAsCalling, setWaSameAsCalling] = useState(
-    myProfile?.whatsappSameAsCalling ?? (myProfile?.whatsapp === myProfile?.phone)
-  );
   const [waCodeInput, setWaCodeInput] = useState(myProfile?.whatsappCountryCode || '+91');
   const [waPhoneInput, setWaPhoneInput] = useState(myProfile?.whatsapp || '');
   const [addressInput, setAddressInput] = useState(myProfile?.address || '');
   const [cityInput, setCityInput] = useState(myProfile?.city || myProfile?.villageName || '');
   const [stateInput, setStateInput] = useState(myProfile?.state || 'Andhra Pradesh');
   const [pincodeInput, setPincodeInput] = useState(myProfile?.pincode || '');
-  const [serviceAreasInput, setServiceAreasInput] = useState(
-    (myProfile?.serviceAreas && myProfile.serviceAreas.length > 0
+  const [serviceAreasInput, setServiceAreasInput] = useState<string[]>(
+    myProfile?.serviceAreas && myProfile.serviceAreas.length > 0
       ? myProfile.serviceAreas
       : myProfile?.villageName
       ? [myProfile.villageName]
       : []
-    ).join(', ')
   );
-  const [workingDaysInput, setWorkingDaysInput] = useState<string[]>(
-    myProfile?.workingDays && myProfile.workingDays.length > 0
-      ? myProfile.workingDays
-      : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const [businessScheduleInput, setBusinessScheduleInput] = useState<BusinessDaySchedule[]>(
+    myProfile?.businessSchedule && myProfile.businessSchedule.length > 0
+      ? myProfile.businessSchedule
+      : DEFAULT_WEEKLY_SCHEDULE
   );
   const [expYearsInput, setExpYearsInput] = useState(String(myProfile?.experienceYears ?? 5));
-  const [workingHoursInput, setWorkingHoursInput] = useState(myProfile?.workingHours || '8:00 AM - 8:00 PM');
   const [aboutInput, setAboutInput] = useState(myProfile?.about || '');
-  const [galleryInput, setGalleryInput] = useState((myProfile?.gallery || []).join('\n'));
-  const [certificationsInput, setCertificationsInput] = useState((myProfile?.certifications || []).join(', '));
 
   useEffect(() => {
     if (myProfile) {
@@ -177,8 +178,6 @@ function ProviderDashboardContent() {
       setEmailInput(myProfile.email || '');
       setCallingCodeInput(myProfile.callingCountryCode || '+91');
       setCallingPhoneInput(myProfile.phone || '');
-      const same = myProfile.whatsappSameAsCalling ?? (myProfile.whatsapp === myProfile.phone);
-      setWaSameAsCalling(same);
       setWaCodeInput(myProfile.whatsappCountryCode || '+91');
       setWaPhoneInput(myProfile.whatsapp || '');
       setAddressInput(myProfile.address || '');
@@ -186,25 +185,23 @@ function ProviderDashboardContent() {
       setStateInput(myProfile.state || 'Andhra Pradesh');
       setPincodeInput(myProfile.pincode || '');
       setServiceAreasInput(
-        (myProfile.serviceAreas && myProfile.serviceAreas.length > 0
+        myProfile.serviceAreas && myProfile.serviceAreas.length > 0
           ? myProfile.serviceAreas
           : myProfile.villageName
           ? [myProfile.villageName]
           : []
-        ).join(', ')
       );
-      setWorkingDaysInput(
-        myProfile.workingDays && myProfile.workingDays.length > 0
-          ? myProfile.workingDays
-          : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      setBusinessScheduleInput(
+        myProfile.businessSchedule && myProfile.businessSchedule.length > 0
+          ? myProfile.businessSchedule
+          : DEFAULT_WEEKLY_SCHEDULE
       );
       setExpYearsInput(String(myProfile.experienceYears ?? 5));
-      setWorkingHoursInput(myProfile.workingHours || '8:00 AM - 8:00 PM');
       setAboutInput(myProfile.about || '');
-      setGalleryInput((myProfile.gallery || []).join('\n'));
-      setCertificationsInput((myProfile.certifications || []).join(', '));
     }
   }, [myProfile?.id]);
+
+  const liveScheduleSummary = summarizeSchedule(businessScheduleInput);
 
   const liveCompletion = calculateProviderProfileCompletion(
     myProfile
@@ -217,29 +214,18 @@ function ProviderDashboardContent() {
           email: emailInput,
           callingCountryCode: callingCodeInput,
           phone: callingPhoneInput,
-          whatsappSameAsCalling: waSameAsCalling,
-          whatsappCountryCode: waSameAsCalling ? callingCodeInput : waCodeInput,
-          whatsapp: waSameAsCalling ? callingPhoneInput : waPhoneInput,
+          whatsappCountryCode: waCodeInput,
+          whatsapp: waPhoneInput,
           address: addressInput,
           city: cityInput,
           state: stateInput,
           pincode: pincodeInput,
-          serviceAreas: serviceAreasInput
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
-          workingDays: workingDaysInput,
-          workingHours: workingHoursInput,
+          serviceAreas: serviceAreasInput,
+          businessSchedule: businessScheduleInput,
+          workingDays: liveScheduleSummary.workingDays,
+          workingHours: liveScheduleSummary.workingHours,
           experienceYears: Number(expYearsInput) || 0,
           about: aboutInput,
-          gallery: galleryInput
-            .split(/\r?\n|,/)
-            .map((u) => u.trim())
-            .filter((u) => u.startsWith('http')),
-          certifications: certificationsInput
-            .split(',')
-            .map((c) => c.trim())
-            .filter(Boolean),
         }
       : null
   );
@@ -1153,46 +1139,48 @@ function ProviderDashboardContent() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const schedCheck = validateBusinessSchedule(businessScheduleInput);
+                if (!schedCheck.valid) {
+                  showToast('error', 'Invalid Business Hours', schedCheck.error || 'Please check timings.');
+                  return;
+                }
                 const yrs = Math.max(0, Math.min(60, Math.round(Number(expYearsInput) || 0)));
                 const cleanCall = callingPhoneInput.replace(/\D/g, '').slice(-15);
-                const cleanWa = waSameAsCalling
-                  ? cleanCall
-                  : waPhoneInput.replace(/\D/g, '').slice(-15);
+                const cleanWa = waPhoneInput.replace(/\D/g, '').slice(-15);
                 updateProviderProfile(myProfile.id, {
                   name: bizNameInput.trim() || myProfile.name,
-                  avatar: avatarInput.trim() || myProfile.avatar,
+                  avatar: avatarInput.trim(),
                   category: categoryInput.trim() || myProfile.category,
                   subcategory: subcategoryInput.trim(),
                   email: emailInput.trim(),
                   callingCountryCode: callingCodeInput,
                   ...(cleanCall.length >= 7 ? { phone: cleanCall } : {}),
-                  whatsappSameAsCalling: waSameAsCalling,
-                  whatsappCountryCode: waSameAsCalling ? callingCodeInput : waCodeInput,
+                  whatsappSameAsCalling: cleanWa === cleanCall,
+                  whatsappCountryCode: waCodeInput,
                   ...(cleanWa.length >= 7 ? { whatsapp: cleanWa } : {}),
                   address: addressInput.trim(),
                   city: cityInput.trim(),
                   state: stateInput.trim(),
                   pincode: pincodeInput.trim(),
-                  serviceAreas: serviceAreasInput
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
-                  workingDays: workingDaysInput,
-                  workingHours: workingHoursInput.trim() || '8:00 AM - 8:00 PM',
+                  serviceAreas: serviceAreasInput,
+                  businessSchedule: businessScheduleInput,
+                  workingDays: liveScheduleSummary.workingDays,
+                  workingHours: liveScheduleSummary.workingHours,
                   experienceYears: yrs,
                   about: aboutInput.trim() || myProfile.about,
-                  gallery: galleryInput
-                    .split(/\r?\n|,/)
-                    .map((u) => u.trim())
-                    .filter((u) => u.startsWith('http')),
-                  certifications: certificationsInput
-                    .split(',')
-                    .map((c) => c.trim())
-                    .filter(Boolean),
                 });
               }}
               className="space-y-6"
             >
+              {/* Profile Picture Upload / Camera Capture */}
+              <ProfilePhotoPicker
+                avatarUrl={avatarInput}
+                displayName={bizNameInput || myProfile.name}
+                providerId={myProfile.id}
+                onChange={(url) => setAvatarInput(url)}
+                onError={(msg) => showToast('error', 'Photo Error', msg)}
+              />
+
               {/* Section 1: Basic Identity */}
               <div className="space-y-4">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2">
@@ -1254,18 +1242,6 @@ function ProviderDashboardContent() {
                   </div>
                   <div className="sm:col-span-9">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                      Profile Picture / Logo URL <span className="text-slate-400 font-semibold">(Optional)</span>
-                    </label>
-                    <input
-                      type="url"
-                      value={avatarInput}
-                      onChange={(e) => setAvatarInput(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:border-primary outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-12">
-                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                       Business Description <span className="text-rose-600">*</span>
                     </label>
                     <textarea
@@ -1322,62 +1298,40 @@ function ProviderDashboardContent() {
                     />
                   </div>
 
-                  <div className="sm:col-span-12 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-bold text-slate-900">
-                        Is your WhatsApp number the same as your calling number?
-                      </span>
-                      <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-xs font-black">
-                        <button
-                          type="button"
-                          onClick={() => setWaSameAsCalling(true)}
-                          className={`px-3.5 py-1 rounded-lg transition-colors ${
-                            waSameAsCalling ? 'bg-emerald-600 text-white' : 'text-slate-600'
-                          }`}
-                        >
-                          Yes, Same Number
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setWaSameAsCalling(false)}
-                          className={`px-3.5 py-1 rounded-lg transition-colors ${
-                            !waSameAsCalling ? 'bg-slate-900 text-white' : 'text-slate-600'
-                          }`}
-                        >
-                          No, Use Different WhatsApp
-                        </button>
-                      </div>
+                  <div className="sm:col-span-12">
+                    <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                      <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600">
+                        WhatsApp Number <span className="text-rose-600">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWaCodeInput(callingCodeInput);
+                          setWaPhoneInput(callingPhoneInput);
+                        }}
+                        className="text-[11px] font-black text-emerald-700 hover:underline"
+                      >
+                        Use same as calling number
+                      </button>
                     </div>
-
-                    {!waSameAsCalling ? (
-                      <div>
-                        <label className="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                          Dedicated WhatsApp Number <span className="text-rose-600">*</span>
-                        </label>
-                        <div className="flex gap-2 max-w-md">
-                          <select
-                            value={waCodeInput}
-                            onChange={(e) => setWaCodeInput(e.target.value)}
-                            className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-primary"
-                          >
-                            <option value="+91">+91 (IN)</option>
-                            <option value="+1">+1 (US)</option>
-                            <option value="+971">+971 (UAE)</option>
-                          </select>
-                          <input
-                            type="tel"
-                            value={waPhoneInput}
-                            onChange={(e) => setWaPhoneInput(e.target.value)}
-                            placeholder="Enter separate WhatsApp number"
-                            className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:border-primary outline-none"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-xs font-semibold text-emerald-800">
-                        WhatsApp enquiries will use {callingCodeInput} {callingPhoneInput || 'your calling number'}.
-                      </p>
-                    )}
+                    <div className="flex gap-2">
+                      <select
+                        value={waCodeInput}
+                        onChange={(e) => setWaCodeInput(e.target.value)}
+                        className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-primary"
+                      >
+                        <option value="+91">+91 (IN)</option>
+                        <option value="+1">+1 (US)</option>
+                        <option value="+971">+971 (UAE)</option>
+                      </select>
+                      <input
+                        type="tel"
+                        value={waPhoneInput}
+                        onChange={(e) => setWaPhoneInput(e.target.value)}
+                        placeholder="Enter your WhatsApp number if it is different from your calling number"
+                        className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:border-primary outline-none"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1385,7 +1339,7 @@ function ProviderDashboardContent() {
               {/* Section 3: Location, Service Coverage & Schedule */}
               <div className="space-y-4">
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2">
-                  3. Address, Service Coverage &amp; Working Schedule
+                  3. Address, Service Areas &amp; Business Hours
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
                   <div className="sm:col-span-12">
@@ -1436,89 +1390,22 @@ function ProviderDashboardContent() {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 focus:border-primary outline-none"
                     />
                   </div>
-                  <div className="sm:col-span-7">
+                  <div className="sm:col-span-12">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                      Service Areas / Locations Covered <span className="text-rose-600">*</span>
+                      Service Areas Covered <span className="text-rose-600">*</span>
                     </label>
-                    <input
-                      type="text"
-                      value={serviceAreasInput}
-                      onChange={(e) => setServiceAreasInput(e.target.value)}
-                      placeholder="Comma-separated (e.g., Kaza, Mangalagiri, Pedakakani)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:border-primary outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-5">
-                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                      Business Hours / Timings <span className="text-rose-600">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={workingHoursInput}
-                      onChange={(e) => setWorkingHoursInput(e.target.value)}
-                      placeholder="8:00 AM - 8:00 PM"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 focus:border-primary outline-none"
+                    <ServiceAreasMultiSelect
+                      selected={serviceAreasInput}
+                      onChange={setServiceAreasInput}
                     />
                   </div>
                   <div className="sm:col-span-12">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-2">
-                      Working Days <span className="text-rose-600">*</span>
+                      Business Hours &amp; Working Days <span className="text-rose-600">*</span>
                     </label>
-                    <div className="flex flex-wrap gap-2">
-                      {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
-                        const active = workingDaysInput.includes(day);
-                        return (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() =>
-                              setWorkingDaysInput((prev) =>
-                                prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-                              )
-                            }
-                            className={`px-3 py-1.5 rounded-xl text-xs font-black border transition-colors ${
-                              active
-                                ? 'bg-[#0F172A] text-amber-300 border-[#0F172A]'
-                                : 'bg-slate-50 text-slate-600 border-slate-200'
-                            }`}
-                          >
-                            {day}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Section 4: Portfolio & Certifications (Optional) */}
-              <div className="space-y-4">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2">
-                  4. Portfolio Samples &amp; Certifications <span className="text-slate-400 font-semibold">(Optional)</span>
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                  <div className="sm:col-span-6">
-                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                      Portfolio / Work Sample Image URLs
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={galleryInput}
-                      onChange={(e) => setGalleryInput(e.target.value)}
-                      placeholder="One image URL per line (https://...)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-900 focus:border-primary outline-none"
-                    />
-                  </div>
-                  <div className="sm:col-span-6">
-                    <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                      Certifications &amp; Licenses
-                    </label>
-                    <input
-                      type="text"
-                      value={certificationsInput}
-                      onChange={(e) => setCertificationsInput(e.target.value)}
-                      placeholder="Comma-separated (e.g., Licensed Wireman, ISO Certified)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 focus:border-primary outline-none"
+                    <BusinessHoursPicker
+                      value={businessScheduleInput}
+                      onChange={setBusinessScheduleInput}
                     />
                   </div>
                 </div>

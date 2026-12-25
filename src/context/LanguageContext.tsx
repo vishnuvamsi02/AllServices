@@ -16,19 +16,61 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = 'gramaseva_lang';
+const USER_LANGUAGE_CACHE_KEY = 'a2z_user_language_cache';
+const CURRENT_USER_KEY = 'gramaseva_current_user';
+
+const isValidLanguage = (value: unknown): value is Language => value === 'en' || value === 'te';
+
+export const getCachedUserLanguage = (userId?: string | null): Language | null => {
+  if (!userId || userId === 'guest_user' || typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(USER_LANGUAGE_CACHE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw) as Record<string, unknown>;
+    const cached = map?.[userId];
+    return isValidLanguage(cached) ? cached : null;
+  } catch {
+    return null;
+  }
+};
+
+export const setCachedUserLanguage = (userId: string | null | undefined, lang: Language): void => {
+  if (!userId || userId === 'guest_user' || typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(USER_LANGUAGE_CACHE_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, Language>) : {};
+    map[userId] = lang;
+    localStorage.setItem(USER_LANGUAGE_CACHE_KEY, JSON.stringify(map));
+  } catch {
+    // Storage blocked gracefully ignored
+  }
+};
+
+const applyDocumentLanguage = (lang: Language) => {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lang;
+  if (lang === 'te') {
+    document.body.classList.add('font-telugu');
+  } else {
+    document.body.classList.remove('font-telugu');
+  }
+};
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>('en');
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    // 1. Check logged in user preference if available
-    const storedAuth = localStorage.getItem('gramaseva_current_user');
+    // 1. Check logged in user's per-user language cache, then user.languagePreference
+    const storedAuth = localStorage.getItem(CURRENT_USER_KEY);
     let userPref: Language | null = null;
     if (storedAuth) {
       try {
         const user = JSON.parse(storedAuth);
-        if (user && user.languagePreference) {
+        if (user?.id) {
+          userPref = getCachedUserLanguage(user.id);
+        }
+        if (!userPref && isValidLanguage(user?.languagePreference)) {
           userPref = user.languagePreference;
         }
       } catch (e) {
@@ -36,43 +78,37 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // 2. Check localStorage
-    const savedLang = localStorage.getItem(LOCAL_STORAGE_KEY) as Language | null;
+    // 2. Check guest/global localStorage fallback
+    const savedLang = localStorage.getItem(LOCAL_STORAGE_KEY);
 
-    // Apply priority: user account preference > localStorage > 'en'
-    if (userPref && (userPref === 'en' || userPref === 'te')) {
-      setLanguageState(userPref);
-    } else if (savedLang && (savedLang === 'en' || savedLang === 'te')) {
-      setLanguageState(savedLang);
-    } else {
-      setLanguageState('en');
-    }
+    // Apply priority: per-user cached preference > guest localStorage > 'en'
+    const initialLang: Language = userPref
+      ? userPref
+      : isValidLanguage(savedLang)
+        ? savedLang
+        : 'en';
 
+    setLanguageState(initialLang);
+    applyDocumentLanguage(initialLang);
     setIsInitialized(true);
   }, []);
 
   const setLanguage = (newLang: Language) => {
     setLanguageState(newLang);
+    applyDocumentLanguage(newLang);
     try {
-      localStorage.setItem(LOCAL_STORAGE_KEY, newLang);
-      
-      // Update logged in user if present
-      const storedAuth = localStorage.getItem('gramaseva_current_user');
+      const storedAuth = localStorage.getItem(CURRENT_USER_KEY);
       if (storedAuth) {
         const user = JSON.parse(storedAuth);
-        user.languagePreference = newLang;
-        localStorage.setItem('gramaseva_current_user', JSON.stringify(user));
-      }
-
-      // Update HTML lang attribute
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = newLang;
-        if (newLang === 'te') {
-          document.body.classList.add('font-telugu');
-        } else {
-          document.body.classList.remove('font-telugu');
+        if (user?.id && user.role !== 'guest') {
+          setCachedUserLanguage(user.id, newLang);
+          user.languagePreference = newLang;
+          localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+          return;
         }
       }
+      // Persist guest/unauthenticated preference separately so one user's choice does not leak to another
+      localStorage.setItem(LOCAL_STORAGE_KEY, newLang);
     } catch (e) {
       console.warn('Could not persist language to storage', e);
     }

@@ -437,3 +437,100 @@ test('E2E: Provider profile, separate WhatsApp, services CRUD, customer enquiry,
   });
   assert.equal(delRes.status, 200);
 });
+
+test('E2E: Provider avatar upload/delete, structured businessSchedule, and multi-select serviceAreas', async () => {
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+  assert.ok(admCookie);
+
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const phone = `988800${rand}`;
+  const onboardRes = await fetch(`${BASE}/api/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      fullName: `QA Avatar Pro ${rand}`,
+      phone,
+      email: `qa_avatar_${rand}@example.com`,
+      password: 'Pass@1234',
+      role: 'provider',
+      villageId: 'v_kaza',
+      businessName: `QA Avatar Hub ${rand}`,
+      category: 'Electricians',
+    }),
+  });
+  assert.equal(onboardRes.status, 201);
+  const providerId = (await onboardRes.json()).user.id;
+
+  const loginRes = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'Pass@1234', mode: 'password' }),
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get('set-cookie');
+  assert.ok(cookie);
+
+  // 1. Reject non-JPG/PNG avatar
+  const badAvatar = await fetch(`${BASE}/api/provider/avatar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ dataUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }),
+  });
+  assert.equal(badAvatar.status, 400);
+
+  // 2. Upload valid 1x1 PNG avatar
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const goodAvatar = await fetch(`${BASE}/api/provider/avatar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({ dataUrl: tinyPng }),
+  });
+  assert.equal(goodAvatar.status, 200);
+  const avatarData = await goodAvatar.json();
+  assert.ok(avatarData.avatarUrl);
+
+  // 3. Remove avatar
+  const delAvatar = await fetch(`${BASE}/api/provider/avatar`, {
+    method: 'DELETE',
+    headers: { Cookie: cookie },
+  });
+  assert.equal(delAvatar.status, 200);
+
+  // 4. Reject identical open/close time in businessSchedule
+  const badSched = await fetch(`${BASE}/api/provider/services`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({
+      action: 'update_profile',
+      businessSchedule: [{ day: 'Mon', closed: false, openTime: '09:00 AM', closeTime: '09:00 AM' }],
+    }),
+  });
+  assert.equal(badSched.status, 400);
+
+  // 5. Save valid structured businessSchedule + multi-select serviceAreas
+  const goodSched = await fetch(`${BASE}/api/provider/services`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie },
+    body: JSON.stringify({
+      action: 'update_profile',
+      serviceAreas: ['Kaza', 'Mangalagiri', 'Guntur'],
+      businessSchedule: [
+        { day: 'Mon', closed: false, openTime: '09:00 AM', closeTime: '06:00 PM' },
+        { day: 'Sun', closed: true, openTime: '09:00 AM', closeTime: '06:00 PM' },
+      ],
+    }),
+  });
+  assert.equal(goodSched.status, 200);
+
+  // Cleanup test user
+  await fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(providerId)}`, {
+    method: 'DELETE',
+    headers: { Cookie: admCookie },
+  });
+});

@@ -6,6 +6,8 @@ import {
   updateProviderProfileRecord,
   updateProviderServiceRecord,
 } from '@/lib/db/repository';
+import { summarizeSchedule, validateBusinessSchedule } from '@/lib/providers/schedule';
+import type { BusinessDaySchedule } from '@/data/types';
 import {
   providerServiceCreateSchema,
   providerServiceUpdateSchema,
@@ -85,13 +87,37 @@ export async function PATCH(request: Request) {
       const whatsappDigits =
         typeof raw.whatsapp === 'string' ? raw.whatsapp.replace(/\D/g, '').slice(-15) : undefined;
 
+      let validatedSchedule: BusinessDaySchedule[] | undefined;
+      let scheduleSummary: { workingDays: string[]; workingHours: string } | undefined;
+      if (Array.isArray(raw.businessSchedule) && raw.businessSchedule.length > 0) {
+        const sanitizedSchedule: BusinessDaySchedule[] = raw.businessSchedule.map((d: any) => ({
+          day: d.day,
+          closed: Boolean(d.closed),
+          openTime: sanitizeText(String(d.openTime || '09:00 AM'), 15),
+          closeTime: sanitizeText(String(d.closeTime || '06:00 PM'), 15),
+        }));
+        const check = validateBusinessSchedule(sanitizedSchedule);
+        if (!check.valid) {
+          return NextResponse.json({ error: check.error || 'Invalid business schedule.' }, { status: 400 });
+        }
+        validatedSchedule = sanitizedSchedule;
+        scheduleSummary = summarizeSchedule(sanitizedSchedule);
+      }
+
+      const avatarVal =
+        typeof raw.avatar === 'string'
+          ? raw.avatar.trim() === ''
+            ? ''
+            : raw.avatar.trim().startsWith('http') || raw.avatar.trim().startsWith('data:image/')
+            ? raw.avatar.trim()
+            : undefined
+          : undefined;
+
       const res = await updateProviderProfileRecord(
         targetProviderId,
         {
           ...(cleanStr(raw.name, 120) ? { name: cleanStr(raw.name, 120) } : {}),
-          ...(typeof raw.avatar === 'string' && raw.avatar.trim().startsWith('http')
-            ? { avatar: raw.avatar.trim().slice(0, 500) }
-            : {}),
+          ...(avatarVal !== undefined ? { avatar: avatarVal } : {}),
           ...(cleanStr(raw.category, 80) ? { category: cleanStr(raw.category, 80) } : {}),
           ...(typeof raw.subcategory === 'string' ? { subcategory: sanitizeText(raw.subcategory, 80) } : {}),
           ...(cleanStr(raw.callingCountryCode, 8) ? { callingCountryCode: cleanStr(raw.callingCountryCode, 8) } : {}),
@@ -107,18 +133,15 @@ export async function PATCH(request: Request) {
           ...(typeof raw.state === 'string' ? { state: sanitizeText(raw.state, 80) } : {}),
           ...(typeof raw.pincode === 'string' ? { pincode: sanitizeText(raw.pincode, 12) } : {}),
           ...(cleanArr(raw.serviceAreas, 60) ? { serviceAreas: cleanArr(raw.serviceAreas, 60) } : {}),
-          ...(cleanArr(raw.workingDays, 12) ? { workingDays: cleanArr(raw.workingDays, 12) } : {}),
-          ...(cleanStr(raw.workingHours, 100) ? { workingHours: cleanStr(raw.workingHours, 100) } : {}),
+          ...(validatedSchedule ? { businessSchedule: validatedSchedule } : {}),
+          ...(scheduleSummary
+            ? { workingDays: scheduleSummary.workingDays, workingHours: scheduleSummary.workingHours }
+            : {
+                ...(cleanArr(raw.workingDays, 12) ? { workingDays: cleanArr(raw.workingDays, 12) } : {}),
+                ...(cleanStr(raw.workingHours, 100) ? { workingHours: cleanStr(raw.workingHours, 100) } : {}),
+              }),
           ...(Number.isFinite(exp) && exp >= 0 && exp <= 60 ? { experienceYears: Math.round(exp) } : {}),
           ...(cleanStr(raw.about, 600) ? { about: cleanStr(raw.about, 600) } : {}),
-          ...(Array.isArray(raw.gallery)
-            ? {
-                gallery: raw.gallery
-                  .filter((u: unknown) => typeof u === 'string' && u.trim().startsWith('http'))
-                  .slice(0, 12),
-              }
-            : {}),
-          ...(cleanArr(raw.certifications, 100) ? { certifications: cleanArr(raw.certifications, 100) } : {}),
         },
         actorFromUser(auth.user)
       );

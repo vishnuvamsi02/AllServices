@@ -7,8 +7,17 @@ import { useAuth } from '@/context/AuthContext';
 import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
+import type { BusinessDaySchedule } from '@/data/types';
 import { calculateProviderProfileCompletion } from '@/lib/providers/profileCompletion';
-import { ArrowLeft, User, Mail, Phone, MapPin, Camera, Check, ShieldCheck } from 'lucide-react';
+import {
+  DEFAULT_WEEKLY_SCHEDULE,
+  summarizeSchedule,
+  validateBusinessSchedule,
+} from '@/lib/providers/schedule';
+import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
+import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
+import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
+import { ArrowLeft, User, Mail, Phone, MapPin, Check, ShieldCheck } from 'lucide-react';
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -26,9 +35,6 @@ export default function EditProfilePage() {
   const [email, setEmail] = useState(myProvider?.email || currentUser?.email || '');
   const [callingCode, setCallingCode] = useState(myProvider?.callingCountryCode || '+91');
   const [phone, setPhone] = useState(myProvider?.phone || currentUser?.phone || '');
-  const [waSameAsCalling, setWaSameAsCalling] = useState(
-    myProvider?.whatsappSameAsCalling ?? (myProvider?.whatsapp === myProvider?.phone)
-  );
   const [waCode, setWaCode] = useState(myProvider?.whatsappCountryCode || '+91');
   const [whatsapp, setWhatsapp] = useState(myProvider?.whatsapp || '');
   const [villageId, setVillageId] = useState(myProvider?.villageId || currentUser?.villageId || 'v_kaza');
@@ -43,16 +49,12 @@ export default function EditProfilePage() {
   const [city, setCity] = useState(myProvider?.city || myProvider?.villageName || currentUser?.villageName || '');
   const [stateName, setStateName] = useState(myProvider?.state || '');
   const [pincode, setPincode] = useState(myProvider?.pincode || '');
-  const [serviceAreas, setServiceAreas] = useState(
-    (myProvider?.serviceAreas && myProvider.serviceAreas.length > 0
-      ? myProvider.serviceAreas
-      : []
-    ).join(', ')
+  const [serviceAreas, setServiceAreas] = useState<string[]>(myProvider?.serviceAreas || []);
+  const [businessSchedule, setBusinessSchedule] = useState<BusinessDaySchedule[]>(
+    myProvider?.businessSchedule && myProvider.businessSchedule.length > 0
+      ? myProvider.businessSchedule
+      : DEFAULT_WEEKLY_SCHEDULE
   );
-  const [workingDays, setWorkingDays] = useState<string[]>(myProvider?.workingDays || []);
-  const [workingHours, setWorkingHours] = useState(myProvider?.workingHours || '');
-  const [gallery, setGallery] = useState((myProvider?.gallery || []).join('\n'));
-  const [certifications, setCertifications] = useState((myProvider?.certifications || []).join(', '));
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -61,36 +63,24 @@ export default function EditProfilePage() {
       setEmail(myProvider.email || currentUser?.email || '');
       setCallingCode(myProvider.callingCountryCode || '+91');
       setPhone(myProvider.phone || currentUser?.phone || '');
-      const same = myProvider.whatsappSameAsCalling ?? (myProvider.whatsapp === myProvider.phone);
-      setWaSameAsCalling(same);
       setWaCode(myProvider.whatsappCountryCode || '+91');
       setWhatsapp(myProvider.whatsapp || '');
       setVillageId(myProvider.villageId || currentUser?.villageId || 'v_kaza');
       setAvatarUrl(myProvider.avatar || '');
       setCategory(myProvider.category || 'Electricians');
       setSubcategory(myProvider.subcategory || '');
-      setExpYears(String(myProvider.experienceYears ?? 5));
+      setExpYears(typeof myProvider.experienceYears === 'number' ? String(myProvider.experienceYears) : '');
       setAbout(myProvider.about || '');
       setAddress(myProvider.address || '');
       setCity(myProvider.city || myProvider.villageName || '');
-      setStateName(myProvider.state || 'Andhra Pradesh');
+      setStateName(myProvider.state || '');
       setPincode(myProvider.pincode || '');
-      setServiceAreas(
-        (myProvider.serviceAreas && myProvider.serviceAreas.length > 0
-          ? myProvider.serviceAreas
-          : myProvider.villageName
-          ? [myProvider.villageName]
-          : []
-        ).join(', ')
+      setServiceAreas(myProvider.serviceAreas || []);
+      setBusinessSchedule(
+        myProvider.businessSchedule && myProvider.businessSchedule.length > 0
+          ? myProvider.businessSchedule
+          : DEFAULT_WEEKLY_SCHEDULE
       );
-      setWorkingDays(
-        myProvider.workingDays && myProvider.workingDays.length > 0
-          ? myProvider.workingDays
-          : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-      );
-      setWorkingHours(myProvider.workingHours || '8:00 AM - 8:00 PM');
-      setGallery((myProvider.gallery || []).join('\n'));
-      setCertifications((myProvider.certifications || []).join(', '));
     } else if (currentUser) {
       setName(currentUser.name || '');
       setEmail(currentUser.email || '');
@@ -99,6 +89,8 @@ export default function EditProfilePage() {
       setCity(currentUser.villageName || '');
     }
   }, [myProvider?.id, currentUser?.id]);
+
+  const scheduleSummary = summarizeSchedule(businessSchedule);
 
   const liveCompletion = isProvider
     ? calculateProviderProfileCompletion({
@@ -110,36 +102,38 @@ export default function EditProfilePage() {
         email,
         callingCountryCode: callingCode,
         phone,
-        whatsappSameAsCalling: waSameAsCalling,
-        whatsappCountryCode: waSameAsCalling ? callingCode : waCode,
-        whatsapp: waSameAsCalling ? phone : whatsapp,
+        whatsappCountryCode: waCode,
+        whatsapp,
         address,
         city,
         state: stateName,
         pincode,
-        serviceAreas: serviceAreas
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        workingDays,
-        workingHours,
+        serviceAreas,
+        businessSchedule,
+        workingDays: scheduleSummary.workingDays,
+        workingHours: scheduleSummary.workingHours,
         experienceYears: Number(expYears) || 0,
         about,
-        gallery: gallery
-          .split(/\r?\n|,/)
-          .map((u) => u.trim())
-          .filter((u) => u.startsWith('http')),
-        certifications: certifications
-          .split(',')
-          .map((c) => c.trim())
-          .filter(Boolean),
       })
     : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
 
+    if (isProvider) {
+      const schedCheck = validateBusinessSchedule(businessSchedule);
+      if (!schedCheck.valid) {
+        showToast('error', 'Invalid Business Hours', schedCheck.error || 'Check your opening and closing times.');
+        return;
+      }
+      const cleanWa = whatsapp.replace(/\D/g, '');
+      if (cleanWa && cleanWa.length < 7) {
+        showToast('error', 'Invalid WhatsApp Number', 'Please enter a valid WhatsApp number.');
+        return;
+      }
+    }
+
+    setIsSaving(true);
     try {
       const profileRes = await fetch('/api/profile', {
         method: 'PATCH',
@@ -159,38 +153,28 @@ export default function EditProfilePage() {
 
       if (isProvider && myProvider) {
         const cleanCall = phone.replace(/\D/g, '').slice(-15);
-        const cleanWa = waSameAsCalling ? cleanCall : whatsapp.replace(/\D/g, '').slice(-15);
+        const cleanWa = whatsapp.replace(/\D/g, '').slice(-15);
         updateProviderProfile(myProvider.id, {
           name: name.trim() || myProvider.name,
-          avatar: avatarUrl.trim() || myProvider.avatar,
+          avatar: avatarUrl.trim(),
           category: category.trim() || myProvider.category,
           subcategory: subcategory.trim(),
           email: email.trim(),
           callingCountryCode: callingCode,
           ...(cleanCall.length >= 7 ? { phone: cleanCall } : {}),
-          whatsappSameAsCalling: waSameAsCalling,
-          whatsappCountryCode: waSameAsCalling ? callingCode : waCode,
+          whatsappSameAsCalling: cleanWa === cleanCall,
+          whatsappCountryCode: waCode,
           ...(cleanWa.length >= 7 ? { whatsapp: cleanWa } : {}),
           address: address.trim(),
           city: city.trim(),
           state: stateName.trim(),
           pincode: pincode.trim(),
-          serviceAreas: serviceAreas
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
-          workingDays,
-          workingHours: workingHours.trim() || myProvider.workingHours,
+          serviceAreas,
+          businessSchedule,
+          workingDays: scheduleSummary.workingDays,
+          workingHours: scheduleSummary.workingHours,
           experienceYears: Math.max(0, Math.min(60, Math.round(Number(expYears) || 0))),
           about: about.trim() || myProvider.about,
-          gallery: gallery
-            .split(/\r?\n|,/)
-            .map((u) => u.trim())
-            .filter((u) => u.startsWith('http')),
-          certifications: certifications
-            .split(',')
-            .map((c) => c.trim())
-            .filter(Boolean),
         });
       } else if (profileRes.ok) {
         showToast(
@@ -228,25 +212,26 @@ export default function EditProfilePage() {
       </div>
 
       <div className={`${isProvider ? 'max-w-3xl' : 'max-w-md'} mx-auto px-4 py-6 space-y-6`}>
-        {/* Avatar Section */}
-        <div className="flex flex-col items-center">
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-[#20295B] to-[#3B4C9B] text-white flex items-center justify-center font-black text-3xl shadow-lg border-4 border-white overflow-hidden">
-              {avatarUrl && avatarUrl.startsWith('http') ? (
-                <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
-              ) : (
-                (name || 'U').charAt(0).toUpperCase()
-              )}
+        {/* Profile Picture Upload / Capture */}
+        {isProvider ? (
+          <ProfilePhotoPicker
+            avatarUrl={avatarUrl}
+            displayName={name || currentUser?.name || 'Provider'}
+            providerId={myProvider?.id}
+            onChange={(url) => setAvatarUrl(url)}
+            onError={(msg) => showToast('error', 'Photo Error', msg)}
+          />
+        ) : (
+          <div className="flex flex-col items-center">
+            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#20295B] to-[#3B4C9B] text-white flex items-center justify-center font-black text-2xl shadow-lg border-4 border-white">
+              {(name || 'U').charAt(0).toUpperCase()}
             </div>
-            <div className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-md">
-              <Camera className="w-4 h-4" />
-            </div>
+            <p className="text-sm font-black text-slate-900 mt-2">{name || currentUser?.name || 'User'}</p>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              {role.replace('_', ' ')}
+            </span>
           </div>
-          <p className="text-sm font-black text-slate-900 mt-2">{name || currentUser?.name || 'User'}</p>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            {role.replace('_', ' ')}
-          </span>
-        </div>
+        )}
 
         {/* Provider Profile Completion Card */}
         {isProvider && liveCompletion && (
@@ -267,7 +252,7 @@ export default function EditProfilePage() {
                 style={{ width: `${liveCompletion.percentage}%` }}
               />
             </div>
-            {liveCompletion.missingMandatory.length > 0 && (
+            {(liveCompletion.missingMandatory.length > 0 || liveCompletion.missingOptional.length > 0) && (
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {liveCompletion.missingMandatory.map((m) => (
                   <span
@@ -275,6 +260,14 @@ export default function EditProfilePage() {
                     className="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold"
                   >
                     * {m.label}
+                  </span>
+                ))}
+                {liveCompletion.missingOptional.map((o) => (
+                  <span
+                    key={o.key}
+                    className="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-semibold"
+                  >
+                    + {o.label} (Optional)
                   </span>
                 ))}
               </div>
@@ -348,48 +341,40 @@ export default function EditProfilePage() {
 
             {isProvider && (
               <>
-                <div className="sm:col-span-2 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900">
-                      Is your WhatsApp number the same as your calling number?
-                    </span>
-                    <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-xs font-black">
-                      <button
-                        type="button"
-                        onClick={() => setWaSameAsCalling(true)}
-                        className={`px-3 py-1 rounded-lg ${waSameAsCalling ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
-                      >
-                        Yes
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setWaSameAsCalling(false)}
-                        className={`px-3 py-1 rounded-lg ${!waSameAsCalling ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
-                      >
-                        No
-                      </button>
-                    </div>
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      WhatsApp Number *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWaCode(callingCode);
+                        setWhatsapp(phone);
+                      }}
+                      className="text-[11px] font-black text-emerald-700 hover:underline"
+                    >
+                      Use same as calling number
+                    </button>
                   </div>
-                  {!waSameAsCalling && (
-                    <div className="flex gap-2">
-                      <select
-                        value={waCode}
-                        onChange={(e) => setWaCode(e.target.value)}
-                        className="h-11 px-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
-                      >
-                        <option value="+91">+91</option>
-                        <option value="+1">+1</option>
-                        <option value="+971">+971</option>
-                      </select>
-                      <input
-                        type="tel"
-                        value={whatsapp}
-                        onChange={(e) => setWhatsapp(e.target.value)}
-                        placeholder="Separate WhatsApp number"
-                        className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900"
-                      />
-                    </div>
-                  )}
+                  <div className="flex gap-2">
+                    <select
+                      value={waCode}
+                      onChange={(e) => setWaCode(e.target.value)}
+                      className="h-11 px-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
+                    >
+                      <option value="+91">+91</option>
+                      <option value="+1">+1</option>
+                      <option value="+971">+971</option>
+                    </select>
+                    <input
+                      type="tel"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder="Enter your WhatsApp number if it is different from your calling number"
+                      className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:border-primary outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div>
@@ -436,19 +421,6 @@ export default function EditProfilePage() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Business Hours / Timings *
-                  </label>
-                  <input
-                    type="text"
-                    value={workingHours}
-                    onChange={(e) => setWorkingHours(e.target.value)}
-                    placeholder="8:00 AM - 8:00 PM"
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
-                  />
-                </div>
-
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Business Description *
@@ -458,19 +430,6 @@ export default function EditProfilePage() {
                     value={about}
                     onChange={(e) => setAbout(e.target.value)}
                     className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Profile Photo / Logo URL (Optional)
-                  </label>
-                  <input
-                    type="url"
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900"
                   />
                 </div>
               </>
@@ -545,68 +504,24 @@ export default function EditProfilePage() {
                     className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
                   />
                 </div>
-                <div>
+
+                <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Service Areas Covered *
                   </label>
-                  <input
-                    type="text"
-                    value={serviceAreas}
-                    onChange={(e) => setServiceAreas(e.target.value)}
-                    placeholder="Kaza, Mangalagiri"
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
+                  <ServiceAreasMultiSelect
+                    selected={serviceAreas}
+                    onChange={setServiceAreas}
                   />
                 </div>
+
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Working Days *
+                    Business Hours &amp; Working Days *
                   </label>
-                  <div className="flex flex-wrap gap-2">
-                    {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
-                      const active = workingDays.includes(day);
-                      return (
-                        <button
-                          key={day}
-                          type="button"
-                          onClick={() =>
-                            setWorkingDays((prev) =>
-                              prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
-                            )
-                          }
-                          className={`px-3 py-1.5 rounded-xl text-xs font-black border ${
-                            active
-                              ? 'bg-[#0F172A] text-amber-300 border-[#0F172A]'
-                              : 'bg-slate-50 text-slate-600 border-slate-200'
-                          }`}
-                        >
-                          {day}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Portfolio / Work Sample Image URLs (Optional)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={gallery}
-                    onChange={(e) => setGallery(e.target.value)}
-                    placeholder="One image URL per line (https://...)"
-                    className="w-full p-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-900"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Certifications &amp; Licenses (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={certifications}
-                    onChange={(e) => setCertifications(e.target.value)}
-                    placeholder="Licensed Wireman, ISO Certified"
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900"
+                  <BusinessHoursPicker
+                    value={businessSchedule}
+                    onChange={setBusinessSchedule}
                   />
                 </div>
               </>

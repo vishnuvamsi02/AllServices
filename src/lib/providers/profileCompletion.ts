@@ -1,4 +1,5 @@
 import type { ServiceProvider } from '@/data/types';
+import { validateBusinessSchedule } from './schedule';
 
 export interface ProfileCompletionResult {
   percentage: number;
@@ -23,7 +24,8 @@ function isValidEmail(val?: string): boolean {
 
 /**
  * Authoritative dynamic profile completion calculator (0–100%).
- * Guarantees 100% cannot be reached when any mandatory field is missing or invalid.
+ * Portfolio & Certifications are removed; profile picture, separate WhatsApp,
+ * structured business hours, and multi-select service areas all contribute.
  */
 export function calculateProviderProfileCompletion(
   provider: Partial<ServiceProvider> | undefined | null
@@ -33,12 +35,27 @@ export function calculateProviderProfileCompletion(
       percentage: 0,
       isComplete: false,
       completedCount: 0,
-      totalChecks: 15,
+      totalChecks: 14,
       missingMandatory: [{ key: 'profile', label: 'Business Profile', hint: 'Create your business profile to get started.' }],
       missingOptional: [],
       reminderMessage: 'Complete your business information to improve your chances of getting more enquiries.',
     };
   }
+
+  const hasValidSchedule =
+    Array.isArray(provider.businessSchedule) && provider.businessSchedule.length > 0
+      ? validateBusinessSchedule(provider.businessSchedule).valid
+      : Boolean(
+          Array.isArray(provider.workingDays) &&
+            provider.workingDays.length > 0 &&
+            provider.workingHours &&
+            provider.workingHours.trim().length >= 4
+        );
+
+  const hasProfilePicture = Boolean(
+    provider.avatar &&
+      (provider.avatar.trim().startsWith('http') || provider.avatar.trim().startsWith('data:image/'))
+  );
 
   const mandatoryChecks: { key: string; label: string; hint: string; ok: boolean }[] = [
     {
@@ -92,20 +109,15 @@ export function calculateProviderProfileCompletion(
     },
     {
       key: 'serviceAreas',
-      label: 'Service Areas / Locations Covered',
-      hint: 'List the local towns or areas where you accept jobs.',
+      label: 'Service Areas Covered',
+      hint: 'Select at least one service area where you accept jobs.',
       ok: Array.isArray(provider.serviceAreas) && provider.serviceAreas.length > 0,
     },
     {
       key: 'workingSchedule',
-      label: 'Working Days & Business Hours',
-      hint: 'Specify your working days and daily service timings.',
-      ok: Boolean(
-        Array.isArray(provider.workingDays) &&
-          provider.workingDays.length > 0 &&
-          provider.workingHours &&
-          provider.workingHours.trim().length >= 4
-      ),
+      label: 'Business Hours & Working Days',
+      hint: 'Configure opening and closing times for your working days.',
+      ok: hasValidSchedule,
     },
     {
       key: 'experienceYears',
@@ -125,8 +137,8 @@ export function calculateProviderProfileCompletion(
     {
       key: 'avatar',
       label: 'Profile Picture / Business Logo',
-      hint: 'Upload a clear logo or photo to build customer trust.',
-      ok: Boolean(provider.avatar && provider.avatar.trim().startsWith('http')),
+      hint: 'Upload or capture a clear photo to build customer trust.',
+      ok: hasProfilePicture,
     },
     {
       key: 'email',
@@ -139,18 +151,6 @@ export function calculateProviderProfileCompletion(
       label: 'Service Subcategory',
       hint: 'Specify your specialization (e.g., House Wiring, Inverter Setup).',
       ok: Boolean(provider.subcategory && provider.subcategory.trim().length >= 2),
-    },
-    {
-      key: 'gallery',
-      label: 'Portfolio Images / Work Samples',
-      hint: 'Upload portfolio images to showcase your work.',
-      ok: Array.isArray(provider.gallery) && provider.gallery.length > 0,
-    },
-    {
-      key: 'certifications',
-      label: 'Certifications & Licenses',
-      hint: 'Add relevant trade licenses or technical certifications.',
-      ok: Array.isArray(provider.certifications) && provider.certifications.length > 0,
     },
   ];
 
@@ -166,10 +166,8 @@ export function calculateProviderProfileCompletion(
   const totalChecks = mandatoryChecks.length + optionalChecks.length;
   const completedCount = completedMandatory + completedOptional;
 
-  // Weight mandatory fields at 75% and optional fields at 25%.
-  // Cap at 95% if any mandatory field is still missing.
-  const mandatoryScore = (completedMandatory / mandatoryChecks.length) * 75;
-  const optionalScore = (completedOptional / optionalChecks.length) * 25;
+  const mandatoryScore = (completedMandatory / mandatoryChecks.length) * 80;
+  const optionalScore = (completedOptional / optionalChecks.length) * 20;
   let percentage = Math.round(mandatoryScore + optionalScore);
   if (missingMandatory.length > 0) {
     percentage = Math.min(95, percentage);
@@ -180,8 +178,8 @@ export function calculateProviderProfileCompletion(
     reminderMessage = 'Add your WhatsApp number so customers can contact you easily.';
   } else if (missingMandatory.length > 0) {
     reminderMessage = `Your profile is ${percentage}% complete. Complete the remaining details to build customer trust.`;
-  } else if (missingOptional.some((o) => o.key === 'gallery')) {
-    reminderMessage = 'Upload portfolio images to showcase your work.';
+  } else if (missingOptional.some((o) => o.key === 'avatar')) {
+    reminderMessage = 'Upload a profile picture to build customer trust and complete your profile.';
   } else if (missingOptional.length > 0) {
     reminderMessage = 'Complete your business information to improve your chances of getting more enquiries.';
   }

@@ -46,6 +46,13 @@ export interface ServiceCategory {
   group?: 'home_service' | 'home_repairs' | 'events' | 'builders' | 'vehicles' | 'personal';
 }
 
+export interface BusinessDaySchedule {
+  day: 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat' | 'Sun';
+  closed: boolean;
+  openTime: string;  // e.g. "09:00 AM"
+  closeTime: string; // e.g. "06:00 PM"
+}
+
 export interface ServiceItem {
   id: string;
   name: string;
@@ -79,6 +86,7 @@ export interface ServiceProvider {
   pincode?: string;
   serviceAreas?: string[];
   workingDays?: string[];
+  businessSchedule?: BusinessDaySchedule[];
   certifications?: string[];
   experienceYears: number;
   rating: number;
