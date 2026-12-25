@@ -6,6 +6,8 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
+import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
+import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
 import {
@@ -31,7 +33,7 @@ export default function PropertyOwnerDashboardPage() {
   const { properties, enquiries, updateEnquiryStatus } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
-  const [activeTab, setActiveTab] = useState<'leads' | 'properties' | 'membership'>('leads');
+  const [activeTab, setActiveTab] = useState<'leads' | 'properties' | 'promote' | 'membership'>('leads');
 
   const ownerProperties = properties.slice(0, 6);
   const propertyEnquiries = enquiries.filter(
@@ -100,6 +102,10 @@ export default function PropertyOwnerDashboardPage() {
         )}
 
         {/* Property Owner Hero Header */}
+        <MembershipActivationBanner
+          role="property_owner"
+          onActivateClick={() => setActiveTab('membership')}
+        />
         <div className="bg-gradient-to-r from-cyan-800 via-sky-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-card">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
@@ -166,6 +172,7 @@ export default function PropertyOwnerDashboardPage() {
           {[
             { id: 'leads' as const, label: isTelugu ? 'కస్టమర్ లీడ్‌లు' : 'Customer Leads', icon: Users },
             { id: 'properties' as const, label: isTelugu ? 'నా ఆస్తులు' : 'My Properties', icon: Building2 },
+            { id: 'promote' as const, label: isTelugu ? 'ప్రకటన పోస్ట్ (₹499)' : 'Promote Business / Ads', icon: Sparkles },
             { id: 'membership' as const, label: isTelugu ? 'మెంబర్‌షిప్ & లీడ్స్' : 'Membership & Lead Pack', icon: Sparkles },
           ].map((tab) => {
             const TabIcon = tab.icon;
@@ -190,6 +197,15 @@ export default function PropertyOwnerDashboardPage() {
 
         {activeTab === 'membership' && (
           <MembershipLeadsPanel role="property_owner" />
+        )}
+
+        {activeTab === 'promote' && (
+          <PromoteBusinessSection
+            role="property_owner"
+            defaultEntityName={currentUser?.name || 'M. Sambasiva Rao'}
+            defaultPhone={currentUser?.phone || '9849890123'}
+            defaultVillageId={currentUser?.villageId || 'v_kaza'}
+          />
         )}
 
         {activeTab === 'leads' && (

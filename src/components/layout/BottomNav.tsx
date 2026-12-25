@@ -44,6 +44,10 @@ const BottomNavInner: React.FC = () => {
   const { role, isLoggedIn } = useAuth();
   const { enquiries } = useMarketplace();
 
+  if (pathname?.startsWith('/auth') || pathname?.startsWith('/admin/login')) {
+    return null;
+  }
+
   const pendingProviderCount = enquiries.filter(
     (e) => (e.targetType === 'provider' || e.targetId === 'p_1') && e.status === 'new'
   ).length;

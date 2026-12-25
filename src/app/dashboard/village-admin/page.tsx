@@ -12,11 +12,15 @@ import { AnalyticsDashboardView } from '@/components/admin/AnalyticsDashboardVie
 import { AdminAdsManager } from '@/components/admin/AdminAdsManager';
 import { UserOnboardingPanel } from '@/components/admin/UserOnboardingPanel';
 import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
+import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel';
+import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
+import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Landmark,
+  Crown,
   ShieldCheck,
   Users,
   Wrench,
@@ -73,11 +77,11 @@ function VillageAdminDashboardContent() {
   } = useMarketplace();
 
   // Active admin tab
-  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'ads' | 'users' | 'audit'>('rewards');
+  const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'ads' | 'users' | 'memberships' | 'payments' | 'audit'>('rewards');
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics', 'ads', 'users', 'audit'].includes(tabParam)) {
+    if (tabParam && ['rewards', 'approvals', 'enquiries', 'support', 'analytics', 'ads', 'users', 'memberships', 'payments', 'audit'].includes(tabParam)) {
       setAdminTab(tabParam as any);
     }
   }, [searchParams]);
@@ -497,6 +501,32 @@ function VillageAdminDashboardContent() {
 
           <button
             type="button"
+            onClick={() => setAdminTab('memberships')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              adminTab === 'memberships'
+                ? 'bg-primary text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Crown className="w-4 h-4" />
+            <span>Memberships</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAdminTab('payments')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              adminTab === 'payments'
+                ? 'bg-primary text-white shadow-xs font-black'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Receipt className="w-4 h-4" />
+            <span>Payments</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setAdminTab('audit')}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               adminTab === 'audit'
@@ -509,6 +539,12 @@ function VillageAdminDashboardContent() {
           </button>
         </div>
 
+        {/* TAB: LOCAL ADMIN MEMBERSHIPS */}
+        {adminTab === 'memberships' && <AdminMembershipsPanel mode="village_admin" />}
+
+        {/* TAB: LOCAL ADMIN PAYMENTS */}
+        {adminTab === 'payments' && <AdminPaymentsPanel />}
+
         {/* TAB: LOCAL ADMIN AUDIT TRAIL */}
         {adminTab === 'audit' && <AuditTrailPanel />}
 
@@ -519,7 +555,10 @@ function VillageAdminDashboardContent() {
 
         {/* TAB: LOCAL ADMIN POSTER / ADVERTISEMENT MANAGEMENT */}
         {adminTab === 'ads' && (
-          <AdminAdsManager adminRole="village_admin" assignedVillageId={village.id} />
+          <div className="space-y-6">
+            <AdminPaidAdsPanel mode="village_admin" />
+            <AdminAdsManager adminRole="village_admin" assignedVillageId={village.id} />
+          </div>
         )}
 
         {/* TAB 1: MONTHLY REWARD CLAIMS VERIFICATION (Req #7: Redesigned Individual Cards + Multi-Attribute Filters) */}

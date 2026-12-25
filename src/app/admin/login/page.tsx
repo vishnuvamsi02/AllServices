@@ -309,7 +309,7 @@ function AdminLoginContent() {
                 >
                   {MOCK_VILLAGES.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name} ({v.mandal}, {v.district}) — Code: {v.code}
+                      {isTelugu ? v.teluguName : v.name} — Code: {v.code}
                     </option>
                   ))}
                 </select>

@@ -298,9 +298,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
-        if (Array.isArray(data.providers) && data.providers.length > 0) setProviders(data.providers);
-        if (Array.isArray(data.businesses) && data.businesses.length > 0) setBusinesses(data.businesses);
-        if (Array.isArray(data.properties) && data.properties.length > 0) setProperties(data.properties);
+        if (Array.isArray(data.providers)) setProviders(data.providers);
+        if (Array.isArray(data.businesses)) setBusinesses(data.businesses);
+        if (Array.isArray(data.properties)) setProperties(data.properties);
         if (Array.isArray(data.promoAds) && data.promoAds.length > 0) setPromoAds(data.promoAds);
       })
       .catch(() => {});

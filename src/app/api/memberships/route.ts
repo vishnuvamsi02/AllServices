@@ -11,6 +11,8 @@ import {
 
 const purchaseSchema = z.object({
   planId: z.string().trim().min(2).max(64),
+  paymentOutcome: z.enum(['succeeded', 'pending', 'failed', 'cancelled']).optional(),
+  idempotencyKey: z.string().trim().max(120).optional(),
 });
 
 export async function GET() {
@@ -63,10 +65,15 @@ export async function POST(request: Request) {
       ownerRole: auth.user.role as 'provider' | 'business' | 'property_owner',
       planId: parsed.data.planId,
       actor: actorFromUser(auth.user),
+      paymentOutcome: parsed.data.paymentOutcome,
+      idempotencyKey: parsed.data.idempotencyKey,
     });
 
     if (!result.success) {
-      return NextResponse.json({ error: result.error }, { status: result.statusCode || 400 });
+      return NextResponse.json(
+        { error: result.error, membership: result.membership },
+        { status: result.statusCode || 400 }
+      );
     }
 
     return NextResponse.json(

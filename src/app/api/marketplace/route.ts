@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getServerSessionUser } from '@/lib/auth/session';
 import { queryMarketplaceSnapshot, queryProviders } from '@/lib/db/repository';
 import { getEligibleOwnerIds } from '@/lib/db/memberships';
 
@@ -7,15 +8,22 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get('mode');
-  const includeAll = searchParams.get('includeAll') === 'true';
+  const requestedIncludeAll = searchParams.get('includeAll') === 'true';
+  const sessionUser = await getServerSessionUser();
+  const isAdmin =
+    sessionUser?.role === 'super_admin' || sessionUser?.role === 'village_admin';
+  const includeAll = requestedIncludeAll && isAdmin;
 
-  const [eligibleProviders, eligibleBusinesses] = await Promise.all([
+  const [eligibleProviders, eligibleBusinesses, eligiblePropertyOwners] = await Promise.all([
     getEligibleOwnerIds('provider'),
     getEligibleOwnerIds('business'),
+    getEligibleOwnerIds('property_owner'),
   ]);
 
-  const filterProvider = (id: string) => includeAll || eligibleProviders.size === 0 || eligibleProviders.has(id);
-  const filterBusiness = (id: string) => includeAll || eligibleBusinesses.size === 0 || eligibleBusinesses.has(id);
+  const filterProvider = (id: string) => includeAll || eligibleProviders.has(id);
+  const filterBusiness = (id: string) => includeAll || eligibleBusinesses.has(id);
+  const filterProperty = (ownerId?: string) =>
+    includeAll || eligiblePropertyOwners.has(ownerId || 'prop_owner_1');
 
   if (mode === 'providers') {
     const result = await queryProviders({
@@ -41,5 +49,6 @@ export async function GET(request: Request) {
     ...snapshot,
     providers: snapshot.providers.filter((p) => filterProvider(p.id)),
     businesses: snapshot.businesses.filter((b) => filterBusiness(b.id)),
+    properties: snapshot.properties.filter((pr) => filterProperty(pr.ownerId)),
   });
 }

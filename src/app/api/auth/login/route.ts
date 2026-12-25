@@ -142,7 +142,23 @@ export async function POST(request: Request) {
       }
     }
 
-    // 3. Password mode MUST fail closed if credentials did not verify above
+    // 3. Dev/Demo preset PINs (only when demoSwitcherAllowed is true)
+    if (demoSwitcherAllowed && parsed.data.mode === 'password' && parsed.data.passwordOrPin) {
+      const DEMO_PINS: Record<string, { pin: string; role: Exclude<UserRole, 'guest' | 'village_admin' | 'super_admin'> }> = {
+        '9848012345': { pin: '1234', role: 'customer' },
+        '9849123456': { pin: '4321', role: 'provider' },
+        '9849567890': { pin: '5678', role: 'business' },
+        '9849890123': { pin: '6789', role: 'property_owner' },
+      };
+      const match = DEMO_PINS[normalizedPhone];
+      if (match && match.pin === parsed.data.passwordOrPin) {
+        const targetUser = DEMO_USERS[match.role]!;
+        const response = NextResponse.json({ success: true, user: targetUser });
+        return attachSessionCookie(response, targetUser);
+      }
+    }
+
+    // 4. Password mode MUST fail closed if credentials did not verify above
     if (parsed.data.mode === 'password') {
       logServerEvent('warn', 'auth/login', 'Invalid password login attempt', { ip });
       return NextResponse.json({ error: 'Invalid credentials. Please check your phone/email and password.' }, { status: 401 });
@@ -156,7 +172,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!parsed.data.otpCode || parsed.data.otpCode.length < 4) {
+    const otpValue = parsed.data.otpCode || parsed.data.passwordOrPin || '';
+    if (otpValue.length < 4) {
       return NextResponse.json({ error: 'Valid OTP code is required.' }, { status: 400 });
     }
 

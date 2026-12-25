@@ -42,14 +42,35 @@ export function getSessionSecret(): string {
   return ephemeralDevSessionSecret;
 }
 
+export function getRazorpayConfig() {
+  const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+  const configured = Boolean(keyId && keySecret);
+  const isTestMode = keyId.startsWith('rzp_test_');
+  const isLiveMode = keyId.startsWith('rzp_live_');
+
+  return {
+    keyId,
+    keySecret,
+    webhookSecret,
+    configured,
+    webhookConfigured: Boolean(webhookSecret),
+    isTestMode,
+    isLiveMode,
+  };
+}
+
 export function getThirdPartyStatus() {
+  const rzp = getRazorpayConfig();
   return {
     supabaseAuthAndDb: isSupabaseConfigured(),
     supabaseAdminPrivileged: isSupabaseConfigured() && hasServiceRoleKey(),
     emailResend: Boolean(process.env.RESEND_API_KEY),
     smsMsg91: Boolean(process.env.MSG91_AUTH_KEY),
     smsTwilio: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN),
-    paymentsRazorpay: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
+    paymentsRazorpay: rzp.configured,
+    razorpayWebhook: rzp.webhookConfigured,
     googleMaps: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY),
   };
 }

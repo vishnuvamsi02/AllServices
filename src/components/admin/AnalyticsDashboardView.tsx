@@ -237,7 +237,7 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
                 <option value="all">Consolidated (All Andhra Pradesh)</option>
                 {MOCK_VILLAGES.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name} ({v.mandal}, {v.district})
+                    {v.name}
                   </option>
                 ))}
               </select>

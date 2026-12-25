@@ -261,6 +261,7 @@ export async function queryMarketplaceSnapshot() {
           status: b.status,
         }));
 
+        const memPropById = new Map(store.properties.map((pr) => [pr.id, pr]));
         const mappedProperties: PropertyListing[] = (propData || []).map((pr: any) => ({
           id: pr.id,
           title: pr.title,
@@ -273,6 +274,7 @@ export async function queryMarketplaceSnapshot() {
           price: pr.price,
           size: pr.size,
           image: pr.image,
+          ownerId: pr.owner_id || memPropById.get(pr.id)?.ownerId,
           ownerName: pr.owner_name,
           ownerPhone: pr.owner_phone,
           amenities: Array.isArray(pr.amenities) ? pr.amenities : [],
@@ -300,13 +302,26 @@ export async function queryMarketplaceSnapshot() {
           borderAccent: a.border_accent,
         }));
 
+        const dbProvIds = new Set(mappedProviders.map((p) => p.id));
+        const dbBizIds = new Set(mappedBusinesses.map((b) => b.id));
+        const dbPropIds = new Set(mappedProperties.map((pr) => pr.id));
+
         return {
           storageMode: 'supabase' as const,
           villages: mappedVillages,
           categories: MOCK_CATEGORIES,
-          providers: mappedProviders.length > 0 ? mappedProviders : store.providers,
-          businesses: mappedBusinesses.length > 0 ? mappedBusinesses : store.businesses,
-          properties: mappedProperties.length > 0 ? mappedProperties : store.properties,
+          providers: [
+            ...store.providers.filter((p) => !dbProvIds.has(p.id)),
+            ...(mappedProviders.length > 0 ? mappedProviders : []),
+          ],
+          businesses: [
+            ...store.businesses.filter((b) => !dbBizIds.has(b.id)),
+            ...(mappedBusinesses.length > 0 ? mappedBusinesses : []),
+          ],
+          properties: [
+            ...store.properties.filter((pr) => !dbPropIds.has(pr.id)),
+            ...(mappedProperties.length > 0 ? mappedProperties : []),
+          ],
           promoAds: mappedAds.length > 0 ? mappedAds : store.promoAds,
         };
       }
@@ -1417,6 +1432,7 @@ export async function registerOnboardedListingInCatalog(params: {
 
     const newProp: PropertyListing = {
       id: `prop_${params.id}`,
+      ownerId: params.id,
       title: `${displayName} — ${params.category}`,
       teluguTitle: `${displayName} — ${params.category}`,
       villageId: params.villageId,

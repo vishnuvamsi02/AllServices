@@ -1,12 +1,18 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { Youtube, Instagram, Facebook, Send } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { isTelugu } = useLanguage();
+  const pathname = usePathname();
+
+  if (pathname?.startsWith('/auth') || pathname?.startsWith('/admin/login')) {
+    return null;
+  }
 
   const socialIcons = [
     {

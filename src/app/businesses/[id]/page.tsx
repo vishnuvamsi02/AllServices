@@ -28,7 +28,31 @@ export default function BusinessDetailPage() {
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const businessId = params?.id as string;
-  const business = businesses.find((b) => b.id === businessId) || businesses[0];
+  const business = businesses.find((b) => b.id === businessId);
+
+  if (!business) {
+    return (
+      <div className="bg-surface-bg min-h-screen py-16 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-amber-200/80 shadow-md text-center space-y-4">
+          <h1 className="text-lg font-black text-slate-900">
+            {isTelugu ? 'వ్యాపారం అందుబాటులో లేదు' : 'Business Listing Unavailable'}
+          </h1>
+          <p className="text-xs text-slate-500">
+            {isTelugu
+              ? 'ఈ వ్యాపారం మెంబర్‌షిప్ యాక్టివ్‌గా లేదు లేదా జాబితా అందుబాటులో లేదు.'
+              : 'This business profile is currently hidden because their membership is inactive or unavailable.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push('/businesses')}
+            className="px-5 py-2.5 rounded-full bg-[#0F172A] text-amber-300 text-xs font-black"
+          >
+            {isTelugu ? 'వ్యాపారాలకు తిరిగి వెళ్లండి' : 'Browse Active Businesses'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const isFavorited = favorites.businesses.includes(business.id);
 

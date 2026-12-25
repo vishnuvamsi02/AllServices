@@ -1,7 +1,7 @@
 import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
 import { hashPassword } from '../security/crypto';
-import { registerOnboardedListingInCatalog } from './repository';
+import { registerOnboardedListingInCatalog, saveRegisteredUser } from './repository';
 import {
   recordAuditHistory,
   stampCreate,
@@ -26,6 +26,17 @@ export interface MembershipPlan {
   isActive: boolean;
 }
 
+export type MembershipStatus =
+  | 'not_purchased'
+  | 'pending_payment'
+  | 'payment_failed'
+  | 'active'
+  | 'expired'
+  | 'exhausted'
+  | 'cancelled'
+  | 'suspended'
+  | 'inactive';
+
 export interface UserMembership {
   id: string;
   ownerId: string;
@@ -37,7 +48,7 @@ export interface UserMembership {
   remainingLeads: number;
   activatedAt: string;
   expiresAt: string;
-  status: 'active' | 'exhausted' | 'inactive';
+  status: MembershipStatus;
 }
 
 export interface MembershipPaymentRecord {
@@ -167,6 +178,7 @@ function getMemStore(): MembershipMemoryStore {
         { id: 'mem_b_1', ownerId: 'b_1', ownerRole: 'business', planId: 'plan_growth_30', planName: 'Growth Membership', totalLeads: 30, leadsUsed: 9, remainingLeads: 21, activatedAt: days(-10), expiresAt: days(50), status: 'active' },
         { id: 'mem_b_2', ownerId: 'b_2', ownerRole: 'business', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 5, remainingLeads: 5, activatedAt: days(-8), expiresAt: days(22), status: 'active' },
         { id: 'mem_b_3', ownerId: 'b_3', ownerRole: 'business', planId: 'plan_pro_100', planName: 'Pro Membership', totalLeads: 100, leadsUsed: 24, remainingLeads: 76, activatedAt: days(-20), expiresAt: days(70), status: 'active' },
+        { id: 'mem_prop_1', ownerId: 'prop_owner_1', ownerRole: 'property_owner', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 2, remainingLeads: 8, activatedAt: days(-5), expiresAt: days(36500), status: 'active' },
       ],
       payments: [
         { id: 'pay_1', membershipId: 'mem_p_1', ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1001', paidAt: days(-12) },
@@ -308,7 +320,17 @@ async function getDb() {
 }
 
 function normalizeStatus(m: { totalLeads: number; leadsUsed: number; expiresAt?: string; status: string }): UserMembership['status'] {
-  if (m.status === 'inactive') return 'inactive';
+  if (
+    m.status === 'not_purchased' ||
+    m.status === 'pending_payment' ||
+    m.status === 'payment_failed' ||
+    m.status === 'expired' ||
+    m.status === 'cancelled' ||
+    m.status === 'suspended' ||
+    m.status === 'inactive'
+  ) {
+    return m.status;
+  }
   if (m.leadsUsed >= m.totalLeads) return 'exhausted';
   return 'active';
 }
@@ -332,7 +354,9 @@ export async function listMembershipPlans(): Promise<MembershipPlan[]> {
           leadLimit: Number(row.lead_limit),
           priceInr: Number(row.price_inr),
           durationDays: Number(row.duration_days),
-          applicableRoles: Array.isArray(row.applicable_roles) ? row.applicable_roles : ['provider', 'business'],
+          applicableRoles: Array.isArray(row.applicable_roles)
+            ? Array.from(new Set([...row.applicable_roles, 'property_owner']))
+            : ['provider', 'business', 'property_owner'],
           features: Array.isArray(row.features) ? row.features : [],
           isActive: Boolean(row.is_active),
         }));
@@ -345,6 +369,12 @@ export async function listMembershipPlans(): Promise<MembershipPlan[]> {
 }
 
 export async function getMembershipForOwner(ownerId: string): Promise<UserMembership | null> {
+  const memExisting = getMemStore().memberships.find((m) => m.ownerId === ownerId);
+  if (memExisting) {
+    const status = normalizeStatus(memExisting);
+    return { ...memExisting, status, remainingLeads: Math.max(0, memExisting.totalLeads - memExisting.leadsUsed) };
+  }
+
   const db = await getDb();
   if (db) {
     try {
@@ -391,6 +421,17 @@ export async function getMembershipForOwner(ownerId: string): Promise<UserMember
 
 export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business' | 'property_owner'): Promise<Set<string>> {
   const eligible = new Set<string>();
+  const memOverridden = new Set<string>();
+
+  for (const m of getMemStore().memberships) {
+    if (m.ownerRole === ownerRole) {
+      memOverridden.add(m.ownerId);
+      if (normalizeStatus(m) === 'active') {
+        eligible.add(m.ownerId);
+      }
+    }
+  }
+
   const db = await getDb();
   if (db) {
     try {
@@ -400,6 +441,7 @@ export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business' | '
         .eq('owner_role', ownerRole);
       if (!error && data && data.length > 0) {
         for (const row of data as any[]) {
+          if (memOverridden.has(row.owner_id)) continue;
           const st = normalizeStatus({
             totalLeads: Number(row.total_leads),
             leadsUsed: Number(row.leads_used),
@@ -408,18 +450,12 @@ export async function getEligibleOwnerIds(ownerRole: 'provider' | 'business' | '
           });
           if (st === 'active') eligible.add(row.owner_id);
         }
-        return eligible;
       }
     } catch {
       // fall through
     }
   }
 
-  for (const m of getMemStore().memberships) {
-    if (m.ownerRole === ownerRole && normalizeStatus(m) === 'active') {
-      eligible.add(m.ownerId);
-    }
-  }
   return eligible;
 }
 
@@ -448,6 +484,8 @@ export async function purchaseMembershipPlan(params: {
   ownerRole: 'provider' | 'business' | 'property_owner';
   planId: string;
   actor?: AuditActor;
+  paymentOutcome?: 'succeeded' | 'pending' | 'failed' | 'cancelled';
+  idempotencyKey?: string;
 }): Promise<{ success: boolean; membership?: UserMembership; totalPlatformEarnings?: number; error?: string; statusCode?: number }> {
   const plans = await listMembershipPlans();
   const plan = plans.find((p) => p.id === params.planId || p.code === params.planId);
@@ -458,14 +496,99 @@ export async function purchaseMembershipPlan(params: {
     return { success: false, error: 'This membership plan is not valid for your account role.', statusCode: 403 };
   }
 
+  const store = getMemStore();
+  if (params.idempotencyKey) {
+    const existingPay = store.payments.find((p) => p.paymentRef === params.idempotencyKey);
+    if (existingPay) {
+      const existingMem = store.memberships.find((m) => m.ownerId === params.ownerId);
+      const totalPlatformEarnings = await getTotalPlatformEarnings();
+      return {
+        success: existingPay.paymentStatus === 'succeeded',
+        membership: existingMem,
+        totalPlatformEarnings,
+        ...(existingPay.paymentStatus !== 'succeeded'
+          ? { error: 'Duplicate payment callback ignored; membership not activated.', statusCode: 409 }
+          : {}),
+      };
+    }
+  }
+
+  const outcome = params.paymentOutcome || 'succeeded';
   const now = new Date();
   const auditActor = params.actor || { id: params.ownerId, role: params.ownerRole, name: params.ownerRole };
   const audit = stampCreate(auditActor, now.toISOString());
-  // Lead-based memberships do not expire by date; keep far-future timestamp for schema compatibility
   const expiresAt = new Date(now.getTime() + 36500 * 86400_000).toISOString();
   const membershipId = `mem_${params.ownerId}_${Date.now()}`;
   const paymentId = `pay_${Date.now()}_${Math.floor(100 + Math.random() * 899)}`;
-  const paymentRef = `A2Z-PAY-${Date.now()}-${Math.floor(1000 + Math.random() * 8999)}`;
+  const paymentRef = params.idempotencyKey || `A2Z-PAY-${Date.now()}-${Math.floor(1000 + Math.random() * 8999)}`;
+
+  if (outcome !== 'succeeded') {
+    const failedStatus: MembershipStatus =
+      outcome === 'pending'
+        ? 'pending_payment'
+        : outcome === 'cancelled'
+        ? 'cancelled'
+        : 'payment_failed';
+    const paymentStatus: MembershipPaymentRecord['paymentStatus'] =
+      outcome === 'pending' ? 'pending' : outcome === 'cancelled' ? 'cancelled' : 'failed';
+
+    const failedMembership: UserMembership = {
+      id: membershipId,
+      ownerId: params.ownerId,
+      ownerRole: params.ownerRole,
+      planId: plan.id,
+      planName: plan.name,
+      totalLeads: 0,
+      leadsUsed: 0,
+      remainingLeads: 0,
+      activatedAt: audit.createdAt,
+      expiresAt,
+      status: failedStatus,
+    };
+
+    store.memberships = [
+      failedMembership,
+      ...store.memberships.filter((m) => m.ownerId !== params.ownerId),
+    ];
+    store.payments = [
+      {
+        id: paymentId,
+        membershipId: null,
+        ownerId: params.ownerId,
+        ownerRole: params.ownerRole,
+        planId: plan.id,
+        amountInr: plan.priceInr,
+        paymentStatus,
+        paymentRef,
+        paidAt: null,
+      },
+      ...store.payments,
+    ];
+
+    await recordAuditHistory({
+      entityType: 'payment',
+      entityId: paymentId,
+      action: 'payment',
+      actor: auditActor,
+      changes: {
+        paymentStatus: { before: null, after: paymentStatus },
+        membershipStatus: { before: null, after: failedStatus },
+      },
+      createdAt: audit.createdAt,
+    });
+
+    return {
+      success: false,
+      membership: failedMembership,
+      error:
+        outcome === 'pending'
+          ? 'Payment is pending confirmation. Your profile remains hidden until payment succeeds.'
+          : outcome === 'cancelled'
+          ? 'Payment was cancelled. Membership was not activated.'
+          : 'Payment verification failed. Membership was not activated.',
+      statusCode: 402,
+    };
+  }
 
   const createdMembership: UserMembership = {
     id: membershipId,
@@ -482,7 +605,6 @@ export async function purchaseMembershipPlan(params: {
   };
 
   // Update memory store
-  const store = getMemStore();
   store.memberships = [
     createdMembership,
     ...store.memberships.filter((m) => m.ownerId !== params.ownerId),
@@ -793,6 +915,20 @@ export async function onboardUserByAdmin(payload: {
   };
 
   store.onboardedUsers = [{ ...record, passwordHash }, ...store.onboardedUsers];
+  saveRegisteredUser(
+    {
+      id: userId,
+      name: payload.fullName,
+      email: payload.email?.trim() || undefined,
+      phone: payload.phone,
+      role: payload.role,
+      villageId: payload.villageId,
+      villageName: payload.villageName,
+      languagePreference: 'en',
+      isVerified: true,
+    },
+    passwordHash
+  );
 
   await recordAuditHistory({
     entityType: 'user',
@@ -808,7 +944,8 @@ export async function onboardUserByAdmin(payload: {
     createdAt: audit.createdAt,
   });
 
-  // Register onboarded Provider / Business / Property Owner in the selected category catalog
+  // Registration/onboarding alone does NOT activate a membership.
+  // Account remains hidden from Customer/Guest discovery until an eligible membership is purchased & activated.
   if (
     (payload.role === 'provider' || payload.role === 'business' || payload.role === 'property_owner') &&
     payload.category
@@ -823,36 +960,6 @@ export async function onboardUserByAdmin(payload: {
       businessName: payload.businessName,
       category: payload.category,
     });
-
-    if (payload.role === 'provider' || payload.role === 'business' || payload.role === 'property_owner') {
-      const starterMem: UserMembership = {
-        id: `mem_${userId}`,
-        ownerId: userId,
-        ownerRole: payload.role,
-        planId: 'plan_basic_10',
-        planName: 'Basic Membership',
-        totalLeads: 10,
-        leadsUsed: 0,
-        remainingLeads: 10,
-        activatedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 36500 * 86400_000).toISOString(),
-        status: 'active',
-      };
-      store.memberships = [starterMem, ...store.memberships.filter((m) => m.ownerId !== userId)];
-      if (db) {
-        await db.from('user_memberships').upsert({
-          id: starterMem.id,
-          owner_id: starterMem.ownerId,
-          owner_role: starterMem.ownerRole,
-          plan_id: starterMem.planId,
-          total_leads: starterMem.totalLeads,
-          leads_used: 0,
-          activated_at: starterMem.activatedAt,
-          expires_at: starterMem.expiresAt,
-          status: 'active',
-        });
-      }
-    }
   }
 
   return { success: true, user: record };
@@ -908,4 +1015,154 @@ export async function toggleUserActiveStatus(
     return { success: true, user: undefined };
   }
   return { success: true, user: updated };
+}
+
+export interface AdminMembershipView {
+  ownerId: string;
+  ownerName: string;
+  ownerRole: 'provider' | 'business' | 'property_owner';
+  phone: string;
+  villageId?: string;
+  villageName?: string;
+  membership: UserMembership | null;
+  effectiveStatus: MembershipStatus;
+  lastPaymentStatus: MembershipPaymentRecord['paymentStatus'] | 'none';
+}
+
+export async function listAllMembershipsForAdmin(filters?: {
+  role?: string;
+  villageId?: string;
+  status?: string;
+}): Promise<AdminMembershipView[]> {
+  const store = getMemStore();
+  const partnerUsers = await listOnboardedUsers();
+  const views: AdminMembershipView[] = [];
+  const seenOwnerIds = new Set<string>();
+
+  for (const u of partnerUsers) {
+    if (u.role !== 'provider' && u.role !== 'business' && u.role !== 'property_owner') continue;
+    seenOwnerIds.add(u.id);
+    const mem = store.memberships.find((m) => m.ownerId === u.id) || null;
+    const effectiveStatus: MembershipStatus = mem ? normalizeStatus(mem) : 'not_purchased';
+    const lastPay = store.payments.find((p) => p.ownerId === u.id);
+    views.push({
+      ownerId: u.id,
+      ownerName: u.businessName || u.fullName,
+      ownerRole: u.role,
+      phone: u.phone,
+      villageId: u.villageId,
+      villageName: u.villageName,
+      membership: mem ? { ...mem, status: effectiveStatus } : null,
+      effectiveStatus,
+      lastPaymentStatus: lastPay?.paymentStatus || 'none',
+    });
+  }
+
+  for (const mem of store.memberships) {
+    if (seenOwnerIds.has(mem.ownerId)) continue;
+    seenOwnerIds.add(mem.ownerId);
+    const effectiveStatus = normalizeStatus(mem);
+    const lastPay = store.payments.find((p) => p.ownerId === mem.ownerId);
+    views.push({
+      ownerId: mem.ownerId,
+      ownerName: mem.ownerId,
+      ownerRole: mem.ownerRole,
+      phone: '',
+      membership: { ...mem, status: effectiveStatus },
+      effectiveStatus,
+      lastPaymentStatus: lastPay?.paymentStatus || 'none',
+    });
+  }
+
+  return views.filter((v) => {
+    if (filters?.role && filters.role !== 'all' && v.ownerRole !== filters.role) return false;
+    if (filters?.villageId && filters.villageId !== 'all' && v.villageId && v.villageId !== filters.villageId) {
+      return false;
+    }
+    if (filters?.status && filters.status !== 'all' && v.effectiveStatus !== filters.status) return false;
+    return true;
+  });
+}
+
+export async function adminUpdateMembershipStatus(params: {
+  actor: AuditActor;
+  ownerId: string;
+  ownerRole: 'provider' | 'business' | 'property_owner';
+  action: 'activate' | 'suspend' | 'cancel' | 'expire';
+  planId?: string;
+  reason?: string;
+}): Promise<{ success: boolean; membership?: UserMembership; error?: string; statusCode?: number }> {
+  const store = getMemStore();
+  const existingIdx = store.memberships.findIndex((m) => m.ownerId === params.ownerId);
+  const existing = existingIdx !== -1 ? store.memberships[existingIdx] : null;
+  const nowIso = new Date().toISOString();
+
+  if (params.action === 'activate') {
+    if (!existing || existing.totalLeads <= 0) {
+      return purchaseMembershipPlan({
+        ownerId: params.ownerId,
+        ownerRole: params.ownerRole,
+        planId: params.planId || 'plan_basic_10',
+        actor: params.actor,
+        paymentOutcome: 'succeeded',
+      });
+    }
+    const updated: UserMembership = {
+      ...existing,
+      status: existing.leadsUsed >= existing.totalLeads ? 'exhausted' : 'active',
+    };
+    store.memberships[existingIdx] = updated;
+    await recordAuditHistory({
+      entityType: 'membership',
+      entityId: updated.id,
+      action: 'approve',
+      actor: params.actor,
+      changes: {
+        status: { before: existing.status, after: updated.status },
+        ...(params.reason ? { reason: { before: null, after: params.reason } } : {}),
+      },
+      createdAt: nowIso,
+    });
+    return { success: true, membership: updated };
+  }
+
+  if (!existing) {
+    return { success: false, error: 'No membership record found for this account.', statusCode: 404 };
+  }
+
+  const nextStatus: MembershipStatus =
+    params.action === 'suspend'
+      ? 'suspended'
+      : params.action === 'cancel'
+      ? 'cancelled'
+      : 'expired';
+
+  const updated: UserMembership = { ...existing, status: nextStatus };
+  store.memberships[existingIdx] = updated;
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('user_memberships')
+        .update({ status: nextStatus, updated_by: params.actor.id, updated_at: nowIso })
+        .eq('id', existing.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
+  await recordAuditHistory({
+    entityType: 'membership',
+    entityId: existing.id,
+    action: 'status_change',
+    actor: params.actor,
+    changes: {
+      status: { before: existing.status, after: nextStatus },
+      ...(params.reason ? { reason: { before: null, after: params.reason } } : {}),
+    },
+    createdAt: nowIso,
+  });
+
+  return { success: true, membership: updated };
 }

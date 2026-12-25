@@ -8,6 +8,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import type { ManagedPromoAd } from '@/lib/db/promoAds';
 import { SmartImage } from '../common/SmartImage';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
+import { PaidAdsShowcase } from './PaidAdsShowcase';
 import {
   Phone,
   Star,
@@ -352,6 +353,8 @@ export const TopPromotionsCarousel: React.FC = () => {
           ))}
         </div>
       </div>
+
+      <PaidAdsShowcase />
     </section>
   );
 };

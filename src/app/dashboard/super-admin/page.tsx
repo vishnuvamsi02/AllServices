@@ -14,6 +14,9 @@ import { CustomerHomePreview } from '@/components/admin/CustomerHomePreview';
 import { UserOnboardingPanel } from '@/components/admin/UserOnboardingPanel';
 import { AdminAdsManager } from '@/components/admin/AdminAdsManager';
 import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
+import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel';
+import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
+import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -49,9 +52,10 @@ import {
   LogIn,
   Eye,
   MapPin,
+  IndianRupee,
 } from 'lucide-react';
 
-type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'audit';
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'memberships' | 'payments' | 'audit';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -78,7 +82,7 @@ function SuperAdminDashboardContent() {
     const tabParam = searchParams.get('tab');
     if (
       tabParam &&
-      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'audit'].includes(tabParam)
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'memberships', 'payments', 'audit'].includes(tabParam)
     ) {
       setActiveTab(tabParam as SuperAdminTab);
     } else if (tabParam === 'overview') {
@@ -227,7 +231,7 @@ function SuperAdminDashboardContent() {
                   <option value="all">{t('dashboards.superAdmin.allVillagesOption')}</option>
                   {allVillagesList.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name} ({v.district})
+                      {isTelugu ? v.teluguName : v.name}
                     </option>
                   ))}
                 </select>
@@ -419,6 +423,32 @@ function SuperAdminDashboardContent() {
 
           <button
             type="button"
+            onClick={() => setActiveTab('memberships')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'memberships'
+                ? 'bg-primary text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <Crown className="w-4 h-4" />
+            <span>Memberships</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('payments')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'payments'
+                ? 'bg-primary text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <IndianRupee className="w-4 h-4" />
+            <span>Payments & Refunds</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('audit')}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'audit'
@@ -431,6 +461,12 @@ function SuperAdminDashboardContent() {
           </button>
         </div>
 
+        {/* TAB: SUPER ADMIN MEMBERSHIPS */}
+        {activeTab === 'memberships' && <AdminMembershipsPanel mode="super_admin" />}
+
+        {/* TAB: SUPER ADMIN PAYMENTS & REFUNDS */}
+        {activeTab === 'payments' && <AdminPaymentsPanel />}
+
         {/* TAB: SUPER ADMIN AUDIT TRAIL */}
         {activeTab === 'audit' && <AuditTrailPanel />}
 
@@ -438,7 +474,12 @@ function SuperAdminDashboardContent() {
         {activeTab === 'onboarding' && <UserOnboardingPanel />}
 
         {/* TAB: SUPER ADMIN ADVERTISEMENT MANAGEMENT */}
-        {activeTab === 'ads' && <AdminAdsManager adminRole="super_admin" />}
+        {activeTab === 'ads' && (
+          <div className="space-y-6">
+            <AdminPaidAdsPanel mode="super_admin" />
+            <AdminAdsManager adminRole="super_admin" />
+          </div>
+        )}
 
         {/* TAB: STATE HUB — Geographical, District & Administrative Operations (Distinct from Analytics) */}
         {activeTab === 'state_hub' && (

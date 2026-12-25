@@ -13,6 +13,10 @@ export const RoleSwitcherBar: React.FC = () => {
   const { isTelugu } = useLanguage();
   const pathname = usePathname();
 
+  if (pathname?.startsWith('/auth') || pathname?.startsWith('/admin/login')) {
+    return null;
+  }
+
   const roles: { key: UserRole; labelEn: string; labelTe: string; icon: any; color: string; href: string }[] = [
     { key: 'guest', labelEn: 'Guest Visitor', labelTe: 'సందర్శకుడు', icon: Eye, color: 'text-slate-600', href: '/' },
     { key: 'customer', labelEn: 'Customer', labelTe: 'వినియోగదారుడు', icon: UserCheck, color: 'text-blue-600', href: '/dashboard/customer' },

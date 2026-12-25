@@ -7,6 +7,8 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
+import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
+import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import {
   Store,
   ShieldCheck,
@@ -90,6 +92,7 @@ export default function BusinessDashboardPage() {
         )}
 
         {/* Business Banner */}
+        <MembershipActivationBanner role="business" />
         <div className="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-card mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
@@ -168,6 +171,14 @@ export default function BusinessDashboardPage() {
         {/* Membership, Lead Tracking & Total Platform Earnings (Business Portal) */}
         <div className="mb-6">
           <MembershipLeadsPanel role="business" />
+          <div className="mt-6">
+            <PromoteBusinessSection
+              role="business"
+              defaultEntityName={myBusiness.name}
+              defaultPhone={myBusiness.phone}
+              defaultVillageId={myBusiness.villageId}
+            />
+          </div>
         </div>
 
         {/* Navigation Tabs */}

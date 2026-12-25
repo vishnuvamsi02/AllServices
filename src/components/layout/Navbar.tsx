@@ -40,8 +40,14 @@ export const Navbar: React.FC = () => {
   const router = useRouter();
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  // Dedicated app screens that manage their own mobile app top bars
-  if (pathname === '/' || pathname?.startsWith('/settings') || pathname === '/orders') {
+  // Dedicated app screens that manage their own mobile app top bars or hide navbars on auth screens
+  if (
+    pathname === '/' ||
+    pathname?.startsWith('/settings') ||
+    pathname === '/orders' ||
+    pathname?.startsWith('/auth') ||
+    pathname?.startsWith('/admin/login')
+  ) {
     return null;
   }
 

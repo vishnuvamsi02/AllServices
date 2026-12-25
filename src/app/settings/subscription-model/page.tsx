@@ -71,38 +71,10 @@ export default function SubscriptionModelPage() {
     };
   }, [isCustomer, role]);
 
-  const handleActivate = async (planId: string) => {
+  const handleActivate = (planId: string) => {
     if (!isPartner) return;
     setBusyPlanId(planId);
-    setFeedback(null);
-    try {
-      const res = await fetch('/api/memberships', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setFeedback({ type: 'error', text: data.error || 'Unable to activate plan.' });
-        return;
-      }
-      setMembership(data.membership);
-      setFeedback({
-        type: 'success',
-        text: `${data.membership.planName} activated! ${data.membership.totalLeads} verified leads unlocked.`,
-      });
-      if (typeof data.totalPlatformEarnings === 'number') {
-        window.dispatchEvent(
-          new CustomEvent('a2z:platform-earnings-updated', {
-            detail: { totalPlatformEarnings: data.totalPlatformEarnings },
-          })
-        );
-      }
-    } catch {
-      setFeedback({ type: 'error', text: 'Network error while activating membership.' });
-    } finally {
-      setBusyPlanId(null);
-    }
+    router.push(`/checkout?type=membership&id=${encodeURIComponent(planId)}`);
   };
 
   const customerProFeatures = [

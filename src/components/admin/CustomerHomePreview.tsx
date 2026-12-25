@@ -139,7 +139,7 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
                 </option>
                 {villages.map((v) => (
                   <option key={v.id} value={v.id} className="text-slate-900">
-                    {isTelugu ? v.teluguName : v.name} ({v.district})
+                    {isTelugu ? v.teluguName : v.name}
                   </option>
                 ))}
               </select>

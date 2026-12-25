@@ -137,7 +137,7 @@ export default function EditProfilePage() {
               >
                 {villages.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {isTelugu ? v.teluguName : v.name} ({v.mandal}, {v.district})
+                    {isTelugu ? v.teluguName : v.name}
                   </option>
                 ))}
               </select>

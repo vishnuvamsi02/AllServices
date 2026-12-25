@@ -29,7 +29,31 @@ export default function ProviderDetailPage() {
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const providerId = params?.id as string;
-  const provider = providers.find((p) => p.id === providerId) || providers[0];
+  const provider = providers.find((p) => p.id === providerId);
+
+  if (!provider) {
+    return (
+      <div className="bg-surface-bg min-h-screen py-16 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-amber-200/80 shadow-md text-center space-y-4">
+          <h1 className="text-lg font-black text-slate-900">
+            {isTelugu ? 'ప్రొఫైల్ అందుబాటులో లేదు' : 'Provider Profile Unavailable'}
+          </h1>
+          <p className="text-xs text-slate-500">
+            {isTelugu
+              ? 'ఈ నిపుణుడి మెంబర్‌షిప్ యాక్టివ్‌గా లేదు లేదా ప్రొఫైల్ అందుబాటులో లేదు.'
+              : 'This provider profile is currently hidden because their membership is inactive or unavailable.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push('/services')}
+            className="px-5 py-2.5 rounded-full bg-[#0F172A] text-amber-300 text-xs font-black"
+          >
+            {isTelugu ? 'సేవలకు తిరిగి వెళ్లండి' : 'Browse Active Providers'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const isFavorited = favorites.providers.includes(provider.id);
 

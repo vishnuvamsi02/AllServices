@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Crown,
   IndianRupee,
@@ -17,6 +18,8 @@ import {
   Clock,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
+import { RazorpayCheckoutModal } from '@/components/payments/RazorpayCheckoutModal';
+import { TransactionHistoryPanel } from '@/components/payments/TransactionHistoryPanel';
 import type { MembershipPlan, UserMembership } from '@/lib/db/memberships';
 
 interface MembershipLeadsPanelProps {
@@ -28,11 +31,13 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
   role,
   onStatusMessage,
 }) => {
+  const router = useRouter();
   const [plans, setPlans] = useState<MembershipPlan[]>([]);
   const [membership, setMembership] = useState<UserMembership | null>(null);
   const [platformEarnings, setPlatformEarnings] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [purchasingPlanId, setPurchasingPlanId] = useState<string | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<MembershipPlan | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const loadData = async () => {
@@ -61,38 +66,11 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
     void loadData();
   }, []);
 
-  const handlePurchase = async (planId: string) => {
-    setPurchasingPlanId(planId);
-    setFeedback(null);
-    try {
-      const res = await fetch('/api/memberships', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        const msg = data.error || 'Could not activate membership.';
-        setFeedback({ type: 'error', text: msg });
-        onStatusMessage?.('error', msg);
-        return;
-      }
-      setMembership(data.membership);
-      if (typeof data.totalPlatformEarnings === 'number') {
-        setPlatformEarnings(data.totalPlatformEarnings);
-        window.dispatchEvent(
-          new CustomEvent('a2z:platform-earnings-updated', {
-            detail: { totalPlatformEarnings: data.totalPlatformEarnings },
-          })
-        );
-      }
-      const msg = `${data.membership.planName} activated! ${data.membership.totalLeads} verified leads unlocked.`;
-      setFeedback({ type: 'success', text: msg });
-      onStatusMessage?.('success', msg);
-    } catch {
-      setFeedback({ type: 'error', text: 'Network error while activating membership.' });
-    } finally {
-      setPurchasingPlanId(null);
+  const handlePurchase = (planId: string) => {
+    const plan = plans.find((p) => p.id === planId);
+    if (plan) {
+      setFeedback(null);
+      router.push(`/checkout?type=membership&id=${encodeURIComponent(plan.id)}`);
     }
   };
 
@@ -413,6 +391,26 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
           })}
         </div>
       </div>
+
+      <TransactionHistoryPanel />
+
+      {checkoutPlan && (
+        <RazorpayCheckoutModal
+          open={Boolean(checkoutPlan)}
+          onClose={() => setCheckoutPlan(null)}
+          orderType="membership"
+          referenceId={checkoutPlan.id}
+          itemTitle={checkoutPlan.name}
+          itemDescription={`${checkoutPlan.leadLimit} verified customer leads • Valid until leads end`}
+          amountInr={checkoutPlan.priceInr}
+          onPaymentSuccess={async () => {
+            await loadData();
+            const msg = `${checkoutPlan.name} activated via Razorpay!`;
+            setFeedback({ type: 'success', text: msg });
+            onStatusMessage?.('success', msg);
+          }}
+        />
+      )}
     </div>
   );
 };

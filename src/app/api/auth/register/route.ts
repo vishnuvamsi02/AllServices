@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { attachSessionCookie } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
-import { findRegisteredUser, saveRegisteredUser } from '@/lib/db/repository';
+import { findRegisteredUser, registerOnboardedListingInCatalog, saveRegisteredUser } from '@/lib/db/repository';
 import { hashPassword } from '@/lib/security/crypto';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
 import { normalizeIndianPhone, publicRegisterSchema, sanitizeText } from '@/lib/security/sanitize';
@@ -105,6 +105,25 @@ export async function POST(request: Request) {
     };
 
     saveRegisteredUser(appUser, passwordHash);
+
+    // Create catalog profile/listing in inactive/unpurchased state (hidden until membership is activated)
+    if (
+      parsed.data.role === 'provider' ||
+      parsed.data.role === 'business' ||
+      parsed.data.role === 'property_owner'
+    ) {
+      await registerOnboardedListingInCatalog({
+        id: userId,
+        role: parsed.data.role,
+        fullName: cleanName,
+        phone: cleanPhone,
+        villageId: village.id,
+        villageName: village.name,
+        businessName: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : undefined,
+        category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : undefined,
+      });
+    }
+
     logServerEvent('info', 'auth/register', 'User registered', { userId, role: appUser.role });
 
     const response = NextResponse.json({ success: true, user: appUser }, { status: 201 });

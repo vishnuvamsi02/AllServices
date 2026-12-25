@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { requireApiAuth } from '@/lib/auth/session';
+import { getServerSessionUser, requireApiAuth } from '@/lib/auth/session';
+import { getEligibleOwnerIds } from '@/lib/db/memberships';
 import { createPropertyRecord, queryMarketplaceSnapshot } from '@/lib/db/repository';
 import { createPropertySchema, normalizeIndianPhone, sanitizeSafeImageUrl, sanitizeText } from '@/lib/security/sanitize';
 import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
@@ -7,12 +8,28 @@ import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const villageId = searchParams.get('villageId');
-  const snapshot = await queryMarketplaceSnapshot();
+  const requestedIncludeAll = searchParams.get('includeAll') === 'true';
+  const sessionUser = await getServerSessionUser();
+  const isAdmin =
+    sessionUser?.role === 'super_admin' || sessionUser?.role === 'village_admin';
+  const includeAll = requestedIncludeAll && isAdmin;
+
+  const [snapshot, eligiblePropertyOwners] = await Promise.all([
+    queryMarketplaceSnapshot(),
+    getEligibleOwnerIds('property_owner'),
+  ]);
+
+  const visibleProps = snapshot.properties.filter(
+    (p) =>
+      includeAll ||
+      (sessionUser?.role === 'property_owner' && p.ownerId === sessionUser.id) ||
+      eligiblePropertyOwners.has(p.ownerId || 'prop_owner_1')
+  );
 
   const items =
     villageId && villageId !== 'all'
-      ? snapshot.properties.filter((p) => p.villageId === villageId)
-      : snapshot.properties;
+      ? visibleProps.filter((p) => p.villageId === villageId)
+      : visibleProps;
 
   return NextResponse.json({ items, total: items.length });
 }
@@ -53,6 +70,7 @@ export async function POST(request: Request) {
       image:
         safeImage ||
         'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=600',
+      ownerId: auth.user.id,
       ownerName: sanitizeText(d.ownerName, 120),
       ownerPhone: normalizeIndianPhone(d.ownerPhone),
       amenities: d.amenities.map((a) => sanitizeText(a, 60)),

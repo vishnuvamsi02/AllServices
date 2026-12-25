@@ -193,7 +193,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params),
+        body: JSON.stringify({
+          ...params,
+          ...(params.mode === 'otp' && params.passwordOrPin ? { otpCode: params.passwordOrPin } : {}),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {

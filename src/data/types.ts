@@ -137,6 +137,7 @@ export interface PropertyListing {
   price: string;
   size: string;
   image: string;
+  ownerId?: string;
   ownerName: string;
   ownerPhone: string;
   amenities: string[];

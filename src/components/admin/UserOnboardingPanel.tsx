@@ -388,7 +388,7 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
                     >
                       {MOCK_VILLAGES.map((v) => (
                         <option key={v.id} value={v.id}>
-                          {v.name} ({v.district})
+                          {v.name}
                         </option>
                       ))}
                     </select>

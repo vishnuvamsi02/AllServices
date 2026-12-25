@@ -452,13 +452,13 @@ export const AdminAdsManager: React.FC<AdminAdsManagerProps> = ({
                     <option value="all">All Areas & Hubs (Global)</option>
                     {MOCK_VILLAGES.map((v) => (
                       <option key={v.id} value={v.id}>
-                        {v.name} ({v.district})
+                        {v.name}
                       </option>
                     ))}
                   </select>
                 ) : (
                   <div className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900">
-                    Locked to {assignedVillage.name} ({assignedVillage.district})
+                    Locked to {assignedVillage.name}
                   </div>
                 )}
               </div>

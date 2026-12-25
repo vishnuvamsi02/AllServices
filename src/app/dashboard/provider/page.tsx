@@ -10,6 +10,8 @@ import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
+import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
+import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import { Enquiry, ServiceItem } from '@/data/types';
 import {
@@ -39,7 +41,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-type ProviderViewTab = 'overview' | 'requests' | 'services' | 'reviews';
+type ProviderViewTab = 'overview' | 'promote' | 'requests' | 'services' | 'reviews';
 type BookingStatusFilter = 'all' | 'new' | 'accepted' | 'in_progress' | 'completed' | 'closed';
 
 const LIFECYCLE_STEPS = [
@@ -319,6 +321,7 @@ function ProviderDashboardContent() {
         )}
 
         {/* Req #4: Completely Redesigned Provider Hero Profile Card (Screenshot 3 Redesign) */}
+        <MembershipActivationBanner role="provider" />
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F274A] via-[#174A7E] to-[#0D335B] text-white p-4 sm:p-7 shadow-2xl border border-white/15">
           <div className="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-400/15 blur-3xl pointer-events-none" />
           <div className="absolute -left-10 -bottom-12 w-48 h-48 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
@@ -417,6 +420,7 @@ function ProviderDashboardContent() {
           <div className="relative z-10 mt-5 pt-4 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar">
             {[
               { id: 'overview', en: 'Full Hub Overview', te: 'పూర్తి డ్యాష్‌బోర్డ్', icon: Briefcase },
+              { id: 'promote', en: 'Promote / Post Ad (₹499)', te: 'ప్రకటన పోస్ట్ (₹499)', icon: Sparkles },
               { id: 'requests', en: `Requests (${myBookings.length})`, te: `అభ్యర్థనలు (${myBookings.length})`, icon: ClipboardList, badge: pendingCount },
               { id: 'services', en: `My Services (${myProfile.services.length})`, te: `నా సేవలు (${myProfile.services.length})`, icon: Tag },
               { id: 'reviews', en: `Reviews (${myProfile.reviewCount})`, te: `సమీక్షలు (${myProfile.reviewCount})`, icon: Star },
@@ -449,14 +453,32 @@ function ProviderDashboardContent() {
           </div>
         </div>
 
-        {/* Membership, Lead Tracking & Total Platform Earnings (Provider Portal) */}
-        {activeView === 'overview' && (
-          <MembershipLeadsPanel
+        {/* Dedicated Promote / Post Ad View */}
+        {activeView === 'promote' && (
+          <PromoteBusinessSection
             role="provider"
-            onStatusMessage={(type, msg) =>
-              showToast(type, type === 'success' ? 'Membership Updated' : 'Membership Notice', msg)
-            }
+            defaultEntityName={myProfile.name}
+            defaultPhone={myProfile.phone}
+            defaultVillageId={myProfile.villageId}
           />
+        )}
+
+        {/* Pro Hub Overview: Promote Business + Membership & Lead Tracking */}
+        {activeView === 'overview' && (
+          <div className="space-y-6">
+            <PromoteBusinessSection
+              role="provider"
+              defaultEntityName={myProfile.name}
+              defaultPhone={myProfile.phone}
+              defaultVillageId={myProfile.villageId}
+            />
+            <MembershipLeadsPanel
+              role="provider"
+              onStatusMessage={(type, msg) =>
+                showToast(type, type === 'success' ? 'Membership Updated' : 'Membership Notice', msg)
+              }
+            />
+          </div>
         )}
 
         {/* Compact KPI Summary Strip (Efficient Space Utilization) */}
@@ -633,43 +655,46 @@ function ProviderDashboardContent() {
                     <div
                       key={b.id}
                       style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                      className="card-interactive animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl overflow-hidden"
+                      className="card-interactive animate-fade-up rounded-3xl bg-gradient-to-br from-[#FFFDF5] via-white to-[#F7FBF9] border-2 border-amber-200/80 shadow-md hover:shadow-xl hover:border-amber-300/90 overflow-hidden transition-all duration-300"
                     >
-                      {/* Top Color Accent */}
-                      <div className={`h-1.5 bg-gradient-to-r ${meta.bar}`} />
+                      {/* Signature Top Color Accent */}
+                      <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500" />
 
                       {/* Header Row */}
-                      <div className="px-4 sm:px-6 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                      <div className="px-4 sm:px-6 py-3.5 bg-amber-50/40 border-b border-amber-200/60 flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-[11px] font-black text-slate-800 bg-white border border-slate-200 px-2.5 py-1 rounded-lg shadow-2xs">
-                            {b.id}
+                          <span className="font-mono text-[11px] font-black text-amber-300 bg-[#0F172A] px-3 py-1 rounded-full shadow-xs">
+                            #{b.id}
                           </span>
-                          <span className={`px-2.5 py-1 rounded-full text-[11px] font-black border inline-flex items-center gap-1 ${meta.pill}`}>
-                            {isCompleted ? <CheckCircle2 className="w-3 h-3" /> : isClosed ? <XCircle className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                          <span className={`px-3 py-1 rounded-full text-[11px] font-black border inline-flex items-center gap-1 shadow-2xs ${meta.pill}`}>
+                            {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isClosed ? <XCircle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                             <span>{isTelugu ? meta.labelTe : meta.labelEn}</span>
                           </span>
                           {b.urgent && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200 animate-pulse">
                               {isTelugu ? 'అత్యవసరం' : 'Urgent'}
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-500 font-semibold">
-                          {b.createdAt}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-amber-200/80 text-[11px] text-slate-600 font-bold shadow-2xs">
+                          <Clock className="w-3 h-3 text-amber-600" />
+                          <span>{b.createdAt}</span>
                         </span>
                       </div>
 
                       <div className="p-4 sm:p-6 space-y-4">
                         {/* Zero-Overlap Booking Lifecycle Tracker */}
                         {!isClosed && (
-                          <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5">
+                          <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-amber-200/75 shadow-2xs space-y-2.5">
                             <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500">
                               <span>{isTelugu ? 'బుకింగ్ దశలు' : 'Job Progress Tracker'}</span>
-                              <span className="text-primary">{Math.round(((Math.max(meta.stepIdx, 0) + 1) / 4) * 100)}%</span>
+                              <span className="px-2 py-0.5 rounded-full bg-[#0F172A] text-amber-300 text-[10px] font-black tabular-nums">
+                                {Math.round(((Math.max(meta.stepIdx, 0) + 1) / 4) * 100)}%
+                              </span>
                             </div>
-                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div className="w-full h-2.5 bg-slate-100 border border-slate-200/70 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 rounded-full transition-all duration-500"
+                                className="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500 rounded-full transition-all duration-500"
                                 style={{ width: `${((Math.max(meta.stepIdx, 0) + 1) / 4) * 100}%` }}
                               />
                             </div>
@@ -682,16 +707,16 @@ function ProviderDashboardContent() {
                                     <div
                                       className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border transition-all ${
                                         done
-                                          ? 'bg-emerald-500 border-emerald-200 text-white shadow-2xs'
+                                          ? 'bg-gradient-to-br from-emerald-500 to-teal-600 border-emerald-200 text-white shadow-xs'
                                           : activeStep
-                                          ? 'bg-primary border-blue-200 text-white ring-2 ring-primary/20'
-                                          : 'bg-white border-slate-200 text-slate-400'
+                                          ? 'bg-gradient-to-br from-amber-500 to-orange-500 border-amber-200 text-white ring-2 ring-amber-300/50'
+                                          : 'bg-slate-50 border-slate-200 text-slate-400'
                                       }`}
                                     >
                                       {done ? <Check className="w-3 h-3" /> : sIdx + 1}
                                     </div>
                                     <span className={`text-[10px] font-extrabold truncate max-w-full ${
-                                      done ? 'text-emerald-700' : activeStep ? 'text-primary' : 'text-slate-400'
+                                      done ? 'text-emerald-700' : activeStep ? 'text-amber-700' : 'text-slate-400'
                                     }`}>
                                       {isTelugu ? st.te : st.en}
                                     </span>
@@ -702,37 +727,37 @@ function ProviderDashboardContent() {
                           </div>
                         )}
 
-                        {/* Structured Two-Column Customer & Service Cards (Screenshot 4 Redesign) */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {/* Structured Two-Column Customer & Service Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                           {/* Customer Contact Card */}
-                          <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-700 text-white font-black text-base flex items-center justify-center shrink-0 shadow-xs">
+                          <div className="p-4 rounded-2xl bg-white border border-amber-200/75 shadow-2xs flex items-start gap-3.5 hover:border-amber-300 transition-colors">
+                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black text-base flex items-center justify-center shrink-0 shadow-sm">
                               {b.customerName.charAt(0)}
                             </div>
-                            <div className="min-w-0 flex-1 space-y-1">
+                            <div className="min-w-0 flex-1 space-y-1.5">
                               <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
                                 {isTelugu ? 'కస్టమర్ వివరాలు' : 'Customer Details'}
                               </span>
-                              <h4 className="text-sm sm:text-base font-black text-slate-900 truncate">
+                              <h4 className="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">
                                 {b.customerName}
                               </h4>
-                              <p className="text-xs text-slate-600 flex items-center gap-1 truncate">
-                                <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                              <p className="text-xs text-slate-600 flex items-center gap-1 truncate font-medium">
+                                <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                                 <span className="truncate">{b.location || `${b.villageName} Local`}</span>
                               </p>
                               <div className="flex items-center gap-2 pt-1">
                                 <a
                                   href={`tel:${b.customerPhone}`}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary text-primary hover:text-white text-[11px] font-extrabold transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-black transition-all shadow-2xs"
                                 >
-                                  <Phone className="w-3 h-3 shrink-0" />
+                                  <Phone className="w-3 h-3 text-amber-300 shrink-0" />
                                   <span>{isTelugu ? 'కాల్' : 'Call'}</span>
                                 </a>
                                 <a
                                   href={`https://wa.me/91${b.customerPhone}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-extrabold transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition-all shadow-2xs"
                                 >
                                   <WhatsAppIcon className="w-3 h-3 shrink-0" />
                                   <span>WhatsApp</span>
@@ -742,15 +767,15 @@ function ProviderDashboardContent() {
                           </div>
 
                           {/* Requested Service & Schedule Card */}
-                          <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-blue-50/50 to-white border border-blue-200/70 flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-blue-100 text-primary flex items-center justify-center shrink-0">
-                              <Wrench className="w-4 h-4" />
+                          <div className="p-4 rounded-2xl bg-white border border-amber-200/75 shadow-2xs flex items-start gap-3.5 hover:border-amber-300 transition-colors">
+                            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                              <Wrench className="w-5 h-5" />
                             </div>
                             <div className="min-w-0 flex-1 space-y-1.5">
                               <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
                                 {isTelugu ? 'అభ్యర్థించిన సేవ & సమయం' : 'Requested Work & Schedule'}
                               </span>
-                              <p className="text-sm font-black text-primary leading-snug">
+                              <p className="text-sm font-black text-slate-900 leading-snug">
                                 {b.serviceRequested}
                               </p>
                               <p className="text-xs text-slate-600 italic leading-relaxed line-clamp-2">
@@ -758,13 +783,13 @@ function ProviderDashboardContent() {
                               </p>
                               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                                 {b.vehicleDetails && (
-                                  <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-extrabold">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-black">
                                     {b.vehicleDetails}
                                   </span>
                                 )}
                                 {b.preferredTime && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">
-                                    <Clock className="w-3 h-3 text-slate-400" />
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-bold">
+                                    <Clock className="w-3 h-3 text-amber-600" />
                                     <span>{b.preferredTime}</span>
                                   </span>
                                 )}
@@ -775,21 +800,21 @@ function ProviderDashboardContent() {
 
                         {/* Completed Job Details Box */}
                         {isCompleted && (
-                          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border border-emerald-200/90 space-y-2">
+                          <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 border border-emerald-200/90 space-y-2.5 shadow-2xs">
                             <div className="flex items-center justify-between flex-wrap gap-2">
                               <span className="text-xs font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                                 <span>{isTelugu ? 'పూర్తయిన పని & బిల్లు' : 'Submitted Completion Receipt'}</span>
                               </span>
-                              <span className="px-3 py-1 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-2xs tabular-nums">
+                              <span className="px-3.5 py-1 rounded-full bg-[#0F172A] text-amber-300 font-black text-xs shadow-xs tabular-nums">
                                 {isTelugu ? 'బిల్లు:' : 'Billed:'} {b.amount || `₹${b.amountCharged}`}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-700 font-medium leading-relaxed">
+                            <p className="text-xs text-slate-700 font-semibold leading-relaxed">
                               {b.workDescription || (isTelugu ? 'పని విజయవంతంగా పూర్తయింది.' : 'Job completed successfully.')}
                             </p>
                             {b.reviewSubmitted && (
-                              <div className="pt-2 border-t border-emerald-200/70 flex items-center gap-2 text-amber-800 font-bold text-xs">
+                              <div className="pt-2 border-t border-emerald-200/70 flex items-center gap-2 text-amber-900 bg-amber-50/80 px-3 py-2 rounded-xl border border-amber-200/70 font-bold text-xs">
                                 <Star className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
                                 <span>
                                   {b.rating}★ Customer Review: &ldquo;{b.reviewComment}&rdquo;
@@ -799,9 +824,8 @@ function ProviderDashboardContent() {
                           </div>
                         )}
 
-                        {/* Req #10: Complete Interactive Status Management Bar */}
-                        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          {/* Direct Status Selector (supports all 5 statuses) */}
+                        {/* Interactive Status Management Bar */}
+                        <div className="pt-3 border-t border-amber-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-2">
                             <label
                               htmlFor={`status-${b.id}`}
@@ -813,7 +837,7 @@ function ProviderDashboardContent() {
                               id={`status-${b.id}`}
                               value={b.status}
                               onChange={(e) => handleStatusDropdownChange(b, e.target.value as Enquiry['status'])}
-                              className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-50 hover:bg-white border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-primary"
+                              className="flex-1 sm:flex-none px-3.5 py-2 rounded-full bg-white border border-amber-200/90 hover:border-amber-400 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-primary shadow-2xs"
                             >
                               <option value="new">{isTelugu ? 'కొత్తది / పెండింగ్' : 'New / Pending'}</option>
                               <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>

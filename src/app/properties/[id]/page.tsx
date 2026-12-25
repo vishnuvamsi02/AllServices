@@ -34,7 +34,31 @@ export default function PropertyDetailPage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const propertyId = params?.id as string;
-  const property = properties.find((p) => p.id === propertyId) || properties[0];
+  const property = properties.find((p) => p.id === propertyId);
+
+  if (!property) {
+    return (
+      <div className="bg-surface-bg min-h-screen py-16 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-amber-200/80 shadow-md text-center space-y-4">
+          <h1 className="text-lg font-black text-slate-900">
+            {isTelugu ? 'ఆస్తి అందుబాటులో లేదు' : 'Property Listing Unavailable'}
+          </h1>
+          <p className="text-xs text-slate-500">
+            {isTelugu
+              ? 'ఈ ఆస్తి యజమాని మెంబర్‌షిప్ యాక్టివ్‌గా లేదు లేదా జాబితా అందుబాటులో లేదు.'
+              : 'This property listing is currently hidden because the owner membership is inactive or unavailable.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push('/properties')}
+            className="px-5 py-2.5 rounded-full bg-[#0F172A] text-amber-300 text-xs font-black"
+          >
+            {isTelugu ? 'ఆస్తులకు తిరిగి వెళ్లండి' : 'Browse Active Properties'}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const isFavorited = favorites.properties.includes(property.id);
 
