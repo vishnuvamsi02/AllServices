@@ -117,11 +117,14 @@ function LoginForm() {
   const [rememberMe, setRememberMe] = useState(true);
   const [showSecret, setShowSecret] = useState(false);
 
+  // Development/testing default credentials (strictly disabled in production)
+  const isDevDefaults = process.env.NODE_ENV !== 'production';
+
   // Step 1 Sign In credentials
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('9849123456');
-  const [password, setPassword] = useState('4321');
+  const [fullName, setFullName] = useState(isDevDefaults ? 'K. Srinivasa Rao' : '');
+  const [email, setEmail] = useState(isDevDefaults ? 'customer.demo@a2zservices.in' : '');
+  const [phone, setPhone] = useState(isDevDefaults ? '9848111222' : '');
+  const [password, setPassword] = useState(isDevDefaults ? '4321' : '');
 
   // Step 2 Role-specific extras
   const [selectedVillage, setSelectedVillage] = useState('v_kaza');
@@ -176,6 +179,14 @@ function LoginForm() {
     setStep(2);
   };
 
+  const getSafeRedirect = (fallback: string) => {
+    const raw = searchParams.get('redirect');
+    if (raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/auth/login')) {
+      return raw;
+    }
+    return fallback;
+  };
+
   // Step 2 final sign-in for chosen role
   const handleRoleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -200,7 +211,7 @@ function LoginForm() {
           setError(res.error || 'Local Admin authorization failed.');
           return;
         }
-        router.push('/dashboard/village-admin');
+        router.replace(getSafeRedirect('/dashboard/village-admin'));
         return;
       }
 
@@ -214,7 +225,7 @@ function LoginForm() {
           setError(res.error || 'Super Admin authorization failed.');
           return;
         }
-        router.push('/dashboard/super-admin');
+        router.replace(getSafeRedirect('/dashboard/super-admin'));
         return;
       }
 
@@ -236,7 +247,7 @@ function LoginForm() {
         business: '/dashboard/business',
         property_owner: '/dashboard/property-owner',
       };
-      router.push(routeMap[selectedRole]);
+      router.replace(getSafeRedirect(routeMap[selectedRole]));
     } finally {
       setIsLoading(false);
     }

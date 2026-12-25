@@ -64,9 +64,10 @@ export const publicLoginSchema = z.object({
 export const adminLoginSchema = z.object({
   adminRole: z.enum(['village_admin', 'super_admin']),
   villageId: z.string().trim().max(64).optional(),
-  phoneOrEmail: z.string().trim().min(3, 'Credentials required').max(120),
-  passkeyOrPin: z.string().min(4, 'Security passcode is required').max(128),
+  phoneOrEmail: z.string().trim().max(120).optional().default(''),
+  passkeyOrPin: z.string().max(128).optional().default(''),
   totpToken: z.string().trim().max(10).optional(),
+  mode: z.enum(['credentials', 'demo_switch']).optional(),
 });
 
 export const passwordRecoverySchema = z.object({

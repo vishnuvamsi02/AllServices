@@ -52,11 +52,11 @@ export const MOCK_VILLAGES: Village[] = [
     adminPhone: '9848022331',
     status: 'active',
     registeredCount: {
-      customers: 342,
-      providers: 28,
-      businesses: 39,
-      properties: 19,
-      enquiries: 98,
+      customers: 0,
+      providers: 0,
+      businesses: 0,
+      properties: 0,
+      enquiries: 0,
     },
   },
   {
@@ -438,7 +438,8 @@ export const MOCK_CATEGORIES: ServiceCategory[] = [
 ];
 
 // Customer Vehicles for cust_101 (Ravi Teja / K. Srinivasa Rao)
-export const MOCK_CUSTOMER_VEHICLES: CustomerVehicle[] = [
+export const MOCK_CUSTOMER_VEHICLES: CustomerVehicle[] = [];
+const _CLEARED_KAZA_VEHICLES: CustomerVehicle[] = [
   {
     id: 'veh_splendor',
     customerId: 'cust_101',
@@ -512,7 +513,7 @@ export const MOCK_REWARD_CONFIG: RewardSystemConfig = {
 };
 
 // 7 Verified Completions for Ravi Teja in November 2026 (7/10 completed!)
-export const MOCK_SERVICE_COMPLETIONS: ServiceCompletionRecord[] = [
+export const MOCK_SERVICE_COMPLETIONS: ServiceCompletionRecord[] = ([
   {
     id: 'CMP-202611-001',
     bookingId: 'BK-101',
@@ -646,10 +647,10 @@ export const MOCK_SERVICE_COMPLETIONS: ServiceCompletionRecord[] = [
     year: 2026,
     status: 'verified',
   },
-];
+] as ServiceCompletionRecord[]).filter((c) => c.providerId !== 'p_1' && c.customerId !== 'cust_101');
 
 // MOCK BOOKINGS / ENQUIRIES
-export const MOCK_ENQUIRIES: Enquiry[] = [
+export const MOCK_ENQUIRIES: Enquiry[] = ([
   // Completed Bookings (1 to 7) counting towards November 2026 rewards
   {
     id: 'BK-101',
@@ -909,7 +910,7 @@ export const MOCK_ENQUIRIES: Enquiry[] = [
     amount: '₹250 est.',
     vehicleDetails: 'Hero Splendor Plus (AP-39-ER-2024)',
   },
-];
+] as Enquiry[]).filter((e) => e.villageId !== 'v_kaza');
 
 // Seeded Reward Claims
 export const MOCK_REWARD_CLAIMS: RewardClaim[] = [
@@ -979,9 +980,9 @@ export const MOCK_REWARD_AUDIT_LOGS: RewardAuditLog[] = [
     notes: 'Completed snow foam wash and polish under voucher RW-WASH-99824.',
     timestamp: 'Oct 28, 2026 at 4:00 PM',
   },
-];
+].filter((l) => l.actorId !== 'v_admin_kaza');
 
-export const MOCK_NOTIFICATIONS: AppNotification[] = [
+export const MOCK_NOTIFICATIONS: AppNotification[] = ([
   {
     id: 'notif_01',
     userId: 'cust_101',
@@ -1037,10 +1038,10 @@ export const MOCK_NOTIFICATIONS: AppNotification[] = [
     read: false,
     actionUrl: '/dashboard/village-admin?tab=rewards',
   },
-];
+] as AppNotification[]).filter((n) => n.userId !== 'v_admin_kaza' && !n.message.includes('Kaza'));
 
 // Multi-Service Verified Providers
-export const MOCK_PROVIDERS: ServiceProvider[] = [
+export const MOCK_PROVIDERS: ServiceProvider[] = ([
   {
     id: 'p_1',
     name: 'Babu Rao Multi-Service & Bike Care Hub 👑',
@@ -1360,10 +1361,10 @@ export const MOCK_PROVIDERS: ServiceProvider[] = [
     gallery: [],
     reviewsList: [],
   },
-];
+] as ServiceProvider[]).filter((p) => p.villageId !== 'v_kaza');
 
 // Multi-Service Verified Local Businesses & Stores
-export const MOCK_BUSINESSES: BusinessListing[] = [
+export const MOCK_BUSINESSES: BusinessListing[] = ([
   {
     id: 'b_godavari_auto_spares',
     name: 'Sri Venkateswara Electrical, Plumbing & Hardware Mart',
@@ -1408,9 +1409,9 @@ export const MOCK_BUSINESSES: BusinessListing[] = [
     highlights: ['Castrol & Motul Oils', 'Exide & Amaron Batteries', 'RO Purifier Spares', 'Bosch Power Tools'],
     status: 'active',
   },
-];
+] as BusinessListing[]).filter((b) => b.villageId !== 'v_kaza');
 
-export const MOCK_SUPPORT_TICKETS: SupportTicket[] = [
+export const MOCK_SUPPORT_TICKETS: SupportTicket[] = ([
   {
     id: 'tkt_01',
     ticketCode: 'TKT-202611-101',
@@ -1483,7 +1484,7 @@ export const MOCK_SUPPORT_TICKETS: SupportTicket[] = [
     resolvedAt: 'Nov 9, 2026 at 5:00 PM',
     createdAt: 'Nov 7, 2026 at 9:00 AM',
   },
-];
+] as SupportTicket[]).filter((t) => t.villageName !== 'Kaza');
 
 export const MOCK_PENDING_APPROVALS = [
   {
@@ -1582,7 +1583,7 @@ export const MOCK_PROPERTY_CATEGORIES: PropertyCategory[] = [
   },
 ];
 
-export const MOCK_PROPERTIES: PropertyListing[] = [
+export const MOCK_PROPERTIES: PropertyListing[] = ([
   {
     id: 'prop_house_rent_01',
     title: '2BHK Spacious Independent Ground Floor House',
@@ -1697,7 +1698,7 @@ export const MOCK_PROPERTIES: PropertyListing[] = [
     description: 'Available for multi-year agricultural lease or rural cold-storage / nursery setup with tar road connectivity.',
     isFeatured: true,
   },
-];
+] as PropertyListing[]).filter((p) => p.villageId !== 'v_kaza');
 
 // Multi-Service Promotional Banner Advertisements
 export const MOCK_LOCAL_ADS: LocalAdBanner[] = [
@@ -1728,6 +1729,6 @@ export const MOCK_LOCAL_ADS: LocalAdBanner[] = [
     badge: '★ Trusted Local Pros',
     isSponsored: false,
   },
-];
+].filter((ad) => !ad.locationEn.includes('Kaza'));
 
 export const MOCK_FEATURED_PROPERTIES: PropertyListing[] = MOCK_PROPERTIES;

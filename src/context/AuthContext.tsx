@@ -52,7 +52,7 @@ interface AuthContextType {
   ) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
   requestPasswordRecovery: (emailOrPhone: string) => Promise<{ success: boolean; message?: string; error?: string }>;
   logout: () => void;
-  switchRole: (role: UserRole) => void;
+  switchRole: (role: UserRole) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -156,26 +156,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((data) => {
         if (data?.authenticated && data.user) {
           persistUser(data.user);
-        } else if (typeof window !== 'undefined') {
-          const cached = localStorage.getItem(STORAGE_KEY);
-          if (cached) {
-            try {
-              const parsed = JSON.parse(cached) as AppUser;
-              if (parsed.role && parsed.role !== 'guest') {
-                // Re-sync HttpOnly cookie for active local session
-                fetch('/api/auth/login', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    phoneOrEmail: parsed.phone || '9848111222',
-                    role: parsed.role,
-                    villageId: parsed.villageId || 'v_kaza',
-                    mode: 'demo_switch',
-                  }),
-                }).catch(() => {});
-              }
-            } catch {}
-          }
+        } else {
+          // Authoritative server says unauthenticated — clear any stale local user cache
+          persistUser(null);
         }
       })
       .catch(() => {})
@@ -336,29 +319,73 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     persistUser(null);
-    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    void fetch('/api/auth/logout', { method: 'POST' })
+      .catch(() => {})
+      .finally(() => {
+        if (typeof window !== 'undefined') {
+          window.location.replace('/auth/login');
+        }
+      });
   };
 
-  const switchRole = (newRole: UserRole) => {
+  const switchRole = async (newRole: UserRole) => {
     if (newRole === 'guest') {
       logout();
       return;
     }
-    const preset = PRESET_USERS[newRole];
-    persistUser(preset);
-    if (preset.languagePreference) {
-      setLanguage(preset.languagePreference);
+
+    if (newRole === 'village_admin' || newRole === 'super_admin') {
+      if (process.env.NODE_ENV === 'production') {
+        if (typeof window !== 'undefined') {
+          window.location.href = '/admin/login';
+        }
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            adminRole: newRole,
+            villageId: 'v_kaza',
+            mode: 'demo_switch',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.user) {
+          persistUser(data.user);
+          if (data.user.languagePreference) {
+            setLanguage(data.user.languagePreference);
+          }
+        }
+      } catch {
+        // Keep existing verified session on network failure
+      }
+      return;
     }
-    fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        phoneOrEmail: preset.phone || '9848111222',
-        role: newRole,
-        villageId: preset.villageId || 'v_kaza',
-        mode: 'demo_switch',
-      }),
-    }).catch(() => {});
+
+    const preset = PRESET_USERS[newRole];
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phoneOrEmail: preset.phone || '9848111222',
+          role: newRole,
+          villageId: preset.villageId || 'v_kaza',
+          mode: 'demo_switch',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.user) {
+        persistUser(data.user);
+        if (data.user.languagePreference) {
+          setLanguage(data.user.languagePreference);
+        }
+      }
+    } catch {
+      // Keep existing verified session on network failure
+    }
   };
 
   const role = currentUser?.role || 'guest';

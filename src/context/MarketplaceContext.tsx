@@ -139,24 +139,6 @@ const MarketplaceContext = createContext<MarketplaceContextType | undefined>(und
 
 const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
   {
-    id: 'ad_poster_festival',
-    adType: 'poster',
-    tagEn: '🎉 PROMO POSTER • SUMMER HOME CARE',
-    tagTe: '🎉 ప్రత్యేక పోస్టర్ • హోమ్ కేర్ పండుగ',
-    titleEn: 'Grand Festival Deep Clean, AC Foam Jet & RO Bundle',
-    titleTe: 'ఇంటి డీప్ క్లీనింగ్, ఏసీ జెట్ సర్వీస్ & ఆర్.ఓ ప్రత్యేక ప్యాకేజీ',
-    subtitleEn: 'Flat 25% off on full home cleaning + Split AC sanitization across Kaza, Chinchinaada & Palakollu.',
-    subtitleTe: 'పూర్తి ఇంటి క్లీనింగ్ మరియు స్ప్లిట్ ఏసీ సర్వీసింగ్‌పై 25% ప్రత్యేక రాయితీ.',
-    locationEn: 'Kaza & West Godavari',
-    locationTe: 'కాజా & పశ్చిమ గోదావరి',
-    rating: '4.9 ★ (510+ Booked)',
-    phone: '9849112233',
-    posterImageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=85&w=1000',
-    gradient: 'from-indigo-800 via-blue-900 to-slate-950',
-    badgeBg: 'bg-amber-400 text-slate-950 border-amber-300',
-    borderAccent: 'border-amber-400/60',
-  },
-  {
     id: 'ad_seeds',
     adType: 'offer',
     tagEn: '🌾 20% KRISHI SUBSIDY OFFER',

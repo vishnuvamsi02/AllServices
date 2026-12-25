@@ -22,8 +22,48 @@ export async function POST(request: Request) {
       );
     }
 
-    const { adminRole, villageId, phoneOrEmail, passkeyOrPin, totpToken } = parsed.data;
+    const { adminRole, villageId, phoneOrEmail, passkeyOrPin, totpToken, mode } = parsed.data;
     const isProd = process.env.NODE_ENV === 'production';
+
+    if (mode === 'demo_switch') {
+      if (isProd) {
+        return NextResponse.json(
+          { error: 'Demo admin role switching is disabled in production.' },
+          { status: 403 }
+        );
+      }
+      if (adminRole === 'village_admin') {
+        const targetVillage = MOCK_VILLAGES.find((v) => v.id === (villageId || 'v_kaza')) || MOCK_VILLAGES[0];
+        const adminUser: AppUser = {
+          id: `v_admin_${targetVillage.id}`,
+          name: `${targetVillage.adminName} (${targetVillage.name} Admin)`,
+          phone: '9848011223',
+          role: 'village_admin',
+          villageId: targetVillage.id,
+          villageName: targetVillage.name,
+          languagePreference: 'en',
+          isVerified: true,
+        };
+        const response = NextResponse.json({ success: true, user: adminUser });
+        return attachSessionCookie(response, adminUser);
+      }
+      const superUser: AppUser = {
+        id: 'super_admin_ap',
+        name: 'State Nodal Officer (Super Admin)',
+        phone: '9000000001',
+        role: 'super_admin',
+        villageId: 'v_kaza',
+        villageName: 'Andhra Pradesh State Hub',
+        languagePreference: 'en',
+        isVerified: true,
+      };
+      const response = NextResponse.json({ success: true, user: superUser });
+      return attachSessionCookie(response, superUser);
+    }
+
+    if (!phoneOrEmail || phoneOrEmail.length < 3 || !passkeyOrPin || passkeyOrPin.length < 4) {
+      return NextResponse.json({ error: 'Credentials and security passcode are required.' }, { status: 400 });
+    }
 
     if (adminRole === 'village_admin') {
       const expectedPasscode = process.env.ADMIN_LOCAL_PASSCODE || (isProd ? '' : 'panchayat#2026');

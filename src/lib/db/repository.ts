@@ -46,24 +46,6 @@ import {
 
 const SEEDED_PROMO_ADS: PromoCarouselAd[] = [
   {
-    id: 'ad_poster_festival',
-    adType: 'poster',
-    tagEn: 'Promo Poster • Summer Home Care',
-    tagTe: 'ప్రచార పోస్టర్ • హోమ్ కేర్ ఆఫర్',
-    titleEn: 'Full Home Deep Clean & AC Foam Jet Pack',
-    titleTe: 'ఇంటి డీప్ క్లీనింగ్ & AC జెట్ వాష్ కాంబో',
-    subtitleEn: 'Flat 25% off on full home cleaning + Split AC sanitization across Kaza, Chinchinaada & Palakollu.',
-    subtitleTe: 'కాజా, చించినాడ & పాలకొల్లులో పూర్తి ఇంటి శుభ్రత మరియు ఏసీ జెట్ సర్వీసుపై 25% రాయితీ.',
-    locationEn: 'Kaza & Nearby Towns',
-    locationTe: 'కాజా & సమీప పట్టణాలు',
-    rating: '4.9 ★ (510+ Booked)',
-    phone: '9849123456',
-    posterImageUrl: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&q=80&w=900',
-    gradient: 'from-[#0B1D39] via-[#173A6B] to-[#0D5C63]',
-    badgeBg: 'bg-amber-400 text-slate-950',
-    borderAccent: 'border-sky-400/35',
-  },
-  {
     id: 'ad_1',
     adType: 'offer',
     tagEn: 'Sponsored Spotlight • Bike & Car Care',

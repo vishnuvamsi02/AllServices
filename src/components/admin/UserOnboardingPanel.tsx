@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useMarketplace } from '@/context/MarketplaceContext';
 import {
   UserPlus,
   Users,
@@ -13,6 +14,7 @@ import {
   Eye,
   EyeOff,
   Wrench,
+  Trash2,
   Store,
   Home,
   Landmark,
@@ -58,6 +60,7 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
   mode = 'super_admin',
   assignedVillageId,
 }) => {
+  const { showToast } = useMarketplace();
   const isSuper = mode === 'super_admin';
   const [users, setUsers] = useState<OnboardedUserRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -158,17 +161,24 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
       });
       const data = await res.json();
       if (!res.ok) {
-        setMessage({ type: 'error', text: data.error || 'Failed to onboard user.' });
+        const errText = data.error || 'Failed to onboard user.';
+        setMessage({ type: 'error', text: errText });
+        showToast('error', 'Onboarding Failed', errText);
         return;
       }
+      const roleLabel = data.user.role.replace('_', ' ');
+      const successText = `Account created! ${data.user.fullName} is now active as ${roleLabel}.`;
       setMessage({
         type: 'success',
-        text: `Account created! ${data.user.fullName} is now active as ${data.user.role.replace('_', ' ')}.`,
+        text: successText,
       });
+      showToast('success', 'User Onboarded Successfully', `${data.user.fullName} (${roleLabel}) has been onboarded and is ready to sign in.`);
       setUsers((prev) => [data.user, ...prev]);
       setForm(initialForm);
     } catch {
-      setMessage({ type: 'error', text: 'Network error while onboarding user.' });
+      const netErr = 'Network error while onboarding user.';
+      setMessage({ type: 'error', text: netErr });
+      showToast('error', 'Onboarding Failed', netErr);
     } finally {
       setSubmitting(false);
     }
@@ -183,9 +193,37 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
       });
       if (res.ok) {
         setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, isActive: nextActive } : u)));
+        showToast(
+          nextActive ? 'success' : 'info',
+          nextActive ? 'Account Activated' : 'Account Deactivated',
+          `User account status updated to ${nextActive ? 'active' : 'inactive'}.`
+        );
+      } else {
+        showToast('error', 'Update Failed', 'Could not update user account status.');
       }
     } catch {
-      // ignore
+      showToast('error', 'Update Failed', 'Network error while updating account status.');
+    }
+  };
+
+  const handleSoftDeleteUser = async (user: OnboardedUserRecord) => {
+    if (typeof window !== 'undefined') {
+      const ok = window.confirm(`Soft delete "${user.fullName}" (${user.phone})? Their record will be archived and hidden from active logins.`);
+      if (!ok) return;
+    }
+    try {
+      const res = await fetch(`/api/admin/users?userId=${encodeURIComponent(user.id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast('error', 'Delete Failed', data.error || 'Unable to delete user account.');
+        return;
+      }
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+      showToast('success', 'User Deleted', `${user.fullName} has been soft deleted and removed from active users.`);
+    } catch {
+      showToast('error', 'Delete Failed', 'Network error while deleting user account.');
     }
   };
 
@@ -855,27 +893,38 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(u.id, !u.isActive)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-black border shrink-0 transition-colors ${
-                    u.isActive
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
-                      : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
-                  }`}
-                >
-                  {u.isActive ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Active
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-3.5 h-3.5" />
-                      Inactive
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(u.id, !u.isActive)}
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-black border shrink-0 transition-colors ${
+                      u.isActive
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'
+                    }`}
+                  >
+                    {u.isActive ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Active
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-3.5 h-3.5" />
+                        Inactive
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSoftDeleteUser(u)}
+                    className="p-2 rounded-full border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors"
+                    title="Soft delete user"
+                    aria-label={`Delete ${u.fullName}`}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
             {!loading && filtered.length === 0 && (

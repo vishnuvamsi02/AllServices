@@ -228,7 +228,55 @@ test('Checkout preview API enforces auth, computes authoritative 3% total, valid
   assert.equal(badCouponRes.status, 400);
 });
 
-test('Checkout page renders HTTP 200 cleanly', async () => {
-  const res = await fetch(`${BASE}/checkout?type=paid_ad&id=ad_test_1`);
-  assert.equal(res.status, 200);
+test('Authentication & route protection redirects unauthenticated traffic to /auth/login and allows authenticated access', async () => {
+  // 1. Unauthenticated root '/' redirects to /auth/login
+  const rootRes = await fetch(`${BASE}/`, { redirect: 'manual' });
+  assert.equal(rootRes.status, 307);
+  assert.ok((rootRes.headers.get('location') || '').includes('/auth/login'));
+
+  // 2. Unauthenticated internal route redirects to /auth/login?redirect=...
+  const dashRes = await fetch(`${BASE}/dashboard/provider`, { redirect: 'manual' });
+  assert.equal(dashRes.status, 307);
+  const loc = dashRes.headers.get('location') || '';
+  assert.ok(loc.includes('/auth/login'));
+  assert.ok(loc.includes('redirect=%2Fdashboard%2Fprovider'));
+
+  // 3. Login page renders 200 for unauthenticated visitors
+  const loginPage = await fetch(`${BASE}/auth/login`);
+  assert.equal(loginPage.status, 200);
+
+  // 4. Authenticated user can access protected routes with no-store cache headers
+  const loginRes = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      phoneOrEmail: '9849123456',
+      passwordOrPin: '4321',
+      role: 'provider',
+      mode: 'password',
+    }),
+  });
+  assert.equal(loginRes.status, 200);
+  const cookie = loginRes.headers.get('set-cookie');
+  assert.ok(cookie);
+
+  const authCheckout = await fetch(`${BASE}/checkout?type=paid_ad&id=ad_test_1`, {
+    headers: { Cookie: cookie },
+    redirect: 'manual',
+  });
+  assert.equal(authCheckout.status, 200);
+  assert.ok((authCheckout.headers.get('cache-control') || '').includes('no-store'));
+
+  // 5. Logout clears session and blocks protected route again
+  const logoutRes = await fetch(`${BASE}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Cookie: cookie },
+  });
+  assert.equal(logoutRes.status, 200);
+  const clearedCookie = logoutRes.headers.get('set-cookie') || '';
+  const afterLogout = await fetch(`${BASE}/dashboard/provider`, {
+    headers: { Cookie: clearedCookie },
+    redirect: 'manual',
+  });
+  assert.equal(afterLogout.status, 307);
 });

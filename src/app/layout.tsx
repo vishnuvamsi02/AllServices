@@ -3,6 +3,7 @@ import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { LocationProvider } from '@/context/LocationContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { RouteAuthGuard } from '@/components/auth/RouteAuthGuard';
 import { MarketplaceProvider } from '@/context/MarketplaceContext';
 import { RoleSwitcherBar } from '@/components/layout/RoleSwitcherBar';
 import { Navbar } from '@/components/layout/Navbar';
@@ -33,6 +34,7 @@ export default function RootLayout({
         <LanguageProvider>
           <LocationProvider>
             <AuthProvider>
+              <RouteAuthGuard />
               <MarketplaceProvider>
                 <RoleSwitcherBar />
                 <Navbar />

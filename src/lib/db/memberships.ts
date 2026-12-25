@@ -5,6 +5,7 @@ import { registerOnboardedListingInCatalog, saveRegisteredUser } from './reposit
 import {
   recordAuditHistory,
   stampCreate,
+  stampSoftDelete,
   stampUpdate,
   SYSTEM_ACTOR,
   type AuditActor,
@@ -82,7 +83,7 @@ export interface SuccessStoryRecord {
   badgeClass: string;
 }
 
-export interface OnboardedUserRecord {
+export interface OnboardedUserRecord extends Partial<AuditFields> {
   id: string;
   fullName: string;
   phone: string;
@@ -172,22 +173,16 @@ function getMemStore(): MembershipMemoryStore {
     g.__a2zMembershipStore = {
       plans: structuredClone(SEED_PLANS),
       memberships: [
-        { id: 'mem_p_1', ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 7, remainingLeads: 3, activatedAt: days(-12), expiresAt: days(18), status: 'active' },
         { id: 'mem_p_2', ownerId: 'p_2', ownerRole: 'provider', planId: 'plan_growth_30', planName: 'Growth Membership', totalLeads: 30, leadsUsed: 11, remainingLeads: 19, activatedAt: days(-15), expiresAt: days(45), status: 'active' },
         { id: 'mem_p_3', ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 4, remainingLeads: 6, activatedAt: days(-7), expiresAt: days(23), status: 'active' },
-        { id: 'mem_b_1', ownerId: 'b_1', ownerRole: 'business', planId: 'plan_growth_30', planName: 'Growth Membership', totalLeads: 30, leadsUsed: 9, remainingLeads: 21, activatedAt: days(-10), expiresAt: days(50), status: 'active' },
         { id: 'mem_b_2', ownerId: 'b_2', ownerRole: 'business', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 5, remainingLeads: 5, activatedAt: days(-8), expiresAt: days(22), status: 'active' },
         { id: 'mem_b_3', ownerId: 'b_3', ownerRole: 'business', planId: 'plan_pro_100', planName: 'Pro Membership', totalLeads: 100, leadsUsed: 24, remainingLeads: 76, activatedAt: days(-20), expiresAt: days(70), status: 'active' },
-        { id: 'mem_prop_1', ownerId: 'prop_owner_1', ownerRole: 'property_owner', planId: 'plan_basic_10', planName: 'Basic Membership', totalLeads: 10, leadsUsed: 2, remainingLeads: 8, activatedAt: days(-5), expiresAt: days(36500), status: 'active' },
       ],
       payments: [
-        { id: 'pay_1', membershipId: 'mem_p_1', ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1001', paidAt: days(-12) },
         { id: 'pay_2', membershipId: 'mem_p_2', ownerId: 'p_2', ownerRole: 'provider', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1002', paidAt: days(-15) },
         { id: 'pay_3', membershipId: 'mem_p_3', ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1003', paidAt: days(-7) },
-        { id: 'pay_4', membershipId: 'mem_b_1', ownerId: 'b_1', ownerRole: 'business', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1004', paidAt: days(-10) },
         { id: 'pay_5', membershipId: 'mem_b_2', ownerId: 'b_2', ownerRole: 'business', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1005', paidAt: days(-8) },
         { id: 'pay_6', membershipId: 'mem_b_3', ownerId: 'b_3', ownerRole: 'business', planId: 'plan_pro_100', amountInr: 2999, paymentStatus: 'succeeded', paymentRef: 'A2Z-PAY-1006', paidAt: days(-20) },
-        { id: 'pay_pending', membershipId: null, ownerId: 'p_1', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'pending', paymentRef: 'A2Z-PAY-1007', paidAt: null },
         { id: 'pay_failed', membershipId: null, ownerId: 'b_2', ownerRole: 'business', planId: 'plan_growth_30', amountInr: 1199, paymentStatus: 'failed', paymentRef: 'A2Z-PAY-1008', paidAt: null },
         { id: 'pay_refunded', membershipId: null, ownerId: 'p_3', ownerRole: 'provider', planId: 'plan_basic_10', amountInr: 499, paymentStatus: 'refunded', paymentRef: 'A2Z-PAY-1009', paidAt: days(-25) },
       ],
@@ -303,9 +298,6 @@ function getMemStore(): MembershipMemoryStore {
         },
       ],
       onboardedUsers: [
-        { id: 'cust_101', fullName: 'K. Srinivasa Rao', phone: '9848111222', role: 'customer', villageId: 'v_kaza', villageName: 'Kaza', isActive: true, isVerified: true, createdAt: days(-40) },
-        { id: 'p_1', fullName: 'Babu Rao Multi-Service Hub', phone: '9849123456', role: 'provider', villageId: 'v_kaza', villageName: 'Kaza', category: 'Bike Mechanic', isActive: true, isVerified: true, createdAt: days(-35) },
-        { id: 'b_1', fullName: 'Sri Lakshmi Agro Seeds', phone: '9849567890', role: 'business', villageId: 'v_kaza', villageName: 'Kaza', businessName: 'Sri Lakshmi Agro Seeds', isActive: true, isVerified: true, createdAt: days(-30) },
         { id: 'v_admin_kaza', fullName: 'Chalasani Venkateswara Rao', phone: '9848022331', role: 'village_admin', villageId: 'v_kaza', villageName: 'Kaza', isActive: true, isVerified: true, createdAt: days(-60) },
       ],
     };
@@ -806,13 +798,16 @@ export async function listSuccessStories(limit?: number): Promise<{ items: Succe
 }
 
 export async function listOnboardedUsers(): Promise<OnboardedUserRecord[]> {
-  const memUsers = getMemStore().onboardedUsers.map(({ passwordHash: _omitted, ...u }) => u);
+  const memUsers = getMemStore()
+    .onboardedUsers.filter((u) => !u.deletedAt)
+    .map(({ passwordHash: _omitted, ...u }) => u);
   const db = await getDb();
   if (db) {
     try {
       const { data, error } = await db
         .from('profiles')
-        .select('id, full_name, phone, email, role, village_id, village_name, is_active, is_verified, created_at')
+        .select('id, full_name, phone, email, role, village_id, village_name, is_active, is_verified, created_at, deleted_at')
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
       if (!error && data && data.length > 0) {
         const dbUsers: OnboardedUserRecord[] = data.map((r: any) => ({
@@ -826,6 +821,7 @@ export async function listOnboardedUsers(): Promise<OnboardedUserRecord[]> {
           isActive: r.is_active !== false,
           isVerified: Boolean(r.is_verified),
           createdAt: r.created_at,
+          deletedAt: r.deleted_at || null,
         }));
         const seen = new Set(dbUsers.map((u) => u.phone));
         return [...dbUsers, ...memUsers.filter((u) => !seen.has(u.phone))];
@@ -1015,6 +1011,59 @@ export async function toggleUserActiveStatus(
     return { success: true, user: undefined };
   }
   return { success: true, user: updated };
+}
+
+export async function softDeleteOnboardedUser(
+  userId: string,
+  actor?: AuditActor
+): Promise<{ success: boolean; error?: string; statusCode?: number }> {
+  const store = getMemStore();
+  const idx = store.onboardedUsers.findIndex((u) => u.id === userId && !u.deletedAt);
+  const auditActor = actor || SYSTEM_ACTOR;
+  const audit = stampSoftDelete(idx !== -1 ? (store.onboardedUsers[idx] as any) : undefined, auditActor);
+
+  if (idx !== -1) {
+    store.onboardedUsers[idx] = {
+      ...store.onboardedUsers[idx],
+      isActive: false,
+      updatedBy: audit.updatedBy,
+      updatedAt: audit.updatedAt,
+      deletedBy: audit.deletedBy,
+      deletedAt: audit.deletedAt,
+    };
+  }
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('profiles')
+        .update({
+          is_active: false,
+          updated_by: audit.updatedBy,
+          updated_at: audit.updatedAt,
+          deleted_by: audit.deletedBy,
+          deleted_at: audit.deletedAt,
+        })
+        .eq('id', userId);
+    } catch {
+      // keep consistent
+    }
+  }
+
+  await recordAuditHistory({
+    entityType: 'user',
+    entityId: userId,
+    action: 'soft_delete',
+    actor: auditActor,
+    changes: {
+      deletedAt: { before: null, after: audit.deletedAt },
+      isActive: { before: true, after: false },
+    },
+    createdAt: audit.deletedAt || undefined,
+  });
+
+  return { success: true };
 }
 
 export interface AdminMembershipView {

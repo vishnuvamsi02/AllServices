@@ -4,6 +4,7 @@ import { requireApiAuth } from '@/lib/auth/session';
 import {
   listOnboardedUsers,
   onboardUserByAdmin,
+  softDeleteOnboardedUser,
   toggleUserActiveStatus,
 } from '@/lib/db/memberships';
 import { normalizeIndianPhone, sanitizeText } from '@/lib/security/sanitize';
@@ -153,5 +154,52 @@ export async function PATCH(request: Request) {
     return NextResponse.json(result);
   } catch {
     return NextResponse.json({ error: 'Unable to update user status.' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const auth = await requireApiAuth(['village_admin', 'super_admin']);
+  if ('errorResponse' in auth) return auth.errorResponse;
+
+  try {
+    const { searchParams } = new URL(request.url);
+    let userId = searchParams.get('userId')?.trim() || '';
+    if (!userId) {
+      const body = await request.json().catch(() => ({}));
+      userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
+    }
+    if (!userId) {
+      return NextResponse.json({ error: 'userId is required to delete a user.' }, { status: 400 });
+    }
+    if (userId === auth.user.id) {
+      return NextResponse.json({ error: 'You cannot delete your own active admin account.' }, { status: 400 });
+    }
+
+    const existing = (await listOnboardedUsers()).find((u) => u.id === userId);
+    if (!existing) {
+      return NextResponse.json({ error: 'User account not found or already deleted.' }, { status: 404 });
+    }
+
+    if (auth.user.role === 'village_admin') {
+      if (
+        existing.role === 'super_admin' ||
+        existing.role === 'village_admin' ||
+        (existing.villageId && existing.villageId !== (auth.user.villageId || 'v_kaza'))
+      ) {
+        return NextResponse.json(
+          { error: 'Forbidden: cannot delete accounts outside your assigned local hub.' },
+          { status: 403 }
+        );
+      }
+    }
+
+    const result = await softDeleteOnboardedUser(userId, actorFromUser(auth.user));
+    if (!result.success) {
+      return NextResponse.json({ error: result.error || 'Failed to delete user.' }, { status: result.statusCode || 400 });
+    }
+
+    return NextResponse.json({ success: true, userId });
+  } catch {
+    return NextResponse.json({ error: 'Unable to delete user account.' }, { status: 500 });
   }
 }

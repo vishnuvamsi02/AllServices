@@ -6,12 +6,13 @@ import { useLanguage } from '@/context/LanguageContext';
 import { UserRole } from '@/data/types';
 import { ShieldCheck, UserCheck, Wrench, Store, Building2, Landmark, Crown, Eye, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 export const RoleSwitcherBar: React.FC = () => {
   const { role, switchRole, currentUser } = useAuth();
   const { isTelugu } = useLanguage();
   const pathname = usePathname();
+  const router = useRouter();
 
   if (pathname?.startsWith('/auth') || pathname?.startsWith('/admin/login')) {
     return null;
@@ -19,8 +20,8 @@ export const RoleSwitcherBar: React.FC = () => {
 
   const roles: { key: UserRole; labelEn: string; labelTe: string; icon: any; color: string; href: string }[] = [
     { key: 'guest', labelEn: 'Guest Visitor', labelTe: 'సందర్శకుడు', icon: Eye, color: 'text-slate-600', href: '/' },
-    { key: 'customer', labelEn: 'Customer', labelTe: 'వినియోగదారుడు', icon: UserCheck, color: 'text-blue-600', href: '/dashboard/customer' },
-    { key: 'provider', labelEn: 'Provider', labelTe: 'సేవా నిపుణుడు', icon: Wrench, color: 'text-emerald-600', href: '/dashboard/provider' },
+    { key: 'customer', labelEn: 'Customer', labelTe: 'వినియోగదారుడు', icon: UserCheck, color: 'text-blue-600', href: '/' },
+    { key: 'provider', labelEn: 'Provider', labelTe: 'సేవా నిపుణుడు', icon: Wrench, color: 'text-emerald-600', href: '/dashboard/provider?tab=overview' },
     { key: 'business', labelEn: 'Business', labelTe: 'వ్యాపారస్తుడు', icon: Store, color: 'text-amber-600', href: '/dashboard/business' },
     { key: 'property_owner', labelEn: 'Property', labelTe: 'ఆస్తి యజమాని', icon: Building2, color: 'text-cyan-400', href: '/dashboard/property-owner' },
     { key: 'village_admin', labelEn: 'Local Admin', labelTe: 'లోకల్ అడ్మిన్', icon: Landmark, color: 'text-indigo-600', href: '/dashboard/village-admin' },
@@ -73,7 +74,12 @@ export const RoleSwitcherBar: React.FC = () => {
               <button
                 key={item.key}
                 type="button"
-                onClick={() => switchRole(item.key)}
+                onClick={async () => {
+                  await switchRole(item.key);
+                  if (item.key !== 'guest') {
+                    router.push(item.href);
+                  }
+                }}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
                   isActive
                     ? 'bg-white text-slate-900 font-bold shadow-sm'
