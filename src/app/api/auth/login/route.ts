@@ -145,6 +145,7 @@ export async function POST(request: Request) {
     // 3. Dev/Demo preset PINs (only when demoSwitcherAllowed is true)
     if (demoSwitcherAllowed && parsed.data.mode === 'password' && parsed.data.passwordOrPin) {
       const DEMO_PINS: Record<string, { pin: string; role: Exclude<UserRole, 'guest' | 'village_admin' | 'super_admin'> }> = {
+        '9848111222': { pin: '4321', role: 'customer' },
         '9848012345': { pin: '1234', role: 'customer' },
         '9849123456': { pin: '4321', role: 'provider' },
         '9849567890': { pin: '5678', role: 'business' },
