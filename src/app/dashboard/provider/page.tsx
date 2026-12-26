@@ -136,6 +136,9 @@ function ProviderDashboardContent() {
     customerName: string;
     serviceRequested: string;
     vehicleDetails?: string;
+    location?: string;
+    bookingDate?: string;
+    preferredTime?: string;
   } | null>(null);
 
   // Provider Services Manager Modal State (Req #8)
@@ -297,6 +300,9 @@ function ProviderDashboardContent() {
         customerName: booking.customerName,
         serviceRequested: booking.serviceRequested,
         vehicleDetails: booking.vehicleDetails,
+        location: booking.location || booking.villageName,
+        bookingDate: booking.bookingDate,
+        preferredTime: booking.preferredTime,
       });
       return;
     }
@@ -992,10 +998,10 @@ function ProviderDashboardContent() {
                                     {b.vehicleDetails}
                                   </span>
                                 )}
-                                {b.preferredTime && (
+                                {(b.bookingDate || b.preferredTime) && (
                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-bold">
-                                    <Clock className="w-3 h-3 text-amber-600" />
-                                    <span>{b.preferredTime}</span>
+                                    <Clock className="w-3 h-3 text-amber-600 shrink-0" />
+                                    <span>{[b.bookingDate, b.preferredTime].filter(Boolean).join(' • ')}</span>
                                   </span>
                                 )}
                               </div>
@@ -1093,6 +1099,9 @@ function ProviderDashboardContent() {
                                       customerName: b.customerName,
                                       serviceRequested: b.serviceRequested,
                                       vehicleDetails: b.vehicleDetails,
+                                      location: b.location || b.villageName,
+                                      bookingDate: b.bookingDate,
+                                      preferredTime: b.preferredTime,
                                     })
                                   }
                                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs flex items-center gap-1.5"
@@ -1112,6 +1121,9 @@ function ProviderDashboardContent() {
                                     customerName: b.customerName,
                                     serviceRequested: b.serviceRequested,
                                     vehicleDetails: b.vehicleDetails,
+                                    location: b.location || b.villageName,
+                                    bookingDate: b.bookingDate,
+                                    preferredTime: b.preferredTime,
                                   })
                                 }
                                 className="btn-shimmer px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm flex items-center gap-1.5"
@@ -1832,6 +1844,9 @@ function ProviderDashboardContent() {
           customerName={completeModalTarget.customerName}
           serviceRequested={completeModalTarget.serviceRequested}
           vehicleDetails={completeModalTarget.vehicleDetails}
+          location={completeModalTarget.location}
+          bookingDate={completeModalTarget.bookingDate}
+          preferredTime={completeModalTarget.preferredTime}
         />
       )}
     </div>

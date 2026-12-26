@@ -1005,6 +1005,20 @@ export async function removeProviderServiceRecord(
 // Enquiries / Booking Lifecycle + Loyalty Progress Calculation + Notifications
 // ---------------------------------------------------------------------------
 
+function formatDbTimestamp(raw: unknown): string {
+  if (typeof raw !== 'string' || !raw.trim()) return 'Recently';
+  const parsed = Date.parse(raw);
+  if (Number.isNaN(parsed)) return raw;
+  return new Date(parsed).toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
 function mapDbEnquiryRow(row: any): Enquiry {
   return {
     id: row.id,
@@ -1023,7 +1037,7 @@ function mapDbEnquiryRow(row: any): Enquiry {
     message: row.message || '',
     urgent: Boolean(row.urgent),
     status: row.status || 'new',
-    createdAt: row.created_at || 'Recently',
+    createdAt: formatDbTimestamp(row.created_at),
     vehicleId: row.vehicle_id || undefined,
     vehicleDetails: row.vehicle_details || undefined,
     workDescription: row.work_description || undefined,
