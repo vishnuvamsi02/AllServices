@@ -7,6 +7,7 @@ import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
 import { ProviderCard } from '@/components/cards/ProviderCard';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   Search,
   CheckCircle,
@@ -145,19 +146,24 @@ function ServicesContent() {
             </div>
 
             {/* Village Selector Dropdown */}
-            <div className="w-full md:w-56 shrink-0">
-              <select
+            <div className="w-full md:w-64 shrink-0">
+              <CustomSelect
+                ariaLabel="Filter by location"
                 value={selectedVillageId}
-                onChange={(e) => setSelectedVillageId(e.target.value)}
-                className="w-full py-3 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు (All AP)' : 'All Local Areas (Consolidated)'}</option>
-                {villages.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {isTelugu ? v.teluguName : v.name} ({v.mandal})
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedVillageId}
+                icon={<MapPin className="w-4 h-4 text-slate-400" />}
+                buttonClassName="bg-slate-50"
+                options={[
+                  {
+                    value: 'all',
+                    label: isTelugu ? 'అన్ని ప్రాంతాలు (All AP)' : 'All Local Areas (Consolidated)',
+                  },
+                  ...villages.map((v) => ({
+                    value: v.id,
+                    label: `${isTelugu ? v.teluguName : v.name} (${v.mandal})`,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Mobile Filter Drawer Button */}
@@ -203,6 +209,60 @@ function ServicesContent() {
               );
             })}
           </div>
+
+          {/* Mobile Expandable Filter Panel */}
+          {mobileFilterOpen && (
+            <div className="lg:hidden mt-4 pt-4 border-t border-slate-100 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onlyVerified}
+                    onChange={(e) => setOnlyVerified(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary"
+                  />
+                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                    <CheckCircle className="w-3.5 h-3.5 text-secondary" />
+                    {isTelugu ? 'ధృవీకరించిన నిపుణులు మాత్రమే' : 'Verified Only'}
+                  </span>
+                </label>
+
+                {(selectedCategory !== 'all' || minRating > 0 || onlyVerified) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setMinRating(0);
+                      setOnlyVerified(false);
+                    }}
+                    className="text-xs font-bold text-rose-600 hover:underline"
+                  >
+                    {t('common.reset')}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  {t('common.rating')}:
+                </span>
+                {[0, 4.0, 4.5, 4.8].map((rating) => (
+                  <button
+                    key={rating}
+                    type="button"
+                    onClick={() => setMinRating(rating)}
+                    className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+                      minRating === rating
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {rating === 0 ? 'All' : `${rating}+ ★`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Main Content Layout with Sidebar Filters */}

@@ -18,6 +18,7 @@ import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
 import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
 import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
 import { WhatsAppNumberField } from '@/components/provider/WhatsAppNumberField';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { ArrowLeft, User, Mail, Phone, MapPin, Check, ShieldCheck } from 'lucide-react';
 
 export default function EditProfilePage() {
@@ -160,7 +161,7 @@ export default function EditProfilePage() {
         const targetId = myProvider?.id || currentUser!.id;
         const cleanCall = phone.replace(/\D/g, '').slice(-15);
         const cleanWa = whatsapp.replace(/\D/g, '').slice(-15);
-        updateProviderProfile(targetId, {
+        await updateProviderProfile(targetId, {
           name: name.trim() || myProvider?.name || currentUser?.name || 'Service Provider',
           villageId,
           avatar: avatarUrl.trim(),
@@ -299,6 +300,7 @@ export default function EditProfilePage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  placeholder={isProvider ? 'e.g., Sri Sai Electrical Works' : 'Enter your full name'}
                   className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900"
                 />
               </div>
@@ -315,6 +317,7 @@ export default function EditProfilePage() {
                   required={!isProvider}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="e.g., contact@example.com"
                   className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900"
                 />
               </div>
@@ -324,25 +327,30 @@ export default function EditProfilePage() {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 {isProvider ? 'Calling Number *' : isTelugu ? 'మొబైల్ నంబర్' : 'Mobile Number'}
               </label>
-              <div className="flex gap-2">
+              <div className="flex gap-2 min-w-0">
                 {isProvider && (
-                  <select
+                  <CustomSelect
+                    ariaLabel="Calling country code"
                     value={callingCode}
-                    onChange={(e) => setCallingCode(e.target.value)}
-                    className="px-2.5 py-2.5 leading-5 rounded-xl border border-slate-200 text-xs font-bold bg-white"
-                  >
-                    <option value="+91">+91</option>
-                    <option value="+1">+1</option>
-                    <option value="+971">+971</option>
-                  </select>
+                    onChange={setCallingCode}
+                    compact
+                    className="w-22 sm:w-24 shrink-0"
+                    buttonClassName="h-11"
+                    options={[
+                      { value: '+91', label: '+91' },
+                      { value: '+1', label: '+1' },
+                      { value: '+971', label: '+971' },
+                    ]}
+                  />
                 )}
-                <div className="relative flex-1">
+                <div className="relative flex-1 min-w-0">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                   <input
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
+                    placeholder="Enter 10-digit calling number"
                     className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900"
                   />
                 </div>
@@ -366,17 +374,15 @@ export default function EditProfilePage() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Category *
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Category"
                     value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2.5 leading-5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
-                  >
-                    {MOCK_CATEGORIES.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setCategory}
+                    options={MOCK_CATEGORIES.map((c) => ({
+                      value: c.name,
+                      label: c.name,
+                    }))}
+                  />
                 </div>
 
                 <div>
@@ -402,6 +408,7 @@ export default function EditProfilePage() {
                     max={60}
                     value={expYears}
                     onChange={(e) => setExpYears(e.target.value)}
+                    placeholder="e.g., 5"
                     className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
                   />
                 </div>
@@ -414,6 +421,7 @@ export default function EditProfilePage() {
                     rows={2}
                     value={about}
                     onChange={(e) => setAbout(e.target.value)}
+                    placeholder="Describe your services, tools, guarantees, and specialization..."
                     className="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900"
                   />
                 </div>
@@ -424,20 +432,16 @@ export default function EditProfilePage() {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 {isTelugu ? 'స్థానిక ప్రాంతం' : 'Local Hub'}
               </label>
-              <div className="relative">
-                <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                <select
-                  value={villageId}
-                  onChange={(e) => setVillageId(e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 leading-5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
-                >
-                  {villages.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                ariaLabel="Local Hub"
+                value={villageId}
+                onChange={setVillageId}
+                icon={<MapPin className="w-4 h-4 text-slate-400" />}
+                options={villages.map((v) => ({
+                  value: v.id,
+                  label: isTelugu ? v.teluguName : v.name,
+                }))}
+              />
             </div>
 
             <div className={isProvider ? 'sm:col-span-2' : ''}>
@@ -463,6 +467,7 @@ export default function EditProfilePage() {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
+                    placeholder="e.g., Kaza"
                     className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
                   />
                 </div>
@@ -470,13 +475,12 @@ export default function EditProfilePage() {
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     State *
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="State"
                     value={stateName}
-                    onChange={(e) => setStateName(e.target.value)}
-                    className="w-full px-3 py-2.5 leading-5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
-                  >
-                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                  </select>
+                    onChange={setStateName}
+                    options={[{ value: 'Andhra Pradesh', label: 'Andhra Pradesh' }]}
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">

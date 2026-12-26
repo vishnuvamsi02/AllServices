@@ -3,6 +3,7 @@
 import React from 'react';
 import { Clock, CalendarDays, AlertTriangle } from 'lucide-react';
 import type { BusinessDaySchedule } from '@/data/types';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   DEFAULT_WEEKLY_SCHEDULE,
   formatTime12h,
@@ -123,49 +124,47 @@ export const BusinessHoursPicker: React.FC<BusinessHoursPickerProps> = ({ value,
             <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider w-11 shrink-0">
               From:
             </span>
-            <select
-              aria-label="Opening hour"
+            <CustomSelect
+              ariaLabel="Opening hour"
               value={open.hour}
-              onChange={(e) =>
-                updateTimes(formatTime12h(e.target.value, open.minute, open.period), closeTime)
+              onChange={(val) =>
+                updateTimes(formatTime12h(val, open.minute, open.period), closeTime)
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>
-                  {h}
-                </option>
-              ))}
-            </select>
+              compact
+              className="w-[70px]"
+              menuClassName="min-w-[84px]"
+              options={HOURS.map((h) => ({ value: h, label: h }))}
+            />
             <span className="font-bold text-slate-400">:</span>
-            <select
-              aria-label="Opening minute"
+            <CustomSelect
+              ariaLabel="Opening minute"
               value={open.minute}
-              onChange={(e) =>
-                updateTimes(formatTime12h(open.hour, e.target.value, open.period), closeTime)
+              onChange={(val) =>
+                updateTimes(formatTime12h(open.hour, val, open.period), closeTime)
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900"
-            >
-              {MINUTES.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Opening AM/PM"
+              compact
+              className="w-[70px]"
+              menuClassName="min-w-[84px]"
+              options={MINUTES.map((m) => ({ value: m, label: m }))}
+            />
+            <CustomSelect
+              ariaLabel="Opening AM/PM"
               value={open.period}
-              onChange={(e) =>
+              onChange={(val) =>
                 updateTimes(
-                  formatTime12h(open.hour, open.minute, e.target.value as 'AM' | 'PM'),
+                  formatTime12h(open.hour, open.minute, val as 'AM' | 'PM'),
                   closeTime
                 )
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-black text-amber-900"
-            >
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
-            </select>
+              compact
+              className="w-[74px]"
+              menuClassName="min-w-[84px]"
+              buttonClassName="bg-amber-50 text-amber-900 border-amber-200"
+              options={[
+                { value: 'AM', label: 'AM' },
+                { value: 'PM', label: 'PM' },
+              ]}
+            />
           </div>
 
           {/* Closing Time */}
@@ -173,49 +172,47 @@ export const BusinessHoursPicker: React.FC<BusinessHoursPickerProps> = ({ value,
             <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider w-11 shrink-0">
               To:
             </span>
-            <select
-              aria-label="Closing hour"
+            <CustomSelect
+              ariaLabel="Closing hour"
               value={close.hour}
-              onChange={(e) =>
-                updateTimes(openTime, formatTime12h(e.target.value, close.minute, close.period))
+              onChange={(val) =>
+                updateTimes(openTime, formatTime12h(val, close.minute, close.period))
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>
-                  {h}
-                </option>
-              ))}
-            </select>
+              compact
+              className="w-[70px]"
+              menuClassName="min-w-[84px]"
+              options={HOURS.map((h) => ({ value: h, label: h }))}
+            />
             <span className="font-bold text-slate-400">:</span>
-            <select
-              aria-label="Closing minute"
+            <CustomSelect
+              ariaLabel="Closing minute"
               value={close.minute}
-              onChange={(e) =>
-                updateTimes(openTime, formatTime12h(close.hour, e.target.value, close.period))
+              onChange={(val) =>
+                updateTimes(openTime, formatTime12h(close.hour, val, close.period))
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900"
-            >
-              {MINUTES.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Closing AM/PM"
+              compact
+              className="w-[70px]"
+              menuClassName="min-w-[84px]"
+              options={MINUTES.map((m) => ({ value: m, label: m }))}
+            />
+            <CustomSelect
+              ariaLabel="Closing AM/PM"
               value={close.period}
-              onChange={(e) =>
+              onChange={(val) =>
                 updateTimes(
                   openTime,
-                  formatTime12h(close.hour, close.minute, e.target.value as 'AM' | 'PM')
+                  formatTime12h(close.hour, close.minute, val as 'AM' | 'PM')
                 )
               }
-              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-amber-50 text-xs font-black text-amber-900"
-            >
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
-            </select>
+              compact
+              className="w-[74px]"
+              menuClassName="min-w-[84px]"
+              buttonClassName="bg-amber-50 text-amber-900 border-amber-200"
+              options={[
+                { value: 'AM', label: 'AM' },
+                { value: 'PM', label: 'PM' },
+              ]}
+            />
           </div>
         </div>
       </div>

@@ -95,7 +95,7 @@ interface MarketplaceContextType {
   updateProviderProfile: (
     providerId: string,
     updates: Partial<ServiceProvider>
-  ) => void;
+  ) => Promise<boolean>;
   syncProviderAvatar: (providerId: string, avatarUrl: string) => void;
 
   // Notifications
@@ -1072,7 +1072,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       id: newId,
       status: 'new',
       createdAt: 'Just now',
-      vehicleDetails: data.vehicleDetails || (activeVehicle ? `${activeVehicle.make} ${activeVehicle.model} (${activeVehicle.regNumber})` : 'Vehicle'),
+      vehicleDetails: data.vehicleDetails || undefined,
     };
 
     setEnquiries((prev) => [newEnquiry, ...prev]);
@@ -1081,7 +1081,16 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newEnquiry),
-    }).catch(() => {});
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (payload?.enquiry) {
+          setEnquiries((prev) =>
+            prev.map((e) => (e.id === newId ? payload.enquiry : e))
+          );
+        }
+      })
+      .catch(() => {});
 
     // Notify target Provider / Business
     const targetRole: UserRole = data.targetType === 'business' ? 'business' : 'provider';
@@ -1386,10 +1395,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return newId;
   };
 
-  const updateProviderProfile = (
+  const updateProviderProfile = async (
     providerId: string,
     updates: Partial<ServiceProvider>
-  ) => {
+  ): Promise<boolean> => {
     setProviders((prev) =>
       prev.map((p) => {
         if (p.id !== providerId) return p;
@@ -1403,30 +1412,30 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
       })
     );
-    void (async () => {
-      try {
-        const res = await fetch('/api/provider/services', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update_profile', providerId, ...updates }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showToast('error', 'Save Failed', data.error || 'Unable to save business profile.');
-          return;
-        }
-        if (data.provider) {
-          setProviders((prev) =>
-            prev.some((p) => p.id === providerId)
-              ? prev.map((p) => (p.id === providerId ? data.provider : p))
-              : [data.provider, ...prev]
-          );
-        }
-        showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
-      } catch {
-        showToast('error', 'Save Failed', 'Network error while saving business profile.');
+    try {
+      const res = await fetch('/api/provider/services', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_profile', providerId, ...updates }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast('error', 'Save Failed', data.error || 'Unable to save business profile.');
+        return false;
       }
-    })();
+      if (data.provider) {
+        setProviders((prev) =>
+          prev.some((p) => p.id === providerId)
+            ? prev.map((p) => (p.id === providerId ? data.provider : p))
+            : [data.provider, ...prev]
+        );
+      }
+      showToast('success', 'Business Profile Saved', 'Your profile details and contact preferences are now updated.');
+      return true;
+    } catch {
+      showToast('error', 'Save Failed', 'Network error while saving business profile.');
+      return false;
+    }
   };
 
   const syncProviderAvatar = (providerId: string, avatarUrl: string) => {

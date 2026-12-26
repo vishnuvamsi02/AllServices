@@ -23,6 +23,7 @@ import { ProfilePhotoPicker } from '@/components/provider/ProfilePhotoPicker';
 import { BusinessHoursPicker } from '@/components/provider/BusinessHoursPicker';
 import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMultiSelect';
 import { WhatsAppNumberField } from '@/components/provider/WhatsAppNumberField';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { MOCK_CATEGORIES } from '@/data/mockData';
 import { BusinessDaySchedule, Enquiry, ServiceItem } from '@/data/types';
 import {
@@ -65,7 +66,7 @@ const LIFECYCLE_STEPS = [
 
 function ProviderDashboardContent() {
   const { isTelugu } = useLanguage();
-  const { isLoggedIn, role, currentUser } = useAuth();
+  const { isLoggedIn, isAuthLoading, isAdmin, role, currentUser } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -392,6 +393,27 @@ function ProviderDashboardContent() {
         };
     }
   };
+
+  if (!isAuthLoading && isLoggedIn && role !== 'provider' && !isAdmin) {
+    return (
+      <div className="max-w-lg mx-auto my-12 p-6 sm:p-8 rounded-3xl bg-white border border-rose-200 shadow-card text-center space-y-4">
+        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+          <ShieldCheck className="w-6 h-6" />
+        </div>
+        <h2 className="text-lg font-black text-slate-900">Restricted Provider Portal</h2>
+        <p className="text-xs sm:text-sm text-slate-600 font-medium">
+          This workspace is reserved for Service Provider accounts. Your current role is{' '}
+          <span className="font-bold text-slate-900">{role.replace('_', ' ')}</span>.
+        </p>
+        <Link
+          href={role === 'customer' ? '/dashboard/customer' : '/services'}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-black shadow-xs"
+        >
+          Return to Your Dashboard
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-surface-bg pb-20 pt-4 sm:pt-6">
@@ -1210,17 +1232,15 @@ function ProviderDashboardContent() {
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                       Category <span className="text-rose-600">*</span>
                     </label>
-                    <select
+                    <CustomSelect
+                      ariaLabel="Category"
                       value={categoryInput}
-                      onChange={(e) => setCategoryInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 bg-white focus:border-primary outline-none"
-                    >
-                      {MOCK_CATEGORIES.map((c) => (
-                        <option key={c.id} value={c.name}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setCategoryInput}
+                      options={MOCK_CATEGORIES.map((c) => ({
+                        value: c.name,
+                        label: c.name,
+                      }))}
+                    />
                   </div>
                   <div className="sm:col-span-3">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
@@ -1244,6 +1264,7 @@ function ProviderDashboardContent() {
                       max={60}
                       value={expYearsInput}
                       onChange={(e) => setExpYearsInput(e.target.value)}
+                      placeholder="e.g., 5"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 focus:border-primary outline-none"
                     />
                   </div>
@@ -1273,15 +1294,18 @@ function ProviderDashboardContent() {
                       Primary Calling Number <span className="text-rose-600">*</span>
                     </label>
                     <div className="flex gap-2">
-                      <select
+                      <CustomSelect
+                        ariaLabel="Calling country code"
                         value={callingCodeInput}
-                        onChange={(e) => setCallingCodeInput(e.target.value)}
-                        className="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none focus:border-primary"
-                      >
-                        <option value="+91">+91 (IN)</option>
-                        <option value="+1">+1 (US)</option>
-                        <option value="+971">+971 (UAE)</option>
-                      </select>
+                        onChange={setCallingCodeInput}
+                        compact
+                        className="w-28 shrink-0"
+                        options={[
+                          { value: '+91', label: '+91 (IN)' },
+                          { value: '+1', label: '+1 (US)' },
+                          { value: '+971', label: '+971 (UAE)' },
+                        ]}
+                      />
                       <input
                         type="tel"
                         value={callingPhoneInput}
@@ -1352,13 +1376,12 @@ function ProviderDashboardContent() {
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                       State <span className="text-rose-600">*</span>
                     </label>
-                    <select
+                    <CustomSelect
+                      ariaLabel="State"
                       value="Andhra Pradesh"
-                      onChange={(e) => setStateInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white focus:border-primary outline-none"
-                    >
-                      <option value="Andhra Pradesh">Andhra Pradesh</option>
-                    </select>
+                      onChange={setStateInput}
+                      options={[{ value: 'Andhra Pradesh', label: 'Andhra Pradesh' }]}
+                    />
                   </div>
                   <div className="sm:col-span-4">
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">

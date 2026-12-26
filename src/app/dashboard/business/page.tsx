@@ -43,6 +43,13 @@ export default function BusinessDashboardPage() {
   const businessEnquiries = enquiries.filter((e) => e.targetId === myBusiness?.id);
 
   const [activeTab, setActiveTab] = useState<'orders' | 'catalog' | 'profile' | 'reviews'>('orders');
+  const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+
+  const filteredBusinessEnquiries = businessEnquiries.filter((e) => {
+    if (orderStatusFilter === 'completed') return e.status === 'completed';
+    if (orderStatusFilter === 'pending') return e.status !== 'completed';
+    return true;
+  });
 
   const productsList = [
     { id: 'prd_1', name: 'BPT 5204 Samba Masuri Certified Seed (30kg)', teluguName: 'బి.పి.టి 5204 సాంబా మసూరి వరి విత్తనాలు (30 కేజీ)', price: '₹1,250', stock: 'In Stock (45 bags)', category: 'Seeds' },
@@ -226,7 +233,36 @@ export default function BusinessDashboardPage() {
         {/* Tab 1: Orders & Enquiries Hub */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
-            {businessEnquiries.length === 0 ? (
+            <div className="flex flex-wrap items-center gap-2">
+              {([
+                { key: 'all', en: `All (${businessEnquiries.length})`, te: `అన్నీ (${businessEnquiries.length})` },
+                {
+                  key: 'pending',
+                  en: `Pending (${businessEnquiries.filter((e) => e.status !== 'completed').length})`,
+                  te: `పెండింగ్ (${businessEnquiries.filter((e) => e.status !== 'completed').length})`,
+                },
+                {
+                  key: 'completed',
+                  en: `Completed (${businessEnquiries.filter((e) => e.status === 'completed').length})`,
+                  te: `పూర్తయినవి (${businessEnquiries.filter((e) => e.status === 'completed').length})`,
+                },
+              ] as const).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setOrderStatusFilter(tab.key)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    orderStatusFilter === tab.key
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {isTelugu ? tab.te : tab.en}
+                </button>
+              ))}
+            </div>
+
+            {filteredBusinessEnquiries.length === 0 ? (
               <div className="bg-white rounded-3xl p-10 text-center border border-slate-200/90 shadow-card">
                 <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto mb-3" />
                 <p className="text-slate-600 font-bold text-sm">
@@ -235,7 +271,7 @@ export default function BusinessDashboardPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4">
-                {businessEnquiries.map((enq) => {
+                {filteredBusinessEnquiries.map((enq) => {
                   const isDone = enq.status === 'completed';
 
                   return (

@@ -7,6 +7,7 @@ import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { PropertyCard } from '@/components/cards/PropertyCard';
 import { PostPropertyModal } from '@/components/common/PostPropertyModal';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { Building2, Search, X, PlusCircle } from 'lucide-react';
 
 const PROPERTY_TYPE_FILTERS = [
@@ -146,18 +147,19 @@ function PropertiesContent() {
 
             {/* Village Dropdown */}
             <div className="md:col-span-4">
-              <select
+              <CustomSelect
+                ariaLabel="Filter properties by location"
                 value={selectedVillageId}
-                onChange={(e) => setSelectedVillageId(e.target.value)}
-                className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="all">{isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas'}</option>
-                {villages.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {isTelugu ? v.teluguName : v.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedVillageId}
+                buttonClassName="bg-slate-50"
+                options={[
+                  { value: 'all', label: isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas' },
+                  ...villages.map((v) => ({
+                    value: v.id,
+                    label: isTelugu ? v.teluguName : v.name,
+                  })),
+                ]}
+              />
             </div>
 
             {/* Listing Purpose Pills */}

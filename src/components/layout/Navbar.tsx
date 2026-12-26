@@ -147,16 +147,16 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center justify-between h-18 sm:h-20 gap-2">
             
             {/* Logo & Brand */}
-            <div className="flex items-center gap-3">
-              <Link href="/" className="flex items-center gap-2.5 group">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-[#0f3d6c] flex items-center justify-center text-white shadow-md shadow-primary/20 group-hover:scale-105 transition-transform">
-                  <span className="font-black text-sm tracking-tighter">A2Z</span>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link href="/" className="flex items-center gap-2 group">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-[#0f3d6c] flex items-center justify-center text-white shadow-md shadow-primary/20 group-hover:scale-105 transition-transform shrink-0">
+                  <span className="font-black text-xs tracking-tighter">A2Z</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-extrabold text-xl sm:text-2xl text-primary leading-none tracking-tight">
+                  <span className="font-extrabold text-lg xl:text-xl text-primary leading-none tracking-tight whitespace-nowrap">
                     {isTelugu ? 'ఏ టు జెడ్ సర్వీసెస్' : 'A to Z Services'}
                   </span>
-                  <span className="text-[11px] font-semibold text-secondary tracking-wide mt-0.5">
+                  <span className="text-[10px] font-semibold text-secondary tracking-wide mt-0.5 whitespace-nowrap">
                     {isTelugu ? 'ఆంధ్రప్రదేశ్ స్థానిక సేవా వేదిక' : 'Local Services & Marketplace'}
                   </span>
                 </div>
@@ -164,7 +164,7 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="flex items-center gap-0.5 xl:gap-1.5 min-w-0">
+            <nav className="flex items-center justify-center gap-0.5 xl:gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (

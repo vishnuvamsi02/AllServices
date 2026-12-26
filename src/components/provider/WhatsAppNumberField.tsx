@@ -3,6 +3,7 @@
 import React from 'react';
 import { Check, Copy } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { CustomSelect } from '@/components/common/CustomSelect';
 
 interface WhatsAppNumberFieldProps {
   callingCode: string;
@@ -74,23 +75,26 @@ export const WhatsAppNumberField: React.FC<WhatsAppNumberFieldProps> = ({
         </button>
       </div>
 
-      <div className="flex gap-2">
-        <select
-          aria-label="WhatsApp country code"
+      <div className="flex gap-2 min-w-0">
+        <CustomSelect
+          ariaLabel="WhatsApp country code"
           value={waCode}
-          onChange={(e) => onWaCodeChange(e.target.value)}
-          className="px-2.5 py-2.5 leading-5 rounded-xl border border-slate-200 text-xs font-bold bg-white text-slate-900 focus:border-emerald-500 outline-none"
-        >
-          <option value="+91">+91 (IN)</option>
-          <option value="+1">+1 (US)</option>
-          <option value="+971">+971 (UAE)</option>
-        </select>
+          onChange={onWaCodeChange}
+          compact
+          className="w-24 sm:w-28 shrink-0"
+          buttonClassName="h-11"
+          options={[
+            { value: '+91', label: '+91 (IN)' },
+            { value: '+1', label: '+1 (US)' },
+            { value: '+971', label: '+971 (UAE)' },
+          ]}
+        />
         <input
           type="tel"
           value={whatsapp}
           onChange={(e) => onWhatsappChange(e.target.value)}
           placeholder="Enter your WhatsApp number if it is different from your calling number"
-          className="flex-1 h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 outline-none"
+          className="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 outline-none"
         />
       </div>
     </div>

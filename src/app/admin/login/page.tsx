@@ -137,24 +137,36 @@ function AdminLoginContent() {
   // Quick 1-Click Demo Login helpers
   const handleQuickDemoVillageAdmin = async (villageId: string) => {
     setIsLoading(true);
-    await adminLoginWithServer('village_admin', {
+    setErrorMessage('');
+    const res = await adminLoginWithServer('village_admin', {
       villageId,
       phoneOrEmail: '9848011223',
       passkeyOrPin: 'panchayat#2026',
+      mode: 'demo_switch',
     });
     setIsLoading(false);
-    router.push('/dashboard/village-admin');
+    if (res.success) {
+      router.push('/dashboard/village-admin');
+    } else {
+      setErrorMessage(res.error || 'Local Admin demo sign-in failed.');
+    }
   };
 
   const handleQuickDemoSuperAdmin = async () => {
     setIsLoading(true);
-    await adminLoginWithServer('super_admin', {
+    setErrorMessage('');
+    const res = await adminLoginWithServer('super_admin', {
       phoneOrEmail: 'admin@atozservices.in',
       passkeyOrPin: 'A2ZMaster#AP2026',
       totpToken: '849201',
+      mode: 'demo_switch',
     });
     setIsLoading(false);
-    router.push('/dashboard/super-admin');
+    if (res.success) {
+      router.push('/dashboard/super-admin');
+    } else {
+      setErrorMessage(res.error || 'Super Admin demo sign-in failed.');
+    }
   };
 
   return (

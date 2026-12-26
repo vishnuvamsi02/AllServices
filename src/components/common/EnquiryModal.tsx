@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { useAuth } from '@/context/AuthContext';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   X,
   Send,
@@ -160,17 +161,17 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
                   <Car className="w-3.5 h-3.5 text-primary" />
                   <span>{isTelugu ? 'వాహనం ఎంచుకోండి (ఐచ్ఛికం)' : 'Select Vehicle'}</span>
                 </label>
-                <select
+                <CustomSelect
                   value={selectedVehicleId}
-                  onChange={(e) => setSelectedVehicleId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
-                >
-                  {vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.make} {v.model} ({v.regNumber})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedVehicleId}
+                  ariaLabel="Select Vehicle"
+                  compact
+                  buttonClassName="bg-slate-50"
+                  options={vehicles.map((v) => ({
+                    value: v.id,
+                    label: `${v.make} ${v.model} (${v.regNumber})`,
+                  }))}
+                />
               </div>
             )}
 
@@ -196,31 +197,37 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Booking Date
                 </label>
-                <select
+                <CustomSelect
                   value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"
-                >
-                  <option value="Today">Today</option>
-                  <option value="Tomorrow">Tomorrow</option>
-                  <option value="Day After Tomorrow">Day After Tomorrow</option>
-                  <option value="This Weekend">This Weekend</option>
-                </select>
+                  onChange={setBookingDate}
+                  ariaLabel="Booking Date"
+                  compact
+                  buttonClassName="bg-slate-50"
+                  options={[
+                    { value: 'Today', label: 'Today' },
+                    { value: 'Tomorrow', label: 'Tomorrow' },
+                    { value: 'Day After Tomorrow', label: 'Day After Tomorrow' },
+                    { value: 'This Weekend', label: 'This Weekend' },
+                  ]}
+                />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Time Slot
                 </label>
-                <select
+                <CustomSelect
                   value={preferredTime}
-                  onChange={(e) => setPreferredTime(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"
-                >
-                  <option value="Morning (9:00 AM - 12:00 PM)">Morning (9AM - 12PM)</option>
-                  <option value="Afternoon (1:00 PM - 4:00 PM)">Afternoon (1PM - 4PM)</option>
-                  <option value="Evening (4:00 PM - 7:00 PM)">Evening (4PM - 7PM)</option>
-                </select>
+                  onChange={setPreferredTime}
+                  ariaLabel="Time Slot"
+                  compact
+                  buttonClassName="bg-slate-50"
+                  options={[
+                    { value: 'Morning (9:00 AM - 12:00 PM)', label: 'Morning (9AM - 12PM)' },
+                    { value: 'Afternoon (1:00 PM - 4:00 PM)', label: 'Afternoon (1PM - 4PM)' },
+                    { value: 'Evening (4:00 PM - 7:00 PM)', label: 'Evening (4PM - 7PM)' },
+                  ]}
+                />
               </div>
             </div>
 

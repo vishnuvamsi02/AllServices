@@ -135,7 +135,25 @@ export interface ProvidersQuery {
   limit?: number;
 }
 
+const META_PREFIX = '__a2z_meta__:';
+
+function parseProviderMeta(gallery: unknown): Record<string, any> {
+  if (!Array.isArray(gallery)) return {};
+  const entry = gallery.find((item) => typeof item === 'string' && item.startsWith(META_PREFIX));
+  if (!entry || typeof entry !== 'string') return {};
+  try {
+    return JSON.parse(entry.slice(META_PREFIX.length)) || {};
+  } catch {
+    return {};
+  }
+}
+
 function mapDbProviderRow(row: any, services: ServiceItem[] = []): ServiceProvider {
+  const meta = parseProviderMeta(row.gallery);
+  const cleanGallery = Array.isArray(row.gallery)
+    ? row.gallery.filter((item: unknown) => typeof item === 'string' && !item.startsWith(META_PREFIX))
+    : [];
+
   return {
     id: row.id,
     name: row.name,
@@ -144,28 +162,47 @@ function mapDbProviderRow(row: any, services: ServiceItem[] = []): ServiceProvid
     operatingVillageIds:
       Array.isArray(row.operating_village_ids) && row.operating_village_ids.length > 0
         ? row.operating_village_ids
+        : Array.isArray(meta.operatingVillageIds) && meta.operatingVillageIds.length > 0
+        ? meta.operatingVillageIds
         : [row.village_id],
     villageName: row.village_name,
     villageTelugu: row.village_telugu,
     category: row.category,
     categoryTelugu: row.category_telugu,
     phone: row.phone,
-    callingCountryCode: row.calling_country_code || '+91',
+    callingCountryCode: row.calling_country_code || meta.callingCountryCode || '+91',
     whatsapp: row.whatsapp,
-    whatsappCountryCode: row.whatsapp_country_code || '+91',
+    whatsappCountryCode: row.whatsapp_country_code || meta.whatsappCountryCode || '+91',
     whatsappSameAsCalling:
       typeof row.whatsapp_same_as_calling === 'boolean'
         ? row.whatsapp_same_as_calling
+        : typeof meta.whatsappSameAsCalling === 'boolean'
+        ? meta.whatsappSameAsCalling
         : row.whatsapp === row.phone,
-    email: row.email || undefined,
-    subcategory: row.subcategory || undefined,
-    address: row.address || undefined,
-    city: row.city || row.village_name || undefined,
-    state: row.state || 'Andhra Pradesh',
-    pincode: row.pincode || undefined,
-    serviceAreas: Array.isArray(row.service_areas) ? row.service_areas : [],
-    workingDays: Array.isArray(row.working_days) ? row.working_days : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    businessSchedule: Array.isArray(row.business_schedule) ? row.business_schedule : undefined,
+    email: row.email || meta.email || undefined,
+    subcategory: row.subcategory || meta.subcategory || undefined,
+    address: row.address || meta.address || undefined,
+    city: row.city || meta.city || row.village_name || undefined,
+    state: row.state || meta.state || 'Andhra Pradesh',
+    pincode: row.pincode || meta.pincode || undefined,
+    serviceAreas:
+      Array.isArray(row.service_areas) && row.service_areas.length > 0
+        ? row.service_areas
+        : Array.isArray(meta.serviceAreas)
+        ? meta.serviceAreas
+        : [],
+    workingDays:
+      Array.isArray(row.working_days) && row.working_days.length > 0
+        ? row.working_days
+        : Array.isArray(meta.workingDays)
+        ? meta.workingDays
+        : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    businessSchedule:
+      Array.isArray(row.business_schedule) && row.business_schedule.length > 0
+        ? row.business_schedule
+        : Array.isArray(meta.businessSchedule)
+        ? meta.businessSchedule
+        : undefined,
     certifications: Array.isArray(row.certifications) ? row.certifications : [],
     experienceYears: row.experience_years,
     rating: Number(row.rating),
@@ -179,7 +216,7 @@ function mapDbProviderRow(row: any, services: ServiceItem[] = []): ServiceProvid
     workingHours: row.working_hours,
     workingHoursTelugu: row.working_hours_telugu,
     status: row.status,
-    gallery: Array.isArray(row.gallery) ? row.gallery : [],
+    gallery: cleanGallery,
     reviewsList: [],
   };
 }
@@ -625,7 +662,26 @@ export async function updateProviderProfileRecord(
 
   if (db) {
     try {
-      // 1. Always persist guaranteed core columns first
+      const packedMeta = `${META_PREFIX}${JSON.stringify({
+        subcategory: updated.subcategory || '',
+        callingCountryCode: updated.callingCountryCode || '+91',
+        whatsappCountryCode: updated.whatsappCountryCode || '+91',
+        whatsappSameAsCalling: updated.whatsappSameAsCalling ?? true,
+        email: updated.email || '',
+        address: updated.address || '',
+        city: updated.city || '',
+        state: updated.state || 'Andhra Pradesh',
+        pincode: updated.pincode || '',
+        serviceAreas: updated.serviceAreas || [],
+        workingDays: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        businessSchedule: updated.businessSchedule || [],
+        operatingVillageIds: updated.operatingVillageIds || [updated.villageId],
+      })}`;
+      const cleanExistingGallery = (updated.gallery || []).filter(
+        (g) => typeof g === 'string' && !g.startsWith(META_PREFIX)
+      );
+
+      // 1. Always persist guaranteed core columns first (including packed extended meta fallback in gallery)
       await db
         .from('providers')
         .update({
@@ -644,7 +700,7 @@ export async function updateProviderProfileRecord(
           about_telugu: updated.aboutTelugu,
           working_hours: updated.workingHours,
           working_hours_telugu: updated.workingHoursTelugu,
-          gallery: updated.gallery || [],
+          gallery: [...cleanExistingGallery, packedMeta],
           updated_at: audit.updatedAt,
         })
         .eq('id', providerId);
@@ -664,11 +720,25 @@ export async function updateProviderProfileRecord(
           pincode: updated.pincode || null,
           service_areas: updated.serviceAreas || [],
           working_days: updated.workingDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-          business_schedule: updated.businessSchedule || [],
           certifications: updated.certifications || [],
-          ...(updated.operatingVillageIds ? { operating_village_ids: updated.operatingVillageIds } : {}),
         })
         .eq('id', providerId);
+
+      // 3. Best-effort persist 012 structured schedule column independently so missing 012/013 columns never block 011
+      if (updated.businessSchedule && updated.businessSchedule.length > 0) {
+        await db
+          .from('providers')
+          .update({ business_schedule: updated.businessSchedule })
+          .eq('id', providerId);
+      }
+
+      // 4. Best-effort persist 013 operating hubs column independently
+      if (updated.operatingVillageIds && updated.operatingVillageIds.length > 0) {
+        await db
+          .from('providers')
+          .update({ operating_village_ids: updated.operatingVillageIds })
+          .eq('id', providerId);
+      }
     } catch {
       // keep memory store synchronized
     }
@@ -935,8 +1005,69 @@ export async function removeProviderServiceRecord(
 // Enquiries / Booking Lifecycle + Loyalty Progress Calculation + Notifications
 // ---------------------------------------------------------------------------
 
-export function listScopedEnquiries(user: AppUser, filterStatus?: string, villageIdFilter?: string): Enquiry[] {
+function mapDbEnquiryRow(row: any): Enquiry {
+  return {
+    id: row.id,
+    customerId: row.customer_id,
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    targetType: row.target_type,
+    targetId: row.target_id,
+    targetName: row.target_name,
+    villageId: row.village_id,
+    villageName: row.village_name,
+    serviceRequested: row.service_requested,
+    bookingDate: row.booking_date || undefined,
+    preferredTime: row.preferred_time || undefined,
+    location: row.location || undefined,
+    message: row.message || '',
+    urgent: Boolean(row.urgent),
+    status: row.status || 'new',
+    createdAt: row.created_at || 'Recently',
+    vehicleId: row.vehicle_id || undefined,
+    vehicleDetails: row.vehicle_details || undefined,
+    workDescription: row.work_description || undefined,
+    amountCharged: row.amount_charged !== null && row.amount_charged !== undefined ? Number(row.amount_charged) : undefined,
+    completionNotes: row.completion_notes || undefined,
+    completedAt: row.completed_at || undefined,
+  };
+}
+
+export async function listScopedEnquiries(
+  user: AppUser,
+  filterStatus?: string,
+  villageIdFilter?: string
+): Promise<Enquiry[]> {
   const store = getStore();
+  const db = await getDbClient();
+
+  if (db) {
+    try {
+      let { data: rows, error } = await db
+        .from('enquiries')
+        .select('*')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false });
+      if (error) {
+        const retry = await db
+          .from('enquiries')
+          .select('*')
+          .order('created_at', { ascending: false });
+        rows = retry.data;
+      }
+      if (Array.isArray(rows)) {
+        const dbMapped = rows.filter((r: any) => !r.deleted_at).map(mapDbEnquiryRow);
+        const dbIds = new Set(dbMapped.map((e) => e.id));
+        store.enquiries = [
+          ...dbMapped,
+          ...store.enquiries.filter((e) => !dbIds.has(e.id)),
+        ];
+      }
+    } catch {
+      // Fallback to in-memory store
+    }
+  }
+
   let list = [...store.enquiries];
 
   if (user.role === 'customer') {
@@ -1060,7 +1191,25 @@ export async function transitionEnquiryStatus(params: {
   providerConfirmation?: boolean;
 }): Promise<{ enquiry?: Enquiry; error?: string; statusCode?: number }> {
   const store = getStore();
-  const idx = store.enquiries.findIndex((e) => e.id === params.id);
+  let idx = store.enquiries.findIndex((e) => e.id === params.id);
+  if (idx === -1) {
+    const db = await getDbClient();
+    if (db) {
+      try {
+        const { data: row } = await db
+          .from('enquiries')
+          .select('*')
+          .eq('id', params.id)
+          .maybeSingle();
+        if (row) {
+          store.enquiries = [mapDbEnquiryRow(row), ...store.enquiries];
+          idx = 0;
+        }
+      } catch {
+        // Fall through
+      }
+    }
+  }
   if (idx === -1) {
     return { error: 'Booking / enquiry record not found', statusCode: 404 };
   }
@@ -1629,16 +1778,7 @@ export async function registerOnboardedListingInCatalog(params: {
       avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300',
       about: `Verified ${params.category} specialist serving ${params.villageName} & nearby areas.`,
       aboutTelugu: `${params.villageName} లో ధృవీకరించిన ${params.category} నిపుణుడు.`,
-      services: [
-        {
-          id: `srv_${Date.now()}`,
-          name: `${params.category} Standard Service`,
-          teluguName: `${params.category} సేవ`,
-          description: `Verified ${params.category} doorstep inspection & repair.`,
-          price: 'Starts ₹299',
-          startingPrice: 299,
-        },
-      ],
+      services: [],
       workingHours: '8:00 AM - 8:00 PM',
       workingHoursTelugu: 'ఉదయం 8:00 - రాత్రి 8:00',
       status: 'active',
@@ -1786,7 +1926,11 @@ export async function registerOnboardedListingInCatalog(params: {
 
 export function saveRegisteredUser(user: AppUser, passwordHash?: string) {
   const store = getStore();
-  store.registeredUsers.set(user.phone, { ...user, passwordHash });
+  const existing = store.registeredUsers.get(user.phone);
+  store.registeredUsers.set(user.phone, {
+    ...user,
+    passwordHash: passwordHash ?? existing?.passwordHash,
+  });
 }
 
 export function findRegisteredUser(phoneOrEmail: string): (AppUser & { passwordHash?: string }) | undefined {

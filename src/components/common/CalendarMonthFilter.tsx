@@ -68,7 +68,7 @@ export const CalendarMonthFilter: React.FC<CalendarMonthFilterProps> = ({
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-72 bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-pop-celebrate">
+          <div className="fixed left-1/2 -translate-x-1/2 top-24 sm:top-auto sm:translate-x-0 sm:absolute sm:left-0 sm:right-auto sm:mt-2 w-[min(18rem,calc(100vw-2rem))] bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-pop-celebrate">
             {/* Year Switcher Header */}
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
               <button

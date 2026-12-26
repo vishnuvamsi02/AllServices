@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   const statusFilter = searchParams.get('status') || undefined;
   const villageFilter = searchParams.get('villageId') || undefined;
 
-  const items = listScopedEnquiries(auth.user, statusFilter, villageFilter);
+  const items = await listScopedEnquiries(auth.user, statusFilter, villageFilter);
   return NextResponse.json({ items, total: items.length });
 }
 

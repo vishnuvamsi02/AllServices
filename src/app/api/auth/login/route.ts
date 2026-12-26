@@ -109,11 +109,22 @@ export async function POST(request: Request) {
       return attachSessionCookie(response, safeUser);
     }
 
-    // 2. Supabase Auth password verification (supports email or phone-mapped synthetic email)
+    // 2. Supabase Auth password verification (supports email or phone lookup -> email)
     if (isSupabaseConfigured() && parsed.data.passwordOrPin) {
       const supabase = await createSupabaseServerClient();
       if (supabase) {
-        const authEmail = inputId.includes('@') ? inputId : `${normalizedPhone}@atozservices.local`;
+        let authEmail = inputId.includes('@') ? inputId : `${normalizedPhone}@atozservices.local`;
+        if (!inputId.includes('@')) {
+          const { data: phoneProfile } = await supabase
+            .from('profiles')
+            .select('email')
+            .eq('phone', normalizedPhone)
+            .is('deleted_at', null)
+            .maybeSingle();
+          if (phoneProfile?.email) {
+            authEmail = phoneProfile.email;
+          }
+        }
         const { data, error } = await supabase.auth.signInWithPassword({
           email: authEmail,
           password: parsed.data.passwordOrPin,

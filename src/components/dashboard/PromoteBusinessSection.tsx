@@ -30,6 +30,7 @@ import {
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { SmartImage } from '@/components/common/SmartImage';
+import { useAuth } from '@/context/AuthContext';
 import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES, MOCK_VILLAGES } from '@/data/mockData';
 import type {
   PaidAdvertisementRecord,
@@ -122,7 +123,14 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
 
   const [form, setForm] = useState(initialForm);
 
+  const { role: authRole } = useAuth();
+  const canManageAds = ['provider', 'business', 'property_owner', 'village_admin', 'super_admin'].includes(authRole);
+
   const loadData = async () => {
+    if (!canManageAds) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [adsRes, leadsRes] = await Promise.all([
@@ -142,7 +150,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
 
   useEffect(() => {
     void loadData();
-  }, []);
+  }, [canManageAds]);
 
   const handlePosterFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

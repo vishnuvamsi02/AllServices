@@ -52,6 +52,7 @@ interface AuthContextType {
       phoneOrEmail: string;
       passkeyOrPin: string;
       totpToken?: string;
+      mode?: 'demo_switch';
     }
   ) => Promise<{ success: boolean; user?: AppUser; error?: string }>;
   requestPasswordRecovery: (emailOrPhone: string) => Promise<{ success: boolean; message?: string; error?: string }>;
@@ -252,6 +253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       phoneOrEmail: string;
       passkeyOrPin: string;
       totpToken?: string;
+      mode?: 'demo_switch';
     }
   ): Promise<{ success: boolean; user?: AppUser; error?: string }> => {
     try {
