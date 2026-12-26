@@ -10,6 +10,7 @@ import { MembershipActivationBanner } from '@/components/dashboard/MembershipAct
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import {
   Building2,
   Home,
@@ -30,7 +31,7 @@ import {
 export default function PropertyOwnerDashboardPage() {
   const { isTelugu } = useLanguage();
   const { currentUser, isLoggedIn, role } = useAuth();
-  const { properties, enquiries, updateEnquiryStatus } = useMarketplace();
+  const { properties, enquiries, updateEnquiryStatus, acceptBooking, rejectBooking } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
   const [activeTab, setActiveTab] = useState<'leads' | 'properties' | 'promote' | 'membership'>('leads');
@@ -39,8 +40,13 @@ export default function PropertyOwnerDashboardPage() {
     currentUser?.id && currentUser.id !== 'prop_owner_1'
       ? properties.filter((p) => p.ownerId === currentUser.id)
       : properties.slice(0, 6);
-  const propertyEnquiries = enquiries.filter((e) =>
-    ownerProperties.some((p) => p.id === e.targetId)
+  const propertyEnquiries = enquiries.filter(
+    (e) =>
+      (currentUser?.id && e.targetId === currentUser.id && e.targetType === 'property') ||
+      ownerProperties.some((p) => p.id === e.targetId || (e.listingId && p.id === e.listingId))
+  );
+  const pendingPropertyEnquiries = propertyEnquiries.filter(
+    (e) => e.status !== 'rejected' && e.status !== 'cancelled'
   );
 
   const stats = [
@@ -230,7 +236,7 @@ export default function PropertyOwnerDashboardPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
-                {propertyEnquiries.map((enq) => (
+                {pendingPropertyEnquiries.map((enq) => (
                   <div
                     key={enq.id}
                     className="p-4 rounded-2xl border border-amber-200/75 bg-white space-y-2.5 shadow-2xs"
@@ -238,43 +244,96 @@ export default function PropertyOwnerDashboardPage() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-sm font-black text-slate-900">{enq.customerName}</p>
+                        <p className="text-[11px] font-bold text-slate-700 tabular-nums">{enq.customerPhone}</p>
                         <p className="text-[11px] font-semibold text-slate-500">
-                          {enq.targetName} • {enq.villageName}
+                          {enq.targetName} • {enq.location || enq.villageName} • {enq.createdAt}
                         </p>
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-black uppercase">
-                        {enq.status}
-                      </span>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 text-[10px] font-black uppercase">
+                          {enq.status}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-black border ${
+                            enq.interactionType === 'call'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : enq.interactionType === 'whatsapp'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          {enq.interactionType === 'call'
+                            ? 'Call Lead'
+                            : enq.interactionType === 'whatsapp'
+                            ? 'WhatsApp Lead'
+                            : 'Enquiry'}
+                        </span>
+                      </div>
                     </div>
+                    <p className="text-xs font-bold text-cyan-800">{enq.serviceRequested}</p>
                     <p className="text-xs text-slate-600 leading-snug">{enq.message}</p>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                      <a
-                        href={`tel:${enq.customerPhone}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black"
-                      >
-                        <Phone className="w-3 h-3" />
-                        <span>Call Customer</span>
-                      </a>
-                      <select
-                        value={enq.status}
-                        onChange={(e) =>
-                          updateEnquiryStatus(
-                            enq.id,
-                            e.target.value as 'new' | 'accepted' | 'in_progress' | 'completed' | 'rejected'
-                          )
-                        }
-                        className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 outline-none"
-                      >
-                        <option value="new">New</option>
-                        <option value="accepted">Accepted</option>
-                        <option value="in_progress">Site Visit Scheduled</option>
-                        <option value="completed">Completed</option>
-                        <option value="rejected">Closed</option>
-                      </select>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={`tel:${enq.customerPhone}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black"
+                        >
+                          <Phone className="w-3 h-3" />
+                          <span>Call</span>
+                        </a>
+                        <a
+                          href={`https://wa.me/91${enq.customerPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366] hover:bg-[#1fb857] text-white text-[11px] font-black"
+                        >
+                          <WhatsAppIcon className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {enq.status === 'new' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => acceptBooking(enq.id)}
+                              className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black"
+                            >
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm('Are you sure you want to reject this request?')) {
+                                  rejectBooking(enq.id);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-full border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-black"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                        <select
+                          value={enq.status}
+                          onChange={(e) =>
+                            updateEnquiryStatus(
+                              enq.id,
+                              e.target.value as 'new' | 'accepted' | 'in_progress' | 'completed'
+                            )
+                          }
+                          className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 outline-none"
+                        >
+                          <option value="new">New</option>
+                          <option value="accepted">Accepted</option>
+                          <option value="in_progress">Site Visit Scheduled</option>
+                          <option value="completed">Completed</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                 ))}
-                {propertyEnquiries.length === 0 && (
+                {pendingPropertyEnquiries.length === 0 && (
                   <div className="col-span-full py-10 text-center text-xs font-semibold text-slate-400">
                     No property enquiries yet. Customers can contact you directly from the Properties section.
                   </div>

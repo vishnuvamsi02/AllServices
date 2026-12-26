@@ -108,7 +108,7 @@ export const AdminPaymentsPanel: React.FC = () => {
               </div>
               <div>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase border border-amber-200">
-                  Razorpay Payment Gateway
+                  Online Payment Gateway
                 </span>
                 <h3 className="text-lg font-black text-slate-900 mt-0.5">
                   Payments, Refunds, Reconciliation & Webhooks
@@ -205,7 +205,7 @@ export const AdminPaymentsPanel: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] font-mono text-slate-500">
-                  Order: {p.razorpayOrderId} {p.razorpayPaymentId ? `• RzpPay: ${p.razorpayPaymentId}` : ''} • User: {p.userId}
+                  Order: {p.razorpayOrderId} {p.razorpayPaymentId ? `• Payment Ref: ${p.razorpayPaymentId}` : ''} • User: {p.userId}
                 </p>
                 {p.failureReason && (
                   <p className="text-[11px] font-bold text-rose-700">Reason: {p.failureReason}</p>
@@ -272,7 +272,7 @@ export const AdminPaymentsPanel: React.FC = () => {
             ))}
             {!loading && payments.length === 0 && (
               <p className="py-6 text-center text-xs text-slate-400 font-semibold">
-                No Razorpay payment records found yet.
+                No payment records found yet.
               </p>
             )}
           </div>

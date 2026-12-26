@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from '@/context/LocationContext';
 import { useAuth } from '@/context/AuthContext';
 import { SmartImage } from '@/components/common/SmartImage';
@@ -195,9 +196,11 @@ export const PaidAdsShowcase: React.FC = () => {
       </div>
 
       {/* View Details Modal */}
-      {selectedAd && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-amber-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      {selectedAd &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+            <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-amber-200 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto my-auto">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase">
@@ -279,16 +282,19 @@ export const PaidAdsShowcase: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Enquiry / Lead Modal */}
-      {enquiryAd && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <form
-            onSubmit={handleEnquirySubmit}
-            className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 border border-amber-200 shadow-2xl space-y-4"
-          >
+      {enquiryAd &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] bg-slate-950/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+            <form
+              onSubmit={handleEnquirySubmit}
+              className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 border border-amber-200 shadow-2xl space-y-4 my-auto"
+            >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">
@@ -390,7 +396,8 @@ export const PaidAdsShowcase: React.FC = () => {
               {submitting ? 'Sending Enquiry...' : 'Submit Enquiry'}
             </button>
           </form>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

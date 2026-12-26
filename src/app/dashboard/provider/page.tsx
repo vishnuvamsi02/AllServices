@@ -670,6 +670,7 @@ function ProviderDashboardContent() {
             role="provider"
             defaultEntityName={myProfile.name}
             defaultPhone={myProfile.phone}
+            defaultEmail={myProfile.email}
             defaultVillageId={myProfile.villageId}
           />
         )}
@@ -681,6 +682,7 @@ function ProviderDashboardContent() {
               role="provider"
               defaultEntityName={myProfile.name}
               defaultPhone={myProfile.phone}
+              defaultEmail={myProfile.email}
               defaultVillageId={myProfile.villageId}
             />
             <MembershipLeadsPanel
@@ -881,6 +883,21 @@ function ProviderDashboardContent() {
                             {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : isClosed ? <XCircle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                             <span>{isTelugu ? meta.labelTe : meta.labelEn}</span>
                           </span>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border inline-flex items-center gap-1 ${
+                              b.interactionType === 'call'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : b.interactionType === 'whatsapp'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {b.interactionType === 'call'
+                              ? isTelugu ? 'కాల్ లీడ్' : 'Call Lead'
+                              : b.interactionType === 'whatsapp'
+                              ? isTelugu ? 'వాట్సాప్ లీడ్' : 'WhatsApp Lead'
+                              : isTelugu ? 'బుకింగ్ అభ్యర్థన' : 'Booking Request'}
+                          </span>
                           {b.urgent && (
                             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-700 border border-rose-200 animate-pulse">
                               {isTelugu ? 'అత్యవసరం' : 'Urgent'}
@@ -952,6 +969,10 @@ function ProviderDashboardContent() {
                               <h4 className="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">
                                 {b.customerName}
                               </h4>
+                              <p className="text-xs text-slate-700 font-bold flex items-center gap-1 truncate">
+                                <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
+                                <span className="tabular-nums">{b.customerPhone}</span>
+                              </p>
                               <p className="text-xs text-slate-600 flex items-center gap-1 truncate font-medium">
                                 <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                                 <span className="truncate">{b.location || `${b.villageName} Local`}</span>
@@ -1054,7 +1075,6 @@ function ProviderDashboardContent() {
                               <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>
                               <option value="in_progress">{isTelugu ? 'పనిలో ఉంది' : 'In Progress'}</option>
                               <option value="completed">{isTelugu ? 'పూర్తయింది' : 'Completed'}</option>
-                              <option value="rejected">{isTelugu ? 'తిరస్కరించబడింది' : 'Rejected'}</option>
                               <option value="cancelled">{isTelugu ? 'రద్దు చేయబడింది' : 'Cancelled'}</option>
                             </select>
                           </div>
@@ -1065,7 +1085,11 @@ function ProviderDashboardContent() {
                               <>
                                 <button
                                   type="button"
-                                  onClick={() => rejectBooking(b.id)}
+                                  onClick={() => {
+                                    if (window.confirm(isTelugu ? 'ఈ అభ్యర్థనను తిరస్కరించాలా?' : 'Are you sure you want to reject this request?')) {
+                                      rejectBooking(b.id);
+                                    }
+                                  }}
                                   className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-extrabold transition-colors"
                                 >
                                   {isTelugu ? 'తిరస్కరించు' : 'Reject'}

@@ -29,7 +29,7 @@ export default function PropertyDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { t, isTelugu } = useLanguage();
-  const { properties, favorites, toggleFavorite, showToast } = useMarketplace();
+  const { properties, favorites, toggleFavorite, showToast, initiateContactLead } = useMarketplace();
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -378,26 +378,49 @@ export default function PropertyDetailPage() {
               <div className="space-y-3 pt-6">
                 
                 {/* Call Now Button */}
-                <a
-                  href={`tel:${property.ownerPhone}`}
+                <button
+                  type="button"
+                  onClick={() =>
+                    void initiateContactLead({
+                      interactionType: 'call',
+                      targetType: 'property',
+                      targetId: property.ownerId || property.id,
+                      targetName: title,
+                      listingId: property.id,
+                      villageId: property.villageId,
+                      villageName: village,
+                      serviceRequested: typeLabels[property.propertyType] || 'Property Call Enquiry',
+                      phone: property.ownerPhone,
+                    })
+                  }
                   className="w-full py-3.5 px-4 rounded-2xl bg-secondary hover:bg-secondary-hover text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-button hover:shadow-lg transition-all active:scale-[0.98] min-h-[48px]"
                 >
                   <Phone className="w-4 h-4 fill-current" />
                   <span>{isTelugu ? 'యజమానికి కాల్ చేయండి' : 'Call Owner Directly'}</span>
-                </a>
+                </button>
 
                 {/* WhatsApp Chat */}
-                <a
-                  href={`https://wa.me/91${property.ownerPhone}?text=${encodeURIComponent(
-                    `Namaskaram! I am interested in your property listed on Village Services: "${title}" in ${village}. Please share more details.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() =>
+                    void initiateContactLead({
+                      interactionType: 'whatsapp',
+                      targetType: 'property',
+                      targetId: property.ownerId || property.id,
+                      targetName: title,
+                      listingId: property.id,
+                      villageId: property.villageId,
+                      villageName: village,
+                      serviceRequested: typeLabels[property.propertyType] || 'Property WhatsApp Enquiry',
+                      phone: property.ownerPhone,
+                      whatsappMessage: `Namaskaram! I am interested in your property listed on Village Services: "${title}" in ${village}. Please share more details.`,
+                    })
+                  }
                   className="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] min-h-[48px]"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>{isTelugu ? 'వాట్సాప్‌లో సందేశం పంపండి' : 'Chat on WhatsApp'}</span>
-                </a>
+                </button>
 
                 {/* Send Enquiry */}
                 <button
@@ -437,7 +460,7 @@ export default function PropertyDetailPage() {
         isOpen={enquiryModalOpen}
         onClose={() => setEnquiryModalOpen(false)}
         target={{
-          id: property.id,
+          id: property.ownerId || property.id,
           type: 'property',
           name: title,
           villageId: property.villageId,

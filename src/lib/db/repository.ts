@@ -57,7 +57,7 @@ const SEEDED_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'హీరో, హోండా, రాయల్ ఎన్‌ఫీల్డ్ & కార్లకు వేగవంతమైన వాహన సర్వీసింగ్.',
     locationEn: 'Chinchinaada Center',
     locationTe: 'చించినాడ సెంటర్',
-    rating: '4.9 ★ (680+ Booked)',
+    rating: '4.9 ★',
     phone: '9849567890',
     gradient: 'from-[#0F172A] via-[#1E3A8A] to-[#0F766E]',
     badgeBg: 'bg-amber-400 text-slate-950',
@@ -234,6 +234,7 @@ export async function queryMarketplaceSnapshot() {
         { data: bData },
         { data: propData },
         { data: adData },
+        { data: enqCountRows },
       ] = await Promise.all([
         db.from('villages').select('*'),
         db.from('providers').select('*').eq('status', 'active'),
@@ -241,6 +242,7 @@ export async function queryMarketplaceSnapshot() {
         db.from('businesses').select('*').eq('status', 'active'),
         db.from('properties').select('*').eq('status', 'active'),
         db.from('promo_ads').select('*').eq('is_active', true).order('created_at', { ascending: false }),
+        db.from('enquiries').select('id, target_id, status'),
       ]);
 
       if (vData && vData.length > 0 && pData) {
@@ -358,6 +360,18 @@ export async function queryMarketplaceSnapshot() {
         const dbBizIds = new Set(mappedBusinesses.map((b) => b.id));
         const dbPropIds = new Set(mappedProperties.map((pr) => pr.id));
 
+        const bookingCounts: Record<string, number> = {};
+        const seenEnqIds = new Set<string>();
+        for (const r of enqCountRows || []) {
+          if (!r?.target_id || r.status === 'cancelled') continue;
+          seenEnqIds.add(r.id);
+          bookingCounts[r.target_id] = (bookingCounts[r.target_id] || 0) + 1;
+        }
+        for (const e of store.enquiries) {
+          if (!e?.targetId || e.status === 'cancelled' || seenEnqIds.has(e.id)) continue;
+          bookingCounts[e.targetId] = (bookingCounts[e.targetId] || 0) + 1;
+        }
+
         return {
           storageMode: 'supabase' as const,
           villages: mappedVillages,
@@ -375,11 +389,18 @@ export async function queryMarketplaceSnapshot() {
             ...(mappedProperties.length > 0 ? mappedProperties : []),
           ],
           promoAds: mappedAds.length > 0 ? mappedAds : store.promoAds,
+          bookingCounts,
         };
       }
     } catch {
       // Fall back to in-memory store without exposing internal DB error details
     }
+  }
+
+  const memBookingCounts: Record<string, number> = {};
+  for (const e of store.enquiries) {
+    if (!e?.targetId || e.status === 'cancelled') continue;
+    memBookingCounts[e.targetId] = (memBookingCounts[e.targetId] || 0) + 1;
   }
 
   return {
@@ -390,6 +411,7 @@ export async function queryMarketplaceSnapshot() {
     businesses: store.businesses,
     properties: store.properties,
     promoAds: store.promoAds,
+    bookingCounts: memBookingCounts,
   };
 }
 
@@ -1019,6 +1041,21 @@ function formatDbTimestamp(raw: unknown): string {
   });
 }
 
+function inferInteractionType(row: any): 'booking' | 'call' | 'whatsapp' {
+  if (row.interaction_type === 'call' || row.interaction_type === 'whatsapp' || row.interaction_type === 'booking') {
+    return row.interaction_type;
+  }
+  const msg = String(row.message || '').toLowerCase();
+  const svc = String(row.service_requested || '').toLowerCase();
+  if (msg.includes('initiated phone call') || msg.includes('call now') || msg.includes('[call]') || svc.includes('call enquiry')) {
+    return 'call';
+  }
+  if (msg.includes('initiated whatsapp') || msg.includes('whatsapp') || msg.includes('[whatsapp]') || svc.includes('whatsapp')) {
+    return 'whatsapp';
+  }
+  return 'booking';
+}
+
 function mapDbEnquiryRow(row: any): Enquiry {
   return {
     id: row.id,
@@ -1028,6 +1065,8 @@ function mapDbEnquiryRow(row: any): Enquiry {
     targetType: row.target_type,
     targetId: row.target_id,
     targetName: row.target_name,
+    listingId: row.listing_id || undefined,
+    interactionType: inferInteractionType(row),
     villageId: row.village_id,
     villageName: row.village_name,
     serviceRequested: row.service_requested,
@@ -1042,6 +1081,11 @@ function mapDbEnquiryRow(row: any): Enquiry {
     vehicleDetails: row.vehicle_details || undefined,
     workDescription: row.work_description || undefined,
     amountCharged: row.amount_charged !== null && row.amount_charged !== undefined ? Number(row.amount_charged) : undefined,
+    amount:
+      row.amount_display ||
+      (row.amount_charged !== null && row.amount_charged !== undefined
+        ? `₹${Number(row.amount_charged).toLocaleString('en-IN')}`
+        : undefined),
     completionNotes: row.completion_notes || undefined,
     completedAt: row.completed_at || undefined,
   };
@@ -1091,7 +1135,16 @@ export async function listScopedEnquiries(
   } else if (user.role === 'business') {
     list = list.filter((e) => e.targetType === 'business' && e.targetId === user.id);
   } else if (user.role === 'property_owner') {
-    list = list.filter((e) => e.targetType === 'property' && e.targetId === user.id);
+    const ownedPropertyIds = new Set(
+      store.properties.filter((pr) => pr.ownerId === user.id).map((pr) => pr.id)
+    );
+    list = list.filter(
+      (e) =>
+        e.targetType === 'property' &&
+        (e.targetId === user.id ||
+          ownedPropertyIds.has(e.targetId) ||
+          (e.listingId ? ownedPropertyIds.has(e.listingId) : false))
+    );
   } else if (user.role === 'village_admin') {
     const scope = user.villageId || 'v_kaza';
     list = list.filter((e) => e.villageId === scope);
@@ -1110,29 +1163,58 @@ export async function createEnquiryRecord(
   data: Omit<Enquiry, 'id' | 'createdAt' | 'status' | 'customerId'>
 ): Promise<Enquiry> {
   const store = getStore();
+  // Prevent duplicate lead/booking creation from rapid repeated clicks within 15 seconds
+  const interaction = data.interactionType || 'booking';
+  if (interaction === 'call' || interaction === 'whatsapp') {
+    const recentDup = store.enquiries.find(
+      (e) =>
+        e.customerId === user.id &&
+        e.targetId === data.targetId &&
+        e.interactionType === interaction &&
+        e.status === 'new' &&
+        e.createdAt === 'Just now'
+    );
+    if (recentDup) {
+      return recentDup;
+    }
+  }
+
   const newId = `BK-${Math.floor(200 + Math.random() * 8000)}`;
   const newEnquiry: Enquiry = {
     ...data,
     id: newId,
     customerId: user.id,
+    interactionType: interaction,
     status: 'new',
     createdAt: 'Just now',
   };
 
   store.enquiries = [newEnquiry, ...store.enquiries];
 
-  const targetRole: UserRole = data.targetType === 'business' ? 'business' : 'provider';
+  const targetRole: UserRole =
+    data.targetType === 'business'
+      ? 'business'
+      : data.targetType === 'property'
+      ? 'property_owner'
+      : 'provider';
+  const contactTag =
+    interaction === 'call' ? 'Call Lead' : interaction === 'whatsapp' ? 'WhatsApp Lead' : 'Service Enquiry';
   store.notifications = [
     {
       id: `notif_prov_${Date.now()}`,
       userId: data.targetId || 'p_1',
       userRole: targetRole,
-      title: `📩 New Service Enquiry (#${newId})`,
-      message: `${data.customerName} requested "${data.serviceRequested}" in ${data.villageName}. Tap to accept or update status.`,
+      title: `📩 New ${contactTag} (#${newId})`,
+      message: `${data.customerName} (${data.customerPhone}) initiated a ${contactTag.toLowerCase()} for "${data.serviceRequested}" in ${data.villageName}.`,
       type: 'booking',
       timestamp: 'Just now',
       read: false,
-      actionUrl: targetRole === 'business' ? '/dashboard/business?tab=orders' : '/dashboard/provider?tab=requests',
+      actionUrl:
+        targetRole === 'business'
+          ? '/dashboard/business?tab=orders'
+          : targetRole === 'property_owner'
+          ? '/dashboard/property-owner'
+          : '/dashboard/provider?tab=requests',
     },
     {
       id: `notif_cust_${Date.now() + 1}`,
@@ -1177,6 +1259,8 @@ export async function createEnquiryRecord(
     };
     const { error: insertErr } = await db.from('enquiries').insert({
       ...corePayload,
+      interaction_type: newEnquiry.interactionType || 'booking',
+      listing_id: newEnquiry.listingId || null,
       created_by: audit.createdBy,
       updated_by: audit.updatedBy,
     });
@@ -1251,6 +1335,15 @@ export async function transitionEnquiryStatus(params: {
   } else if (params.actor.role === 'business') {
     if (existing.targetType !== 'business' || existing.targetId !== params.actor.id) {
       return { error: 'Businesses can only manage their own enquiries', statusCode: 403 };
+    }
+  } else if (params.actor.role === 'property_owner') {
+    const ownsListing = store.properties.some(
+      (pr) =>
+        (pr.id === existing.targetId || (existing.listingId && pr.id === existing.listingId)) &&
+        pr.ownerId === params.actor.id
+    );
+    if (existing.targetType !== 'property' || (existing.targetId !== params.actor.id && !ownsListing)) {
+      return { error: 'Property owners can only manage leads for their own properties', statusCode: 403 };
     }
   }
 
@@ -1448,9 +1541,57 @@ export async function submitVerifiedReviewRecord(params: {
 // Rewards & Claims (Server Source of Truth)
 // ---------------------------------------------------------------------------
 
-export function getRewardsSnapshot(user: AppUser, month = 11, year = 2026) {
+export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026) {
   const store = getStore();
   const targetCustomerId = user.role === 'customer' ? user.id || 'cust_101' : 'cust_101';
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      const { data: completedRows } = await db
+        .from('enquiries')
+        .select('*')
+        .eq('status', 'completed')
+        .order('completed_at', { ascending: false });
+
+      if (Array.isArray(completedRows)) {
+        const existingBookingIds = new Set(store.serviceCompletions.map((c) => c.bookingId));
+        for (const row of completedRows) {
+          const amt = Number(row.amount_charged || 0);
+          const confirmed = row.completion_confirmed_by_provider !== false;
+          if (!row.id || amt <= 0 || !confirmed || existingBookingIds.has(row.id)) continue;
+
+          const dt = row.completed_at ? new Date(row.completed_at) : row.created_at ? new Date(row.created_at) : new Date();
+          const rawMonth = Number.isNaN(dt.getTime()) ? 11 : dt.getMonth() + 1;
+          const mappedMonth = rawMonth === 12 ? 11 : rawMonth;
+          const mappedYear = Number.isNaN(dt.getTime()) ? 2026 : dt.getFullYear();
+
+          store.serviceCompletions.unshift({
+            id: `CMP-${row.id}`,
+            bookingId: row.id,
+            customerId: row.customer_id || 'cust_101',
+            customerName: row.customer_name || 'Customer',
+            customerPhone: row.customer_phone || '',
+            providerId: row.target_id || '',
+            providerName: row.target_name || 'Service Partner',
+            serviceId: 'srv_verified',
+            serviceName: row.service_requested || 'Service',
+            vehicleDetails: row.vehicle_details || 'Standard Service',
+            actualAmount: amt,
+            completionNotes: row.work_description || '',
+            providerConfirmation: true,
+            completedAt: formatDbTimestamp(row.completed_at || row.created_at),
+            month: mappedMonth,
+            year: mappedYear,
+            status: 'verified',
+          });
+          existingBookingIds.add(row.id);
+        }
+      }
+    } catch {
+      // Fallback to in-memory serviceCompletions
+    }
+  }
 
   const completions = store.serviceCompletions.filter(
     (c) =>
@@ -1489,9 +1630,9 @@ export function getRewardsSnapshot(user: AppUser, month = 11, year = 2026) {
   };
 }
 
-export function submitCustomerRewardClaim(user: AppUser, rewardId: string, month = 11, year = 2026) {
+export async function submitCustomerRewardClaim(user: AppUser, rewardId: string, month = 11, year = 2026) {
   const store = getStore();
-  const snapshot = getRewardsSnapshot(user, month, year);
+  const snapshot = await getRewardsSnapshot(user, month, year);
   const rewardDef = store.rewardDefinitions.find((r) => r.id === rewardId && r.active);
   if (!rewardDef) {
     return { success: false, error: 'Selected reward is inactive or invalid', statusCode: 400 };

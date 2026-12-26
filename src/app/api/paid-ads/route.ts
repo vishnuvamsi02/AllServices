@@ -4,6 +4,7 @@ import { getServerSessionUser, requireApiAuth } from '@/lib/auth/session';
 import { stripClientAuditFields } from '@/lib/db/audit';
 import {
   createAndPayPaidAd,
+  deletePartnerPaidAd,
   listAdvertiserPaidAds,
   listPublicActivePaidAds,
   renewPaidAd,
@@ -49,11 +50,24 @@ const patchPaidAdSchema = z.object({
   paymentOutcome: z.enum(['succeeded', 'pending', 'failed', 'cancelled']).optional(),
   idempotencyKey: z.string().trim().max(120).optional(),
   title: z.string().trim().min(3).max(140).optional(),
+  category: z.string().trim().min(2).max(80).optional(),
+  entityName: z.string().trim().min(2).max(140).optional(),
   shortDescription: z.string().trim().min(5).max(220).optional(),
   detailedDescription: z.string().trim().min(10).max(1500).optional(),
+  contactName: z.string().trim().min(2).max(120).optional(),
+  contactPhone: z.string().trim().min(10).max(15).optional(),
+  whatsappNumber: z.string().trim().min(10).max(15).optional(),
+  email: z.string().trim().email().optional(),
+  posterImageUrl: z.string().trim().min(5).max(600000).optional(),
   headline: z.string().trim().min(3).max(160).optional(),
   specialOffers: z.string().trim().max(240).optional(),
   promotedItems: z.string().trim().min(2).max(300).optional(),
+  cityTown: z.string().trim().min(2).max(80).optional(),
+  areaLocality: z.string().trim().min(2).max(120).optional(),
+  villageId: z.string().trim().min(2).max(64).optional(),
+  targetLocation: z.string().trim().min(2).max(100).optional(),
+  targetCustomerCategory: z.string().trim().min(2).max(100).optional(),
+  targetServiceCategory: z.string().trim().min(2).max(100).optional(),
 });
 
 export async function GET(request: Request) {
@@ -63,14 +77,14 @@ export async function GET(request: Request) {
   if (scope === 'mine') {
     const auth = await requireApiAuth(['provider', 'business', 'property_owner']);
     if ('errorResponse' in auth) return auth.errorResponse;
-    const items = listAdvertiserPaidAds(auth.user.id);
+    const items = await listAdvertiserPaidAds(auth.user.id);
     return NextResponse.json({ items, total: items.length });
   }
 
   const user = await getServerSessionUser();
   const villageId = searchParams.get('villageId') || user?.villageId || 'all';
   const category = searchParams.get('category') || 'all';
-  const items = listPublicActivePaidAds({ villageId, category });
+  const items = await listPublicActivePaidAds({ villageId, category });
   return NextResponse.json({ items, total: items.length });
 }
 
@@ -176,16 +190,40 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: true, ad: res.ad });
     }
 
+    let safePoster: string | undefined;
+    if (d.posterImageUrl) {
+      safePoster = sanitizeSafeImageUrl(d.posterImageUrl) || undefined;
+      if (!safePoster) {
+        return NextResponse.json(
+          { error: 'Invalid poster image. Upload PNG/JPEG/WEBP or provide an HTTPS image URL.' },
+          { status: 400 }
+        );
+      }
+    }
+
     const res = await updatePartnerPaidAd({
       actor: auth.user,
       adId: d.adId,
       updates: {
         ...(d.title ? { title: sanitizeText(d.title, 140) } : {}),
+        ...(d.category ? { category: sanitizeText(d.category, 80) } : {}),
+        ...(d.entityName ? { entityName: sanitizeText(d.entityName, 140) } : {}),
         ...(d.shortDescription ? { shortDescription: sanitizeText(d.shortDescription, 220) } : {}),
         ...(d.detailedDescription ? { detailedDescription: sanitizeText(d.detailedDescription, 1500) } : {}),
+        ...(d.contactName ? { contactName: sanitizeText(d.contactName, 120) } : {}),
+        ...(d.contactPhone ? { contactPhone: normalizeIndianPhone(d.contactPhone) } : {}),
+        ...(d.whatsappNumber ? { whatsappNumber: normalizeIndianPhone(d.whatsappNumber) } : {}),
+        ...(d.email ? { email: d.email.trim() } : {}),
+        ...(safePoster ? { posterImageUrl: safePoster } : {}),
         ...(d.headline ? { headline: sanitizeText(d.headline, 160) } : {}),
         ...(d.specialOffers !== undefined ? { specialOffers: sanitizeText(d.specialOffers, 240) } : {}),
         ...(d.promotedItems ? { promotedItems: sanitizeText(d.promotedItems, 300) } : {}),
+        ...(d.cityTown ? { cityTown: sanitizeText(d.cityTown, 80) } : {}),
+        ...(d.areaLocality ? { areaLocality: sanitizeText(d.areaLocality, 120) } : {}),
+        ...(d.villageId ? { villageId: sanitizeText(d.villageId, 64) } : {}),
+        ...(d.targetLocation ? { targetLocation: sanitizeText(d.targetLocation, 100) } : {}),
+        ...(d.targetCustomerCategory ? { targetCustomerCategory: sanitizeText(d.targetCustomerCategory, 100) } : {}),
+        ...(d.targetServiceCategory ? { targetServiceCategory: sanitizeText(d.targetServiceCategory, 100) } : {}),
       },
     });
     if (!res.success) {
@@ -194,5 +232,33 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ success: true, ad: res.ad });
   } catch {
     return NextResponse.json({ error: 'Unable to update advertisement.' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const auth = await requireApiAuth(['provider', 'business', 'property_owner', 'village_admin', 'super_admin']);
+  if ('errorResponse' in auth) return auth.errorResponse;
+
+  try {
+    const { searchParams } = new URL(request.url);
+    let adId = searchParams.get('adId') || '';
+    if (!adId) {
+      try {
+        const body = await request.json();
+        adId = typeof body?.adId === 'string' ? body.adId : '';
+      } catch {
+        // ignore missing body
+      }
+    }
+    if (!adId.trim()) {
+      return NextResponse.json({ error: 'adId is required.' }, { status: 400 });
+    }
+    const res = await deletePartnerPaidAd({ actor: auth.user, adId: adId.trim() });
+    if (!res.success) {
+      return NextResponse.json({ error: res.error }, { status: res.statusCode || 400 });
+    }
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: 'Unable to delete advertisement.' }, { status: 500 });
   }
 }

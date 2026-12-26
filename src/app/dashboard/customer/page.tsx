@@ -9,6 +9,7 @@ import { VehicleSelectorModal } from '@/components/common/VehicleSelectorModal';
 import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
@@ -246,71 +247,9 @@ export default function CustomerDashboardPage() {
           </div>
         </div>
 
-        {/* Quick Loyalty Progress Banner (with Service Count Increase Celebration Animation) */}
-        <div
-          className={`mb-6 p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-400/5 to-slate-50 border rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm relative transition-all duration-500 ${
-            countBumped
-              ? 'border-emerald-400 ring-4 ring-emerald-400/20'
-              : 'border-amber-300/80'
-          }`}
-        >
-          {countBumped && (
-            <div className="animate-float-up-badge absolute -top-3 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>{isTelugu ? '+1 సేవ పూర్తయింది!' : '+1 Service Verified!'}</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shrink-0 shadow-xs ${countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''}`}>
-              <ColorfulRewardIcon className="w-7 h-7" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">
-                  {progress.monthName} 2026 {isTelugu ? 'రివార్డ్ స్థితి' : 'Loyalty Status'}
-                </span>
-                <span className="text-xs font-bold text-slate-500 tabular-nums">
-                  {progress.progressPercent}% {isTelugu ? 'పూర్తయింది' : 'Completed'}
-                </span>
-              </div>
-              <h3 className="text-base font-black text-slate-900 mt-0.5">
-                <span className={countBumped ? 'animate-pop-celebrate text-emerald-700 inline-block' : ''}>
-                  {progress.eligibleServiceCount} / {progress.requiredCount} {isTelugu ? 'సేవలు పూర్తయ్యాయి' : 'Services Verified'}
-                </span>
-                <span className="text-amber-800 font-bold ml-1.5">
-                  ({progress.remainingCount} {isTelugu ? 'సేవలు మిగిలి ఉన్నాయి' : 'more to unlock 1 Free Reward!'})
-                </span>
-              </h3>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto md:min-w-[350px]">
-            <div className="w-full sm:flex-1 space-y-1.5 shrink-0">
-              <div className="flex items-center justify-between text-[11px] font-black text-slate-700">
-                <span>
-                  {isTelugu
-                    ? `${progress.eligibleServiceCount} / ${progress.requiredCount} సేవలు`
-                    : `${progress.eligibleServiceCount} of ${progress.requiredCount} Completed`}
-                </span>
-                <span className="text-emerald-700 tabular-nums">{progress.progressPercent}%</span>
-              </div>
-              <div className="w-full bg-slate-200/95 rounded-full h-3.5 overflow-hidden p-0.5 shadow-inner border border-slate-300/60">
-                <div
-                  className="bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-2.5 rounded-full transition-all duration-700 shadow-2xs"
-                  style={{ width: `${Math.max(progress.progressPercent > 0 ? 6 : 0, progress.progressPercent)}%` }}
-                />
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('rewards')}
-              className="btn-shimmer btn-cta-glow w-full sm:w-auto px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-95"
-            >
-              <span>{isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards'}</span>
-              <ChevronRight className="w-3.5 h-3.5 text-amber-400" />
-            </button>
-          </div>
+        {/* Unified Monthly Loyalty Tracker Card */}
+        <div className="mb-6">
+          <MonthlyRewardProgressWidget onViewRewardsClick={() => setActiveTab('rewards')} />
         </div>
 
         {/* Claim Alert Banner if just claimed */}

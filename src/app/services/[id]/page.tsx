@@ -25,7 +25,7 @@ export default function ProviderDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { t, isTelugu } = useLanguage();
-  const { providers, favorites, toggleFavorite } = useMarketplace();
+  const { providers, favorites, toggleFavorite, initiateContactLead } = useMarketplace();
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const providerId = params?.id as string;
@@ -154,28 +154,51 @@ export default function ProviderDetailPage() {
 
             {/* Single Unified Contact Action Bar (No duplicate buttons elsewhere on page, no raw phone text) */}
             <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <a
-                href={`tel:${provider.callingCountryCode || '+91'}${provider.phone}`}
+              <button
+                type="button"
+                onClick={() =>
+                  void initiateContactLead({
+                    interactionType: 'call',
+                    targetType: 'provider',
+                    targetId: provider.id,
+                    targetName: provider.name,
+                    listingId: provider.id,
+                    villageId: provider.villageId,
+                    villageName: provider.villageName,
+                    serviceRequested: provider.category || 'Service Call Enquiry',
+                    phone: `${provider.callingCountryCode || '+91'}${provider.phone}`,
+                  })
+                }
                 aria-label="Call service provider"
                 className="btn-shimmer btn-cta-glow py-3.5 px-4 bg-gradient-to-r from-primary to-indigo-700 text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
               >
                 <Phone className="w-4 h-4 fill-current shrink-0" />
                 <span>{t('common.callNow')}</span>
-              </a>
+              </button>
 
-              <a
-                href={`https://wa.me/${(provider.whatsappCountryCode || '+91').replace(/\D/g, '')}${provider.whatsapp}?text=${encodeURIComponent(
-                  isTelugu 
-                    ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
-                    : `Hello ${provider.name}, I found your profile on A to Z Services.`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() =>
+                  void initiateContactLead({
+                    interactionType: 'whatsapp',
+                    targetType: 'provider',
+                    targetId: provider.id,
+                    targetName: provider.name,
+                    listingId: provider.id,
+                    villageId: provider.villageId,
+                    villageName: provider.villageName,
+                    serviceRequested: provider.category || 'WhatsApp Service Enquiry',
+                    phone: `${provider.whatsappCountryCode || '+91'}${provider.whatsapp}`,
+                    whatsappMessage: isTelugu
+                      ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.`
+                      : `Hello ${provider.name}, I found your profile on A to Z Services.`,
+                  })
+                }
                 className="btn-shimmer btn-cta-glow py-3.5 px-4 bg-[#25D366] hover:bg-[#1fb857] text-white text-sm font-black rounded-2xl shadow-md flex items-center justify-center gap-2"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>{t('common.whatsapp')}</span>
-              </a>
+              </button>
 
               <button
                 type="button"

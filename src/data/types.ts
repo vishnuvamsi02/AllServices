@@ -212,6 +212,8 @@ export interface Enquiry {
   targetType: 'provider' | 'business' | 'property';
   targetId: string;
   targetName: string;
+  listingId?: string;
+  interactionType?: 'booking' | 'call' | 'whatsapp';
   villageId: string;
   villageName: string;
   serviceRequested: string;

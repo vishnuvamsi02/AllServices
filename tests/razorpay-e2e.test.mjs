@@ -573,3 +573,548 @@ test('E2E: Provider avatar upload/delete, structured businessSchedule, and multi
     headers: { Cookie: admCookie },
   });
 });
+
+test('E2E: Call & WhatsApp Lead Tracking, Isolation, Accept/Reject, Duplicate Prevention & Lead Count Separation', async () => {
+  // 1. Admin login to onboard isolated Customer, Provider, Business & Property Owner
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+  assert.ok(admCookie);
+
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const custPhone = `971100${rand}`;
+  const provPhone = `972200${rand}`;
+  const bizPhone = `973300${rand}`;
+  const propPhone = `974400${rand}`;
+
+  const createAcc = async (body) => {
+    const r = await fetch(`${BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify(body),
+    });
+    assert.equal(r.status, 201);
+    return (await r.json()).user;
+  };
+
+  const cust = await createAcc({
+    fullName: `QA Lead Customer ${rand}`,
+    phone: custPhone,
+    email: `qa_lcust_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'customer',
+    villageId: 'v_kaza',
+  });
+  const prov = await createAcc({
+    fullName: `QA Lead Elec ${rand}`,
+    phone: provPhone,
+    email: `qa_lprov_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'provider',
+    villageId: 'v_kaza',
+    businessName: `QA Lead Elec Hub ${rand}`,
+    category: 'Electricians',
+  });
+  const biz = await createAcc({
+    fullName: `QA Lead Biz ${rand}`,
+    phone: bizPhone,
+    email: `qa_lbiz_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'business',
+    villageId: 'v_kaza',
+    businessName: `QA Lead Agro ${rand}`,
+    category: 'Agriculture & Seeds',
+  });
+  const propOwner = await createAcc({
+    fullName: `QA Lead PropOwner ${rand}`,
+    phone: propPhone,
+    email: `qa_lprop_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'property_owner',
+    villageId: 'v_kaza',
+    category: 'Residential Plot',
+  });
+
+  // Activate Basic Membership on provider so leadAllocation works cleanly
+  await fetch(`${BASE}/api/admin/memberships`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ ownerId: prov.id, ownerRole: 'provider', action: 'activate', planId: 'plan_basic_10' }),
+  });
+
+  const loginAs = async (phone) => {
+    const r = await fetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'Pass@1234', mode: 'password' }),
+    });
+    assert.equal(r.status, 200);
+    return r.headers.get('set-cookie');
+  };
+
+  const [custCookie, provCookie, bizCookie, propCookie] = await Promise.all([
+    loginAs(custPhone),
+    loginAs(provPhone),
+    loginAs(bizPhone),
+    loginAs(propPhone),
+  ]);
+
+  // 2. Scenario A: Customer clicks Call Now on Provider -> creates 'call' lead
+  const callLeadRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      targetType: 'provider',
+      targetId: prov.id,
+      targetName: `QA Lead Elec Hub ${rand}`,
+      listingId: prov.id,
+      interactionType: 'call',
+      customerName: cust.fullName,
+      customerPhone: custPhone,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      location: 'Main Road, Kaza',
+      serviceRequested: 'Electricians Call Enquiry',
+      message: 'Customer clicked Call Now for QA Lead Elec Hub',
+    }),
+  });
+  assert.equal(callLeadRes.status, 201);
+  const callLeadData = await callLeadRes.json();
+  assert.equal(callLeadData.enquiry.interactionType, 'call');
+  assert.equal(callLeadData.enquiry.status, 'new');
+  const callLeadId = callLeadData.enquiry.id;
+
+  // Duplicate rapid click within 15s returns the same lead (no double count!)
+  const dupCallRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      targetType: 'provider',
+      targetId: prov.id,
+      targetName: `QA Lead Elec Hub ${rand}`,
+      listingId: prov.id,
+      interactionType: 'call',
+      customerName: cust.fullName,
+      customerPhone: custPhone,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      location: 'Main Road, Kaza',
+      serviceRequested: 'Electricians Call Enquiry',
+      message: 'Customer clicked Call Now for QA Lead Elec Hub',
+    }),
+  });
+  assert.equal(dupCallRes.status, 201);
+  const dupCallData = await dupCallRes.json();
+  assert.equal(dupCallData.enquiry.id, callLeadId);
+
+  // 3. Scenario B: Customer clicks WhatsApp on Provider -> creates 'whatsapp' lead
+  const waLeadRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      targetType: 'provider',
+      targetId: prov.id,
+      targetName: `QA Lead Elec Hub ${rand}`,
+      listingId: prov.id,
+      interactionType: 'whatsapp',
+      customerName: cust.fullName,
+      customerPhone: custPhone,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      location: 'Main Road, Kaza',
+      serviceRequested: 'Electricians WhatsApp Enquiry',
+      message: 'Customer initiated WhatsApp enquiry',
+    }),
+  });
+  assert.equal(waLeadRes.status, 201);
+  const waLeadData = await waLeadRes.json();
+  assert.equal(waLeadData.enquiry.interactionType, 'whatsapp');
+  const waLeadId = waLeadData.enquiry.id;
+
+  // 4. Scenario C & D: Business WhatsApp Lead & Property Owner Call Lead
+  const bizLeadRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      targetType: 'business',
+      targetId: biz.id,
+      targetName: `QA Lead Agro ${rand}`,
+      listingId: biz.id,
+      interactionType: 'whatsapp',
+      customerName: cust.fullName,
+      customerPhone: custPhone,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      location: 'Main Road, Kaza',
+      serviceRequested: 'Agriculture & Seeds',
+      message: 'WhatsApp enquiry for agro seeds',
+    }),
+  });
+  assert.equal(bizLeadRes.status, 201);
+  const bizLeadId = (await bizLeadRes.json()).enquiry.id;
+
+  const propLeadRes = await fetch(`${BASE}/api/enquiries`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      targetType: 'property',
+      targetId: propOwner.id,
+      targetName: `QA Plot ${rand}`,
+      listingId: `prop_qa_${rand}`,
+      interactionType: 'call',
+      customerName: cust.fullName,
+      customerPhone: custPhone,
+      villageId: 'v_kaza',
+      villageName: 'Kaza',
+      location: 'Main Road, Kaza',
+      serviceRequested: 'Property Call Enquiry',
+      message: 'Customer clicked Call Now for property',
+    }),
+  });
+  assert.equal(propLeadRes.status, 201);
+  const propLeadId = (await propLeadRes.json()).enquiry.id;
+
+  // 5. Verify Isolation: Provider sees only its 2 leads (not business or property); Business sees only bizLead; PropOwner sees only propLead
+  const [provList, bizList, propList] = await Promise.all([
+    fetch(`${BASE}/api/enquiries`, { headers: { Cookie: provCookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/enquiries`, { headers: { Cookie: bizCookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/enquiries`, { headers: { Cookie: propCookie } }).then((r) => r.json()),
+  ]);
+  assert.equal(provList.items.length, 2);
+  assert.ok(provList.items.some((e) => e.id === callLeadId && e.interactionType === 'call' && e.customerPhone === custPhone));
+  assert.ok(provList.items.some((e) => e.id === waLeadId && e.interactionType === 'whatsapp'));
+  assert.ok(provList.items.every((e) => e.status === 'new'));
+  assert.equal(bizList.items.length, 1);
+  assert.equal(bizList.items[0].id, bizLeadId);
+  assert.equal(propList.items.length, 1);
+  assert.equal(propList.items[0].id, propLeadId);
+
+  // 6. Provider Accepts callLeadId & Rejects waLeadId; Business Accepts bizLeadId; PropOwner Rejects propLeadId
+  const acceptProv = await fetch(`${BASE}/api/enquiries`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({ id: callLeadId, status: 'accepted' }),
+  });
+  assert.equal(acceptProv.status, 200);
+  assert.equal((await acceptProv.json()).enquiry.status, 'accepted');
+
+  const rejectProv = await fetch(`${BASE}/api/enquiries`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({ id: waLeadId, status: 'rejected' }),
+  });
+  assert.equal(rejectProv.status, 200);
+  assert.equal((await rejectProv.json()).enquiry.status, 'rejected');
+
+  const acceptBiz = await fetch(`${BASE}/api/enquiries`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: bizCookie },
+    body: JSON.stringify({ id: bizLeadId, status: 'accepted' }),
+  });
+  assert.equal(acceptBiz.status, 200);
+
+  const rejectProp = await fetch(`${BASE}/api/enquiries`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: propCookie },
+    body: JSON.stringify({ id: propLeadId, status: 'rejected' }),
+  });
+  assert.equal(rejectProp.status, 200);
+
+  // 7. Customer verifies statuses persisted & none are counted as completed
+  const custList = await fetch(`${BASE}/api/enquiries`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  const cCall = custList.items.find((e) => e.id === callLeadId);
+  const cWa = custList.items.find((e) => e.id === waLeadId);
+  const cBiz = custList.items.find((e) => e.id === bizLeadId);
+  const cProp = custList.items.find((e) => e.id === propLeadId);
+  assert.equal(cCall?.status, 'accepted');
+  assert.equal(cWa?.status, 'rejected');
+  assert.equal(cBiz?.status, 'accepted');
+  assert.equal(cProp?.status, 'rejected');
+
+  // Cleanup test accounts
+  await Promise.all([
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(cust.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(prov.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(biz.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(propOwner.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+  ]);
+});
+
+test('E2E: Post an Ad full lifecycle across Provider, Business, Property Owner, Admin moderation, Customer display, Edit/Delete & Permissions', async () => {
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+  assert.ok(admCookie);
+
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const createAcc = async (body) => {
+    const r = await fetch(`${BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify(body),
+    });
+    assert.equal(r.status, 201);
+    return (await r.json()).user;
+  };
+  const loginAs = async (phone) => {
+    const r = await fetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'Pass@1234', mode: 'password' }),
+    });
+    assert.equal(r.status, 200);
+    return r.headers.get('set-cookie');
+  };
+
+  const cust = await createAcc({
+    fullName: `QA Ad Cust ${rand}`,
+    phone: `961100${rand}`,
+    email: `qa_adcust_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'customer',
+    villageId: 'v_kaza',
+  });
+  const prov = await createAcc({
+    fullName: `QA Ad Prov ${rand}`,
+    phone: `962200${rand}`,
+    email: `qa_adprov_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'provider',
+    villageId: 'v_kaza',
+    businessName: `QA Ad Elec ${rand}`,
+    category: 'Electricians',
+  });
+  const biz = await createAcc({
+    fullName: `QA Ad Biz ${rand}`,
+    phone: `963300${rand}`,
+    email: `qa_adbiz_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'business',
+    villageId: 'v_kaza',
+    businessName: `QA Ad Mart ${rand}`,
+    category: 'Agriculture & Seeds',
+  });
+  const prop = await createAcc({
+    fullName: `QA Ad Prop ${rand}`,
+    phone: `964400${rand}`,
+    email: `qa_adprop_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'property_owner',
+    villageId: 'v_kaza',
+    category: 'Residential Plot',
+  });
+
+  const [custCookie, provCookie, bizCookie, propCookie] = await Promise.all([
+    loginAs(`961100${rand}`),
+    loginAs(`962200${rand}`),
+    loginAs(`963300${rand}`),
+    loginAs(`964400${rand}`),
+  ]);
+
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const buildAdPayload = (label, category, phone, email) => ({
+    mode: 'pay',
+    paymentOutcome: 'succeeded',
+    idempotencyKey: `QA-AD-${label}-${rand}-${Date.now()}`,
+    title: `QA ${label} Promo ${rand}`,
+    category,
+    entityName: `${label} Hub ${rand}`,
+    shortDescription: `Special ${label} offer in Kaza`,
+    detailedDescription: `Complete ${label} services with verified quality and fast response in Kaza.`,
+    contactName: `${label} Owner`,
+    contactPhone: phone,
+    whatsappNumber: phone,
+    email,
+    posterImageUrl: tinyPng,
+    headline: `20% Off ${label}`,
+    specialOffers: '20% OFF',
+    promotedItems: `${label} Package`,
+    state: 'Andhra Pradesh',
+    district: 'Guntur',
+    cityTown: 'Kaza',
+    areaLocality: 'Main Center',
+    villageId: 'v_kaza',
+    targetCustomerCategory: 'Local Residents & Families',
+    targetLocation: 'Kaza',
+    targetServiceCategory: category,
+  });
+
+  // 1. Validation & Permissions: empty submission & bad poster rejected (400); customer cannot post ad (403)
+  const emptyAdRes = await fetch(`${BASE}/api/paid-ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({}),
+  });
+  assert.equal(emptyAdRes.status, 400);
+
+  const badPosterRes = await fetch(`${BASE}/api/paid-ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({
+      ...buildAdPayload('BadImg', 'Electricians', `962200${rand}`, `qa_adprov_${rand}@example.com`),
+      posterImageUrl: 'javascript:alert(1)',
+    }),
+  });
+  assert.equal(badPosterRes.status, 400);
+
+  const custPostRes = await fetch(`${BASE}/api/paid-ads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify(buildAdPayload('CustBlock', 'Electricians', `961100${rand}`, `qa_adcust_${rand}@example.com`)),
+  });
+  assert.equal(custPostRes.status, 403);
+
+  // 2. Provider, Business, and Property Owner submit ads -> status is paid_pending_approval
+  const [pAdRes, bAdRes, prAdRes] = await Promise.all([
+    fetch(`${BASE}/api/paid-ads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+      body: JSON.stringify(buildAdPayload('Provider', 'Electricians', `962200${rand}`, `qa_adprov_${rand}@example.com`)),
+    }),
+    fetch(`${BASE}/api/paid-ads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: bizCookie },
+      body: JSON.stringify(buildAdPayload('Business', 'Agriculture & Seeds', `963300${rand}`, `qa_adbiz_${rand}@example.com`)),
+    }),
+    fetch(`${BASE}/api/paid-ads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: propCookie },
+      body: JSON.stringify(buildAdPayload('Property', 'Residential Plot', `964400${rand}`, `qa_adprop_${rand}@example.com`)),
+    }),
+  ]);
+  assert.equal(pAdRes.status, 201);
+  assert.equal(bAdRes.status, 201);
+  assert.equal(prAdRes.status, 201);
+
+  const pAd = (await pAdRes.json()).ad;
+  const bAd = (await bAdRes.json()).ad;
+  const prAd = (await prAdRes.json()).ad;
+  assert.equal(pAd.advertisementStatus, 'paid_pending_approval');
+  assert.equal(bAd.advertisementStatus, 'paid_pending_approval');
+  assert.equal(prAd.advertisementStatus, 'paid_pending_approval');
+  assert.equal(pAd.advertiserId, prov.id);
+  assert.equal(bAd.advertiserId, biz.id);
+  assert.equal(prAd.advertiserId, prop.id);
+
+  // 3. Before Admin Approval: NONE of the 3 ads are visible to customers
+  const custBefore = await fetch(`${BASE}/api/paid-ads?villageId=v_kaza`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  assert.ok(!custBefore.items.some((a) => [pAd.id, bAd.id, prAd.id].includes(a.id)));
+
+  // 4. Security: Non-admin cannot approve; Business cannot edit/delete Provider ad
+  const nonAdminApprove = await fetch(`${BASE}/api/admin/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({ adId: pAd.id, action: 'approve' }),
+  });
+  assert.equal(nonAdminApprove.status, 403);
+
+  const crossEdit = await fetch(`${BASE}/api/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: bizCookie },
+    body: JSON.stringify({ adId: pAd.id, action: 'edit', title: 'Hijacked' }),
+  });
+  assert.equal(crossEdit.status, 403);
+
+  // 5. Admin views all 3 pending ads, approves Provider & Business, rejects Property Owner
+  const admList = await fetch(`${BASE}/api/admin/paid-ads`, { headers: { Cookie: admCookie } }).then((r) => r.json());
+  assert.ok(admList.items.some((a) => a.id === pAd.id && a.advertiserRole === 'provider'));
+  assert.ok(admList.items.some((a) => a.id === bAd.id && a.advertiserRole === 'business'));
+  assert.ok(admList.items.some((a) => a.id === prAd.id && a.advertiserRole === 'property_owner'));
+
+  const appP = await fetch(`${BASE}/api/admin/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ adId: pAd.id, action: 'approve' }),
+  });
+  assert.equal(appP.status, 200);
+  assert.equal((await appP.json()).ad.advertisementStatus, 'active');
+
+  // Duplicate approval blocked with 409
+  const dupApp = await fetch(`${BASE}/api/admin/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ adId: pAd.id, action: 'approve' }),
+  });
+  assert.equal(dupApp.status, 409);
+
+  const appB = await fetch(`${BASE}/api/admin/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ adId: bAd.id, action: 'approve' }),
+  });
+  assert.equal(appB.status, 200);
+
+  const rejPr = await fetch(`${BASE}/api/admin/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ adId: prAd.id, action: 'reject', reason: 'Incomplete property details' }),
+  });
+  assert.equal(rejPr.status, 200);
+  assert.equal((await rejPr.json()).ad.rejectionReason, 'Incomplete property details');
+
+  // 6. Customer sees ONLY the 2 approved ads (Provider & Business), NOT the rejected Property Owner ad
+  const custAfter = await fetch(`${BASE}/api/paid-ads?villageId=v_kaza`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  assert.ok(custAfter.items.some((a) => a.id === pAd.id));
+  assert.ok(custAfter.items.some((a) => a.id === bAd.id));
+  assert.ok(!custAfter.items.some((a) => a.id === prAd.id));
+
+  // 7. Customer submits lead on Provider ad -> isolated to Provider only
+  const leadRes = await fetch(`${BASE}/api/paid-ads/leads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({
+      adId: pAd.id,
+      leadName: cust.fullName,
+      contactPhone: `961100${rand}`,
+      message: 'Interested in QA Provider Promo',
+      consentShared: true,
+    }),
+  });
+  assert.equal(leadRes.status, 201);
+  const [provLeads, bizLeads] = await Promise.all([
+    fetch(`${BASE}/api/paid-ads/leads`, { headers: { Cookie: provCookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/paid-ads/leads`, { headers: { Cookie: bizCookie } }).then((r) => r.json()),
+  ]);
+  assert.ok(provLeads.items.some((l) => l.adId === pAd.id));
+  assert.ok(!bizLeads.items.some((l) => l.adId === pAd.id));
+
+  // 8. Business edits active ad -> routes back to paid_pending_approval & hides from Customer until re-approved
+  const editBiz = await fetch(`${BASE}/api/paid-ads`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: bizCookie },
+    body: JSON.stringify({ adId: bAd.id, action: 'edit', title: `QA Business Updated ${rand}` }),
+  });
+  assert.equal(editBiz.status, 200);
+  assert.equal((await editBiz.json()).ad.advertisementStatus, 'paid_pending_approval');
+  const custAfterEdit = await fetch(`${BASE}/api/paid-ads?villageId=v_kaza`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  assert.ok(!custAfterEdit.items.some((a) => a.id === bAd.id));
+
+  // 9. Provider deletes ad -> removed from scope=mine and Customer display
+  const delProv = await fetch(`${BASE}/api/paid-ads?adId=${encodeURIComponent(pAd.id)}`, {
+    method: 'DELETE',
+    headers: { Cookie: provCookie },
+  });
+  assert.equal(delProv.status, 200);
+  const provMineAfterDel = await fetch(`${BASE}/api/paid-ads?scope=mine`, { headers: { Cookie: provCookie } }).then((r) => r.json());
+  assert.ok(!provMineAfterDel.items.some((a) => a.id === pAd.id));
+  const custAfterDel = await fetch(`${BASE}/api/paid-ads?villageId=v_kaza`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  assert.ok(!custAfterDel.items.some((a) => a.id === pAd.id));
+
+  // Cleanup remaining test ads & users
+  await Promise.all([
+    fetch(`${BASE}/api/paid-ads?adId=${encodeURIComponent(bAd.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/paid-ads?adId=${encodeURIComponent(prAd.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(cust.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(prov.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(biz.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(prop.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+  ]);
+});

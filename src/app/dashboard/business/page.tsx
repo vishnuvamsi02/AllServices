@@ -9,6 +9,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
+import { CompleteJobModal } from '@/components/common/CompleteJobModal';
 import {
   Store,
   ShieldCheck,
@@ -32,7 +33,7 @@ import Link from 'next/link';
 export default function BusinessDashboardPage() {
   const { t, isTelugu } = useLanguage();
   const { currentUser, isLoggedIn, role } = useAuth();
-  const { businesses, enquiries, updateEnquiryStatus } = useMarketplace();
+  const { businesses, enquiries, updateEnquiryStatus, acceptBooking, rejectBooking } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
   const myBusiness =
@@ -44,10 +45,18 @@ export default function BusinessDashboardPage() {
 
   const [activeTab, setActiveTab] = useState<'orders' | 'catalog' | 'profile' | 'reviews'>('orders');
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [completeModalTarget, setCompleteModalTarget] = useState<{
+    id: string;
+    customerName: string;
+    serviceRequested: string;
+    location?: string;
+    bookingDate?: string;
+    preferredTime?: string;
+  } | null>(null);
 
   const filteredBusinessEnquiries = businessEnquiries.filter((e) => {
     if (orderStatusFilter === 'completed') return e.status === 'completed';
-    if (orderStatusFilter === 'pending') return e.status !== 'completed';
+    if (orderStatusFilter === 'pending') return e.status !== 'completed' && e.status !== 'rejected' && e.status !== 'cancelled';
     return true;
   });
 
@@ -60,10 +69,10 @@ export default function BusinessDashboardPage() {
   ];
 
   const stats = [
-    { label: isTelugu ? 'మొత్తం కస్టమర్ ఎంక్వైరీలు' : 'Total Customer Leads', value: businessEnquiries.length + 24, icon: Users, color: 'text-emerald-700', bg: 'bg-emerald-50' },
-    { label: isTelugu ? 'యాక్టివ్ ఆర్డర్లు' : 'Active Orders', value: businessEnquiries.filter(e => e.status !== 'completed').length || 2, icon: ShoppingBag, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: isTelugu ? 'లిస్ట్ చేసిన ఉత్పత్తులు' : 'Catalog Products', value: productsList.length, icon: Package, color: 'text-amber-600', bg: 'bg-amber-50' },
-    { label: isTelugu ? 'ఈ నెల అమ్మకాల పరిమాణం' : 'Est. Monthly Sales', value: '₹1,42,000', icon: IndianRupee, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: isTelugu ? 'మొత్తం కస్టమర్ లీడ్స్' : 'Total Customer Leads', value: businessEnquiries.length, icon: Users, color: 'text-emerald-700', bg: 'bg-emerald-50' },
+    { label: isTelugu ? 'యాక్టివ్ అభ్యర్థనలు' : 'Active Requests', value: businessEnquiries.filter(e => e.status !== 'completed' && e.status !== 'rejected' && e.status !== 'cancelled').length, icon: ShoppingBag, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: isTelugu ? 'పూర్తయిన ఆర్డర్లు' : 'Completed Orders', value: businessEnquiries.filter(e => e.status === 'completed').length, icon: CheckCircle2, color: 'text-amber-600', bg: 'bg-amber-50' },
+    { label: isTelugu ? 'లిస్ట్ చేసిన ఉత్పత్తులు' : 'Catalog Products', value: productsList.length, icon: Package, color: 'text-purple-600', bg: 'bg-purple-50' },
   ];
 
   return (
@@ -238,8 +247,8 @@ export default function BusinessDashboardPage() {
                 { key: 'all', en: `All (${businessEnquiries.length})`, te: `అన్నీ (${businessEnquiries.length})` },
                 {
                   key: 'pending',
-                  en: `Pending (${businessEnquiries.filter((e) => e.status !== 'completed').length})`,
-                  te: `పెండింగ్ (${businessEnquiries.filter((e) => e.status !== 'completed').length})`,
+                  en: `Pending (${businessEnquiries.filter((e) => e.status !== 'completed' && e.status !== 'rejected' && e.status !== 'cancelled').length})`,
+                  te: `పెండింగ్ (${businessEnquiries.filter((e) => e.status !== 'completed' && e.status !== 'rejected' && e.status !== 'cancelled').length})`,
                 },
                 {
                   key: 'completed',
@@ -280,16 +289,43 @@ export default function BusinessDashboardPage() {
                       className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-card space-y-3"
                     >
                       <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-slate-100">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                             {enq.id}
                           </span>
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                              isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'
+                              isDone
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : enq.status === 'rejected'
+                                ? 'bg-rose-100 text-rose-700'
+                                : enq.status === 'accepted'
+                                ? 'bg-sky-100 text-sky-800'
+                                : 'bg-blue-100 text-blue-800'
                             }`}
                           >
-                            {isDone ? (isTelugu ? 'డెలివరీ పూర్తయింది' : 'Fulfilled / Delivered') : (isTelugu ? 'కొత్త ఆర్డర్' : 'Pending Order')}
+                            {isDone
+                              ? isTelugu ? 'డెలివరీ పూర్తయింది' : 'Fulfilled / Delivered'
+                              : enq.status === 'rejected'
+                              ? isTelugu ? 'తిరస్కరించబడింది' : 'Rejected'
+                              : enq.status === 'accepted'
+                              ? isTelugu ? 'ఆమోదించబడింది' : 'Accepted'
+                              : isTelugu ? 'కొత్త ఆర్డర్ / లీడ్' : 'New Request'}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${
+                              enq.interactionType === 'call'
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : enq.interactionType === 'whatsapp'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-slate-100 text-slate-700 border-slate-200'
+                            }`}
+                          >
+                            {enq.interactionType === 'call'
+                              ? 'Call Lead'
+                              : enq.interactionType === 'whatsapp'
+                              ? 'WhatsApp Lead'
+                              : 'Order Enquiry'}
                           </span>
                         </div>
                         <span className="text-xs text-slate-400">{enq.createdAt}</span>
@@ -301,6 +337,7 @@ export default function BusinessDashboardPage() {
                             {isTelugu ? 'కస్టమర్ పేరు:' : 'Customer Name:'}
                           </span>
                           <h4 className="font-black text-slate-900 text-base">{enq.customerName}</h4>
+                          <p className="text-xs font-bold text-slate-700 tabular-nums mt-0.5">{enq.customerPhone}</p>
                           <p className="text-slate-600 flex items-center gap-1 mt-0.5">
                             <MapPin className="w-3.5 h-3.5 text-slate-400" />
                             <span>{enq.location || `${enq.villageName} Village`}</span>
@@ -345,16 +382,66 @@ export default function BusinessDashboardPage() {
                           </a>
                         </div>
 
-                        {!isDone && (
-                          <button
-                            type="button"
-                            onClick={() => updateEnquiryStatus(enq.id, 'completed')}
-                            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{isTelugu ? 'డెలివరీ పూర్తి అయినట్లు గుర్తించండి' : 'Mark Fulfilled / Delivered'}</span>
-                          </button>
-                        )}
+                        <div className="flex items-center flex-wrap gap-2">
+                          {enq.status === 'new' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(isTelugu ? 'ఈ అభ్యర్థనను తిరస్కరించాలా?' : 'Are you sure you want to reject this request?')) {
+                                    rejectBooking(enq.id);
+                                  }
+                                }}
+                                className="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-extrabold transition-colors"
+                              >
+                                {isTelugu ? 'తిరస్కరించు' : 'Reject'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => acceptBooking(enq.id)}
+                                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition-colors"
+                              >
+                                {isTelugu ? 'ఆమోదించు' : 'Accept'}
+                              </button>
+                            </>
+                          )}
+                          {!isDone && enq.status !== 'rejected' && (
+                            <>
+                              <select
+                                value={enq.status}
+                                onChange={(e) =>
+                                  updateEnquiryStatus(
+                                    enq.id,
+                                    e.target.value as 'new' | 'accepted' | 'in_progress' | 'completed'
+                                  )
+                                }
+                                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none"
+                              >
+                                <option value="new">{isTelugu ? 'కొత్తది' : 'New'}</option>
+                                <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>
+                                <option value="in_progress">{isTelugu ? 'పనిలో ఉంది' : 'In Progress'}</option>
+                                <option value="completed">{isTelugu ? 'పూర్తయింది' : 'Completed'}</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCompleteModalTarget({
+                                    id: enq.id,
+                                    customerName: enq.customerName,
+                                    serviceRequested: enq.serviceRequested,
+                                    location: enq.location || enq.villageName,
+                                    bookingDate: enq.bookingDate,
+                                    preferredTime: enq.preferredTime,
+                                  })
+                                }
+                                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>{isTelugu ? 'డెలివరీ పూర్తి అయినట్లు గుర్తించండి' : 'Mark Fulfilled / Delivered'}</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -443,6 +530,19 @@ export default function BusinessDashboardPage() {
         )}
 
       </div>
+
+      {completeModalTarget && (
+        <CompleteJobModal
+          isOpen={true}
+          onClose={() => setCompleteModalTarget(null)}
+          bookingId={completeModalTarget.id}
+          customerName={completeModalTarget.customerName}
+          serviceRequested={completeModalTarget.serviceRequested}
+          location={completeModalTarget.location}
+          bookingDate={completeModalTarget.bookingDate}
+          preferredTime={completeModalTarget.preferredTime}
+        />
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { attachSessionCookie } from '@/lib/auth/session';
-import { isSupabaseConfigured } from '@/lib/env';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { isSupabaseConfigured, hasServiceRoleKey } from '@/lib/env';
+import { createSupabaseAdminClient, createSupabaseServerClient } from '@/lib/supabase/server';
 import { findRegisteredUser } from '@/lib/db/repository';
 import { verifyPassword } from '@/lib/security/crypto';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
@@ -115,14 +115,25 @@ export async function POST(request: Request) {
       if (supabase) {
         let authEmail = inputId.includes('@') ? inputId : `${normalizedPhone}@atozservices.local`;
         if (!inputId.includes('@')) {
-          const { data: phoneProfile } = await supabase
-            .from('profiles')
-            .select('email')
-            .eq('phone', normalizedPhone)
-            .is('deleted_at', null)
-            .maybeSingle();
-          if (phoneProfile?.email) {
-            authEmail = phoneProfile.email;
+          const lookupClient = hasServiceRoleKey() ? createSupabaseAdminClient() : supabase;
+          if (lookupClient) {
+            let { data: phoneProfile, error: lookupErr } = await lookupClient
+              .from('profiles')
+              .select('email')
+              .eq('phone', normalizedPhone)
+              .is('deleted_at', null)
+              .maybeSingle();
+            if (lookupErr) {
+              const retry = await lookupClient
+                .from('profiles')
+                .select('email')
+                .eq('phone', normalizedPhone)
+                .maybeSingle();
+              phoneProfile = retry.data;
+            }
+            if (phoneProfile?.email) {
+              authEmail = phoneProfile.email;
+            }
           }
         }
         const { data, error } = await supabase.auth.signInWithPassword({

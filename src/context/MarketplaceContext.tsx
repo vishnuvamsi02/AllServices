@@ -118,6 +118,18 @@ interface MarketplaceContextType {
 
   // Bookings & Lifecycle
   addEnquiry: (data: Omit<Enquiry, 'id' | 'createdAt' | 'status'>) => string;
+  initiateContactLead: (params: {
+    interactionType: 'call' | 'whatsapp';
+    targetType: 'provider' | 'business' | 'property';
+    targetId: string;
+    targetName: string;
+    listingId?: string;
+    villageId: string;
+    villageName: string;
+    serviceRequested: string;
+    phone: string;
+    whatsappMessage?: string;
+  }) => Promise<boolean>;
   updateEnquiryStatus: (id: string, status: Enquiry['status']) => void;
   acceptBooking: (id: string) => void;
   rejectBooking: (id: string) => void;
@@ -132,6 +144,7 @@ interface MarketplaceContextType {
   submitBookingReview: (bookingId: string, rating: number, comment: string) => boolean;
   addProperty: (property: Omit<PropertyListing, 'id' | 'status'>) => string;
   promoAds: PromoCarouselAd[];
+  bookingCounts: Record<string, number>;
   addPromoAd: (ad: Omit<PromoCarouselAd, 'id'>) => string;
   toggleFavorite: (type: 'providers' | 'businesses' | 'properties', id: string) => void;
   approvePendingItem: (id: string) => void;
@@ -154,7 +167,7 @@ const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'రైతులకు నమ్మకమైన వరి విత్తనాలు, యూరియా & నిపుణుల ఉచిత సలహాలు',
     locationEn: 'Chinchinaada Center',
     locationTe: 'చించినాడ మెయిన్ సెంటర్',
-    rating: '4.9 ★ (340+ Farmers)',
+    rating: '4.9 ★',
     phone: '9848556677',
     altPhone: '9848011223',
     gradient: 'from-emerald-700 via-teal-800 to-slate-900',
@@ -172,7 +185,7 @@ const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'ఉచిత 20-పాయింట్ల వాహన తనిఖీ, జెన్యూన్ ఆయిల్ & ఫోమ్ వాష్ సేవలు.',
     locationEn: 'Kaza Main Road',
     locationTe: 'కాజా మెయిన్ రోడ్',
-    rating: '4.9 ★ (280+ Riders)',
+    rating: '4.9 ★',
     phone: '9849123456',
     posterImageUrl: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&q=85&w=1000',
     gradient: 'from-slate-900 via-indigo-950 to-slate-950',
@@ -190,7 +203,7 @@ const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'రైతులకు వేగవంతమైన వరి కోత & దుక్కి సేవలు • అనుభవజ్ఞులైన డ్రైవర్లు',
     locationEn: 'Palakollu & Chinchinaada',
     locationTe: 'పాలకొల్లు & చించినాడ పరిసరాలు',
-    rating: '4.8 ★ (185+ Bookings)',
+    rating: '4.8 ★',
     phone: '9440128956',
     gradient: 'from-amber-600 via-orange-700 to-slate-950',
     badgeBg: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
@@ -207,7 +220,7 @@ const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'ఇళ్ల గోడల తనిఖీ మరియు మోడ్రన్ పెయింటింగ్ డిజైన్ సలహా ఉచితం.',
     locationEn: 'Bhimavaram & Godavari',
     locationTe: 'భీమవరం & గోదావరి ప్రాంతాలు',
-    rating: '4.9 ★ (190+ Homes)',
+    rating: '4.9 ★',
     phone: '7671000878',
     posterImageUrl: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&q=85&w=1000',
     gradient: 'from-fuchsia-800 via-purple-900 to-slate-950',
@@ -225,7 +238,7 @@ const INITIAL_PROMO_ADS: PromoCarouselAd[] = [
     subtitleTe: 'కరెంటు బిల్లు లేకుండా వ్యవసాయ బోర్ల కోసం సోలార్ పంపులు • 5 ఏళ్ళ వారంటీ',
     locationEn: 'Kaza & Guntur Rural',
     locationTe: 'కాజా & గుంటూరు రూరల్',
-    rating: '5.0 ★ (98+ Installations)',
+    rating: '5.0 ★',
     phone: '9848234567',
     gradient: 'from-blue-700 via-indigo-800 to-slate-950',
     badgeBg: 'bg-blue-500/20 text-blue-200 border-blue-400/40',
@@ -244,6 +257,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [businesses, setBusinesses] = useState<BusinessListing[]>(MOCK_BUSINESSES);
   const [properties, setProperties] = useState<PropertyListing[]>(MOCK_PROPERTIES);
   const [promoAds, setPromoAds] = useState<PromoCarouselAd[]>(INITIAL_PROMO_ADS);
+  const [bookingCounts, setBookingCounts] = useState<Record<string, number>>({});
   const [pendingApprovals, setPendingApprovals] = useState(MOCK_PENDING_APPROVALS);
 
   // Vehicles
@@ -289,6 +303,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (Array.isArray(data.businesses)) setBusinesses(data.businesses);
         if (Array.isArray(data.properties)) setProperties(data.properties);
         if (Array.isArray(data.promoAds) && data.promoAds.length > 0) setPromoAds(data.promoAds);
+        if (data.bookingCounts && typeof data.bookingCounts === 'object') {
+          setBookingCounts(data.bookingCounts);
+        }
       })
       .catch(() => {});
   }, [currentUser?.id, role]);
@@ -314,6 +331,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
       if (rewRes.status === 'fulfilled' && rewRes.value?.config) {
         setRewardConfig(rewRes.value.config);
+        if (Array.isArray(rewRes.value.completions)) {
+          setServiceCompletions(rewRes.value.completions);
+        }
         if (Array.isArray(rewRes.value.definitions) && rewRes.value.definitions.length > 0) {
           setRewardDefinitions(rewRes.value.definitions);
         }
@@ -1076,6 +1096,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
 
     setEnquiries((prev) => [newEnquiry, ...prev]);
+    if (data.targetId) {
+      setBookingCounts((prev) => ({
+        ...prev,
+        [data.targetId]: (prev[data.targetId] || 0) + 1,
+      }));
+    }
 
     fetch('/api/enquiries', {
       method: 'POST',
@@ -1127,6 +1153,99 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       `Booking #${newId} for "${data.serviceRequested}" has been sent to ${data.targetName}.`
     );
     return newId;
+  };
+
+  const initiateContactLead = async (params: {
+    interactionType: 'call' | 'whatsapp';
+    targetType: 'provider' | 'business' | 'property';
+    targetId: string;
+    targetName: string;
+    listingId?: string;
+    villageId: string;
+    villageName: string;
+    serviceRequested: string;
+    phone: string;
+    whatsappMessage?: string;
+  }): Promise<boolean> => {
+    if (!isLoggedIn || !currentUser || role === 'guest') {
+      showToast('info', 'Sign In Required', 'Please sign in to contact this partner.');
+      if (typeof window !== 'undefined') {
+        window.location.href = '/auth/login';
+      }
+      return false;
+    }
+
+    const cleanCustomerPhone = (currentUser.phone || '').replace(/\D/g, '');
+    if (!currentUser.name || currentUser.name.trim().length < 2 || cleanCustomerPhone.length < 7) {
+      showToast(
+        'error',
+        'Complete Profile Required',
+        'Please add your name and mobile number in Edit Profile before contacting.'
+      );
+      if (typeof window !== 'undefined') {
+        window.location.href = '/settings/edit-profile';
+      }
+      return false;
+    }
+
+    const openTargetContact = () => {
+      if (typeof window === 'undefined') return;
+      const digits = (params.phone || '').replace(/\D/g, '');
+      if (params.interactionType === 'call') {
+        window.location.href = `tel:${digits.length >= 10 ? `+91${digits.slice(-10)}` : params.phone}`;
+      } else {
+        const waDigits = digits.length === 10 ? `91${digits}` : digits;
+        const msg =
+          params.whatsappMessage ||
+          `Hello ${params.targetName}, I found your listing on A to Z Services and would like to enquire about ${params.serviceRequested}.`;
+        window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      }
+    };
+
+    try {
+      const res = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          customerName: currentUser.name.trim(),
+          customerPhone: cleanCustomerPhone,
+          targetType: params.targetType,
+          targetId: params.targetId,
+          targetName: params.targetName,
+          listingId: params.listingId,
+          interactionType: params.interactionType,
+          villageId: params.villageId || currentUser.villageId || 'v_kaza',
+          villageName: params.villageName || currentUser.villageName || 'Kaza',
+          serviceRequested: params.serviceRequested,
+          location: currentUser.villageName || params.villageName || 'Kaza',
+          message:
+            params.interactionType === 'call'
+              ? `Initiated phone call enquiry via Call Now button`
+              : `Initiated WhatsApp enquiry via WhatsApp button`,
+          urgent: false,
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast('error', 'Contact Failed', payload.error || 'Unable to record contact lead.');
+        return false;
+      }
+      if (payload?.enquiry) {
+        setEnquiries((prev) =>
+          prev.some((e) => e.id === payload.enquiry.id) ? prev : [payload.enquiry, ...prev]
+        );
+      }
+      setBookingCounts((prev) => ({
+        ...prev,
+        [params.targetId]: (prev[params.targetId] || 0) + 1,
+      }));
+      openTargetContact();
+      return true;
+    } catch {
+      openTargetContact();
+      return false;
+    }
   };
 
   const updateEnquiryStatus = (id: string, status: Enquiry['status']) => {
@@ -1517,6 +1636,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateProviderProfile,
         syncProviderAvatar,
         addEnquiry,
+        initiateContactLead,
         updateEnquiryStatus,
         acceptBooking,
         rejectBooking,
@@ -1525,6 +1645,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         submitBookingReview,
         addProperty,
         promoAds,
+        bookingCounts,
         addPromoAd,
         toggleFavorite,
         approvePendingItem,

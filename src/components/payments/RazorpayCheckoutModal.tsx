@@ -72,7 +72,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
 
   const startCheckout = async () => {
     setStage('processing');
-    setStatusMessage('Creating secure Razorpay order...');
+    setStatusMessage('Creating secure payment order...');
 
     try {
       const idemKey = `ui_${orderType}_${referenceId}_${Date.now()}`;
@@ -84,7 +84,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
       const orderData = await orderRes.json();
       if (!orderRes.ok || !orderData.success || !orderData.order || !orderData.keyId) {
         setStage('failed');
-        setStatusMessage(orderData.error || 'Unable to initialize Razorpay order.');
+        setStatusMessage(orderData.error || 'Unable to initialize payment order.');
         return;
       }
 
@@ -94,7 +94,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
       const loaded = await loadRazorpayScript();
       if (!loaded || !window.Razorpay) {
         setStage('failed');
-        setStatusMessage('Failed to load Razorpay Checkout script. Please check your internet connection.');
+        setStatusMessage('Failed to load payment checkout. Please check your internet connection.');
         return;
       }
 
@@ -165,7 +165,7 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
       });
 
       rzp.on('payment.failed', async (resp: any) => {
-        const reason = resp?.error?.description || 'Payment failed at Razorpay gateway.';
+        const reason = resp?.error?.description || 'Payment failed at payment gateway.';
         await fetch('/api/payments/razorpay/verify', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -183,14 +183,14 @@ export const RazorpayCheckoutModal: React.FC<RazorpayCheckoutModalProps> = ({
       rzp.open();
     } catch {
       setStage('failed');
-      setStatusMessage('Network error while starting Razorpay Checkout.');
+      setStatusMessage('Network error while starting payment checkout.');
     }
   };
 
   const handleReconcile = async () => {
     if (!order) return;
     setStage('processing');
-    setStatusMessage('Reconciling payment status with Razorpay...');
+    setStatusMessage('Reconciling payment status...');
     try {
       const res = await fetch(`/api/payments/razorpay/status?orderId=${encodeURIComponent(order.id)}`, {
         cache: 'no-store',

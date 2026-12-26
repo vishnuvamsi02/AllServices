@@ -15,6 +15,7 @@ import {
   Upload,
   Phone,
   Edit3,
+  Trash2,
   RotateCcw,
   X,
   ChevronDown,
@@ -123,6 +124,24 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
 
   const [form, setForm] = useState(initialForm);
 
+  useEffect(() => {
+    if (editingAdId) return;
+    const nextVillage = MOCK_VILLAGES.find((v) => v.id === defaultVillageId) || MOCK_VILLAGES[0];
+    setForm((prev) => ({
+      ...prev,
+      entityName: defaultEntityName || prev.entityName,
+      contactName: defaultEntityName || prev.contactName,
+      contactPhone: defaultPhone || prev.contactPhone,
+      whatsappNumber: defaultPhone || prev.whatsappNumber,
+      email: defaultEmail || prev.email,
+      villageId: nextVillage?.id || prev.villageId,
+      cityTown: nextVillage?.name || prev.cityTown,
+      district: nextVillage?.district || prev.district,
+      areaLocality: nextVillage?.name || prev.areaLocality,
+      targetLocation: nextVillage?.name || prev.targetLocation,
+    }));
+  }, [editingAdId, defaultEntityName, defaultPhone, defaultEmail, defaultVillageId]);
+
   const { role: authRole } = useAuth();
   const canManageAds = ['provider', 'business', 'property_owner', 'village_admin', 'super_admin'].includes(authRole);
 
@@ -185,11 +204,24 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
             adId: editingAdId,
             action: 'edit',
             title: form.title,
+            category: form.category,
+            entityName: form.entityName,
             shortDescription: form.shortDescription,
             detailedDescription: form.detailedDescription,
+            contactName: form.contactName,
+            contactPhone: form.contactPhone,
+            whatsappNumber: form.whatsappNumber,
+            email: form.email,
+            posterImageUrl: form.posterImageUrl,
             headline: form.headline,
             specialOffers: form.specialOffers,
             promotedItems: form.promotedItems,
+            cityTown: form.cityTown,
+            areaLocality: form.areaLocality,
+            villageId: form.villageId,
+            targetLocation: form.targetLocation,
+            targetCustomerCategory: form.targetCustomerCategory,
+            targetServiceCategory: form.targetServiceCategory,
           }),
         });
         const data = await res.json();
@@ -233,6 +265,28 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
       await loadData();
     } catch {
       setFeedback({ type: 'error', text: 'Network error while processing ₹499 promotion.' });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteAd = async (adId: string) => {
+    if (!window.confirm('Are you sure you want to delete this advertisement?')) return;
+    setSubmitting(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(`/api/paid-ads?adId=${encodeURIComponent(adId)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: 'error', text: data.error || 'Failed to delete advertisement.' });
+        return;
+      }
+      setAds((prev) => prev.filter((a) => a.id !== adId));
+      setFeedback({ type: 'success', text: 'Advertisement deleted successfully.' });
+    } catch {
+      setFeedback({ type: 'error', text: 'Network error while deleting advertisement.' });
     } finally {
       setSubmitting(false);
     }
@@ -496,6 +550,15 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                       >
                         <Edit3 className="w-3 h-3" />
                         <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => void handleDeleteAd(ad.id)}
+                        className="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold inline-flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
                       </button>
                       {(ad.advertisementStatus === 'expired' ||
                         ad.advertisementStatus === 'rejected' ||

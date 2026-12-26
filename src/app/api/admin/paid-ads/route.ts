@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   if ('errorResponse' in auth) return auth.errorResponse;
 
   const { searchParams } = new URL(request.url);
-  const ads = listAdminPaidAds(auth.user, {
+  const ads = await listAdminPaidAds(auth.user, {
     role: searchParams.get('role') || undefined,
     status: searchParams.get('status') || undefined,
     paymentStatus: searchParams.get('paymentStatus') || undefined,
@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   });
 
   const summary = getPaidAdsMonitoringSummary(ads);
-  const leads = listPaidAdLeadsForAdmin(auth.user);
+  const leads = await listPaidAdLeadsForAdmin(auth.user);
 
   if (searchParams.get('format') === 'csv') {
     const headers = [

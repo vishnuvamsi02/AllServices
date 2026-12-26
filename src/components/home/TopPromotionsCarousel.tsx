@@ -25,7 +25,7 @@ export const TopPromotionsCarousel: React.FC = () => {
   const { isTelugu } = useLanguage();
   const { selectedVillageId } = useLocation();
   const { role } = useAuth();
-  const { promoAds } = useMarketplace();
+  const { promoAds, enquiries, providers, businesses, bookingCounts } = useMarketplace();
   const [liveAds, setLiveAds] = useState<ManagedPromoAd[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -76,6 +76,28 @@ export const TopPromotionsCarousel: React.FC = () => {
     }, 4200);
     return () => clearInterval(interval);
   }, [isPaused, visibleAds.length]);
+
+  const getDynamicBookedLabel = (ad: ManagedPromoAd) => {
+    const matchedTargetIds = new Set<string>([ad.id]);
+    if (ad.phone) {
+      providers.forEach((p) => {
+        if (p.phone === ad.phone) matchedTargetIds.add(p.id);
+      });
+      businesses.forEach((b) => {
+        if (b.phone === ad.phone) matchedTargetIds.add(b.id);
+      });
+    }
+    let aggregateCount = 0;
+    matchedTargetIds.forEach((tid) => {
+      aggregateCount += bookingCounts[tid] || 0;
+    });
+    const localCount = enquiries.filter(
+      (e) => e.status !== 'cancelled' && matchedTargetIds.has(e.targetId)
+    ).length;
+    const bookedCount = Math.max(aggregateCount, localCount);
+    const starPart = (ad.rating || '4.9').split('(')[0].replace(/★/g, '').trim() || '4.9';
+    return `${starPart} (${bookedCount} ${isTelugu ? 'బుకింగ్స్' : 'Booked'})`;
+  };
 
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev - 1 + visibleAds.length) % visibleAds.length);
@@ -156,7 +178,7 @@ export const TopPromotionsCarousel: React.FC = () => {
                     </span>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-md text-[10px] sm:text-[11px] font-bold text-amber-300 whitespace-nowrap">
                       <Star className="w-3 h-3 fill-current text-amber-400 shrink-0" />
-                      <span>{ad.rating}</span>
+                      <span>{getDynamicBookedLabel(ad)}</span>
                     </span>
                   </div>
 

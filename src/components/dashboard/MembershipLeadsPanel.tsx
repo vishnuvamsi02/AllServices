@@ -405,7 +405,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
           amountInr={checkoutPlan.priceInr}
           onPaymentSuccess={async () => {
             await loadData();
-            const msg = `${checkoutPlan.name} activated via Razorpay!`;
+            const msg = `${checkoutPlan.name} activated successfully!`;
             setFeedback({ type: 'success', text: msg });
             onStatusMessage?.('success', msg);
           }}

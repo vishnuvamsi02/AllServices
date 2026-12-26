@@ -207,7 +207,11 @@ export const CompleteJobModal: React.FC<CompleteJobModalProps> = ({
                 step="1"
                 value={amountCharged}
                 onChange={(e) => setAmountCharged(e.target.value)}
-                placeholder="450"
+                placeholder={
+                  isTelugu
+                    ? 'కస్టమర్ నుండి వసూలు చేసిన మొత్తం నమోదు చేయండి (ఉదా: 450)'
+                    : 'Enter final amount collected from customer (e.g. 450)'
+                }
                 className="w-full h-11 pl-8 pr-4 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 bg-slate-50/50"
                 required
               />

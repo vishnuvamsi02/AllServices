@@ -26,7 +26,7 @@ interface BusinessCardProps {
 
 export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
   const { t, isTelugu } = useLanguage();
-  const { favorites, toggleFavorite } = useMarketplace();
+  const { favorites, toggleFavorite, initiateContactLead } = useMarketplace();
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const isFavorited = favorites.businesses.includes(business.id);
@@ -131,27 +131,50 @@ export const BusinessCard: React.FC<BusinessCardProps> = ({ business }) => {
 
         {/* Action Buttons: Call Now, WhatsApp, Send Enquiry */}
         <div className="p-4 sm:p-5 pt-3 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center gap-2">
-          <a
-            href={`tel:${business.phone}`}
-            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'call',
+                targetType: 'business',
+                targetId: business.id,
+                targetName: business.name,
+                listingId: business.id,
+                villageId: business.villageId,
+                villageName: business.villageName,
+                serviceRequested: business.category,
+                phone: business.phone,
+              })
+            }
+            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
           >
             <Phone className="w-4 h-4 fill-current shrink-0" />
             <span>{t('common.callNow')}</span>
-          </a>
+          </button>
 
-          <a
-            href={`https://wa.me/91${business.whatsapp}?text=${encodeURIComponent(
-              isTelugu 
-                ? `నమస్కారం ${business.teluguName} గారు, నేను ఏ టు జెడ్ సర్వీసెస్ లో మీ దుకాణం వివరాలు చూసి సంప్రదిస్తున్నాను.` 
-                : `Hello, I found ${business.name} on A to Z Services portal.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'whatsapp',
+                targetType: 'business',
+                targetId: business.id,
+                targetName: business.name,
+                listingId: business.id,
+                villageId: business.villageId,
+                villageName: business.villageName,
+                serviceRequested: business.category,
+                phone: business.whatsapp || business.phone,
+                whatsappMessage: isTelugu
+                  ? `నమస్కారం ${business.teluguName} గారు, నేను ఏ టు జెడ్ సర్వీసెస్ లో మీ దుకాణం వివరాలు చూసి సంప్రదిస్తున్నాను.`
+                  : `Hello, I found ${business.name} on A to Z Services portal.`,
+              })
+            }
+            className="btn-shimmer flex-1 min-h-[46px] px-3 py-2.5 bg-secondary hover:bg-secondary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
           >
             <WhatsAppIcon className="w-4 h-4 shrink-0" />
             <span>{t('common.whatsapp')}</span>
-          </a>
+          </button>
 
           <button
             type="button"

@@ -24,7 +24,7 @@ export default function BusinessDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { t, isTelugu } = useLanguage();
-  const { businesses, favorites, toggleFavorite } = useMarketplace();
+  const { businesses, favorites, toggleFavorite, initiateContactLead } = useMarketplace();
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const businessId = params?.id as string;
@@ -156,23 +156,48 @@ export default function BusinessDetailPage() {
 
             {/* Action Buttons */}
             <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <a
-                href={`tel:${business.phone}`}
+              <button
+                type="button"
+                onClick={() =>
+                  void initiateContactLead({
+                    interactionType: 'call',
+                    targetType: 'business',
+                    targetId: business.id,
+                    targetName: business.name,
+                    listingId: business.id,
+                    villageId: business.villageId,
+                    villageName: business.villageName,
+                    serviceRequested: business.category || 'Business Call Enquiry',
+                    phone: business.phone,
+                  })
+                }
                 className="btn-shimmer py-3.5 px-4 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <Phone className="w-4 h-4 fill-current" />
                 <span>{t('common.callNow')}</span>
-              </a>
+              </button>
 
-              <a
-                href={`https://wa.me/91${business.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() =>
+                  void initiateContactLead({
+                    interactionType: 'whatsapp',
+                    targetType: 'business',
+                    targetId: business.id,
+                    targetName: business.name,
+                    listingId: business.id,
+                    villageId: business.villageId,
+                    villageName: business.villageName,
+                    serviceRequested: business.category || 'Business WhatsApp Enquiry',
+                    phone: business.whatsapp || business.phone,
+                    whatsappMessage: `Hello ${business.name}, I found your business on A to Z Services.`,
+                  })
+                }
                 className="btn-shimmer py-3.5 px-4 bg-secondary hover:bg-secondary-hover text-white text-sm font-bold rounded-2xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
                 <span>{t('common.whatsapp')}</span>
-              </a>
+              </button>
 
               <button
                 type="button"

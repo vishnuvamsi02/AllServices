@@ -23,7 +23,7 @@ interface PropertyCardProps {
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
   const { t, isTelugu } = useLanguage();
-  const { favorites, toggleFavorite } = useMarketplace();
+  const { favorites, toggleFavorite, initiateContactLead } = useMarketplace();
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const isFavorited = favorites.properties.includes(property.id);
@@ -119,20 +119,54 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
           </div>
         </div>
 
-        {/* Action Buttons: Call Owner, Send Enquiry */}
-        <div className="p-4 sm:p-5 pt-3 bg-slate-50/80 border-t border-slate-100 flex items-center gap-2">
-          <a
-            href={`tel:${property.ownerPhone}`}
-            className="flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+        {/* Action Buttons: Call Owner, WhatsApp, Send Enquiry */}
+        <div className="p-4 sm:p-5 pt-3 bg-slate-50/80 border-t border-slate-100 flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'call',
+                targetType: 'property',
+                targetId: property.ownerId || property.id,
+                targetName: title,
+                listingId: property.id,
+                villageId: property.villageId,
+                villageName: village,
+                serviceRequested: `${typeLabels[property.propertyType]} — ${title}`,
+                phone: property.ownerPhone,
+              })
+            }
+            className="flex-1 min-h-[46px] px-3 py-2.5 bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
           >
             <Phone className="w-4 h-4 fill-current shrink-0" />
             <span>{t('common.callNow')}</span>
-          </a>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'whatsapp',
+                targetType: 'property',
+                targetId: property.ownerId || property.id,
+                targetName: title,
+                listingId: property.id,
+                villageId: property.villageId,
+                villageName: village,
+                serviceRequested: `${typeLabels[property.propertyType]} — ${title}`,
+                phone: property.ownerPhone,
+                whatsappMessage: `Hello ${property.ownerName}, I saw your property "${property.title}" on A to Z Services.`,
+              })
+            }
+            className="flex-1 min-h-[46px] px-3 py-2.5 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+          >
+            <span>WhatsApp</span>
+          </button>
 
           <button
             type="button"
             onClick={() => setEnquiryModalOpen(true)}
-            className="flex-1 min-h-[46px] px-3 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
+            className="w-full sm:w-auto min-h-[46px] px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs sm:text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-1.5"
           >
             <Send className="w-3.5 h-3.5 text-primary" />
             <span>{t('common.sendEnquiry')}</span>
@@ -144,12 +178,12 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property }) => {
         isOpen={enquiryModalOpen}
         onClose={() => setEnquiryModalOpen(false)}
         target={{
-          id: property.id,
+          id: property.ownerId || property.id,
           type: 'property',
           name: title,
           villageId: property.villageId,
           villageName: village,
-          defaultService: typeLabels[property.propertyType],
+          defaultService: `${typeLabels[property.propertyType]} — ${title}`,
         }}
       />
     </>

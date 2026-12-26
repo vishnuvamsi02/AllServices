@@ -39,8 +39,8 @@ export async function GET() {
 
   const items =
     auth.user.role === 'village_admin' || auth.user.role === 'super_admin'
-      ? listPaidAdLeadsForAdmin(auth.user)
-      : listPaidAdLeadsForAdvertiser(auth.user.id);
+      ? await listPaidAdLeadsForAdmin(auth.user)
+      : await listPaidAdLeadsForAdvertiser(auth.user.id);
 
   return NextResponse.json({ items, total: items.length });
 }

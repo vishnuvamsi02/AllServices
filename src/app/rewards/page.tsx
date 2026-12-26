@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth, parseMonthKeyParts } from '@/utils/dateFilter';
@@ -154,152 +155,13 @@ export default function MonthlyRewardsPage() {
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* COMPACT VISUAL MONTHLY PROGRESS & DEADLINE TRACKER       */}
-        {/* ======================================================== */}
-        <div
-          className={`bg-white rounded-3xl p-5 sm:p-8 border shadow-card mb-8 relative overflow-hidden transition-all duration-500 ${
-            countBumped ? 'border-emerald-400 ring-4 ring-emerald-400/20' : 'border-slate-200/90'
-          }`}
-        >
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-gradient-to-br from-amber-400/15 via-emerald-400/10 to-transparent blur-2xl pointer-events-none" />
-
-          {countBumped && (
-            <div className="animate-float-up-badge absolute top-4 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>{isTelugu ? '+1 సేవ నమోదైంది!' : '+1 Service Verified!'}</span>
-            </div>
-          )}
-
-          {/* Top Bar: Cycle Name + Live Month-End Days-Only Countdown */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-500/15 text-amber-900 border border-amber-300">
-              <Award className="w-3.5 h-3.5 text-amber-600 fill-current" />
-              <span>{progress.monthName} {progress.year} Cycle</span>
-            </div>
-
-            <div
-              data-tooltip="Days remaining before this calendar month resets"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200 tabular-nums"
-            >
-              <Timer className="w-3.5 h-3.5 text-rose-500" />
-              <span>
-                {daysLeft} {isTelugu ? 'రోజులు మిగిలాయి' : 'Days Left'}
-              </span>
-            </div>
-          </div>
-
-          {/* 4 Visual Stat Tiles: Completed, Pending, Days Left, Progress */}
-          <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 py-5 border-b border-slate-100">
-            <div className={`p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-center ${countBumped ? 'animate-pop-celebrate ring-2 ring-emerald-400' : ''}`}>
-              <span className="text-2xl sm:text-3xl font-black text-emerald-700 block tabular-nums">
-                {progress.eligibleServiceCount}
-              </span>
-              <span className="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider">
-                {isTelugu ? 'పూర్తయిన సేవలు' : 'Completed'}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-center">
-              <span className="text-2xl sm:text-3xl font-black text-amber-700 block tabular-nums">
-                {progress.remainingCount}
-              </span>
-              <span className="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider">
-                {isTelugu ? 'పెండింగ్ సేవలు' : 'Pending'}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-center">
-              <span className="text-2xl sm:text-3xl font-black text-rose-700 block tabular-nums">
-                {daysLeft} {isTelugu ? 'రో.' : 'Days'}
-              </span>
-              <span className="text-[11px] font-extrabold text-rose-900 uppercase tracking-wider">
-                {isTelugu ? 'మిగిలిన రోజులు' : 'Remaining'}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-center">
-              <span className="text-2xl sm:text-3xl font-black text-primary block tabular-nums">
-                {progress.progressPercent}%
-              </span>
-              <span className="text-[11px] font-extrabold text-indigo-900 uppercase tracking-wider">
-                {progress.rewardUnlocked ? (isTelugu ? 'అన్‌లాక్ అయింది' : 'Unlocked!') : (isTelugu ? 'లక్ష్యం: 10' : 'Goal: 10')}
-              </span>
-            </div>
-          </div>
-
-          {/* Visual 10 Slots Bar */}
-          <div className="pt-5">
-            <div className="flex justify-between text-xs font-extrabold text-slate-700 mb-2">
-              <span>{isTelugu ? '10 సేవల పురోగతి' : '10-Service Monthly Tracker'}</span>
-              <span className="text-primary tabular-nums">{progress.eligibleServiceCount} / 10</span>
-            </div>
-
-            <div className="grid grid-cols-10 gap-1 sm:gap-2 mb-4">
-              {Array.from({ length: 10 }).map((_, idx) => {
-                const isCompleted = idx < progress.eligibleServiceCount;
-                return (
-                  <div
-                    key={idx}
-                    data-tooltip={isCompleted ? `Service #${idx + 1}: Verified Complete` : `Service #${idx + 1}: Pending`}
-                    className={`h-9 sm:h-11 rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm transition-all ${
-                      isCompleted
-                        ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm'
-                        : 'bg-slate-100 text-slate-400 border border-slate-200/80'
-                    }`}
-                  >
-                    {isCompleted ? <Check className="w-4 h-4 stroke-[3px]" /> : <span className="text-[10px] font-black">{idx + 1}</span>}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Minimal-Text Visual Rule Indicators (3 Crisp Cards) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-sky-50 border border-sky-200/80">
-                <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
-                  <Calendar className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-black text-slate-900 block">
-                    {isTelugu ? 'ఒకే క్యాలెండర్ నెల' : 'Same Month Only'}
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-600 block">
-                    {isTelugu ? 'నెలలో 10 సేవలు పూర్తి చేయాలి' : 'Complete 10 in 1 month'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-amber-50 border border-amber-200/80">
-                <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-black text-slate-900 block">
-                    {isTelugu ? 'నెల దాటితే అర్హత కోల్పోతారు' : 'Expires at Month-End'}
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-600 block">
-                    {isTelugu ? '10 పూర్తి కాకపోతే ఉచిత రివార్డ్ రాదు' : '<10 loses this month reward'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200/80">
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                  <RotateCcw className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-black text-slate-900 block">
-                    {isTelugu ? 'తదుపరి నెలలో ఆటో రీసెట్' : 'Auto-Resets Next Month'}
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-600 block">
-                    {isTelugu ? 'ప్రతి నెల 1న కౌంటర్ 0 నుండి' : 'Fresh 0/10 starts 1st'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        {/* Unified Monthly Loyalty Tracker Card */}
+        <div className="mb-8">
+          <MonthlyRewardProgressWidget
+            selectedMonth={selectedMonth}
+            selectedYear={selectedYear}
+            hideAction
+          />
         </div>
 
         {/* ======================================================== */}

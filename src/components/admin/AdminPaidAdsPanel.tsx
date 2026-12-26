@@ -54,24 +54,29 @@ export const AdminPaidAdsPanel: React.FC<AdminPaidAdsPanelProps> = ({ mode }) =>
     return p.toString();
   };
 
-  const loadData = async () => {
+  const loadData = async (signal?: AbortSignal) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/paid-ads?${buildQuery()}`, { cache: 'no-store' });
+      const res = await fetch(`/api/admin/paid-ads?${buildQuery()}`, {
+        cache: 'no-store',
+        signal,
+      });
       const data = await res.json();
       if (res.ok) {
         if (Array.isArray(data.items)) setAds(data.items);
         if (data.summary) setSummary(data.summary);
       }
-    } catch {
-      // ignore
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadData();
+    const controller = new AbortController();
+    void loadData(controller.signal);
+    return () => controller.abort();
   }, [roleFilter, statusFilter, paymentFilter, dateRange]);
 
   const handleModerate = async (
@@ -132,7 +137,7 @@ export const AdminPaidAdsPanel: React.FC<AdminPaidAdsPanelProps> = ({ mode }) =>
               </a>
               <button
                 type="button"
-                onClick={loadData}
+                onClick={() => void loadData()}
                 className="p-2 rounded-full bg-white border border-amber-200 text-slate-600 hover:text-primary"
                 title="Refresh"
               >

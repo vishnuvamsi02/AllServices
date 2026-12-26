@@ -28,7 +28,8 @@ interface ProviderCardProps {
 
 export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
   const { t, isTelugu } = useLanguage();
-  const { favorites, toggleFavorite } = useMarketplace();
+  const { favorites, toggleFavorite, bookingCounts, initiateContactLead } = useMarketplace();
+  const bookedCount = bookingCounts[provider.id] || 0;
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false);
 
   const isFavorited = favorites.providers.includes(provider.id);
@@ -138,7 +139,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
                   <span>{provider.rating}</span>
                 </div>
                 <span className="text-slate-500 font-medium text-[11px]">
-                  ({provider.reviewCount} {t('common.reviews')})
+                  ({provider.reviewCount} {t('common.reviews')}) • {bookedCount} {isTelugu ? 'బుకింగ్స్' : 'Booked'}
                 </span>
               </div>
 
@@ -197,28 +198,52 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
 
         {/* Clean Action Buttons (No phone numbers rendered in text) */}
         <div className="mt-auto p-4 pt-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-3 gap-2">
-          <a
-            href={`tel:${provider.callingCountryCode || '+91'}${provider.phone}`}
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'call',
+                targetType: 'provider',
+                targetId: provider.id,
+                targetName: provider.name,
+                listingId: provider.id,
+                villageId: provider.villageId,
+                villageName: provider.villageName,
+                serviceRequested: provider.services[0]?.name || provider.category,
+                phone: `${provider.callingCountryCode || '+91'}${provider.phone}`,
+              })
+            }
             aria-label={`Call ${provider.name}`}
-            className="btn-shimmer btn-cta-glow min-h-[42px] px-2.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5"
+            className="btn-shimmer btn-cta-glow min-h-[42px] px-2.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
             <span>{t('common.callNow')}</span>
-          </a>
+          </button>
 
-          <a
-            href={`https://wa.me/${(provider.whatsappCountryCode || '+91').replace(/\D/g, '')}${provider.whatsapp}?text=${encodeURIComponent(
-              isTelugu 
-                ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services పోర్టల్ లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.` 
-                : `Hello ${provider.name}, I found your contact on A to Z Services portal and need your service.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-cta-glow min-h-[42px] px-2.5 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5"
+          <button
+            type="button"
+            onClick={() =>
+              void initiateContactLead({
+                interactionType: 'whatsapp',
+                targetType: 'provider',
+                targetId: provider.id,
+                targetName: provider.name,
+                listingId: provider.id,
+                villageId: provider.villageId,
+                villageName: provider.villageName,
+                serviceRequested: provider.services[0]?.name || provider.category,
+                phone: `${provider.whatsappCountryCode || '+91'}${provider.whatsapp || provider.phone}`,
+                whatsappMessage: isTelugu
+                  ? `నమస్కారం ${provider.teluguName} గారు, నేను A to Z Services పోర్టల్ లో మీ వివరాలు చూసి సంప్రదిస్తున్నాను.`
+                  : `Hello ${provider.name}, I found your contact on A to Z Services portal and need your service.`,
+              })
+            }
+            aria-label={`WhatsApp ${provider.name}`}
+            className="btn-cta-glow min-h-[42px] px-2.5 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t('common.whatsapp')}</span>
-          </a>
+          </button>
 
           <button
             type="button"

@@ -10,6 +10,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { ToastContainer } from '@/components/common/ToastContainer';
+import { LoyaltyRewardCelebrationModal } from '@/components/rewards/LoyaltyRewardCelebrationModal';
 import { GlobalHoverTooltip } from '@/components/common/GlobalHoverTooltip';
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default function RootLayout({
                 <Footer />
                 <BottomNav />
                 <ToastContainer />
+                <LoyaltyRewardCelebrationModal />
                 <GlobalHoverTooltip />
               </MarketplaceProvider>
             </AuthProvider>

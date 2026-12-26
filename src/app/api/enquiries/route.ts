@@ -47,8 +47,18 @@ export async function POST(request: Request) {
     const d = parsed.data;
     const targetId = sanitizeText(d.targetId, 80);
 
+    // For initiated Call / WhatsApp leads, ensure customer profile has real name & phone
+    const customerName = sanitizeText(d.customerName || auth.user.name || '', 120);
+    const customerPhone = normalizeIndianPhone(d.customerPhone || auth.user.phone || '');
+    if (!customerName || customerName.length < 2 || !customerPhone || customerPhone.length < 7) {
+      return NextResponse.json(
+        { error: 'Please complete your profile name and mobile number before contacting a partner.' },
+        { status: 400 }
+      );
+    }
+
     // Pre-flight membership eligibility check (prevents creating enquiries for exhausted/expired partners)
-    if (d.targetType === 'provider' || d.targetType === 'business') {
+    if (d.targetType === 'provider' || d.targetType === 'business' || d.targetType === 'property') {
       const mem = await getMembershipForOwner(targetId);
       if (mem && (mem.status !== 'active' || mem.remainingLeads <= 0)) {
         return NextResponse.json(
@@ -64,11 +74,13 @@ export async function POST(request: Request) {
     }
 
     const created = await createEnquiryRecord(auth.user, {
-      customerName: sanitizeText(d.customerName, 120),
-      customerPhone: normalizeIndianPhone(d.customerPhone),
+      customerName,
+      customerPhone,
       targetType: d.targetType,
       targetId,
       targetName: sanitizeText(d.targetName, 160),
+      listingId: d.listingId ? sanitizeText(d.listingId, 80) : undefined,
+      interactionType: d.interactionType || 'booking',
       villageId: sanitizeText(d.villageId, 64),
       villageName: sanitizeText(d.villageName, 80),
       serviceRequested: sanitizeText(d.serviceRequested, 160),
@@ -81,7 +93,7 @@ export async function POST(request: Request) {
       vehicleDetails: d.vehicleDetails ? sanitizeText(d.vehicleDetails, 140) : undefined,
     });
 
-    // Atomically record idempotent lead allocation after booking creation
+    // Atomically record idempotent lead allocation after booking/lead creation
     let leadAllocation = null;
     if (d.targetType === 'provider' || d.targetType === 'business') {
       const alloc = await allocateLeadToOwner({
@@ -110,6 +122,7 @@ export async function PATCH(request: Request) {
   const auth = await requireApiAuth([
     'provider',
     'business',
+    'property_owner',
     'customer',
     'village_admin',
     'super_admin',

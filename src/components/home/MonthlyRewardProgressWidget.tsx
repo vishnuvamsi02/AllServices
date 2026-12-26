@@ -14,7 +14,19 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-export const MonthlyRewardProgressWidget: React.FC = () => {
+interface MonthlyRewardProgressWidgetProps {
+  selectedMonth?: number;
+  selectedYear?: number;
+  hideAction?: boolean;
+  onViewRewardsClick?: () => void;
+}
+
+export const MonthlyRewardProgressWidget: React.FC<MonthlyRewardProgressWidgetProps> = ({
+  selectedMonth,
+  selectedYear,
+  hideAction = false,
+  onViewRewardsClick,
+}) => {
   const { isTelugu } = useLanguage();
   const { currentUser, isLoggedIn, role } = useAuth();
   const { getMonthlyRewardProgress, lastCompletionEvent } = useMarketplace();
@@ -50,7 +62,7 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
   }, []);
 
   const customerId = currentUser?.id || 'cust_101';
-  const progress = getMonthlyRewardProgress(customerId, 11, 2026);
+  const progress = getMonthlyRewardProgress(customerId, selectedMonth || 11, selectedYear || 2026);
 
   // Trigger celebratory progress increase animation whenever completed count rises
   useEffect(() => {
@@ -154,19 +166,32 @@ export const MonthlyRewardProgressWidget: React.FC = () => {
               className={`bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 h-full rounded-full transition-all duration-700 ${
                 countBumped ? 'brightness-110' : ''
               }`}
-              style={{ width: `${Math.max(4, progress.progressPercent)}%` }}
+              style={{ width: `${progress.progressPercent > 0 ? Math.max(4, progress.progressPercent) : 0}%` }}
             />
           </div>
         </div>
 
-        <Link
-          href="/rewards"
-          data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
-          className="btn-shimmer btn-cta-glow w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
-        >
-          <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Free Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
-          <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
-        </Link>
+        {!hideAction &&
+          (onViewRewardsClick ? (
+            <button
+              type="button"
+              onClick={onViewRewardsClick}
+              data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
+              className="btn-shimmer btn-cta-glow w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
+            >
+              <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Free Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
+              <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
+            </button>
+          ) : (
+            <Link
+              href="/rewards"
+              data-tooltip="Open Monthly Rewards tracker & claim eligible rewards"
+              className="btn-shimmer btn-cta-glow w-full sm:w-auto px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm rounded-2xl shadow-md flex items-center justify-center gap-2 shrink-0 whitespace-nowrap"
+            >
+              <span>{progress.rewardUnlocked ? (isTelugu ? 'క్లెయిమ్ చేయండి' : 'Claim Free Reward') : (isTelugu ? 'రివార్డులు చూడండి' : 'View Rewards')}</span>
+              <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
+            </Link>
+          ))}
       </div>
 
       {/* Bottom Row: Redesigned 3-Column Rule Badges with Vibrant Gradient Icons */}

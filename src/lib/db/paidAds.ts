@@ -128,6 +128,7 @@ interface PaidAdsStore {
   payments: PaidAdPaymentRecord[];
   leads: PaidAdLeadRecord[];
   eventDedupe: Set<string>;
+  hydrated?: boolean;
 }
 
 const g = globalThis as unknown as { __a2zPaidAdsStore?: PaidAdsStore };
@@ -139,6 +140,7 @@ function getPaidAdsStore(): PaidAdsStore {
       payments: [],
       leads: [],
       eventDedupe: new Set<string>(),
+      hydrated: false,
     };
   }
   return g.__a2zPaidAdsStore;
@@ -148,6 +150,126 @@ async function getDb() {
   if (!isSupabaseConfigured()) return null;
   if (hasServiceRoleKey()) return createSupabaseAdminClient();
   return createSupabaseServerClient();
+}
+
+function mapDbPaidAdRow(row: any): PaidAdvertisementRecord {
+  return {
+    id: row.id,
+    advertiserId: row.advertiser_id,
+    advertiserRole: row.advertiser_role,
+    advertiserName: row.advertiser_name,
+    title: row.title,
+    category: row.category,
+    entityName: row.entity_name,
+    shortDescription: row.short_description,
+    detailedDescription: row.detailed_description,
+    contactName: row.contact_name,
+    contactPhone: row.contact_phone,
+    whatsappNumber: row.whatsapp_number,
+    email: row.email,
+    posterImageUrl: row.poster_image_url,
+    additionalImages: Array.isArray(row.additional_images) ? row.additional_images : [],
+    headline: row.headline,
+    specialOffers: row.special_offers || undefined,
+    promotedItems: row.promoted_items,
+    websiteOrSocialLink: row.website_or_social_link || undefined,
+    state: row.state || 'Andhra Pradesh',
+    district: row.district,
+    cityTown: row.city_town,
+    areaLocality: row.area_locality,
+    villageId: row.village_id,
+    fullAddress: row.full_address || undefined,
+    targetCustomerCategory: row.target_customer_category,
+    targetLocation: row.target_location,
+    targetServiceCategory: row.target_service_category,
+    feeInr: Number(row.fee_inr || PAID_AD_FEE_INR),
+    durationDays: Number(row.duration_days || PAID_AD_DURATION_DAYS),
+    paymentStatus: row.payment_status,
+    advertisementStatus: row.advertisement_status,
+    impressions: Number(row.impressions || 0),
+    clicks: Number(row.clicks || 0),
+    enquiriesCount: Number(row.enquiries_count || 0),
+    conversionsCount: Number(row.conversions_count || 0),
+    submittedAt: row.submitted_at || null,
+    approvedBy: row.approved_by || null,
+    approvedAt: row.approved_at || null,
+    rejectedBy: row.rejected_by || null,
+    rejectedAt: row.rejected_at || null,
+    rejectionReason: row.rejection_reason || null,
+    publishedAt: row.published_at || null,
+    startDate: row.start_date || null,
+    expiryDate: row.expiry_date || null,
+    expiredAt: row.expired_at || null,
+    createdBy: row.created_by || 'system',
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedBy: row.updated_by || undefined,
+    updatedAt: row.updated_at || undefined,
+    deletedBy: row.deleted_by || undefined,
+    deletedAt: row.deleted_at || undefined,
+  };
+}
+
+function mapDbPaidAdLeadRow(row: any): PaidAdLeadRecord {
+  return {
+    id: row.id,
+    adId: row.ad_id,
+    adTitle: row.ad_title,
+    advertiserId: row.advertiser_id,
+    advertiserRole: row.advertiser_role,
+    customerId: row.customer_id || null,
+    leadName: row.lead_name,
+    contactPhone: row.contact_phone,
+    email: row.email || undefined,
+    message: row.message,
+    consentShared: Boolean(row.consent_shared),
+    leadStatus: row.lead_status || 'new',
+    followUpNotes: row.follow_up_notes || undefined,
+    createdBy: row.created_by || 'system',
+    createdAt: row.created_at || new Date().toISOString(),
+    updatedBy: row.updated_by || undefined,
+    updatedAt: row.updated_at || undefined,
+    deletedBy: row.deleted_by || undefined,
+    deletedAt: row.deleted_at || undefined,
+  };
+}
+
+async function ensurePaidAdsHydrated(): Promise<void> {
+  const store = getPaidAdsStore();
+  if (store.hydrated) return;
+  const db = await getDb();
+  if (!db) {
+    store.hydrated = true;
+    return;
+  }
+  try {
+    const [{ data: adRows }, { data: leadRows }] = await Promise.all([
+      db
+        .from('paid_advertisements')
+        .select('*')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false }),
+      db
+        .from('paid_ad_leads')
+        .select('*')
+        .is('deleted_at', null)
+        .order('created_at', { ascending: false }),
+    ]);
+    if (Array.isArray(adRows)) {
+      const dbAds = adRows.map(mapDbPaidAdRow);
+      const dbIds = new Set(dbAds.map((a) => a.id));
+      const memOnly = store.ads.filter((a) => !a.deletedAt && !dbIds.has(a.id));
+      store.ads = [...memOnly, ...dbAds];
+    }
+    if (Array.isArray(leadRows)) {
+      const dbLeads = leadRows.map(mapDbPaidAdLeadRow);
+      const dbLeadIds = new Set(dbLeads.map((l) => l.id));
+      const memOnlyLeads = store.leads.filter((l) => !l.deletedAt && !dbLeadIds.has(l.id));
+      store.leads = [...memOnlyLeads, ...dbLeads];
+    }
+    store.hydrated = true;
+  } catch {
+    store.hydrated = true;
+  }
 }
 
 /**
@@ -515,6 +637,27 @@ export async function renewPaidAd(params: {
 
   store.ads = store.ads.map((a) => (a.id === existing.id ? renewed : a));
 
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('paid_advertisements')
+        .update({
+          payment_status: renewed.paymentStatus,
+          advertisement_status: renewed.advertisementStatus,
+          submitted_at: renewed.submittedAt,
+          start_date: null,
+          expiry_date: null,
+          expired_at: null,
+          updated_by: renewed.updatedBy,
+          updated_at: renewed.updatedAt,
+        })
+        .eq('id', existing.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
   await recordAuditHistory({
     entityType: 'paid_ad',
     entityId: existing.id,
@@ -562,6 +705,37 @@ export async function updatePartnerPaidAd(params: {
 
   store.ads = store.ads.map((a) => (a.id === existing.id ? updated : a));
 
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('paid_advertisements')
+        .update({
+          ...(params.updates.title ? { title: updated.title } : {}),
+          ...(params.updates.category ? { category: updated.category } : {}),
+          ...(params.updates.entityName ? { entity_name: updated.entityName } : {}),
+          ...(params.updates.shortDescription ? { short_description: updated.shortDescription } : {}),
+          ...(params.updates.detailedDescription ? { detailed_description: updated.detailedDescription } : {}),
+          ...(params.updates.contactName ? { contact_name: updated.contactName } : {}),
+          ...(params.updates.contactPhone ? { contact_phone: updated.contactPhone } : {}),
+          ...(params.updates.whatsappNumber ? { whatsapp_number: updated.whatsappNumber } : {}),
+          ...(params.updates.email ? { email: updated.email } : {}),
+          ...(params.updates.posterImageUrl ? { poster_image_url: updated.posterImageUrl } : {}),
+          ...(params.updates.headline ? { headline: updated.headline } : {}),
+          ...(params.updates.specialOffers !== undefined ? { special_offers: updated.specialOffers || null } : {}),
+          ...(params.updates.promotedItems ? { promoted_items: updated.promotedItems } : {}),
+          ...(params.updates.villageId ? { village_id: updated.villageId } : {}),
+          ...(params.updates.cityTown ? { city_town: updated.cityTown } : {}),
+          advertisement_status: updated.advertisementStatus,
+          updated_by: updated.updatedBy,
+          updated_at: updated.updatedAt,
+        })
+        .eq('id', existing.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
   await recordAuditHistory({
     entityType: 'paid_ad',
     entityId: existing.id,
@@ -577,12 +751,66 @@ export async function updatePartnerPaidAd(params: {
   return { success: true, ad: updated };
 }
 
+export async function deletePartnerPaidAd(params: {
+  actor: AppUser;
+  adId: string;
+}): Promise<{ success: boolean; error?: string; statusCode?: number }> {
+  await ensurePaidAdsHydrated();
+  const store = getPaidAdsStore();
+  const existing = store.ads.find((a) => a.id === params.adId && !a.deletedAt);
+  if (!existing) return { success: false, error: 'Advertisement not found.', statusCode: 404 };
+
+  const isAdmin =
+    params.actor.role === 'super_admin' ||
+    (params.actor.role === 'village_admin' &&
+      (!params.actor.villageId || existing.villageId === params.actor.villageId));
+
+  if (existing.advertiserId !== params.actor.id && !isAdmin) {
+    return { success: false, error: 'Forbidden: you can only delete your own advertisements.', statusCode: 403 };
+  }
+
+  const nowIso = new Date().toISOString();
+  const auditActor = actorFromUser(params.actor);
+  store.ads = store.ads.map((a) =>
+    a.id === existing.id ? { ...a, deletedAt: nowIso, deletedBy: params.actor.id } : a
+  );
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('paid_advertisements')
+        .update({
+          deleted_at: nowIso,
+          deleted_by: params.actor.id,
+        })
+        .eq('id', existing.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
+  await recordAuditHistory({
+    entityType: 'paid_ad',
+    entityId: existing.id,
+    action: 'soft_delete',
+    actor: auditActor,
+    changes: {
+      deletedAt: { before: null, after: nowIso },
+    },
+    createdAt: nowIso,
+  });
+
+  return { success: true };
+}
+
 export async function adminModeratePaidAd(params: {
   actor: AppUser;
   adId: string;
   action: 'approve' | 'reject' | 'activate' | 'deactivate';
   reason?: string;
 }): Promise<{ success: boolean; ad?: PaidAdvertisementRecord; error?: string; statusCode?: number }> {
+  await ensurePaidAdsHydrated();
   const store = getPaidAdsStore();
   const existing = store.ads.find((a) => a.id === params.adId && !a.deletedAt);
   if (!existing) return { success: false, error: 'Advertisement not found.', statusCode: 404 };
@@ -596,6 +824,22 @@ export async function adminModeratePaidAd(params: {
       success: false,
       error: 'Forbidden: Local Admin cannot moderate advertisements outside their assigned area.',
       statusCode: 403,
+    };
+  }
+
+  if ((params.action === 'approve' || params.action === 'activate') && existing.advertisementStatus === 'active') {
+    return {
+      success: false,
+      error: 'Advertisement is already approved and active.',
+      statusCode: 409,
+    };
+  }
+
+  if (params.action === 'reject' && existing.advertisementStatus === 'rejected') {
+    return {
+      success: false,
+      error: 'Advertisement is already rejected.',
+      statusCode: 409,
     };
   }
 
@@ -685,7 +929,8 @@ export async function adminModeratePaidAd(params: {
   return { success: true, ad: next };
 }
 
-export function listPublicActivePaidAds(filters?: { villageId?: string; category?: string }): PaidAdvertisementRecord[] {
+export async function listPublicActivePaidAds(filters?: { villageId?: string; category?: string }): Promise<PaidAdvertisementRecord[]> {
+  await ensurePaidAdsHydrated();
   const all = getAllAdsSynced();
   return all.filter((ad) => {
     if (ad.advertisementStatus !== 'active' || ad.paymentStatus !== 'succeeded') return false;
@@ -710,18 +955,20 @@ export function listPublicActivePaidAds(filters?: { villageId?: string; category
   });
 }
 
-export function listAdvertiserPaidAds(advertiserId: string): PaidAdvertisementRecord[] {
+export async function listAdvertiserPaidAds(advertiserId: string): Promise<PaidAdvertisementRecord[]> {
+  await ensurePaidAdsHydrated();
   return getAllAdsSynced().filter((ad) => ad.advertiserId === advertiserId);
 }
 
-export function listAdminPaidAds(actor: AppUser, filters?: {
+export async function listAdminPaidAds(actor: AppUser, filters?: {
   role?: string;
   status?: string;
   paymentStatus?: string;
   dateRange?: 'all' | 'today' | '7d' | '30d' | 'this_month' | 'prev_month' | 'custom';
   fromDate?: string;
   toDate?: string;
-}): PaidAdvertisementRecord[] {
+}): Promise<PaidAdvertisementRecord[]> {
+  await ensurePaidAdsHydrated();
   const all = getAllAdsSynced();
   const now = new Date();
 
@@ -833,6 +1080,34 @@ export async function submitPaidAdLead(params: {
     enquiriesCount: ad.enquiriesCount + 1,
   };
 
+  const db = await getDb();
+  if (db) {
+    try {
+      await db.from('paid_ad_leads').insert({
+        id: lead.id,
+        ad_id: lead.adId,
+        ad_title: lead.adTitle,
+        advertiser_id: lead.advertiserId,
+        advertiser_role: lead.advertiserRole,
+        customer_id: lead.customerId || null,
+        lead_name: lead.leadName,
+        contact_phone: lead.contactPhone,
+        email: lead.email || null,
+        message: lead.message,
+        consent_shared: lead.consentShared,
+        lead_status: lead.leadStatus,
+        created_by: lead.createdBy,
+        created_at: lead.createdAt,
+      });
+      await db
+        .from('paid_advertisements')
+        .update({ enquiries_count: ad.enquiriesCount + 1 })
+        .eq('id', ad.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+
   await recordAuditHistory({
     entityType: 'paid_ad_lead',
     entityId: leadId,
@@ -848,14 +1123,16 @@ export async function submitPaidAdLead(params: {
   return { success: true, lead };
 }
 
-export function listPaidAdLeadsForAdvertiser(advertiserId: string): PaidAdLeadRecord[] {
+export async function listPaidAdLeadsForAdvertiser(advertiserId: string): Promise<PaidAdLeadRecord[]> {
+  await ensurePaidAdsHydrated();
   return getPaidAdsStore().leads.filter((l) => l.advertiserId === advertiserId && !l.deletedAt);
 }
 
-export function listPaidAdLeadsForAdmin(actor: AppUser): PaidAdLeadRecord[] {
+export async function listPaidAdLeadsForAdmin(actor: AppUser): Promise<PaidAdLeadRecord[]> {
+  await ensurePaidAdsHydrated();
   const store = getPaidAdsStore();
   if (actor.role === 'super_admin') return store.leads.filter((l) => !l.deletedAt);
-  const allowedAdIds = new Set(listAdminPaidAds(actor).map((a) => a.id));
+  const allowedAdIds = new Set((await listAdminPaidAds(actor)).map((a) => a.id));
   return store.leads.filter((l) => !l.deletedAt && allowedAdIds.has(l.adId));
 }
 
@@ -886,6 +1163,23 @@ export async function updatePaidAdLeadStatus(params: {
     updatedAt: audit.updatedAt,
   };
   store.leads[idx] = updated;
+
+  const db = await getDb();
+  if (db) {
+    try {
+      await db
+        .from('paid_ad_leads')
+        .update({
+          lead_status: updated.leadStatus,
+          follow_up_notes: updated.followUpNotes || null,
+          updated_by: updated.updatedBy,
+          updated_at: updated.updatedAt,
+        })
+        .eq('id', existing.id);
+    } catch {
+      // keep memory store synchronized
+    }
+  }
 
   // Update conversion count on parent ad if newly converted
   if (existing.leadStatus !== 'converted' && params.leadStatus === 'converted') {

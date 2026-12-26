@@ -103,6 +103,8 @@ export const createEnquirySchema = z.object({
   targetType: z.enum(['provider', 'business', 'property']).default('provider'),
   targetId: z.string().trim().min(1).max(80),
   targetName: z.string().trim().min(1).max(160),
+  listingId: z.string().trim().max(80).optional(),
+  interactionType: z.enum(['booking', 'call', 'whatsapp']).optional().default('booking'),
   villageId: z.string().trim().min(1).max(64),
   villageName: z.string().trim().min(1).max(80),
   serviceRequested: z.string().trim().min(2).max(160),

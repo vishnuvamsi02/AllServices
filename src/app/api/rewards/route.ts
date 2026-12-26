@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const month = Number(searchParams.get('month') || 11);
   const year = Number(searchParams.get('year') || 2026);
 
-  return NextResponse.json(getRewardsSnapshot(auth.user, month, year));
+  return NextResponse.json(await getRewardsSnapshot(auth.user, month, year));
 }
 
 export async function POST(request: Request) {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid reward selection' }, { status: 400 });
     }
 
-    const result = submitCustomerRewardClaim(
+    const result = await submitCustomerRewardClaim(
       auth.user,
       parsed.data.rewardId,
       parsed.data.month || 11,
