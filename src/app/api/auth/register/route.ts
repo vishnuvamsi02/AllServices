@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { attachSessionCookie } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
-import { findRegisteredUser, registerOnboardedListingInCatalog, saveRegisteredUser, updateProviderProfileRecord } from '@/lib/db/repository';
+import { checkGlobalEmailAndPhoneUniqueness, registerOnboardedListingInCatalog, saveRegisteredUser, updateProviderProfileRecord } from '@/lib/db/repository';
 import { hashPassword } from '@/lib/security/crypto';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
 import { normalizeIndianPhone, publicRegisterSchema, sanitizeText } from '@/lib/security/sanitize';
@@ -31,15 +31,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Please provide a valid 10-digit mobile number.' }, { status: 400 });
     }
 
-    const cleanEmail = parsed.data.email?.trim() || `${cleanPhone}@atozservices.local`;
+    const cleanEmail = parsed.data.email.trim().toLowerCase();
     const village = MOCK_VILLAGES.find((v) => v.id === parsed.data.villageId) || MOCK_VILLAGES[0];
     const passwordHash = hashPassword(parsed.data.password);
 
-    if (findRegisteredUser(cleanPhone)) {
-      return NextResponse.json(
-        { error: 'An account with this mobile number already exists. Please sign in instead.' },
-        { status: 409 }
-      );
+    const dupCheck = await checkGlobalEmailAndPhoneUniqueness(cleanEmail, cleanPhone);
+    if (dupCheck.error) {
+      return NextResponse.json({ error: dupCheck.error }, { status: 409 });
     }
 
     let userId = `user_${Date.now()}`;
@@ -62,13 +60,52 @@ export async function POST(request: Request) {
         });
         if (error) {
           logServerEvent('warn', 'auth/register', 'Supabase admin createUser error', { code: error.code });
-          const isDuplicate = error.message?.toLowerCase().includes('already') || error.status === 422;
-          return NextResponse.json(
-            { error: isDuplicate ? 'An account with these details already exists.' : 'Unable to register account.' },
-            { status: isDuplicate ? 409 : 400 }
-          );
+          const msg = (error.message || '').toLowerCase();
+          const isDuplicate = msg.includes('already') || error.status === 422;
+          if (isDuplicate) {
+            return NextResponse.json(
+              {
+                error: msg.includes('phone')
+                  ? 'This mobile number is already registered. Please use your existing account.'
+                  : 'This email address is already registered. Please log in using your existing account.',
+              },
+              { status: 409 }
+            );
+          }
+          return NextResponse.json({ error: 'Unable to register account.' }, { status: 400 });
         }
         if (created.user) userId = created.user.id;
+
+        const { error: profErr } = await adminClient.from('profiles').upsert(
+          {
+            id: userId,
+            auth_user_id: userId,
+            full_name: cleanName,
+            email: cleanEmail,
+            phone: cleanPhone,
+            role: parsed.data.role,
+            village_id: village.id,
+            village_name: village.name,
+            business_name: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : null,
+            trade_category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : null,
+            is_verified: parsed.data.role === 'customer',
+          },
+          { onConflict: 'id' }
+        );
+        if (profErr) {
+          if (profErr.code === '23505') {
+            await adminClient.auth.admin.deleteUser(userId).catch(() => {});
+            const errText = (profErr.message || profErr.details || '').toLowerCase();
+            return NextResponse.json(
+              {
+                error: errText.includes('email')
+                  ? 'This email address is already registered. Please log in using your existing account.'
+                  : 'This mobile number is already registered. Please use your existing account.',
+              },
+              { status: 409 }
+            );
+          }
+        }
       } else {
         const supabase = await createSupabaseServerClient();
         if (supabase) {
@@ -95,7 +132,7 @@ export async function POST(request: Request) {
     const appUser: AppUser = {
       id: userId,
       name: cleanName,
-      email: parsed.data.email?.trim() || undefined,
+      email: cleanEmail,
       phone: cleanPhone,
       role: parsed.data.role,
       villageId: village.id,
@@ -112,6 +149,8 @@ export async function POST(request: Request) {
       parsed.data.role === 'business' ||
       parsed.data.role === 'property_owner'
     ) {
+      const defaultCategory =
+        parsed.data.role === 'property_owner' ? 'Residential Plot' : 'General Services';
       await registerOnboardedListingInCatalog({
         id: userId,
         role: parsed.data.role,
@@ -119,8 +158,8 @@ export async function POST(request: Request) {
         phone: cleanPhone,
         villageId: village.id,
         villageName: village.name,
-        businessName: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : undefined,
-        category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : undefined,
+        businessName: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : cleanName,
+        category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : defaultCategory,
       });
       if (parsed.data.role === 'provider') {
         const waDigits =

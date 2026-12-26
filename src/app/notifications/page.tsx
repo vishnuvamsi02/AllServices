@@ -16,6 +16,8 @@ import {
   LogIn,
   BellOff,
   Sparkles,
+  Trash2,
+  X,
 } from 'lucide-react';
 
 export default function NotificationsPage() {
@@ -26,6 +28,8 @@ export default function NotificationsPage() {
     getUnreadCountForRole,
     markNotificationRead,
     markAllNotificationsReadForRole,
+    clearNotification,
+    clearAllNotificationsForRole,
   } = useMarketplace();
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'unread' | 'booking' | 'reward' | 'system'>('all');
@@ -124,15 +128,29 @@ export default function NotificationsPage() {
               </div>
             </div>
 
-            {effectiveRole !== 'guest' && unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={() => markAllNotificationsReadForRole(effectiveRole, currentUser?.id)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-black transition-all shrink-0"
-              >
-                <CheckCheck className="w-4 h-4 text-emerald-300" />
-                <span>{isTelugu ? 'అన్నీ చదివినట్లు గుర్తించు' : 'Mark All Read'}</span>
-              </button>
+            {effectiveRole !== 'guest' && (unreadCount > 0 || allRoleNotifications.length > 0) && (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => markAllNotificationsReadForRole(effectiveRole, currentUser?.id)}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-black transition-all"
+                  >
+                    <CheckCheck className="w-4 h-4 text-emerald-300" />
+                    <span>{isTelugu ? 'అన్నీ చదివినట్లు గుర్తించు' : 'Mark All Read'}</span>
+                  </button>
+                )}
+                {allRoleNotifications.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => clearAllNotificationsForRole(effectiveRole, currentUser?.id)}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/30 text-rose-100 text-xs font-black transition-all"
+                  >
+                    <Trash2 className="w-4 h-4 text-rose-300" />
+                    <span>{isTelugu ? 'అన్నీ క్లియర్ చేయండి' : 'Clear All'}</span>
+                  </button>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -235,9 +253,23 @@ export default function NotificationsPage() {
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] font-semibold text-slate-400">
-                              {n.timestamp}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-semibold text-slate-400">
+                                {n.timestamp}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  clearNotification(n.id);
+                                }}
+                                aria-label="Clear notification"
+                                title={isTelugu ? 'నోటిఫికేషన్ తొలగించు' : 'Clear notification'}
+                                className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
                           </div>
 
                           <h3 className="text-sm sm:text-base font-black text-slate-900 mt-1.5 leading-snug">

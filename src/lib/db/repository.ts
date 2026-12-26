@@ -1814,34 +1814,226 @@ export function markNotificationsRead(user: AppUser, notificationId?: string) {
   });
 }
 
-export function listSupportTicketsForUser(user: AppUser): SupportTicket[] {
+export function clearNotificationsForUser(user: AppUser, notificationId?: string) {
   const store = getStore();
+  store.notifications = store.notifications.filter((n) => {
+    const isOwner =
+      user.role === 'super_admin'
+        ? n.userRole === 'super_admin' || n.userRole === 'village_admin'
+        : n.userRole === user.role && (n.userId === user.id || n.userId === 'all');
+    if (!isOwner) return true;
+    if (notificationId) {
+      return n.id !== notificationId;
+    }
+    return false;
+  });
+}
+
+export interface UserFavoritesRecord {
+  providers: string[];
+  businesses: string[];
+  properties: string[];
+}
+
+const gFav = globalThis as unknown as { __a2zUserFavorites?: Map<string, UserFavoritesRecord> };
+function getFavMemMap(): Map<string, UserFavoritesRecord> {
+  if (!gFav.__a2zUserFavorites) {
+    gFav.__a2zUserFavorites = new Map();
+  }
+  return gFav.__a2zUserFavorites;
+}
+
+export async function getUserFavorites(userId: string): Promise<UserFavoritesRecord> {
+  const mem = getFavMemMap();
+  const db = await getDbClient();
+  if (db) {
+    try {
+      const { data, error } = await db
+        .from('user_favorites')
+        .select('providers, businesses, properties')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (!error && data) {
+        const rec: UserFavoritesRecord = {
+          providers: Array.isArray(data.providers) ? data.providers : [],
+          businesses: Array.isArray(data.businesses) ? data.businesses : [],
+          properties: Array.isArray(data.properties) ? data.properties : [],
+        };
+        mem.set(userId, rec);
+        return rec;
+      }
+    } catch {
+      // fall back to in-memory map if table is not yet created
+    }
+  }
+  return mem.get(userId) || { providers: [], businesses: [], properties: [] };
+}
+
+export async function toggleUserFavorite(
+  userId: string,
+  type: 'providers' | 'businesses' | 'properties',
+  itemId: string
+): Promise<UserFavoritesRecord> {
+  const current = await getUserFavorites(userId);
+  const list = current[type] || [];
+  const exists = list.includes(itemId);
+  const updated: UserFavoritesRecord = {
+    ...current,
+    [type]: exists ? list.filter((id) => id !== itemId) : [...list, itemId],
+  };
+  getFavMemMap().set(userId, updated);
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      await db.from('user_favorites').upsert(
+        {
+          user_id: userId,
+          providers: updated.providers,
+          businesses: updated.businesses,
+          properties: updated.properties,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      );
+    } catch {
+      // keep memory store synchronized
+    }
+  }
+  return updated;
+}
+
+function mapDbSupportTicketRow(row: any): SupportTicket {
+  return {
+    id: row.id,
+    ticketCode: row.ticket_code,
+    customerId: row.customer_id,
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    accountType: row.account_type || 'customer',
+    villageName: row.village_name || undefined,
+    category: row.category,
+    categoryLabel: row.category_label || undefined,
+    subject: row.subject,
+    description: row.description,
+    status: row.status || 'submitted',
+    priority: row.priority || 'normal',
+    relatedBookingId: row.related_booking_id || undefined,
+    attachmentName: row.attachment_name || undefined,
+    attachmentSize: row.attachment_size || undefined,
+    attachmentUrl: row.attachment_url || undefined,
+    internalNote: row.internal_note || undefined,
+    adminResponse: row.admin_response || undefined,
+    respondedAt: row.responded_at ? formatDbTimestamp(row.responded_at) : undefined,
+    resolvedBy: row.resolved_by || undefined,
+    resolvedAt: row.resolved_at ? formatDbTimestamp(row.resolved_at) : undefined,
+    createdAt: row.created_at ? formatDbTimestamp(row.created_at) : 'Just now',
+  };
+}
+
+export async function listSupportTicketsForUser(user: AppUser): Promise<SupportTicket[]> {
+  const store = getStore();
+  const db = await getDbClient();
+  if (db) {
+    try {
+      let query = db.from('support_tickets').select('*').order('created_at', { ascending: false });
+      if (user.role !== 'village_admin' && user.role !== 'super_admin') {
+        query = query.eq('customer_id', user.id);
+      }
+      const { data, error } = await query;
+      if (!error && Array.isArray(data)) {
+        const memById = new Map(store.supportTickets.map((t) => [t.id, t]));
+        const dbTickets = data.map((row: any) => {
+          const mapped = mapDbSupportTicketRow(row);
+          const mem = memById.get(mapped.id);
+          if (mem) {
+            return {
+              ...mapped,
+              accountType: mapped.accountType || mem.accountType,
+              attachmentUrl: mapped.attachmentUrl || mem.attachmentUrl,
+              internalNote: mapped.internalNote || mem.internalNote,
+              status: mem.status === 'under_review' && mapped.status === 'submitted' ? 'under_review' : mapped.status,
+            };
+          }
+          return mapped;
+        });
+        const dbIds = new Set(dbTickets.map((t) => t.id));
+        const memOnly = store.supportTickets.filter((t) => !dbIds.has(t.id));
+        const merged = [...memOnly, ...dbTickets];
+        if (user.role === 'village_admin' || user.role === 'super_admin') {
+          store.supportTickets = merged;
+          return merged;
+        }
+        return merged.filter((t) => t.customerId === user.id);
+      }
+    } catch {
+      // fall back to in-memory store
+    }
+  }
   if (user.role === 'village_admin' || user.role === 'super_admin') {
     return store.supportTickets;
   }
   return store.supportTickets.filter((t) => t.customerId === user.id);
 }
 
-export function createSupportTicketRecord(
+export async function createSupportTicketRecord(
   user: AppUser,
-  data: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status' | 'customerId'>
-): SupportTicket {
+  data: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status' | 'customerId' | 'accountType'>
+): Promise<SupportTicket> {
   const store = getStore();
+  const nowIso = new Date().toISOString();
   const ticket: SupportTicket = {
     ...data,
-    id: `tkt_${Date.now()}`,
+    customerName: data.customerName || user.name,
+    customerPhone: data.customerPhone || user.phone,
+    villageName: data.villageName || user.villageName || 'Kaza',
+    id: `tkt_${Date.now()}_${Math.floor(100 + Math.random() * 899)}`,
     ticketCode: `TKT-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`,
     customerId: user.id,
+    accountType: user.role,
     status: 'submitted',
-    createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    createdAt: formatDbTimestamp(nowIso),
   };
   store.supportTickets = [ticket, ...store.supportTickets];
+
+  const db = await getDbClient();
+  if (db) {
+    const corePayload = {
+      id: ticket.id,
+      ticket_code: ticket.ticketCode,
+      customer_id: ticket.customerId,
+      customer_name: ticket.customerName,
+      customer_phone: ticket.customerPhone,
+      village_name: ticket.villageName || null,
+      category: ticket.category,
+      category_label: ticket.categoryLabel || null,
+      subject: ticket.subject,
+      description: ticket.description,
+      status: 'submitted',
+      priority: ticket.priority,
+      related_booking_id: ticket.relatedBookingId || null,
+      attachment_name: ticket.attachmentName || null,
+      attachment_size: ticket.attachmentSize || null,
+      created_at: nowIso,
+    };
+    const { error: insErr } = await db.from('support_tickets').insert({
+      ...corePayload,
+      account_type: user.role,
+      attachment_url: ticket.attachmentUrl || null,
+    });
+    if (insErr) {
+      await db.from('support_tickets').insert(corePayload);
+    }
+  }
+
   void recordAuditHistory({
     entityType: 'support_ticket',
     entityId: ticket.id,
     action: 'create',
     actor: actorFromUser(user),
     changes: {
+      accountType: { before: null, after: user.role },
+      category: { before: null, after: ticket.category },
       subject: { before: null, after: ticket.subject },
       status: { before: null, after: ticket.status },
     },
@@ -1849,25 +2041,82 @@ export function createSupportTicketRecord(
   return ticket;
 }
 
-export function updateSupportTicketRecord(
+export async function updateSupportTicketRecord(
   actor: AppUser,
   ticketId: string,
-  updates: { status?: SupportTicket['status']; adminResponse?: string }
-): SupportTicket | null {
+  updates: { status?: SupportTicket['status']; adminResponse?: string; internalNote?: string }
+): Promise<SupportTicket | null> {
   const store = getStore();
-  const idx = store.supportTickets.findIndex((t) => t.id === ticketId || t.ticketCode === ticketId);
+  let idx = store.supportTickets.findIndex((t) => t.id === ticketId || t.ticketCode === ticketId);
+  const db = await getDbClient();
+
+  if (idx === -1 && db) {
+    const { data: foundRow } = await db
+      .from('support_tickets')
+      .select('*')
+      .or(`id.eq.${ticketId},ticket_code.eq.${ticketId}`)
+      .maybeSingle();
+    if (foundRow) {
+      store.supportTickets = [mapDbSupportTicketRow(foundRow), ...store.supportTickets];
+      idx = 0;
+    }
+  }
   if (idx === -1) return null;
+
   const existing = store.supportTickets[idx];
+  const nowIso = new Date().toISOString();
+  const nextStatus = updates.status || existing.status;
+  const isFinal = nextStatus === 'resolved' || nextStatus === 'closed';
   const next: SupportTicket = {
     ...existing,
     ...updates,
-    resolvedBy: updates.status === 'resolved' ? actor.name : existing.resolvedBy,
-    resolvedAt:
-      updates.status === 'resolved'
-        ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        : existing.resolvedAt,
+    status: nextStatus,
+    respondedAt: updates.adminResponse ? formatDbTimestamp(nowIso) : existing.respondedAt,
+    resolvedBy: isFinal ? actor.name : existing.resolvedBy,
+    resolvedAt: isFinal ? formatDbTimestamp(nowIso) : existing.resolvedAt,
   };
   store.supportTickets[idx] = next;
+
+  if (db) {
+    const coreUpdate: Record<string, unknown> = {
+      status: nextStatus === 'under_review' ? 'submitted' : nextStatus,
+      admin_response: next.adminResponse || null,
+      resolved_by: next.resolvedBy || null,
+      resolved_at: isFinal ? nowIso : null,
+    };
+    const { error: updErr } = await db
+      .from('support_tickets')
+      .update({
+        ...coreUpdate,
+        status: nextStatus,
+        internal_note: next.internalNote || null,
+        responded_at: updates.adminResponse ? nowIso : undefined,
+      })
+      .eq('id', existing.id);
+    if (updErr) {
+      await db.from('support_tickets').update(coreUpdate).eq('id', existing.id);
+    }
+  }
+
+  // Notify submitting user when status changes or admin responds
+  const targetRole = (existing.accountType as AppUser['role']) || 'customer';
+  store.notifications = [
+    {
+      id: `notif_tkt_${Date.now()}`,
+      userId: existing.customerId,
+      userRole: targetRole,
+      title: `Support Update (#${existing.ticketCode})`,
+      message: updates.adminResponse
+        ? `Admin responded to "${existing.subject}": ${updates.adminResponse}`
+        : `Your ${existing.category === 'suggestion' ? 'suggestion' : 'complaint'} "${existing.subject}" status is now ${nextStatus.replace(/_/g, ' ').toUpperCase()}.`,
+      type: 'system',
+      timestamp: 'Just now',
+      read: false,
+      actionUrl: '/support?tab=track',
+    },
+    ...store.notifications,
+  ];
+
   void recordAuditHistory({
     entityType: 'support_ticket',
     entityId: next.id,
@@ -1876,6 +2125,7 @@ export function updateSupportTicketRecord(
     changes: {
       status: { before: existing.status, after: next.status },
       ...(updates.adminResponse ? { adminResponse: { before: existing.adminResponse ?? null, after: updates.adminResponse } } : {}),
+      ...(updates.internalNote ? { internalNote: { before: existing.internalNote ?? null, after: updates.internalNote } } : {}),
     },
   });
   return next;
@@ -2093,23 +2343,92 @@ export async function registerOnboardedListingInCatalog(params: {
 
 export function saveRegisteredUser(user: AppUser, passwordHash?: string) {
   const store = getStore();
-  const existing = store.registeredUsers.get(user.phone);
-  store.registeredUsers.set(user.phone, {
+  const normPhone = user.phone.replace(/\D/g, '').slice(-10) || user.phone;
+  const normEmail = user.email?.trim().toLowerCase() || undefined;
+  const existing = store.registeredUsers.get(normPhone);
+  store.registeredUsers.set(normPhone, {
     ...user,
+    phone: normPhone,
+    email: normEmail,
     passwordHash: passwordHash ?? existing?.passwordHash,
   });
 }
 
 export function findRegisteredUser(phoneOrEmail: string): (AppUser & { passwordHash?: string }) | undefined {
   const store = getStore();
-  const byPhone = store.registeredUsers.get(phoneOrEmail);
+  const trimmed = phoneOrEmail.trim();
+  const normPhone = trimmed.includes('@') ? trimmed : trimmed.replace(/\D/g, '').slice(-10) || trimmed;
+  const byPhone = store.registeredUsers.get(normPhone);
   if (byPhone) return byPhone;
+  const lower = trimmed.toLowerCase();
   for (const u of Array.from(store.registeredUsers.values())) {
-    if (u.email && u.email.toLowerCase() === phoneOrEmail.toLowerCase()) {
+    if (u.email && u.email.toLowerCase() === lower) {
       return u;
     }
   }
   return undefined;
+}
+
+export async function checkGlobalEmailAndPhoneUniqueness(
+  email: string | undefined,
+  phone: string
+): Promise<{ conflictField?: 'email' | 'phone'; error?: string }> {
+  const normEmail = email?.trim().toLowerCase() || '';
+  const normPhone = phone.replace(/\D/g, '').slice(-10);
+
+  const store = getStore();
+  if (normEmail) {
+    for (const u of Array.from(store.registeredUsers.values())) {
+      if (u.email && u.email.trim().toLowerCase() === normEmail) {
+        return {
+          conflictField: 'email',
+          error: 'This email address is already registered. Please log in using your existing account.',
+        };
+      }
+    }
+  }
+  if (normPhone && store.registeredUsers.has(normPhone)) {
+    return {
+      conflictField: 'phone',
+      error: 'This mobile number is already registered. Please use your existing account.',
+    };
+  }
+
+  const db = await getDbClient();
+  if (db) {
+    try {
+      if (normEmail) {
+        const { data: emailMatch } = await db
+          .from('profiles')
+          .select('id')
+          .ilike('email', normEmail)
+          .limit(1);
+        if (emailMatch && emailMatch.length > 0) {
+          return {
+            conflictField: 'email',
+            error: 'This email address is already registered. Please log in using your existing account.',
+          };
+        }
+      }
+      if (normPhone) {
+        const { data: phoneMatch } = await db
+          .from('profiles')
+          .select('id, phone')
+          .or(`phone.eq.${normPhone},phone.eq.+91${normPhone},phone.eq.91${normPhone}`)
+          .limit(1);
+        if (phoneMatch && phoneMatch.length > 0) {
+          return {
+            conflictField: 'phone',
+            error: 'This mobile number is already registered. Please use your existing account.',
+          };
+        }
+      }
+    } catch {
+      // fall through to auth/constraint checks
+    }
+  }
+
+  return {};
 }
 
 // ---------------------------------------------------------------------------

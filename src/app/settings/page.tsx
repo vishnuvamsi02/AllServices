@@ -12,6 +12,7 @@ import {
   Edit3,
   Megaphone,
   Heart,
+  Lock,
   Bell,
   Briefcase,
   Headphones,
@@ -41,6 +42,18 @@ export default function SettingsPage() {
   const userSubtitle = isGuest ? (isTelugu ? 'లాగిన్ లేదా సైన్ అప్ చేయండి' : 'Login or Sign up to access account') : (currentUser?.phone || currentUser?.email || 'Logged in');
 
   const menuItems = [
+    ...(role !== 'guest'
+      ? [
+          {
+            id: 'change_password',
+            labelEn: 'Change Password',
+            labelTe: 'పాస్‌వర్డ్ మార్చండి',
+            href: '/settings/change-password',
+            icon: Lock,
+            color: 'bg-indigo-50 text-indigo-600',
+          },
+        ]
+      : []),
     ...(role === 'village_admin' || role === 'super_admin'
       ? [
           {
@@ -53,6 +66,18 @@ export default function SettingsPage() {
           },
         ]
       : []),
+    {
+      id: 'my_favorites',
+      labelEn: 'My Favourites',
+      labelTe: 'నా ఇష్టమైనవి (Favourites)',
+      href: '/settings/favorites',
+      icon: Heart,
+      color: 'bg-rose-50 text-rose-600',
+      badge:
+        favorites.providers.length + favorites.businesses.length + favorites.properties.length > 0
+          ? `${favorites.providers.length + favorites.businesses.length + favorites.properties.length}`
+          : undefined,
+    },
     {
       id: 'shortlisted_properties',
       labelEn: 'Shortlisted Properties',
@@ -80,9 +105,9 @@ export default function SettingsPage() {
     },
     {
       id: 'raise_ticket',
-      labelEn: 'Raise a Ticket',
-      labelTe: 'సహాయం కోసం టికెట్',
-      href: '/settings/raise-ticket',
+      labelEn: 'Suggestions & Complaints',
+      labelTe: 'సలహాలు & ఫిర్యాదులు',
+      href: '/support',
       icon: Headphones,
       color: 'bg-sky-50 text-sky-600',
     },

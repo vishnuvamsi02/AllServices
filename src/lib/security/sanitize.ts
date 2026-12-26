@@ -41,16 +41,22 @@ export function sanitizeSafeImageUrl(raw: string | undefined): string | undefine
   return undefined;
 }
 
-export const publicRegisterSchema = z.object({
-  fullName: z.string().trim().min(2, 'Full name is required').max(120),
-  phone: z.string().trim().min(10, 'Valid 10-digit phone number required').max(15),
-  email: z.string().trim().email('Invalid email').optional().or(z.literal('')),
-  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
-  role: z.enum(['customer', 'provider', 'business', 'property_owner']).default('customer'),
-  villageId: z.string().trim().min(2).max(64).default('v_kaza'),
-  businessName: z.string().trim().max(120).optional(),
-  category: z.string().trim().max(80).optional(),
-});
+export const publicRegisterSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Full name is required').max(120),
+    phone: z.string().trim().min(10, 'Valid 10-digit phone number required').max(15),
+    email: z.string().trim().min(1, 'Email address is required').email('Please enter a valid email address.'),
+    password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+    confirmPassword: z.string().max(128).optional(),
+    role: z.enum(['customer', 'provider', 'business', 'property_owner']).default('customer'),
+    villageId: z.string().trim().min(2).max(64).default('v_kaza'),
+    businessName: z.string().trim().max(120).optional(),
+    category: z.string().trim().max(80).optional(),
+  })
+  .refine((data) => !data.confirmPassword || data.confirmPassword === data.password, {
+    message: 'Password and confirm password do not match.',
+    path: ['confirmPassword'],
+  });
 
 export const publicLoginSchema = z.object({
   phoneOrEmail: z.string().trim().min(3, 'Phone or email is required').max(120),
@@ -149,23 +155,25 @@ export const adminRewardActionSchema = z.object({
 });
 
 export const supportTicketCreateSchema = z.object({
-  customerName: z.string().trim().min(2).max(120),
-  customerPhone: z.string().trim().min(10).max(15),
+  customerName: z.string().trim().max(120).optional(),
+  customerPhone: z.string().trim().max(15).optional(),
   villageName: z.string().trim().max(80).optional(),
   category: z.string().trim().min(1).max(60),
   categoryLabel: z.string().trim().max(80).optional(),
-  subject: z.string().trim().min(3).max(180),
-  description: z.string().trim().min(5).max(2000),
+  subject: z.string().trim().min(3, 'Subject must be at least 3 characters').max(180),
+  description: z.string().trim().min(5, 'Description must be at least 5 characters').max(2000),
   priority: z.enum(['normal', 'high', 'urgent']).default('normal'),
   relatedBookingId: z.string().trim().max(80).optional(),
   attachmentName: z.string().trim().max(180).optional(),
   attachmentSize: z.string().trim().max(40).optional(),
+  attachmentUrl: z.string().trim().max(600000).optional(),
 });
 
 export const supportTicketUpdateSchema = z.object({
   ticketId: z.string().trim().min(1).max(80),
-  status: z.enum(['submitted', 'in_progress', 'resolved', 'closed']).optional(),
+  status: z.enum(['submitted', 'under_review', 'in_progress', 'resolved', 'closed']).optional(),
   adminResponse: z.string().trim().max(2000).optional(),
+  internalNote: z.string().trim().max(2000).optional(),
 });
 
 export const createPromoAdSchema = z.object({

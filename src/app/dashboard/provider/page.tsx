@@ -25,7 +25,7 @@ import { ServiceAreasMultiSelect } from '@/components/provider/ServiceAreasMulti
 import { WhatsAppNumberField } from '@/components/provider/WhatsAppNumberField';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import { MOCK_CATEGORIES } from '@/data/mockData';
-import { BusinessDaySchedule, Enquiry, ServiceItem } from '@/data/types';
+import { BusinessDaySchedule, Enquiry, ServiceItem, ServiceProvider } from '@/data/types';
 import {
   Wrench,
   CheckCircle2,
@@ -48,6 +48,7 @@ import {
   Tag,
   ClipboardList,
   Sparkles,
+  MessageSquare,
   Award,
   X,
   MessageSquareQuote,
@@ -86,10 +87,43 @@ function ProviderDashboardContent() {
   } = useMarketplace();
 
   const isGuest = !isLoggedIn || role === 'guest';
-  const myProfile =
-    (currentUser?.id ? providers.find((p) => p.id === currentUser.id) : undefined) ||
-    providers.find((p) => p.id === 'p_1') ||
-    providers[0];
+  const normUserPhone = currentUser?.phone?.replace(/\D/g, '').slice(-10) || '';
+  const matchedProfile = currentUser?.id
+    ? providers.find(
+        (p) =>
+          p.id === currentUser.id ||
+          (normUserPhone && p.phone?.replace(/\D/g, '').slice(-10) === normUserPhone)
+      )
+    : undefined;
+  const fallbackOwnProfile: ServiceProvider | undefined = currentUser
+    ? {
+        id: currentUser.id,
+        name: currentUser.name || 'My Service Profile',
+        teluguName: currentUser.name || 'నా సేవా ప్రొఫైల్',
+        villageId: currentUser.villageId || 'v_kaza',
+        villageName: currentUser.villageName || 'Kaza',
+        villageTelugu: currentUser.villageName || 'కాజా',
+        category: 'General Services',
+        categoryTelugu: 'సాధారణ సేవలు',
+        email: currentUser.email || '',
+        phone: currentUser.phone || '',
+        whatsapp: currentUser.phone || '',
+        experienceYears: 0,
+        rating: 0,
+        reviewCount: 0,
+        isVerified: Boolean(currentUser.isVerified),
+        avatar: '',
+        about: '',
+        aboutTelugu: '',
+        services: [],
+        workingHours: '09:00 AM - 06:00 PM',
+        workingHoursTelugu: '09:00 AM - 06:00 PM',
+        status: 'active',
+        gallery: [],
+        reviewsList: [],
+      }
+    : undefined;
+  const myProfile: ServiceProvider = matchedProfile || (isGuest ? providers[0] : fallbackOwnProfile || providers[0]);
   const featuredServiceIds =
     myProfile.featuredServiceIds !== undefined
       ? myProfile.featuredServiceIds
@@ -330,26 +364,39 @@ function ProviderDashboardContent() {
   const totalEarnings = completedJobs.reduce((sum, b) => {
     const val = typeof b.amountCharged === 'number' ? b.amountCharged : parseFloat(String(b.amount || '0').replace(/[^0-9.]/g, ''));
     return sum + (isNaN(val) ? 0 : val);
-  }, 18450);
+  }, 0);
+
+  const reviewedBookings = myBookings.filter((b) => b.reviewSubmitted && typeof b.rating === 'number');
+  const totalReviewCount = myProfile.reviewsList.length > 0 ? myProfile.reviewsList.length : reviewedBookings.length;
+  const dynamicRating =
+    myProfile.reviewsList.length > 0
+      ? Number(
+          (
+            myProfile.reviewsList.reduce((sum: number, r) => sum + (Number(r.rating) || 0), 0) /
+            myProfile.reviewsList.length
+          ).toFixed(1)
+        )
+      : reviewedBookings.length > 0
+      ? Number(
+          (
+            reviewedBookings.reduce((sum: number, b) => sum + (Number(b.rating) || 0), 0) /
+            reviewedBookings.length
+          ).toFixed(1)
+        )
+      : 0;
 
   const pendingCount = myBookings.filter((e) => e.status === 'new').length;
   const acceptedCount = myBookings.filter((e) => e.status === 'accepted').length;
   const inProgressCount = myBookings.filter((e) => e.status === 'in_progress').length;
   const closedCount = myBookings.filter((e) => e.status === 'rejected' || e.status === 'cancelled').length;
 
-  // Star breakdown derived from review list for Reviews section
+  // Star breakdown derived dynamically from actual reviews
   const ratingBreakdown = [5, 4, 3, 2, 1].map((stars) => {
-    const matches = myProfile.reviewsList.filter((r) => r.rating === stars).length;
-    const pct =
+    const matches =
       myProfile.reviewsList.length > 0
-        ? Math.round((matches / myProfile.reviewsList.length) * 100)
-        : stars === 5
-        ? 88
-        : stars === 4
-        ? 10
-        : stars === 3
-        ? 2
-        : 0;
+        ? myProfile.reviewsList.filter((r) => r.rating === stars).length
+        : reviewedBookings.filter((b) => b.rating === stars).length;
+    const pct = totalReviewCount > 0 ? Math.round((matches / totalReviewCount) * 100) : 0;
     return { stars, pct };
   });
 
@@ -512,10 +559,10 @@ function ProviderDashboardContent() {
               <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3.5 py-2.5 text-left">
                 <div className="flex items-center gap-1 text-amber-300 font-black text-base sm:text-lg leading-none">
                   <Star className="w-4 h-4 fill-current shrink-0" />
-                  <span>{myProfile.rating}</span>
+                  <span>{dynamicRating > 0 ? dynamicRating : '—'}</span>
                 </div>
                 <span className="text-[10px] text-white/75 font-bold mt-1 block">
-                  {myProfile.reviewCount} {isTelugu ? 'సమీక్షలు' : 'Reviews'}
+                  {totalReviewCount} {isTelugu ? 'సమీక్షలు' : 'Reviews'}
                 </span>
               </div>
 
@@ -555,7 +602,7 @@ function ProviderDashboardContent() {
               { id: 'promote', en: 'Promote / Post Ad (₹499)', te: 'ప్రకటన పోస్ట్ (₹499)', icon: Sparkles },
               { id: 'requests', en: `Requests (${myBookings.length})`, te: `అభ్యర్థనలు (${myBookings.length})`, icon: ClipboardList, badge: pendingCount },
               { id: 'services', en: `My Services (${myProfile.services.length})`, te: `నా సేవలు (${myProfile.services.length})`, icon: Tag },
-              { id: 'reviews', en: `Reviews (${myProfile.reviewCount})`, te: `సమీక్షలు (${myProfile.reviewCount})`, icon: Star },
+              { id: 'reviews', en: `Reviews (${totalReviewCount})`, te: `సమీక్షలు (${totalReviewCount})`, icon: Star },
             ].map((item) => {
               const Icon = item.icon;
               const isAct = activeView === item.id;
@@ -582,6 +629,13 @@ function ProviderDashboardContent() {
                 </button>
               );
             })}
+            <Link
+              href="/support"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all shrink-0"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              <span>{isTelugu ? 'సలహాలు & ఫిర్యాదులు' : 'Suggestions & Complaints'}</span>
+            </Link>
           </div>
         </div>
 
@@ -1065,18 +1119,21 @@ function ProviderDashboardContent() {
                             >
                               {isTelugu ? 'స్థితి మార్చండి:' : 'Status:'}
                             </label>
-                            <select
-                              id={`status-${b.id}`}
+                            <CustomSelect
+                              compact
+                              ariaLabel={isTelugu ? 'స్థితి మార్చండి' : 'Booking Status'}
                               value={b.status}
-                              onChange={(e) => handleStatusDropdownChange(b, e.target.value as Enquiry['status'])}
-                              className="flex-1 sm:flex-none px-3.5 py-2 rounded-full bg-white border border-amber-200/90 hover:border-amber-400 text-xs font-extrabold text-slate-800 focus:outline-none focus:border-primary shadow-2xs"
-                            >
-                              <option value="new">{isTelugu ? 'కొత్తది / పెండింగ్' : 'New / Pending'}</option>
-                              <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>
-                              <option value="in_progress">{isTelugu ? 'పనిలో ఉంది' : 'In Progress'}</option>
-                              <option value="completed">{isTelugu ? 'పూర్తయింది' : 'Completed'}</option>
-                              <option value="cancelled">{isTelugu ? 'రద్దు చేయబడింది' : 'Cancelled'}</option>
-                            </select>
+                              onChange={(val) => handleStatusDropdownChange(b, val as Enquiry['status'])}
+                              className="min-w-[155px]"
+                              buttonClassName="rounded-full border-amber-200/90 hover:border-amber-400"
+                              options={[
+                                { value: 'new', label: isTelugu ? 'కొత్తది / పెండింగ్' : 'New / Pending' },
+                                { value: 'accepted', label: isTelugu ? 'ఆమోదించబడింది' : 'Accepted' },
+                                { value: 'in_progress', label: isTelugu ? 'పనిలో ఉంది' : 'In Progress' },
+                                { value: 'completed', label: isTelugu ? 'పూర్తయింది' : 'Completed' },
+                                { value: 'cancelled', label: isTelugu ? 'రద్దు చేయబడింది' : 'Cancelled' },
+                              ]}
+                            />
                           </div>
 
                           {/* Contextual Fast Primary Actions */}
@@ -1642,7 +1699,7 @@ function ProviderDashboardContent() {
                       ))}
                     </div>
                     <span className="text-[11px] text-white/75 font-semibold block mt-1">
-                      {myProfile.reviewCount} {isTelugu ? 'మొత్తం సమీక్షలు' : 'Total Verified Reviews'}
+                      {totalReviewCount} {isTelugu ? 'మొత్తం సమీక్షలు' : 'Total Verified Reviews'}
                     </span>
                   </div>
                 </div>
@@ -1793,17 +1850,18 @@ function ProviderDashboardContent() {
                   <label className="text-xs font-extrabold text-slate-700 block mb-1">
                     {isTelugu ? 'ధర యూనిట్' : 'Pricing Unit'}
                   </label>
-                  <select
+                  <CustomSelect
                     value={srvUnit}
-                    onChange={(e) => setSrvUnit(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:outline-none focus:border-primary"
-                  >
-                    <option value="per visit">per visit</option>
-                    <option value="per service">per service</option>
-                    <option value="per hour">per hour</option>
-                    <option value="per unit">per unit</option>
-                    <option value="">Fixed Package</option>
-                  </select>
+                    onChange={setSrvUnit}
+                    ariaLabel={isTelugu ? 'ధర యూనిట్' : 'Pricing Unit'}
+                    options={[
+                      { value: 'per visit', label: 'per visit' },
+                      { value: 'per service', label: 'per service' },
+                      { value: 'per hour', label: 'per hour' },
+                      { value: 'per unit', label: 'per unit' },
+                      { value: '', label: 'Fixed Package' },
+                    ]}
+                  />
                 </div>
               </div>
 

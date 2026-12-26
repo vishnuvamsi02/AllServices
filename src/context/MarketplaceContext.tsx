@@ -104,6 +104,8 @@ interface MarketplaceContextType {
   getNotificationsForRole: (role: UserRole, userId?: string) => AppNotification[];
   getUnreadCountForRole: (role: UserRole, userId?: string) => number;
   markAllNotificationsReadForRole: (role: UserRole, userId?: string) => void;
+  clearNotification: (id: string) => void;
+  clearAllNotificationsForRole: (role: UserRole, userId?: string) => void;
 
   // Provider Services Management (with Starting Prices & Top-3 Featured Selection)
   addProviderService: (providerId: string, service: Omit<ServiceItem, 'id'>) => string;
@@ -113,8 +115,8 @@ interface MarketplaceContextType {
 
   // Support & Feedback
   supportTickets: SupportTicket[];
-  createSupportTicket: (ticketData: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status'>) => SupportTicket;
-  updateSupportTicket: (ticketId: string, updates: Partial<SupportTicket>, adminName?: string) => void;
+  createSupportTicket: (ticketData: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status'>) => Promise<SupportTicket | null>;
+  updateSupportTicket: (ticketId: string, updates: Partial<SupportTicket>, adminName?: string) => Promise<boolean>;
 
   // Bookings & Lifecycle
   addEnquiry: (data: Omit<Enquiry, 'id' | 'createdAt' | 'status'>) => string;
@@ -285,9 +287,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     businesses: string[];
     properties: string[];
   }>({
-    providers: ['p_1'],
-    businesses: ['b_godavari_auto_spares'],
-    properties: ['prop_workshop_01'],
+    providers: [],
+    businesses: [],
+    properties: [],
   });
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -299,9 +301,30 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!data) return;
-        if (Array.isArray(data.providers)) setProviders(data.providers);
-        if (Array.isArray(data.businesses)) setBusinesses(data.businesses);
-        if (Array.isArray(data.properties)) setProperties(data.properties);
+        if (Array.isArray(data.providers)) {
+          setProviders(data.providers);
+          const validIds = new Set(data.providers.map((p: ServiceProvider) => p.id));
+          setFavorites((prev) => ({
+            ...prev,
+            providers: prev.providers.filter((id) => validIds.has(id)),
+          }));
+        }
+        if (Array.isArray(data.businesses)) {
+          setBusinesses(data.businesses);
+          const validIds = new Set(data.businesses.map((b: BusinessListing) => b.id));
+          setFavorites((prev) => ({
+            ...prev,
+            businesses: prev.businesses.filter((id) => validIds.has(id)),
+          }));
+        }
+        if (Array.isArray(data.properties)) {
+          setProperties(data.properties);
+          const validIds = new Set(data.properties.map((p: PropertyListing) => p.id));
+          setFavorites((prev) => ({
+            ...prev,
+            properties: prev.properties.filter((id) => validIds.has(id)),
+          }));
+        }
         if (Array.isArray(data.promoAds) && data.promoAds.length > 0) setPromoAds(data.promoAds);
         if (data.bookingCounts && typeof data.bookingCounts === 'object') {
           setBookingCounts(data.bookingCounts);
@@ -309,6 +332,26 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       })
       .catch(() => {});
   }, [currentUser?.id, role]);
+
+  // Hydrate saved favourites from localStorage on user change
+  useEffect(() => {
+    const key = `a2z_favorites_${currentUser?.id || 'guest'}`;
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setFavorites({
+          providers: Array.isArray(parsed?.providers) ? parsed.providers : [],
+          businesses: Array.isArray(parsed?.businesses) ? parsed.businesses : [],
+          properties: Array.isArray(parsed?.properties) ? parsed.properties : [],
+        });
+      } else {
+        setFavorites({ providers: [], businesses: [], properties: [] });
+      }
+    } catch {
+      setFavorites({ providers: [], businesses: [], properties: [] });
+    }
+  }, [currentUser?.id]);
 
   // Re-sync protected role-scoped resources whenever authenticated session changes
   useEffect(() => {
@@ -319,7 +362,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       fetch('/api/notifications', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch('/api/rewards', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
       fetch('/api/support', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
-    ]).then(([enqRes, notifRes, rewRes, supRes]) => {
+      fetch('/api/favorites', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([enqRes, notifRes, rewRes, supRes, favRes]) => {
       if (enqRes.status === 'fulfilled' && Array.isArray(enqRes.value?.items)) {
         setEnquiries(enqRes.value.items);
       }
@@ -341,7 +385,19 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           setRewardClaims(rewRes.value.claims);
         }
       }
-      if (supRes.status === 'fulfilled' && Array.isArray(supRes.value?.items) && supRes.value.items.length > 0) {
+      if (favRes.status === 'fulfilled' && favRes.value?.favorites) {
+        const srvFav = favRes.value.favorites;
+        const merged = {
+          providers: Array.isArray(srvFav.providers) ? srvFav.providers : [],
+          businesses: Array.isArray(srvFav.businesses) ? srvFav.businesses : [],
+          properties: Array.isArray(srvFav.properties) ? srvFav.properties : [],
+        };
+        setFavorites(merged);
+        try {
+          window.localStorage.setItem(`a2z_favorites_${currentUser?.id || 'guest'}`, JSON.stringify(merged));
+        } catch {}
+      }
+      if (supRes.status === 'fulfilled' && Array.isArray(supRes.value?.items)) {
         setSupportTickets(supRes.value.items);
       }
     });
@@ -427,6 +483,20 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({}),
+    }).catch(() => {});
+  };
+
+  const clearNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    fetch(`/api/notifications?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }).catch(() => {});
+  };
+
+  const clearAllNotificationsForRole = (userRole: UserRole, userId?: string) => {
+    setNotifications((prev) => prev.filter((n) => !matchesNotificationRole(n, userRole, userId)));
+    fetch('/api/notifications', {
+      method: 'DELETE',
     }).catch(() => {});
   };
 
@@ -962,83 +1032,74 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   // Support & Feedback Management
-  const createSupportTicket = (
+  const createSupportTicket = async (
     data: Omit<SupportTicket, 'id' | 'ticketCode' | 'createdAt' | 'status'>
-  ): SupportTicket => {
-    const id = `tkt_${Date.now()}`;
-    const ticketCode = `TKT-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`;
-    const newTicket: SupportTicket = {
-      ...data,
-      id,
-      ticketCode,
-      status: 'submitted',
-      createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
+  ): Promise<SupportTicket | null> => {
+    try {
+      const res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ticket) {
+        showToast('error', 'Submission Failed', payload.error || 'Could not submit your suggestion or complaint.');
+        return null;
+      }
+      const created: SupportTicket = payload.ticket;
+      setSupportTickets((prev) => [created, ...prev]);
 
-    setSupportTickets((prev) => [newTicket, ...prev]);
-
-    fetch('/api/support', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    }).catch(() => {});
-
-    const notif: AppNotification = {
-      id: `notif_${Date.now()}`,
-      userId: data.customerId || 'cust_101',
-      userRole: 'customer',
-      title: 'Ticket Submitted Successfully',
-      message: `Your grievance/query #${ticketCode} has been routed to the administration team.`,
-      type: 'system',
-      timestamp: 'Just now',
-      read: false,
-      link: '/support?tab=track',
-    };
-    setNotifications((prev) => [notif, ...prev]);
-    showToast('success', 'Support Ticket Created', `Reference ID #${ticketCode} generated.`);
-    return newTicket;
+      const notif: AppNotification = {
+        id: `notif_${Date.now()}`,
+        userId: created.customerId,
+        userRole: (created.accountType as UserRole) || role,
+        title: `Submitted (#${created.ticketCode})`,
+        message: `Your ${created.category === 'suggestion' ? 'suggestion' : 'complaint'} has been sent to the administration team.`,
+        type: 'system',
+        timestamp: 'Just now',
+        read: false,
+        actionUrl: '/support?tab=track',
+      };
+      setNotifications((prev) => [notif, ...prev]);
+      showToast('success', 'Submitted Successfully', `Reference ID #${created.ticketCode} generated.`);
+      return created;
+    } catch {
+      showToast('error', 'Network Error', 'Unable to reach support server. Please try again.');
+      return null;
+    }
   };
 
-  const updateSupportTicket = (ticketId: string, updates: Partial<SupportTicket>, adminName = 'Local Admin') => {
-    setSupportTickets((prev) =>
-      prev.map((t) => {
-        if (t.id === ticketId || t.ticketCode === ticketId) {
-          const updated = {
-            ...t,
-            ...updates,
-            resolvedBy: updates.status === 'resolved' ? (updates.resolvedBy || adminName) : t.resolvedBy,
-            resolvedAt: updates.status === 'resolved' ? (updates.resolvedAt || new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : t.resolvedAt,
-          };
-
-          const notif: AppNotification = {
-            id: `notif_${Date.now()}`,
-            userId: t.customerId,
-            userRole: 'customer',
-            title: updates.status === 'resolved' ? 'Support Ticket Resolved' : 'Support Ticket Updated',
-            message: updates.status === 'resolved'
-              ? `Admin resolved your ticket #${t.ticketCode}: "${updates.adminResponse || 'Resolution provided'}"`
-              : `Your ticket #${t.ticketCode} is currently under investigation by ${adminName}.`,
-            type: 'system',
-            timestamp: 'Just now',
-            read: false,
-            link: '/support?tab=track',
-          };
-          setNotifications((nPrev) => [notif, ...nPrev]);
-          return updated;
-        }
-        return t;
-      })
-    );
-    fetch('/api/support', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ticketId,
-        status: updates.status === 'open' ? 'submitted' : updates.status,
-        adminResponse: updates.adminResponse,
-      }),
-    }).catch(() => {});
-    showToast('success', 'Ticket Updated', 'Support ticket status updated.');
+  const updateSupportTicket = async (
+    ticketId: string,
+    updates: Partial<SupportTicket>,
+    adminName = 'Admin'
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/support', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ticketId,
+          status: updates.status === 'open' ? 'submitted' : updates.status,
+          adminResponse: updates.adminResponse,
+          internalNote: updates.internalNote,
+        }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok || !payload.ticket) {
+        showToast('error', 'Update Failed', payload.error || 'Could not update support submission.');
+        return false;
+      }
+      const updatedTicket: SupportTicket = payload.ticket;
+      setSupportTickets((prev) =>
+        prev.map((t) => (t.id === ticketId || t.ticketCode === ticketId ? updatedTicket : t))
+      );
+      showToast('success', 'Submission Updated', `Ticket #${updatedTicket.ticketCode} updated by ${adminName}.`);
+      return true;
+    } catch {
+      showToast('error', 'Network Error', 'Could not update support submission.');
+      return false;
+    }
   };
 
   // Helper for enquiry status customer notification
@@ -1567,9 +1628,20 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setFavorites((prev) => {
       const list = prev[type];
       const exists = list.includes(id);
-      const updated = exists ? list.filter((item) => item !== id) : [...list, id];
-      return { ...prev, [type]: updated };
+      const updatedList = exists ? list.filter((item) => item !== id) : [...list, id];
+      const next = { ...prev, [type]: updatedList };
+      try {
+        window.localStorage.setItem(`a2z_favorites_${currentUser?.id || 'guest'}`, JSON.stringify(next));
+      } catch {}
+      return next;
     });
+    if (isLoggedIn && role !== 'guest') {
+      fetch('/api/favorites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, id }),
+      }).catch(() => {});
+    }
   };
 
   const approvePendingItem = (id: string) => {
@@ -1629,6 +1701,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         getNotificationsForRole,
         getUnreadCountForRole,
         markAllNotificationsReadForRole,
+        clearNotification,
+        clearAllNotificationsForRole,
         addProviderService,
         updateProviderService,
         removeProviderService,

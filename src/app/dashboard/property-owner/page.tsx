@@ -202,6 +202,13 @@ export default function PropertyOwnerDashboardPage() {
               </button>
             );
           })}
+          <Link
+            href="/support"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all shrink-0 border bg-white text-slate-700 border-slate-200 hover:border-primary hover:text-primary"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <span>{isTelugu ? 'సలహాలు & ఫిర్యాదులు' : 'Suggestions & Complaints'}</span>
+          </Link>
         </div>
 
         {activeTab === 'membership' && (

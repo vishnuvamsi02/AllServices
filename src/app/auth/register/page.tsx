@@ -5,17 +5,14 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
-import { useLocation } from '@/context/LocationContext';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
 import { AppCard } from '@/components/common/AppCard';
 import { UserRole } from '@/data/types';
-import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES } from '@/data/mockData';
 import {
   Phone,
   User,
   Lock,
   Mail,
-  MapPin,
   Building,
   Store,
   Wrench,
@@ -82,7 +79,6 @@ const REGISTER_ROLES: RegisterRoleMeta[] = [
 function RegisterContent() {
   const { t, isTelugu } = useLanguage();
   const { registerAccount } = useAuth();
-  const { villages } = useLocation();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -95,21 +91,14 @@ function RegisterContent() {
   const [step, setStep] = useState<1 | 2>(1);
   const [activeRole, setActiveRole] = useState<RegisterRoleMeta['key']>(initialRole);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Step 1 fields
+  // Essential account creation fields only (exactly 5 fields)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [callingCode, setCallingCode] = useState('+91');
   const [phone, setPhone] = useState('');
-  const [whatsappSameAsCalling, setWhatsappSameAsCalling] = useState(true);
-  const [whatsappCode, setWhatsappCode] = useState('+91');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [villageId, setVillageId] = useState('v_kaza');
   const [password, setPassword] = useState('');
-
-  // Step 2 role-specific fields
-  const [businessName, setBusinessName] = useState('');
-  const [category, setCategory] = useState(MOCK_CATEGORIES[0]?.name || 'Electricians');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -132,15 +121,15 @@ function RegisterContent() {
     }
     const cleanPhone = phone.replace(/\D/g, '');
     if (cleanPhone.length < 10) {
-      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit calling mobile number.');
-      return;
-    }
-    if (!whatsappSameAsCalling && whatsapp.replace(/\D/g, '').length < 10) {
-      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల వాట్సాప్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit WhatsApp number.');
+      setErrorMsg(isTelugu ? 'దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ ఇవ్వండి' : 'Please enter a valid 10-digit mobile number.');
       return;
     }
     if (password.length < 6) {
       setErrorMsg(isTelugu ? 'పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి' : 'Password must be at least 6 characters.');
+      return;
+    }
+    if (confirmPassword !== password) {
+      setErrorMsg(isTelugu ? 'పాస్‌వర్డ్ మరియు నిర్ధారణ పాస్‌వర్డ్ సరిపోలడం లేదు.' : 'Password and confirm password do not match.');
       return;
     }
 
@@ -150,35 +139,23 @@ function RegisterContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
-
-    if ((activeRole === 'business' || activeRole === 'provider') && businessName.trim().length < 2) {
-      setErrorMsg(
-        activeRole === 'business'
-          ? 'Please enter your Shop / Business Name.'
-          : 'Please enter your Workshop / Brand Name.'
-      );
+    if (confirmPassword !== password) {
+      setErrorMsg(isTelugu ? 'పాస్‌వర్డ్ మరియు నిర్ధారణ పాస్‌వర్డ్ సరిపోలడం లేదు.' : 'Password and confirm password do not match.');
+      setStep(1);
       return;
     }
-
     setIsSubmitting(true);
 
     const cleanCall = phone.replace(/\D/g, '').slice(-10);
-    const cleanWa = whatsappSameAsCalling ? cleanCall : whatsapp.replace(/\D/g, '').slice(-10);
 
     const res = await registerAccount({
       fullName: name.trim(),
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       phone: cleanCall,
-      callingCountryCode: callingCode,
-      whatsapp: cleanWa,
-      whatsappCountryCode: whatsappSameAsCalling ? callingCode : whatsappCode,
-      whatsappSameAsCalling,
       password,
+      confirmPassword,
       role: activeRole,
-      villageId,
-      businessName:
-        activeRole === 'business' || activeRole === 'provider' ? businessName.trim() : undefined,
-      category: activeRole !== 'customer' ? category : undefined,
+      villageId: 'v_kaza',
     });
 
     setIsSubmitting(false);
@@ -247,7 +224,8 @@ function RegisterContent() {
                   name.trim().length >= 2 &&
                   email.includes('@') &&
                   phone.replace(/\D/g, '').length >= 10 &&
-                  password.length >= 6
+                  password.length >= 6 &&
+                  confirmPassword === password
                 ) {
                   setStep(2);
                   setErrorMsg('');
@@ -341,81 +319,19 @@ function RegisterContent() {
 
                 <div>
                   <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                    {isTelugu ? 'కాలింగ్ మొబైల్ నంబర్ *' : 'Calling Number *'}
+                    {isTelugu ? 'మొబైల్ నంబర్ *' : 'Mobile Number *'}
                   </label>
-                  <div className="flex gap-2">
-                    <select
-                      value={callingCode}
-                      onChange={(e) => setCallingCode(e.target.value)}
-                      className="px-2.5 py-2.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-none focus:border-primary"
-                    >
-                      <option value="+91">+91</option>
-                      <option value="+1">+1</option>
-                      <option value="+971">+971</option>
-                    </select>
-                    <div className="relative flex-1">
-                      <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                      <input
-                        required
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="10-digit calling number"
-                        className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
-                      />
-                    </div>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      required
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                    />
                   </div>
-                </div>
-
-                <div className="sm:col-span-2 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-800">
-                      {isTelugu
-                        ? 'మీ వాట్సాప్ నంబర్ కాలింగ్ నంబర్ లాగే ఉందా?'
-                        : 'Is your WhatsApp number the same as your calling number?'}
-                    </span>
-                    <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-xs font-bold">
-                      <button
-                        type="button"
-                        onClick={() => setWhatsappSameAsCalling(true)}
-                        className={`px-3 py-1 rounded-md transition-colors ${
-                          whatsappSameAsCalling ? 'bg-emerald-600 text-white' : 'text-slate-600'
-                        }`}
-                      >
-                        Yes
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setWhatsappSameAsCalling(false)}
-                        className={`px-3 py-1 rounded-md transition-colors ${
-                          !whatsappSameAsCalling ? 'bg-slate-900 text-white' : 'text-slate-600'
-                        }`}
-                      >
-                        No
-                      </button>
-                    </div>
-                  </div>
-                  {!whatsappSameAsCalling && (
-                    <div className="flex gap-2">
-                      <select
-                        value={whatsappCode}
-                        onChange={(e) => setWhatsappCode(e.target.value)}
-                        className="px-2.5 py-2.5 text-xs font-bold bg-white border border-slate-200 rounded-xl outline-none focus:border-primary"
-                      >
-                        <option value="+91">+91</option>
-                        <option value="+1">+1</option>
-                        <option value="+971">+971</option>
-                      </select>
-                      <input
-                        required
-                        type="tel"
-                        value={whatsapp}
-                        onChange={(e) => setWhatsapp(e.target.value)}
-                        placeholder="Separate 10-digit WhatsApp number"
-                        className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary outline-none"
-                      />
-                    </div>
-                  )}
                 </div>
 
                 <div>
@@ -446,21 +362,27 @@ function RegisterContent() {
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                    {isTelugu ? 'స్థానిక హబ్ *' : 'Local Hub *'}
+                    {isTelugu ? 'పాస్‌వర్డ్ నిర్ధారించండి *' : 'Confirm Password *'}
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <select
-                      value={villageId}
-                      onChange={(e) => setVillageId(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary outline-none font-semibold"
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                    <input
+                      required
+                      minLength={6}
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder={isTelugu ? 'పాస్‌వర్డ్‌ను మళ్ళీ నమోదు చేయండి' : 'Re-enter your password'}
+                      className="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((s) => !s)}
+                      className="absolute right-3 top-3 text-slate-400 hover:text-slate-700"
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                     >
-                      {villages.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {isTelugu ? v.teluguName : v.name}
-                        </option>
-                      ))}
-                    </select>
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -529,11 +451,6 @@ function RegisterContent() {
                       onClick={() => {
                         setActiveRole(r.key);
                         setErrorMsg('');
-                        if (r.key === 'property_owner') {
-                          setCategory(MOCK_PROPERTY_CATEGORIES[0]?.titleEn || 'Houses / Flats for Rent');
-                        } else {
-                          setCategory(MOCK_CATEGORIES[0]?.name || 'Electricians');
-                        }
                       }}
                       className={`group p-3.5 rounded-2xl border-2 text-left transition-all duration-200 flex flex-col gap-2 active:scale-[0.98] ${
                         isSel
@@ -562,57 +479,12 @@ function RegisterContent() {
                 })}
               </div>
 
-              {(activeRole === 'provider' || activeRole === 'business') && (
-                <div>
-                  <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                    {activeRole === 'business'
-                      ? isTelugu
-                        ? 'దుకాణం / వ్యాపారం పేరు *'
-                        : 'Shop / Business Name *'
-                      : isTelugu
-                      ? 'వర్క్‌షాప్ / బ్రాండ్ పేరు *'
-                      : 'Workshop / Brand Name *'}
-                  </label>
-                  <div className="relative">
-                    <Store className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-                    <input
-                      required
-                      type="text"
-                      value={businessName}
-                      onChange={(e) => setBusinessName(e.target.value)}
-                      placeholder={
-                        activeRole === 'business' ? 'e.g. Sri Lakshmi Hardware' : 'e.g. Raju Electrical Care'
-                      }
-                      className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary outline-none"
-                    />
-                  </div>
-                </div>
-              )}
-
               {activeRole !== 'customer' && (
-                <div>
-                  <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                    {isTelugu ? 'విభాగం *' : 'Category *'}
-                  </label>
-                  <select
-                    required
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:border-primary outline-none font-semibold"
-                  >
-                    {activeRole === 'property_owner'
-                      ? MOCK_PROPERTY_CATEGORIES.map((p) => (
-                          <option key={p.id} value={p.titleEn}>
-                            {isTelugu ? p.titleTe : p.titleEn}
-                          </option>
-                        ))
-                      : MOCK_CATEGORIES.map((c) => (
-                          <option key={c.id} value={c.name}>
-                            {isTelugu ? c.teluguName : c.name}
-                          </option>
-                        ))}
-                  </select>
-                </div>
+                <p className="text-xs text-slate-500 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3.5 py-2.5">
+                  {isTelugu
+                    ? 'మీరు లాగిన్ అయిన తర్వాత ప్రొఫైల్ విభాగంలో మీ వ్యాపారం, సేవలు మరియు ప్రాంత వివరాలను పూర్తి చేయవచ్చు.'
+                    : 'You can add your business, service, or property details in your Profile settings after creating your account.'}
+                </p>
               )}
 
               <button

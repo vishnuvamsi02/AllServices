@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Upload, Trash2, Loader2, User, X, RotateCcw, Check, RefreshCw } from 'lucide-react';
+import { compressImageToFile } from '@/utils/compressImage';
 
 interface ProfilePhotoPickerProps {
   avatarUrl: string;
@@ -215,8 +216,13 @@ export const ProfilePhotoPicker: React.FC<ProfilePhotoPickerProps> = ({
 
     setBusy(true);
     try {
+      const compressedFile = await compressImageToFile(file, {
+        maxDimension: 640,
+        maxBytes: 180_000,
+        quality: 0.82,
+      });
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', compressedFile);
       if (providerId) fd.append('providerId', providerId);
 
       const res = await fetch('/api/provider/avatar', {

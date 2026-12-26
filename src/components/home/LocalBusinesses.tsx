@@ -10,14 +10,12 @@ import { ArrowRight, Store } from 'lucide-react';
 
 export const LocalBusinesses: React.FC = () => {
   const { t, isTelugu } = useLanguage();
-  const { selectedVillageId } = useLocation();
+  const { matchesSelectedLocation, getActiveLocationLabel, setSelectedVillageId, setCoverageMode } = useLocation();
   const { businesses } = useMarketplace();
 
-  const filteredBusinesses = selectedVillageId === 'all'
-    ? businesses
-    : businesses.filter((b) => b.villageId === selectedVillageId);
-
-  const displayBusinesses = filteredBusinesses.length > 0 ? filteredBusinesses : businesses;
+  const displayBusinesses = businesses.filter((b) =>
+    matchesSelectedLocation(b.villageId, b.villageName)
+  );
 
   return (
     <section className="py-14 sm:py-20 bg-surface-bg border-t border-slate-200/80">
@@ -40,11 +38,31 @@ export const LocalBusinesses: React.FC = () => {
         </div>
 
         {/* Business Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayBusinesses.slice(0, 3).map((biz) => (
-            <BusinessCard key={biz.id} business={biz} />
-          ))}
-        </div>
+        {displayBusinesses.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayBusinesses.slice(0, 3).map((biz) => (
+              <BusinessCard key={biz.id} business={biz} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3">
+            <p className="text-sm font-bold text-slate-700">
+              {isTelugu
+                ? `${getActiveLocationLabel(true)} లో ఇంకా స్థానిక వ్యాపారాలు లేవు.`
+                : `No local businesses listed in ${getActiveLocationLabel(false)} yet.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedVillageId('all');
+                setCoverageMode('all');
+              }}
+              className="px-4 py-2 rounded-full bg-primary text-white text-xs font-black"
+            >
+              {isTelugu ? 'అన్ని ప్రాంతాల వ్యాపారాలు చూడండి' : 'Show All Areas'}
+            </button>
+          </div>
+        )}
 
         {/* View All Placed Immediately After Last Visible Card */}
         <div className="mt-8 flex justify-center">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
@@ -11,7 +11,6 @@ import { UserRole } from '@/data/types';
 import {
   Lock,
   ArrowRight,
-  ShieldCheck,
   AlertCircle,
   Eye,
   EyeOff,
@@ -26,14 +25,39 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [rememberMe, setRememberMe] = useState(true);
+  const SAVED_IDENTIFIER_KEY = 'a2z_remembered_identifier';
+  const [rememberMe, setRememberMe] = useState(false);
+  const [hasSavedAccount, setHasSavedAccount] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
 
-  // Development/testing default credentials (strictly disabled in production)
-  const isDevDefaults = process.env.NODE_ENV !== 'production';
+  // Google-style Remember Me: only saved account identifier is prefilled, never passwords
+  const [emailOrPhone, setEmailOrPhone] = useState('');
+  const [password, setPassword] = useState('');
 
-  const [emailOrPhone, setEmailOrPhone] = useState(isDevDefaults ? '9848111222' : '');
-  const [password, setPassword] = useState(isDevDefaults ? '4321' : '');
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SAVED_IDENTIFIER_KEY);
+      if (saved && saved.trim()) {
+        setEmailOrPhone(saved.trim());
+        setRememberMe(true);
+        setHasSavedAccount(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleForgetSavedAccount = () => {
+    try {
+      window.localStorage.removeItem(SAVED_IDENTIFIER_KEY);
+    } catch {
+      // ignore
+    }
+    setEmailOrPhone('');
+    setPassword('');
+    setHasSavedAccount(false);
+    setRememberMe(false);
+  };
 
   // Recovery state
   const [recoveryOpen, setRecoveryOpen] = useState(false);
@@ -112,6 +136,17 @@ function LoginForm() {
       if (!res.success || !res.user) {
         setError(res.error || 'Invalid credentials. Please check your email/mobile and password.');
         return;
+      }
+      try {
+        if (rememberMe) {
+          window.localStorage.setItem(SAVED_IDENTIFIER_KEY, normalizedCred);
+          setHasSavedAccount(true);
+        } else {
+          window.localStorage.removeItem(SAVED_IDENTIFIER_KEY);
+          setHasSavedAccount(false);
+        }
+      } catch {
+        // ignore storage errors
       }
       router.replace(getSafeRedirect(getRoleDashboard(res.user.role)));
     } finally {
@@ -208,16 +243,27 @@ function LoginForm() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 font-semibold text-slate-600 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-slate-300 text-primary focus:ring-primary"
-                />
-                <span>{isTelugu ? 'నన్ను గుర్తుంచుకో' : 'Remember me'}</span>
-              </label>
+            <div className="flex items-center justify-between flex-wrap gap-2 text-xs pt-1">
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 font-semibold text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="rounded border-slate-300 text-primary focus:ring-primary"
+                  />
+                  <span>{isTelugu ? 'నన్ను గుర్తుంచుకో' : 'Remember me'}</span>
+                </label>
+                {hasSavedAccount && (
+                  <button
+                    type="button"
+                    onClick={handleForgetSavedAccount}
+                    className="font-bold text-rose-600 hover:underline"
+                  >
+                    {isTelugu ? 'సేవ్ చేసిన ఖాతాను తొలగించు' : 'Forget saved account'}
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -288,10 +334,6 @@ function LoginForm() {
               <Link href="/admin/login" className="text-slate-500 hover:text-slate-800 font-bold">
                 Admin Login
               </Link>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Encrypted Session Auth</span>
-              </span>
             </div>
           </div>
         </AppCard>

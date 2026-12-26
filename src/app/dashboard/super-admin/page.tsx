@@ -17,8 +17,10 @@ import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
 import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel';
 import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
+import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Crown,
@@ -55,7 +57,7 @@ import {
   IndianRupee,
 } from 'lucide-react';
 
-type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'memberships' | 'payments' | 'audit';
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'memberships' | 'payments' | 'support' | 'audit';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -82,7 +84,7 @@ function SuperAdminDashboardContent() {
     const tabParam = searchParams.get('tab');
     if (
       tabParam &&
-      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'memberships', 'payments', 'audit'].includes(tabParam)
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'memberships', 'payments', 'support', 'audit'].includes(tabParam)
     ) {
       setActiveTab(tabParam as SuperAdminTab);
     } else if (tabParam === 'overview') {
@@ -219,22 +221,23 @@ function SuperAdminDashboardContent() {
 
             {/* Village Scope Dropdown */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15">
+              <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 min-w-[200px]">
                 <span className="text-[10px] font-bold text-white/60 uppercase tracking-wider block px-1 mb-1">
                   {t('dashboards.superAdmin.viewingVillage')}
                 </span>
-                <select
+                <CustomSelect
+                  compact
                   value={selectedVillageScope}
-                  onChange={(e) => setSelectedVillageScope(e.target.value)}
-                  className="bg-slate-900 text-white font-bold text-xs sm:text-sm py-2 px-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-400"
-                >
-                  <option value="all">{t('dashboards.superAdmin.allVillagesOption')}</option>
-                  {allVillagesList.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedVillageScope}
+                  ariaLabel={t('dashboards.superAdmin.viewingVillage')}
+                  options={[
+                    { value: 'all', label: t('dashboards.superAdmin.allVillagesOption') },
+                    ...allVillagesList.map((v) => ({
+                      value: v.id,
+                      label: isTelugu ? v.teluguName : v.name,
+                    })),
+                  ]}
+                />
               </div>
 
               <button
@@ -449,6 +452,19 @@ function SuperAdminDashboardContent() {
 
           <button
             type="button"
+            onClick={() => setActiveTab('support')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'support'
+                ? 'bg-rose-600 text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>Suggestions &amp; Complaints</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('audit')}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'audit'
@@ -466,6 +482,9 @@ function SuperAdminDashboardContent() {
 
         {/* TAB: SUPER ADMIN PAYMENTS & REFUNDS */}
         {activeTab === 'payments' && <AdminPaymentsPanel />}
+
+        {/* TAB: SUPER ADMIN SUGGESTIONS & COMPLAINTS */}
+        {activeTab === 'support' && <AdminSupportPanel mode="super_admin" />}
 
         {/* TAB: SUPER ADMIN AUDIT TRAIL */}
         {activeTab === 'audit' && <AuditTrailPanel />}

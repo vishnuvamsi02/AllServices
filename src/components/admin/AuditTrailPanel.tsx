@@ -15,6 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import type { AuditHistoryEntry } from '@/lib/db/audit';
 
 export const AuditTrailPanel: React.FC = () => {
@@ -106,39 +107,45 @@ export const AuditTrailPanel: React.FC = () => {
               />
             </div>
 
-            <select
+            <CustomSelect
+              compact
+              ariaLabel="Filter by module"
               value={entityFilter}
-              onChange={(e) => setEntityFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Modules</option>
-              <option value="promo_ad">Promo Ads</option>
-              <option value="user">Users & Accounts</option>
-              <option value="membership">Memberships</option>
-              <option value="payment">Payments</option>
-              <option value="enquiry">Enquiries</option>
-              <option value="provider_service">Provider Services</option>
-              <option value="property">Properties</option>
-              <option value="reward_claim">Reward Claims</option>
-              <option value="support_ticket">Support Tickets</option>
-              <option value="approval">Approvals</option>
-              <option value="village_hub">Local Hubs</option>
-            </select>
+              onChange={setEntityFilter}
+              className="min-w-[155px]"
+              options={[
+                { value: 'all', label: 'All Modules' },
+                { value: 'promo_ad', label: 'Promo Ads' },
+                { value: 'user', label: 'Users & Accounts' },
+                { value: 'membership', label: 'Memberships' },
+                { value: 'payment', label: 'Payments' },
+                { value: 'enquiry', label: 'Enquiries' },
+                { value: 'provider_service', label: 'Provider Services' },
+                { value: 'property', label: 'Properties' },
+                { value: 'reward_claim', label: 'Reward Claims' },
+                { value: 'support_ticket', label: 'Support Tickets' },
+                { value: 'approval', label: 'Approvals' },
+                { value: 'village_hub', label: 'Local Hubs' },
+              ]}
+            />
 
-            <select
+            <CustomSelect
+              compact
+              ariaLabel="Filter by action"
               value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Actions</option>
-              <option value="create">Create</option>
-              <option value="update">Update</option>
-              <option value="soft_delete">Soft Delete</option>
-              <option value="status_change">Status Change</option>
-              <option value="approve">Approve</option>
-              <option value="reject">Reject</option>
-              <option value="payment">Payment</option>
-            </select>
+              onChange={setActionFilter}
+              className="min-w-[140px]"
+              options={[
+                { value: 'all', label: 'All Actions' },
+                { value: 'create', label: 'Create' },
+                { value: 'update', label: 'Update' },
+                { value: 'soft_delete', label: 'Soft Delete' },
+                { value: 'status_change', label: 'Status Change' },
+                { value: 'approve', label: 'Approve' },
+                { value: 'reject', label: 'Reject' },
+                { value: 'payment', label: 'Payment' },
+              ]}
+            />
 
             <button
               type="button"

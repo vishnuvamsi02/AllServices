@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import type { PaidAdvertisementRecord } from '@/lib/db/paidAds';
 
 interface AdminPaidAdsPanelProps {
@@ -167,53 +168,61 @@ export const AdminPaidAdsPanel: React.FC<AdminPaidAdsPanelProps> = ({ mode }) =>
           </div>
 
           {/* Filters */}
-          <div className="flex flex-wrap items-center gap-2">
-            <select
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <CustomSelect
+              compact
+              ariaLabel="Filter by advertiser role"
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Advertiser Roles</option>
-              <option value="provider">Providers</option>
-              <option value="business">Businesses</option>
-              <option value="property_owner">Property Owners</option>
-            </select>
-            <select
+              onChange={setRoleFilter}
+              options={[
+                { value: 'all', label: 'All Advertiser Roles' },
+                { value: 'provider', label: 'Providers' },
+                { value: 'business', label: 'Businesses' },
+                { value: 'property_owner', label: 'Property Owners' },
+              ]}
+            />
+            <CustomSelect
+              compact
+              ariaLabel="Filter by ad status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Ad Statuses</option>
-              <option value="paid_pending_approval">Paid – Pending Approval</option>
-              <option value="active">Active</option>
-              <option value="rejected">Rejected</option>
-              <option value="expired">Expired</option>
-              <option value="cancelled">Cancelled</option>
-              <option value="payment_failed">Payment Failed</option>
-              <option value="payment_pending">Payment Pending</option>
-            </select>
-            <select
+              onChange={setStatusFilter}
+              options={[
+                { value: 'all', label: 'All Ad Statuses' },
+                { value: 'paid_pending_approval', label: 'Paid – Pending Approval' },
+                { value: 'active', label: 'Active' },
+                { value: 'rejected', label: 'Rejected' },
+                { value: 'expired', label: 'Expired' },
+                { value: 'cancelled', label: 'Cancelled' },
+                { value: 'payment_failed', label: 'Payment Failed' },
+                { value: 'payment_pending', label: 'Payment Pending' },
+              ]}
+            />
+            <CustomSelect
+              compact
+              ariaLabel="Filter by payment status"
               value={paymentFilter}
-              onChange={(e) => setPaymentFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Payments</option>
-              <option value="succeeded">Payment Succeeded</option>
-              <option value="failed">Payment Failed</option>
-              <option value="pending">Payment Pending</option>
-            </select>
-            <select
+              onChange={setPaymentFilter}
+              options={[
+                { value: 'all', label: 'All Payments' },
+                { value: 'succeeded', label: 'Payment Succeeded' },
+                { value: 'failed', label: 'Payment Failed' },
+                { value: 'pending', label: 'Payment Pending' },
+              ]}
+            />
+            <CustomSelect
+              compact
+              ariaLabel="Filter by date range"
               value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Dates</option>
-              <option value="today">Today</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="this_month">This Month</option>
-              <option value="prev_month">Previous Month</option>
-            </select>
+              onChange={setDateRange}
+              options={[
+                { value: 'all', label: 'All Dates' },
+                { value: 'today', label: 'Today' },
+                { value: '7d', label: 'Last 7 Days' },
+                { value: '30d', label: 'Last 30 Days' },
+                { value: 'this_month', label: 'This Month' },
+                { value: 'prev_month', label: 'Previous Month' },
+              ]}
+            />
           </div>
 
           {feedback && (

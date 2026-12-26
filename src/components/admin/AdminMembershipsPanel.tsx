@@ -12,6 +12,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import type { AdminMembershipView, MembershipStatus } from '@/lib/db/memberships';
 
 interface AdminMembershipsPanelProps {
@@ -140,31 +141,37 @@ export const AdminMembershipsPanel: React.FC<AdminMembershipsPanelProps> = ({ mo
               />
             </div>
 
-            <select
+            <CustomSelect
+              compact
+              ariaLabel="Filter by partner role"
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Partner Roles</option>
-              <option value="provider">Providers</option>
-              <option value="business">Local Businesses</option>
-              <option value="property_owner">Property Owners</option>
-            </select>
+              onChange={setRoleFilter}
+              className="min-w-[155px]"
+              options={[
+                { value: 'all', label: 'All Partner Roles' },
+                { value: 'provider', label: 'Providers' },
+                { value: 'business', label: 'Local Businesses' },
+                { value: 'property_owner', label: 'Property Owners' },
+              ]}
+            />
 
-            <select
+            <CustomSelect
+              compact
+              ariaLabel="Filter by membership status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="not_purchased">Inactive Membership</option>
-              <option value="pending_payment">Pending Payment</option>
-              <option value="payment_failed">Payment Failed</option>
-              <option value="exhausted">Leads Exhausted</option>
-              <option value="suspended">Suspended</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
+              onChange={setStatusFilter}
+              className="min-w-[165px]"
+              options={[
+                { value: 'all', label: 'All Statuses' },
+                { value: 'active', label: 'Active' },
+                { value: 'not_purchased', label: 'Inactive Membership' },
+                { value: 'pending_payment', label: 'Pending Payment' },
+                { value: 'payment_failed', label: 'Payment Failed' },
+                { value: 'exhausted', label: 'Leads Exhausted' },
+                { value: 'suspended', label: 'Suspended' },
+                { value: 'cancelled', label: 'Cancelled' },
+              ]}
+            />
 
             <button
               type="button"

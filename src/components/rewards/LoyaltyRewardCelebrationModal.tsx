@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award, Gift, Sparkles, X, CheckCircle2, ArrowRight, Wrench } from 'lucide-react';
+import { Award, Gift, Sparkles, CheckCircle2, ArrowRight, Wrench } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -111,15 +111,6 @@ export const LoyaltyRewardCelebrationModal: React.FC = () => {
           <div className="absolute -left-10 -top-10 w-40 h-40 rounded-full bg-amber-400/20 blur-2xl pointer-events-none" />
           <div className="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none" />
 
-          <button
-            type="button"
-            onClick={() => setCelebratingItem(null)}
-            aria-label="Close reward notification"
-            className="absolute top-3.5 right-3.5 p-2 rounded-xl text-white/75 hover:text-white hover:bg-white/15 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
           <div className="relative z-10 flex flex-col items-center text-center">
             {/* Centered Animated Reward Box */}
             <div className="relative flex items-center justify-center mb-4">
@@ -190,26 +181,6 @@ export const LoyaltyRewardCelebrationModal: React.FC = () => {
               />
             </div>
 
-            {/* 10 Visual Step Indicators */}
-            <div className="grid grid-cols-10 gap-1 pt-0.5">
-              {Array.from({ length: progress.requiredCount }).map((_, idx) => {
-                const filled = idx < progress.eligibleServiceCount;
-                const isLatest = idx === progress.eligibleServiceCount - 1;
-                return (
-                  <div
-                    key={idx}
-                    className={`h-1.5 rounded-full transition-all duration-500 ${
-                      isLatest
-                        ? 'bg-emerald-500 ring-2 ring-emerald-300/70'
-                        : filled
-                        ? 'bg-amber-400'
-                        : 'bg-slate-200'
-                    }`}
-                  />
-                );
-              })}
-            </div>
-
             <p className="text-[11px] font-semibold text-slate-600 text-center pt-0.5">
               {unlocked
                 ? isTelugu
@@ -227,7 +198,7 @@ export const LoyaltyRewardCelebrationModal: React.FC = () => {
               onClick={() => setCelebratingItem(null)}
               className="w-full min-h-[44px] py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
             >
-              {isTelugu ? 'సరే' : 'Awesome!'}
+              {isTelugu ? 'రద్దు చేయండి' : 'Cancel'}
             </button>
             <Link
               href="/rewards"

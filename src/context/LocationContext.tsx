@@ -48,7 +48,7 @@ export const EXPANDED_SUGGESTED_AREAS = [
 
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [selectedVillageId, setSelectedVillageIdState] = useState<string>('v_kaza');
-  const [coverageMode, setCoverageModeState] = useState<CoverageMode>('nearby');
+  const [coverageMode, setCoverageModeState] = useState<CoverageMode>('exact');
   const [radiusKm, setRadiusKmState] = useState<number>(15);
   const [customAreaName, setCustomAreaNameState] = useState<string>('');
   const [villages] = useState<Village[]>(MOCK_VILLAGES);
@@ -124,8 +124,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     setSelectedVillageIdState('custom');
     setCustomAreaNameState(clean);
-    // Custom areas discover pros across nearby expanding service radius cleanly
-    setCoverageMode('nearby');
+    setCoverageMode('exact');
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, 'custom');
       localStorage.setItem(CUSTOM_AREA_STORAGE_KEY, clean);
@@ -162,7 +161,6 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return isTelugu ? 'సమీప ప్రాంతాలు' : 'Nearby Areas';
   };
 
-  // Scalable matching: never leaves expanding/custom areas blank when nearby discovery is active
   const matchesSelectedLocation = (
     itemVillageId: string,
     itemVillageName?: string,
@@ -181,7 +179,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ) {
         return true;
       }
-      return coverageMode === 'nearby';
+      return false;
     }
     if (itemVillageId === selectedVillageId) return true;
     if (
@@ -191,7 +189,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     ) {
       return true;
     }
-    return coverageMode === 'nearby';
+    return false;
   };
 
   return (

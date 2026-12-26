@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
+import { compressImageToDataUrl } from '@/utils/compressImage';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import type { ManagedPromoAd } from '@/lib/db/promoAds';
 
@@ -90,24 +91,27 @@ export const AdminAdsManager: React.FC<AdminAdsManagerProps> = ({
     window.dispatchEvent(new CustomEvent('a2z:promo-ads-updated'));
   };
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
-      setFeedback({ type: 'error', text: 'Only PNG, JPEG, WEBP, or GIF images are allowed.' });
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'error', text: 'Only image files are allowed.' });
       return;
     }
-    if (file.size > 280 * 1024) {
-      setFeedback({ type: 'error', text: 'Please choose a poster image under 280 KB.' });
+    if (file.size > 10 * 1024 * 1024) {
+      setFeedback({ type: 'error', text: 'Please choose a poster image under 10 MB.' });
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((prev) => ({ ...prev, posterImageUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageToDataUrl(file, {
+        maxDimension: 1280,
+        maxBytes: 240_000,
+        quality: 0.82,
+      });
+      setForm((prev) => ({ ...prev, posterImageUrl: compressed.dataUrl }));
+    } catch {
+      setFeedback({ type: 'error', text: 'Failed to process the selected image.' });
+    }
   };
 
   const toggleRoleTarget = (roleId: string) => {

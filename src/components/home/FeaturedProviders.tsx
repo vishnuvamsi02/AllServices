@@ -10,7 +10,7 @@ import { ArrowRight, Wrench } from 'lucide-react';
 
 export const FeaturedProviders: React.FC = () => {
   const { t, isTelugu } = useLanguage();
-  const { selectedVillageId, matchesSelectedLocation } = useLocation();
+  const { selectedVillageId, matchesSelectedLocation, getActiveLocationLabel, setSelectedVillageId, setCoverageMode } = useLocation();
   const { providers } = useMarketplace();
 
   // Prioritize exact area first, then nearby expanding coverage areas
@@ -20,12 +20,9 @@ export const FeaturedProviders: React.FC = () => {
     return aExact - bExact;
   });
 
-  const filteredProviders = sortedProviders.filter((p) =>
-    matchesSelectedLocation(p.villageId, p.villageName)
+  const displayProviders = sortedProviders.filter((p) =>
+    matchesSelectedLocation(p.villageId, p.villageName, p.serviceAreas)
   );
-
-  // If none matched strict mode, fallback gracefully
-  const displayProviders = filteredProviders.length > 0 ? filteredProviders : sortedProviders;
 
   return (
     <section className="py-14 sm:py-20 bg-white border-t border-slate-200/80">
@@ -48,11 +45,31 @@ export const FeaturedProviders: React.FC = () => {
         </div>
 
         {/* Provider Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayProviders.slice(0, 3).map((provider) => (
-            <ProviderCard key={provider.id} provider={provider} />
-          ))}
-        </div>
+        {displayProviders.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {displayProviders.slice(0, 3).map((provider) => (
+              <ProviderCard key={provider.id} provider={provider} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-8 text-center space-y-3">
+            <p className="text-sm font-bold text-slate-700">
+              {isTelugu
+                ? `${getActiveLocationLabel(true)} లో ఇంకా సేవా నిపుణులు లేరు.`
+                : `No verified service providers in ${getActiveLocationLabel(false)} yet.`}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedVillageId('all');
+                setCoverageMode('all');
+              }}
+              className="px-4 py-2 rounded-full bg-primary text-white text-xs font-black"
+            >
+              {isTelugu ? 'అన్ని ప్రాంతాల నిపుణులను చూడండి' : 'Show All Areas'}
+            </button>
+          </div>
+        )}
 
         {/* View All Placed Immediately After Last Visible Card */}
         <div className="mt-8 flex justify-center">

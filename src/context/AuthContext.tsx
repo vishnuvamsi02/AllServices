@@ -13,6 +13,7 @@ interface RegisterPayload {
   whatsappSameAsCalling?: boolean;
   email?: string;
   password: string;
+  confirmPassword?: string;
   role: 'customer' | 'provider' | 'business' | 'property_owner';
   villageId: string;
   businessName?: string;

@@ -243,6 +243,13 @@ export default function CustomerDashboardPage() {
                 <Sparkles className="w-4 h-4" />
                 <span>{isTelugu ? 'సర్వీస్ బుక్ చేయండి' : 'Book Service'}</span>
               </Link>
+              <Link
+                href="/support"
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center gap-1.5"
+              >
+                <MessageSquare className="w-4 h-4 text-emerald-300" />
+                <span>{isTelugu ? 'సలహాలు & ఫిర్యాదులు' : 'Suggestions & Complaints'}</span>
+              </Link>
             </div>
           </div>
         </div>

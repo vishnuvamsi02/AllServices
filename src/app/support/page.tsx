@@ -5,6 +5,9 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { SupportCategory, TicketPriority, SupportTicket } from '@/data/types';
+import { CustomSelect } from '@/components/common/CustomSelect';
+import { SmartImage } from '@/components/common/SmartImage';
+import { compressImageToDataUrl } from '@/utils/compressImage';
 import {
   HelpCircle,
   MessageSquare,
@@ -32,7 +35,7 @@ import Link from 'next/link';
 
 export default function SupportFeedbackPage() {
   const { isTelugu } = useLanguage();
-  const { currentUser, isLoggedIn } = useAuth();
+  const { currentUser, role } = useAuth();
   const { supportTickets, createSupportTicket, enquiries, showToast } = useMarketplace();
 
   const [activeTab, setActiveTab] = useState<'submit' | 'track'>('submit');
@@ -40,62 +43,61 @@ export default function SupportFeedbackPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Form State
-  const [category, setCategory] = useState<SupportCategory>('complaint');
+  // Form State (User ID, Name, Phone, and Account Type are captured automatically from auth session)
+  const [category, setCategory] = useState<SupportCategory>('suggestion');
   const [priority, setPriority] = useState<TicketPriority>('normal');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [relatedBookingId, setRelatedBookingId] = useState('');
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
   const [attachedFileSize, setAttachedFileSize] = useState<string | null>(null);
-  const [customerName, setCustomerName] = useState(currentUser?.name || 'Ravi Teja');
-  const [customerPhone, setCustomerPhone] = useState(currentUser?.phone || '9848111222');
+  const [attachedFileUrl, setAttachedFileUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<SupportTicket | null>(null);
 
   const categories = [
     {
+      id: 'suggestion' as SupportCategory,
+      titleEn: 'Suggestion',
+      titleTe: 'సలహా (Suggestion)',
+      descEn: 'New service categories, app features, or platform improvements',
+      descTe: 'కొత్త సేవల ఆలోచనలు, యాప్ ఫీచర్లు లేదా ప్లాట్‌ఫారమ్ మెరుగుదలలు',
+      icon: ThumbsUp,
+      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    },
+    {
       id: 'complaint' as SupportCategory,
-      titleEn: 'Complaints',
-      titleTe: 'ఫిర్యాదులు (Complaints)',
-      descEn: 'Billing dispute, service quality issue, or workshop conduct concerns',
-      descTe: 'బిల్లు తేడాలు, సర్వీస్ నాణ్యత లోపాలు లేదా మెకానిక్ ప్రవర్తన సమస్యలు',
+      titleEn: 'Complaint',
+      titleTe: 'ఫిర్యాదు (Complaint)',
+      descEn: 'Billing dispute, service quality issue, or account/conduct concern',
+      descTe: 'బిల్లు తేడాలు, సర్వీస్ నాణ్యత లోపాలు లేదా ఖాతా/ప్రవర్తన సమస్యలు',
       icon: AlertCircle,
       badgeColor: 'bg-rose-100 text-rose-800 border-rose-300',
     },
     {
       id: 'query' as SupportCategory,
-      titleEn: 'General Queries & Doubts',
-      titleTe: 'సాధారణ ప్రశ్నలు & సందేహాలు',
-      descEn: 'Service coverage, doorstep eligibility, booking assistance',
-      descTe: 'సేవా పరిధి, డోర్‌స్టెప్ సదుపాయం లేదా బుకింగ్ సంబంధిత సందేహాలు',
+      titleEn: 'General Query',
+      titleTe: 'సాధారణ ప్రశ్న',
+      descEn: 'Service coverage, membership, or booking assistance',
+      descTe: 'సేవా పరిధి, మెంబర్‌షిప్ లేదా బుకింగ్ సహాయం',
       icon: HelpCircle,
       badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
     },
     {
       id: 'service_issue' as SupportCategory,
-      titleEn: 'Service-Related Issues',
-      titleTe: 'వాహన సేవా సమస్యలు',
-      descEn: 'Unresolved vehicle fault after service, spare parts inquiry',
-      descTe: 'సర్వీస్ తర్వాత వాహనంలో వచ్చిన సమస్య లేదా స్పేర్ పార్ట్ విచారణ',
+      titleEn: 'Service Issue',
+      titleTe: 'సేవా సమస్య',
+      descEn: 'Unresolved fault after service or listing issue',
+      descTe: 'సర్వీస్ తర్వాత సమస్య లేదా లిస్టింగ్ లోపం',
       icon: Wrench,
       badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
-    },
-    {
-      id: 'suggestion' as SupportCategory,
-      titleEn: 'Suggestions for Improvement',
-      titleTe: 'మెరుగుపరచడానికి సలహాలు',
-      descEn: 'New service categories, app features, local garage requests',
-      descTe: 'కొత్త సేవల ఆలోచనలు, యాప్ ఫీచర్లు లేదా స్థానిక గ్యారేజ్ సిఫార్సులు',
-      icon: ThumbsUp,
-      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
     },
     {
       id: 'rewards_offers' as SupportCategory,
       titleEn: 'Rewards & Offers',
       titleTe: 'రివార్డులు & ఆఫర్లు',
-      descEn: 'Monthly loyalty milestone help, voucher redemption support',
-      descTe: '10 సేవల లాయల్టీ రివార్డులు లేదా వోచర్ రిడెంప్షన్ సహాయం',
+      descEn: 'Monthly loyalty milestone help or voucher redemption',
+      descTe: 'లాయల్టీ రివార్డులు లేదా వోచర్ రిడెంప్షన్ సహాయం',
       icon: Gift,
       badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
     },
@@ -110,17 +112,43 @@ export default function SupportFeedbackPage() {
     },
   ];
 
-  const handleSimulateFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setAttachedFileName(file.name);
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      setAttachedFileSize(`${sizeMb} MB`);
-      showToast('info', 'File Attached', `${file.name} (${sizeMb} MB) ready for upload.`);
+  const handleSimulateFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.type.startsWith('image/')) {
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('error', 'File Too Large', 'Please attach an image under 10 MB.');
+        return;
+      }
+      try {
+        const compressed = await compressImageToDataUrl(file, {
+          maxDimension: 1280,
+          maxBytes: 260_000,
+          quality: 0.8,
+        });
+        setAttachedFileName(file.name);
+        const sizeKb = `${Math.max(1, Math.round(compressed.sizeBytes / 1024))} KB`;
+        setAttachedFileSize(sizeKb);
+        setAttachedFileUrl(compressed.dataUrl);
+        showToast('info', 'Image Attached & Compressed', `${file.name} (${sizeKb}) ready to submit.`);
+      } catch {
+        showToast('error', 'Image Error', 'Could not process the selected image.');
+      }
+      return;
     }
+
+    if (file.size > 400_000) {
+      showToast('error', 'File Too Large', 'Please attach a document under 400 KB.');
+      return;
+    }
+    setAttachedFileName(file.name);
+    const sizeKb = `${Math.max(1, Math.round(file.size / 1024))} KB`;
+    setAttachedFileSize(sizeKb);
+    setAttachedFileUrl(null);
+    showToast('info', 'File Attached', `${file.name} (${sizeKb}) ready to submit.`);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject.trim() || !description.trim()) {
       showToast('error', 'Incomplete Form', 'Please fill in subject and description.');
@@ -128,35 +156,42 @@ export default function SupportFeedbackPage() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
       const selectedCatObj = categories.find((c) => c.id === category);
-      const newTicket = createSupportTicket({
-        customerId: currentUser?.id || 'cust_101',
-        customerName,
-        customerPhone,
+      const created = await createSupportTicket({
+        customerId: currentUser?.id || 'guest',
+        customerName: currentUser?.name || 'User',
+        customerPhone: currentUser?.phone || '',
+        accountType: currentUser?.role || role,
         villageName: currentUser?.villageName || 'Kaza',
         category,
-        categoryLabel: selectedCatObj?.titleEn || 'Support',
-        subject,
-        description,
+        categoryLabel: selectedCatObj?.titleEn || 'Suggestion / Complaint',
+        subject: subject.trim(),
+        description: description.trim(),
         priority,
         relatedBookingId: relatedBookingId || undefined,
         attachmentName: attachedFileName || undefined,
         attachmentSize: attachedFileSize || undefined,
+        attachmentUrl: attachedFileUrl || undefined,
       });
 
-      setSubmittedTicket(newTicket);
+      if (created) {
+        setSubmittedTicket(created);
+        setSubject('');
+        setDescription('');
+        setAttachedFileName(null);
+        setAttachedFileSize(null);
+        setAttachedFileUrl(null);
+      }
+    } finally {
       setIsSubmitting(false);
-      setSubject('');
-      setDescription('');
-      setAttachedFileName(null);
-      setAttachedFileSize(null);
-    }, 600);
+    }
   };
 
-  // Filtered tickets list for tracking
-  const myCustomerId = currentUser?.id || 'cust_101';
-  const myTickets = supportTickets.filter((t) => t.customerId === myCustomerId || !isLoggedIn);
+  // Filtered tickets list for tracking (strictly scoped to current authenticated user)
+  const myTickets = currentUser?.id
+    ? supportTickets.filter((t) => t.customerId === currentUser.id)
+    : [];
 
   const filteredTickets = myTickets.filter((ticket) => {
     if (filterCategory !== 'all' && ticket.category !== filterCategory) return false;
@@ -178,22 +213,35 @@ export default function SupportFeedbackPage() {
         return (
           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-800 border border-blue-200 flex items-center gap-1">
             <Clock className="w-3 h-3 text-blue-600" />
-            <span>{isTelugu ? 'నమోదైంది (పరిశీలనలో ఉంది)' : 'Submitted • Under Review'}</span>
+            <span>{isTelugu ? 'కొత్తది (New)' : 'New'}</span>
+          </span>
+        );
+      case 'under_review':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-100 text-purple-800 border border-purple-200 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-purple-600" />
+            <span>{isTelugu ? 'పరిశీలనలో ఉంది' : 'Under Review'}</span>
           </span>
         );
       case 'in_progress':
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 animate-pulse">
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
             <Clock className="w-3 h-3 text-amber-600" />
-            <span>{isTelugu ? 'అడ్మిన్ పరిశీలిస్తున్నారు' : 'Admin Investigating'}</span>
+            <span>{isTelugu ? 'ప్రక్రియలో ఉంది' : 'In Progress'}</span>
           </span>
         );
       case 'resolved':
-      case 'closed':
         return (
           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
             <span>{isTelugu ? 'పరిష్కరించబడింది' : 'Resolved'}</span>
+          </span>
+        );
+      case 'closed':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-200 text-slate-800 border border-slate-300 flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-slate-600" />
+            <span>{isTelugu ? 'మూసివేయబడింది' : 'Closed'}</span>
           </span>
         );
       default:
@@ -328,38 +376,23 @@ export default function SupportFeedbackPage() {
               })}
             </div>
 
-            {/* Form Inputs */}
+              {/* Form Inputs */}
             <form onSubmit={handleSubmit} className="space-y-5 border-t border-slate-100 pt-6">
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                    {isTelugu ? 'మీ పేరు *' : 'Your Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    required
-                    placeholder="e.g. K. Srinivasa Rao"
-                    className="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
+              {/* Authenticated Account Info (Automatically Captured) */}
+              {currentUser && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2">
+                    <User className="w-4 h-4 text-primary shrink-0" />
+                    <span className="font-black text-slate-900">{currentUser.name}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase">
+                      {String(currentUser.role).replace('_', ' ')}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {currentUser.phone} • Auto-linked to your account
+                  </span>
                 </div>
-
-                <div>
-                  <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                    {isTelugu ? 'ఫోన్ నంబర్ *' : 'Phone Number *'}
-                  </label>
-                  <input
-                    type="tel"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    required
-                    placeholder="9848XXXXXX"
-                    className="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                </div>
-              </div>
+              )}
 
               {/* Priority & Optional Booking Link */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -393,18 +426,19 @@ export default function SupportFeedbackPage() {
                   <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
                     {isTelugu ? 'లింక్ చేయబడిన బుకింగ్ ID (ఐచ్ఛికం)' : 'Link Related Service Booking (Optional)'}
                   </label>
-                  <select
+                  <CustomSelect
+                    compact
                     value={relatedBookingId}
-                    onChange={(e) => setRelatedBookingId(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
-                  >
-                    <option value="">No specific booking / General concern</option>
-                    {enquiries.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.id} • {b.serviceRequested} ({b.targetName})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setRelatedBookingId}
+                    ariaLabel="Link Related Service Booking"
+                    options={[
+                      { value: '', label: 'No specific booking / General concern' },
+                      ...enquiries.map((b) => ({
+                        value: b.id,
+                        label: `${b.id} • ${b.serviceRequested} (${b.targetName})`,
+                      })),
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -524,31 +558,39 @@ export default function SupportFeedbackPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <select
+              <div className="flex flex-wrap items-center gap-2">
+                <CustomSelect
+                  compact
+                  ariaLabel="Filter by status"
                   value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="submitted">Submitted</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="resolved">Resolved</option>
-                </select>
+                  onChange={setFilterStatus}
+                  className="min-w-[145px]"
+                  options={[
+                    { value: 'all', label: 'All Statuses' },
+                    { value: 'submitted', label: 'New' },
+                    { value: 'under_review', label: 'Under Review' },
+                    { value: 'in_progress', label: 'In Progress' },
+                    { value: 'resolved', label: 'Resolved' },
+                    { value: 'closed', label: 'Closed' },
+                  ]}
+                />
 
-                <select
+                <CustomSelect
+                  compact
+                  ariaLabel="Filter by category"
                   value={filterCategory}
-                  onChange={(e) => setFilterCategory(e.target.value)}
-                  className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700"
-                >
-                  <option value="all">All Categories</option>
-                  <option value="complaint">Complaints</option>
-                  <option value="query">Queries</option>
-                  <option value="service_issue">Service Issues</option>
-                  <option value="suggestion">Suggestions</option>
-                  <option value="rewards_offers">Rewards</option>
-                  <option value="other">Other</option>
-                </select>
+                  onChange={setFilterCategory}
+                  className="min-w-[155px]"
+                  options={[
+                    { value: 'all', label: 'All Categories' },
+                    { value: 'suggestion', label: 'Suggestions' },
+                    { value: 'complaint', label: 'Complaints' },
+                    { value: 'query', label: 'General Queries' },
+                    { value: 'service_issue', label: 'Service Issues' },
+                    { value: 'rewards_offers', label: 'Rewards' },
+                    { value: 'other', label: 'Other' },
+                  ]}
+                />
               </div>
             </div>
 
@@ -619,6 +661,12 @@ export default function SupportFeedbackPage() {
                         <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 ml-2">
                           <Paperclip className="w-3.5 h-3.5" />
                           <span>Attachment: {t.attachmentName}</span>
+                        </div>
+                      )}
+
+                      {t.attachmentUrl && (
+                        <div className="mt-3 max-w-xs rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+                          <SmartImage src={t.attachmentUrl} alt={t.attachmentName || 'Attachment'} className="w-full h-36 object-cover" />
                         </div>
                       )}
                     </div>

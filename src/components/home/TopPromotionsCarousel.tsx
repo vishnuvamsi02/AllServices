@@ -208,113 +208,87 @@ export const TopPromotionsCarousel: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Split Poster Showcase vs Offer Banner Content */}
+                {/* Poster-First Visual Showcase with Minimal Overlay Info */}
                 {isPoster ? (
-                  <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
-                    {/* Framed Promotional Poster Visual */}
-                    <div className="md:col-span-5 relative rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-slate-900 aspect-[16/9] sm:aspect-[16/10] group">
+                  <div className="relative z-10 space-y-2.5">
+                    <div className="relative rounded-2xl overflow-hidden border border-white/25 shadow-2xl bg-slate-900 aspect-[16/8] sm:aspect-[21/9] group">
                       <SmartImage
                         src={ad.posterImageUrl || ''}
                         alt={ad.titleEn}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-black/15" />
-                      <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md">
-                          {isTelugu ? 'ప్రమోషనల్ పోస్టర్' : 'Promotional Poster'}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-lg bg-black/60 text-white text-[10px] font-bold backdrop-blur-sm">
-                          {isTelugu ? ad.locationTe : ad.locationEn}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Poster Offer Details + Direct Actions */}
-                    <div className="md:col-span-7 flex flex-col justify-between gap-4">
-                      <div className="space-y-1.5">
-                        <h3 className="text-lg sm:text-2xl font-black text-white tracking-tight leading-snug font-telugu">
-                          {isTelugu ? ad.titleTe : ad.titleEn}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
-                          {isTelugu ? ad.subtitleTe : ad.subtitleEn}
-                        </p>
-                        <div className="pt-1 flex items-center gap-1.5 text-xs font-bold text-amber-200">
-                          <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          <span>{isTelugu ? ad.locationTe : ad.locationEn}</span>
+                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent pointer-events-none" />
+                      <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 flex-wrap">
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-lg font-black text-white tracking-tight truncate drop-shadow-sm font-telugu">
+                            {isTelugu ? ad.titleTe : ad.titleEn}
+                          </h3>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200">
+                            <MapPin className="w-3 h-3 text-amber-300 shrink-0" />
+                            <span className="truncate">{isTelugu ? ad.locationTe : ad.locationEn}</span>
+                          </span>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        <a
-                          href={`tel:${ad.phone}`}
-                          data-tooltip={`Call ${ad.titleEn} directly`}
-                          className="btn-shimmer btn-cta-glow flex-1 sm:flex-none px-5 py-2.5 sm:py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2"
-                        >
-                          <Phone className="w-4 h-4 fill-current shrink-0" />
-                          <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Provider'}</span>
-                        </a>
-
-                        <a
-                          href={`https://wa.me/91${ad.phone}?text=${encodeURIComponent(
-                            isTelugu
-                              ? `నమస్కారం, ఏ టు జెడ్ సర్వీసెస్ లో మీ '${ad.titleTe}' పోస్టర్ చూశాను. వివరాలు కావాలి.`
-                              : `Hello, I saw your poster ad '${ad.titleEn}' on A to Z Services. Please share details.`
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          data-tooltip={`Message ${ad.titleEn} on WhatsApp`}
-                          className="btn-cta-glow flex-1 sm:flex-none px-5 py-2.5 sm:py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2"
-                        >
-                          <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
-                          <span>{isTelugu ? 'వాట్సాప్' : 'WhatsApp'}</span>
-                        </a>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <a
+                            href={`tel:${ad.phone}`}
+                            data-tooltip={`Call ${ad.titleEn} directly`}
+                            className="btn-shimmer px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-full shadow-md flex items-center gap-1.5"
+                          >
+                            <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
+                            <span>{isTelugu ? 'కాల్' : 'Call'}</span>
+                          </a>
+                          <a
+                            href={`https://wa.me/91${ad.phone}?text=${encodeURIComponent(
+                              isTelugu
+                                ? `నమస్కారం, ఏ టు జెడ్ సర్వీసెస్ లో మీ '${ad.titleTe}' పోస్టర్ చూశాను.`
+                                : `Hello, I saw your poster ad '${ad.titleEn}' on A to Z Services.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-tooltip={`Message ${ad.titleEn} on WhatsApp`}
+                            className="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold rounded-full shadow-md flex items-center gap-1.5"
+                          >
+                            <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+                            <span>{isTelugu ? 'వాట్సాప్' : 'WhatsApp'}</span>
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-                    <div className="space-y-1.5 max-w-xl">
-                      <h3 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight leading-snug drop-shadow-sm font-telugu">
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
+                    <div className="min-w-0">
+                      <h3 className="text-base sm:text-xl font-black text-white tracking-tight truncate drop-shadow-sm font-telugu">
                         {isTelugu ? ad.titleTe : ad.titleEn}
                       </h3>
-
-                      <p className="text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
-                        {isTelugu ? ad.subtitleTe : ad.subtitleEn}
-                      </p>
-
-                      <div className="pt-1 flex flex-wrap items-center gap-3 text-xs text-white/80">
-                        <div className="flex items-center gap-1 font-bold text-amber-200">
-                          <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                          <span>{isTelugu ? ad.locationTe : ad.locationEn}</span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full bg-white/10 text-emerald-200 text-[10px] font-extrabold">
-                          Verified Business Offer
-                        </span>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200 mt-0.5">
+                        <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                        <span className="truncate">{isTelugu ? ad.locationTe : ad.locationEn}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0 pt-1 md:pt-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <a
                         href={`tel:${ad.phone}`}
                         data-tooltip={`Call ${ad.titleEn} directly`}
-                        className="btn-shimmer btn-cta-glow flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold rounded-2xl shadow-lg flex items-center justify-center gap-2"
+                        className="btn-shimmer px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold rounded-full shadow-md flex items-center gap-1.5"
                       >
-                        <Phone className="w-4 h-4 fill-current shrink-0" />
-                        <span>{isTelugu ? 'కాల్ చేయండి' : 'Call Provider'}</span>
+                        <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
+                        <span>{isTelugu ? 'కాల్' : 'Call'}</span>
                       </a>
 
                       <a
                         href={`https://wa.me/91${ad.phone}?text=${encodeURIComponent(
                           isTelugu
-                            ? `నమస్కారం, ఏ టు జెడ్ సర్వీసెస్ లో మీ '${ad.titleTe}' ప్రకటన చూశాను. వివరాలు కావాలి.`
-                            : `Hello, I saw your ad '${ad.titleEn}' on A to Z Services. Please provide details.`
+                            ? `నమస్కారం, ఏ టు జెడ్ సర్వీసెస్ లో మీ '${ad.titleTe}' ప్రకటన చూశాను.`
+                            : `Hello, I saw your ad '${ad.titleEn}' on A to Z Services.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         data-tooltip={`Message ${ad.titleEn} on WhatsApp`}
-                        className="btn-cta-glow flex-1 md:flex-none px-4 sm:px-5 py-2.5 sm:py-3 bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold rounded-2xl shadow-md flex items-center justify-center gap-2"
+                        className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold rounded-full shadow-md flex items-center gap-1.5"
                       >
-                        <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
+                        <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
                         <span>{isTelugu ? 'వాట్సాప్' : 'WhatsApp'}</span>
                       </a>
 
@@ -323,9 +297,9 @@ export const TopPromotionsCarousel: React.FC = () => {
                           href={ad.externalLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4 py-2.5 sm:py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-black rounded-2xl shadow-md inline-flex items-center justify-center gap-1.5"
+                          className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black rounded-full shadow-md inline-flex items-center gap-1"
                         >
-                          <span>Visit Link</span>
+                          <span>Visit</span>
                           <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                         </a>
                       )}

@@ -281,9 +281,6 @@ export const ExploreServicesSection: React.FC = () => {
             <ShieldCheck className="w-3 h-3 text-emerald-600 shrink-0" />
             <span>{isTelugu ? 'ధృవీకరించిన ఏ టు జెడ్' : 'Verified A to Z'}</span>
           </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
-            Doorstep & On-Site
-          </span>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">

@@ -7,6 +7,7 @@ import {
 } from '@/lib/db/repository';
 import {
   normalizeIndianPhone,
+  sanitizeSafeImageUrl,
   sanitizeText,
   supportTicketCreateSchema,
   supportTicketUpdateSchema,
@@ -17,7 +18,7 @@ export async function GET() {
   const auth = await requireApiAuth();
   if ('errorResponse' in auth) return auth.errorResponse;
 
-  const items = listSupportTicketsForUser(auth.user);
+  const items = await listSupportTicketsForUser(auth.user);
   return NextResponse.json({ items, total: items.length });
 }
 
@@ -40,10 +41,11 @@ export async function POST(request: Request) {
     }
 
     const d = parsed.data;
-    const ticket = createSupportTicketRecord(auth.user, {
-      customerName: sanitizeText(d.customerName, 120),
-      customerPhone: normalizeIndianPhone(d.customerPhone),
-      villageName: d.villageName ? sanitizeText(d.villageName, 80) : undefined,
+    const safeAttachmentUrl = d.attachmentUrl ? sanitizeSafeImageUrl(d.attachmentUrl) || undefined : undefined;
+    const ticket = await createSupportTicketRecord(auth.user, {
+      customerName: auth.user.name || (d.customerName ? sanitizeText(d.customerName, 120) : 'User'),
+      customerPhone: auth.user.phone || (d.customerPhone ? normalizeIndianPhone(d.customerPhone) : ''),
+      villageName: auth.user.villageName || (d.villageName ? sanitizeText(d.villageName, 80) : 'Kaza'),
       category: sanitizeText(d.category, 60),
       categoryLabel: d.categoryLabel ? sanitizeText(d.categoryLabel, 80) : undefined,
       subject: sanitizeText(d.subject, 180),
@@ -52,6 +54,7 @@ export async function POST(request: Request) {
       relatedBookingId: d.relatedBookingId ? sanitizeText(d.relatedBookingId, 80) : undefined,
       attachmentName: d.attachmentName ? sanitizeText(d.attachmentName, 180) : undefined,
       attachmentSize: d.attachmentSize ? sanitizeText(d.attachmentSize, 40) : undefined,
+      attachmentUrl: safeAttachmentUrl,
     });
 
     return NextResponse.json({ success: true, ticket }, { status: 201 });
@@ -71,9 +74,10 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Invalid ticket update request' }, { status: 400 });
     }
 
-    const updated = updateSupportTicketRecord(auth.user, parsed.data.ticketId, {
+    const updated = await updateSupportTicketRecord(auth.user, parsed.data.ticketId, {
       status: parsed.data.status,
       adminResponse: parsed.data.adminResponse ? sanitizeText(parsed.data.adminResponse, 2000) : undefined,
+      internalNote: parsed.data.internalNote ? sanitizeText(parsed.data.internalNote, 2000) : undefined,
     });
 
     if (!updated) {

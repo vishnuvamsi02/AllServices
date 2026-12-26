@@ -12,6 +12,12 @@ import { normalizeIndianPhone, sanitizeText } from '@/lib/security/sanitize';
 import { actorFromUser, stripClientAuditFields } from '@/lib/db/audit';
 import { MOCK_VILLAGES } from '@/data/mockData';
 
+const DESIGNATED_SUPER_ADMIN_EMAIL = (
+  process.env.ADMIN_SUPER_EMAIL || 'vamsiveera02@gmail.com'
+)
+  .trim()
+  .toLowerCase();
+
 const onboardSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
   phone: z.string().trim().min(10, 'Valid 10-digit mobile number required').max(15),
@@ -67,6 +73,26 @@ export async function POST(request: Request) {
         { error: 'Local Admins can only onboard Customer, Provider, Business, or Property Owner accounts.' },
         { status: 403 }
       );
+    }
+
+    if (parsed.data.role === 'super_admin') {
+      const callerEmail = (auth.user.email || '').trim().toLowerCase();
+      const isDesignatedSuperAdmin =
+        auth.user.role === 'super_admin' &&
+        (callerEmail === DESIGNATED_SUPER_ADMIN_EMAIL || auth.user.id === 'super_admin_ap');
+      if (!isDesignatedSuperAdmin) {
+        return NextResponse.json(
+          { error: 'Only the authorized Super Admin identity can manage Super Admin accounts.' },
+          { status: 403 }
+        );
+      }
+      const existingUsers = await listOnboardedUsers();
+      if (existingUsers.some((u) => u.role === 'super_admin' && u.email?.trim().toLowerCase() === parsed.data.email.trim().toLowerCase())) {
+        return NextResponse.json(
+          { error: 'A Super Admin account with this email already exists.' },
+          { status: 409 }
+        );
+      }
     }
 
     if (

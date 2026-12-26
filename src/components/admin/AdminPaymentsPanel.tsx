@@ -11,6 +11,7 @@ import {
   Webhook,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import type {
   PaymentRefundRecord,
   PaymentTransactionRecord,
@@ -152,18 +153,21 @@ export const AdminPaymentsPanel: React.FC = () => {
                 className="w-full pl-8 pr-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs outline-none"
               />
             </div>
-            <select
+            <CustomSelect
+              compact
+              ariaLabel="Filter by payment status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-full bg-white border border-amber-200 text-xs font-bold text-slate-700 outline-none"
-            >
-              <option value="all">All Statuses</option>
-              <option value="CAPTURED">CAPTURED</option>
-              <option value="FAILED">FAILED</option>
-              <option value="PENDING">PENDING</option>
-              <option value="PARTIALLY_REFUNDED">PARTIALLY REFUNDED</option>
-              <option value="REFUNDED">REFUNDED</option>
-            </select>
+              onChange={setStatusFilter}
+              className="min-w-[165px]"
+              options={[
+                { value: 'all', label: 'All Statuses' },
+                { value: 'CAPTURED', label: 'CAPTURED' },
+                { value: 'FAILED', label: 'FAILED' },
+                { value: 'PENDING', label: 'PENDING' },
+                { value: 'PARTIALLY_REFUNDED', label: 'PARTIALLY REFUNDED' },
+                { value: 'REFUNDED', label: 'REFUNDED' },
+              ]}
+            />
           </div>
 
           {feedback && (

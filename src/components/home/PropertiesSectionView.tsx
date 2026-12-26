@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_PROPERTY_CATEGORIES } from '@/data/mockData';
 import { SmartImage } from '../common/SmartImage';
@@ -82,8 +83,11 @@ export const PropertiesSectionView: React.FC<{ onOpenPostProperty: () => void }>
   onOpenPostProperty,
 }) => {
   const { t, isTelugu } = useLanguage();
+  const { matchesSelectedLocation } = useLocation();
   const { properties } = useMarketplace();
-  const featuredList = properties.filter((p) => p.isFeatured !== false).slice(0, 3);
+  const featuredList = properties
+    .filter((p) => p.isFeatured !== false && matchesSelectedLocation(p.villageId, p.villageName))
+    .slice(0, 3);
 
   return (
     <div className="space-y-8 sm:space-y-10 my-6 sm:my-8">

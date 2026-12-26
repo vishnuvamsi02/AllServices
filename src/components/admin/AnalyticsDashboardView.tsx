@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_VILLAGES } from '@/data/mockData';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   TrendingUp,
   TrendingDown,
@@ -229,18 +230,17 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
             </span>
 
             {isSuperAdmin ? (
-              <select
+              <CustomSelect
+                compact
+                ariaLabel="Jurisdiction"
                 value={villageScope}
-                onChange={(e) => setVillageScope(e.target.value)}
-                className="py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-primary"
-              >
-                <option value="all">Consolidated (All Andhra Pradesh)</option>
-                {MOCK_VILLAGES.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setVillageScope}
+                className="min-w-[215px]"
+                options={[
+                  { value: 'all', label: 'Consolidated (All Andhra Pradesh)' },
+                  ...MOCK_VILLAGES.map((v) => ({ value: v.id, label: v.name })),
+                ]}
+              />
             ) : (
               <span className="px-3 py-1 rounded-xl bg-primary/10 text-primary text-xs font-black">
                 {MOCK_VILLAGES.find((v) => v.id === villageScope)?.name || 'Kaza'} Jurisdiction

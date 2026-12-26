@@ -36,9 +36,6 @@ export const TopCategoriesGrid: React.FC = () => {
             <Zap className="w-3 h-3 text-primary fill-primary/20 shrink-0" />
             <span>{isTelugu ? 'ఆల్-ఇన్-వన్ సేవలు' : 'All-in-One Services'}</span>
           </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
-            24 Service Categories
-          </span>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">

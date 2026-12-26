@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X, Check } from 'lucide-react';
 import {
   MONTH_SHORT_NAMES,
@@ -25,10 +25,20 @@ export const CalendarMonthFilter: React.FC<CalendarMonthFilterProps> = ({
   label,
 }) => {
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
   const initialYear = value !== 'all' ? parseMonthKeyParts(value).year : 2026;
   const [viewYear, setViewYear] = useState<number>(initialYear);
 
   const selectedParts = value !== 'all' ? parseMonthKeyParts(value) : null;
+
+  const handleToggle = () => {
+    if (!open && containerRef.current && typeof window !== 'undefined') {
+      const rect = containerRef.current.getBoundingClientRect();
+      setAlignRight(rect.left + 288 > window.innerWidth - 16);
+    }
+    setOpen((prev) => !prev);
+  };
 
   const handleSelectMonth = (monthIndex: number) => {
     onChange(toMonthKey(monthIndex + 1, viewYear));
@@ -36,11 +46,11 @@ export const CalendarMonthFilter: React.FC<CalendarMonthFilterProps> = ({
   };
 
   return (
-    <div className="relative inline-block">
+    <div ref={containerRef} className="relative inline-block">
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={handleToggle}
           data-tooltip="Open calendar month picker to filter records"
           className={`btn-cta-glow inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl border text-xs font-extrabold shadow-xs transition-all ${
             value !== 'all'
@@ -68,7 +78,11 @@ export const CalendarMonthFilter: React.FC<CalendarMonthFilterProps> = ({
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="fixed left-1/2 -translate-x-1/2 top-24 sm:top-auto sm:translate-x-0 sm:absolute sm:left-0 sm:right-auto sm:mt-2 w-[min(18rem,calc(100vw-2rem))] bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-pop-celebrate">
+          <div
+            className={`fixed left-1/2 -translate-x-1/2 top-24 sm:top-auto sm:translate-x-0 sm:absolute ${
+              alignRight ? 'sm:right-0 sm:left-auto' : 'sm:left-0 sm:right-auto'
+            } sm:mt-2 w-[min(18rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 z-50 animate-pop-celebrate`}
+          >
             {/* Year Switcher Header */}
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
               <button

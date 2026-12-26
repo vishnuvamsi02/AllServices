@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { compressImageToDataUrl } from '@/utils/compressImage';
 import {
   Megaphone,
   X,
@@ -76,16 +77,19 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
     .filter((v) => selectedVillageIds.includes(v.id))
     .map((v) => (isTelugu ? v.teluguName : v.name));
 
-  const handlePosterUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePosterUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPosterImageUrl(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      const compressed = await compressImageToDataUrl(file, {
+        maxDimension: 1280,
+        maxBytes: 240_000,
+        quality: 0.82,
+      });
+      setPosterImageUrl(compressed.dataUrl);
+    } catch {
+      // ignore failed decode
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {

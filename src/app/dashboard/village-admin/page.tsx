@@ -15,8 +15,10 @@ import { AuditTrailPanel } from '@/components/admin/AuditTrailPanel';
 import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel';
 import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
+import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import {
   Landmark,
@@ -590,7 +592,7 @@ function VillageAdminDashboardContent() {
 
               {/* Search, Category & Status Filter Controls */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-slate-100">
-                <div className="sm:col-span-5 relative">
+                <div className="sm:col-span-7 relative">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type="text"
@@ -601,23 +603,19 @@ function VillageAdminDashboardContent() {
                   />
                 </div>
 
-                <div className="sm:col-span-4">
-                  <select
+                <div className="sm:col-span-5">
+                  <CustomSelect
+                    compact
                     value={rewardTypeFilter}
-                    onChange={(e) => setRewardTypeFilter(e.target.value as typeof rewardTypeFilter)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-primary"
-                  >
-                    <option value="all">Category: All Rewards</option>
-                    <option value="wash">Reward: Free Bike Water Wash</option>
-                    <option value="oil">Reward: 1L Engine Oil Packet</option>
-                    <option value="ac">Reward: Free AC Cleaning</option>
-                  </select>
-                </div>
-
-                <div className="sm:col-span-3 flex items-center justify-end">
-                  <span className="w-full text-center px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">
-                    Showing {filteredClaims.length} of {rewardClaims.length} Claims
-                  </span>
+                    onChange={(val) => setRewardTypeFilter(val as typeof rewardTypeFilter)}
+                    ariaLabel="Filter by reward category"
+                    options={[
+                      { value: 'all', label: 'Category: All Rewards' },
+                      { value: 'wash', label: 'Reward: Free Bike Water Wash' },
+                      { value: 'oil', label: 'Reward: 1L Engine Oil Packet' },
+                      { value: 'ac', label: 'Reward: Free AC Cleaning' },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -674,14 +672,14 @@ function VillageAdminDashboardContent() {
                       }`}
                     />
 
-                    <div className="p-4 sm:p-5 space-y-4">
+                    <div className="p-4 sm:p-5 space-y-3.5">
                       {/* Row 1: ID + Qualifying Period + Status */}
                       <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-100">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-mono text-[11px] font-black text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80">
+                          <span className="font-mono text-[11px] font-black text-slate-800 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200/80 whitespace-nowrap">
                             {claim.id}
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-[11px] font-black border border-blue-200/70">
+                          <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 text-[11px] font-black border border-blue-200/70 whitespace-nowrap">
                             Period: {claim.month}/{claim.year}
                           </span>
                         </div>
@@ -690,32 +688,36 @@ function VillageAdminDashboardContent() {
 
                       {/* Row 2: Customer Tile + Chosen Reward Tile */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1">
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                            Customer Details
-                          </span>
-                          <h4 className="text-sm font-black text-slate-900 leading-snug">
-                            {claim.customerName}
-                          </h4>
-                          <p className="text-xs font-bold text-slate-600 flex items-center gap-1">
-                            <Phone className="w-3 h-3 text-primary shrink-0" />
-                            <span>+91 {claim.customerPhone}</span>
+                        <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                              Customer Details
+                            </span>
+                            <h4 className="text-sm font-black text-slate-900 leading-snug mt-0.5">
+                              {claim.customerName}
+                            </h4>
+                          </div>
+                          <p className="text-xs font-bold text-slate-600 flex items-center gap-1.5 whitespace-nowrap">
+                            <Phone className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <span className="tabular-nums">+91 {claim.customerPhone}</span>
                           </p>
                         </div>
 
-                        <div className="p-3 rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white border border-emerald-200/80 space-y-1">
-                          <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wider block">
-                            Reward Chosen
-                          </span>
-                          <h4 className="text-sm font-black text-slate-900 leading-snug">
-                            {claim.rewardTitle || claim.rewardName}
-                          </h4>
-                          <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <span className="text-[11px] font-extrabold text-emerald-700">
+                        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/85 to-white border border-emerald-200/80 flex flex-col justify-between gap-2">
+                          <div>
+                            <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wider block">
+                              Reward Chosen
+                            </span>
+                            <h4 className="text-sm font-black text-slate-900 leading-snug mt-0.5">
+                              {claim.rewardTitle || claim.rewardName}
+                            </h4>
+                          </div>
+                          <div className="flex items-center justify-between flex-wrap gap-1.5">
+                            <span className="text-[11px] font-extrabold text-emerald-700 whitespace-nowrap">
                               Free Loyalty Reward
                             </span>
                             {(claim.voucherCode || claim.redemptionCode) && (
-                              <span className="font-mono font-black text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200 text-[11px]">
+                              <span className="font-mono font-black text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300/80 text-[11px] whitespace-nowrap">
                                 {claim.voucherCode || claim.redemptionCode}
                               </span>
                             )}
@@ -923,7 +925,8 @@ function VillageAdminDashboardContent() {
         )}
 
         {/* TAB 4: CITIZEN GRIEVANCES & SUPPORT RESOLUTION */}
-        {adminTab === 'support' && (
+        {adminTab === 'support' && <AdminSupportPanel mode="village_admin" />}
+        {false && adminTab === 'support' && (
           <div className="space-y-4">
             
             {/* Header Card with Stats */}

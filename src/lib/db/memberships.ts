@@ -1,7 +1,7 @@
 import { isSupabaseConfigured, hasServiceRoleKey } from '../env';
 import { createSupabaseAdminClient, createSupabaseServerClient } from '../supabase/server';
 import { hashPassword } from '../security/crypto';
-import { registerOnboardedListingInCatalog, saveRegisteredUser } from './repository';
+import { checkGlobalEmailAndPhoneUniqueness, registerOnboardedListingInCatalog, saveRegisteredUser } from './repository';
 import {
   recordAuditHistory,
   stampCreate,
@@ -847,20 +847,40 @@ export async function onboardUserByAdmin(payload: {
   actor?: AuditActor;
 }): Promise<{ success: boolean; user?: OnboardedUserRecord & Partial<AuditFields>; error?: string; statusCode?: number }> {
   const store = getMemStore();
-  const existing = store.onboardedUsers.find(
-    (u) => u.phone === payload.phone || (payload.email && u.email?.toLowerCase() === payload.email.toLowerCase())
-  );
-  if (existing) {
+  const normEmail = payload.email?.trim().toLowerCase() || '';
+  const normPhone = payload.phone.replace(/\D/g, '').slice(-10) || payload.phone;
+
+  const existingEmail = normEmail
+    ? store.onboardedUsers.find((u) => u.email?.trim().toLowerCase() === normEmail)
+    : undefined;
+  if (existingEmail) {
     return {
       success: false,
-      error: 'An account with this phone number or email already exists.',
+      error: 'This email address is already registered. Please log in using your existing account.',
+      statusCode: 409,
+    };
+  }
+  const existingPhone = store.onboardedUsers.find((u) => u.phone.replace(/\D/g, '').slice(-10) === normPhone);
+  if (existingPhone) {
+    return {
+      success: false,
+      error: 'This mobile number is already registered. Please use your existing account.',
+      statusCode: 409,
+    };
+  }
+
+  const globalDup = await checkGlobalEmailAndPhoneUniqueness(normEmail || undefined, normPhone);
+  if (globalDup.error) {
+    return {
+      success: false,
+      error: globalDup.error,
       statusCode: 409,
     };
   }
 
   let userId = `usr_${Date.now()}`;
   const passwordHash = hashPassword(payload.password);
-  const authEmail = payload.email?.trim() || `${payload.phone}@atozservices.local`;
+  const authEmail = normEmail || `${normPhone}@atozservices.local`;
 
   const db = await getDb();
   if (db && hasServiceRoleKey()) {

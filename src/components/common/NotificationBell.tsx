@@ -29,6 +29,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ compact = fa
     getUnreadCountForRole,
     markNotificationRead,
     markAllNotificationsReadForRole,
+    clearNotification,
+    clearAllNotificationsForRole,
   } = useMarketplace();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -115,6 +117,15 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ compact = fa
                     <span>{isTelugu ? 'అన్నీ చదివినట్లు' : 'Mark all read'}</span>
                   </button>
                 )}
+                {roleNotifications.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => clearAllNotificationsForRole(effectiveRole, currentUser?.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] font-black transition-colors"
+                  >
+                    <span>{isTelugu ? 'క్లియర్' : 'Clear all'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
@@ -177,9 +188,22 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ compact = fa
                             <h4 className="text-xs font-black text-slate-900 truncate">
                               {n.title}
                             </h4>
-                            {!n.read && (
-                              <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="Unread" />
-                            )}
+                            <div className="flex items-center gap-1 shrink-0">
+                              {!n.read && (
+                                <span className="w-2 h-2 rounded-full bg-rose-500" title="Unread" />
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  clearNotification(n.id);
+                                }}
+                                aria-label="Clear notification"
+                                className="p-0.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
                           <p className="text-[11px] text-slate-600 leading-snug mt-0.5 line-clamp-2">
                             {n.message}

@@ -247,7 +247,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                               type="button"
                               onClick={() => {
                                 setSelectedVillageId(v.id);
-                                if (coverageMode === 'all') setCoverageMode('nearby');
+                                if (coverageMode === 'all') setCoverageMode('exact');
                                 setShowVillagePicker(false);
                               }}
                               className={`w-full flex items-center justify-between gap-2 text-left p-2.5 rounded-2xl text-xs transition-all ${

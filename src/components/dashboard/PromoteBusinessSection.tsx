@@ -31,6 +31,7 @@ import {
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { SmartImage } from '@/components/common/SmartImage';
+import { compressImageToDataUrl } from '@/utils/compressImage';
 import { useAuth } from '@/context/AuthContext';
 import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES, MOCK_VILLAGES } from '@/data/mockData';
 import type {
@@ -171,24 +172,27 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
     void loadData();
   }, [canManageAds]);
 
-  const handlePosterFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePosterFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setFeedback({ type: 'error', text: 'Only PNG, JPEG, or WEBP poster images are supported.' });
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'error', text: 'Only image files are supported for posters.' });
       return;
     }
-    if (file.size > 400_000) {
-      setFeedback({ type: 'error', text: 'Poster image must be under 400 KB.' });
+    if (file.size > 10 * 1024 * 1024) {
+      setFeedback({ type: 'error', text: 'Poster image must be under 10 MB.' });
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((prev) => ({ ...prev, posterImageUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const compressed = await compressImageToDataUrl(file, {
+        maxDimension: 1280,
+        maxBytes: 260_000,
+        quality: 0.82,
+      });
+      setForm((prev) => ({ ...prev, posterImageUrl: compressed.dataUrl }));
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not process the selected poster image.' });
+    }
   };
 
   const handlePayAndPromote = async (e: React.FormEvent) => {

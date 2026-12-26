@@ -10,6 +10,7 @@ import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPane
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { CompleteJobModal } from '@/components/common/CompleteJobModal';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   Store,
   ShieldCheck,
@@ -139,23 +140,23 @@ export default function BusinessDashboardPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 bg-white/10 p-3 sm:p-4 rounded-2xl backdrop-blur-sm self-start md:self-center">
-              <div className="text-center px-2">
-                <div className="flex items-center justify-center gap-1 text-amber-300 font-black text-xl">
-                  <Star className="w-5 h-5 fill-current" />
+            <div className="grid grid-cols-2 gap-2.5 shrink-0 self-stretch sm:self-center">
+              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-left min-w-[116px]">
+                <div className="flex items-center gap-1.5 text-amber-300 font-black text-lg leading-none tabular-nums">
+                  <Star className="w-4 h-4 fill-current shrink-0" />
                   <span>{myBusiness.rating}</span>
                 </div>
-                <span className="text-[11px] text-white/80 font-bold block">
+                <span className="text-[11px] text-white/80 font-bold mt-1.5 block whitespace-nowrap">
                   {myBusiness.reviewCount} {isTelugu ? 'సమీక్షలు' : 'Reviews'}
                 </span>
               </div>
-              <div className="w-px h-10 bg-white/20" />
-              <div className="text-center px-2">
-                <span className="text-xl font-black text-emerald-300 block">
+
+              <div className="bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 rounded-2xl px-4 py-3 text-left min-w-[116px]">
+                <span className="text-lg font-black text-emerald-200 block leading-none tabular-nums">
                   {productsList.length}
                 </span>
-                <span className="text-[11px] text-white/80 font-bold block">
-                  {isTelugu ? 'ఉత్పత్తులు' : 'Items'}
+                <span className="text-[11px] text-white/80 font-bold mt-1.5 block whitespace-nowrap">
+                  {isTelugu ? 'ఉత్పత్తులు' : 'Catalog Items'}
                 </span>
               </div>
             </div>
@@ -237,6 +238,14 @@ export default function BusinessDashboardPage() {
             <Store className="w-4 h-4" />
             <span>{isTelugu ? 'దుకాణం వివరాలు & సమయాలు' : 'Store Details'}</span>
           </button>
+
+          <Link
+            href="/support"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-primary transition-all shrink-0"
+          >
+            <Tag className="w-4 h-4 text-emerald-600" />
+            <span>{isTelugu ? 'సలహాలు & ఫిర్యాదులు' : 'Suggestions & Complaints'}</span>
+          </Link>
         </div>
 
         {/* Tab 1: Orders & Enquiries Hub */}
@@ -407,21 +416,24 @@ export default function BusinessDashboardPage() {
                           )}
                           {!isDone && enq.status !== 'rejected' && (
                             <>
-                              <select
+                              <CustomSelect
+                                compact
+                                ariaLabel="Order status"
                                 value={enq.status}
-                                onChange={(e) =>
+                                onChange={(val) =>
                                   updateEnquiryStatus(
                                     enq.id,
-                                    e.target.value as 'new' | 'accepted' | 'in_progress' | 'completed'
+                                    val as 'new' | 'accepted' | 'in_progress' | 'completed'
                                   )
                                 }
-                                className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 outline-none"
-                              >
-                                <option value="new">{isTelugu ? 'కొత్తది' : 'New'}</option>
-                                <option value="accepted">{isTelugu ? 'ఆమోదించబడింది' : 'Accepted'}</option>
-                                <option value="in_progress">{isTelugu ? 'పనిలో ఉంది' : 'In Progress'}</option>
-                                <option value="completed">{isTelugu ? 'పూర్తయింది' : 'Completed'}</option>
-                              </select>
+                                className="min-w-[140px]"
+                                options={[
+                                  { value: 'new', label: isTelugu ? 'కొత్తది' : 'New' },
+                                  { value: 'accepted', label: isTelugu ? 'ఆమోదించబడింది' : 'Accepted' },
+                                  { value: 'in_progress', label: isTelugu ? 'పనిలో ఉంది' : 'In Progress' },
+                                  { value: 'completed', label: isTelugu ? 'పూర్తయింది' : 'Completed' },
+                                ]}
+                              />
                               <button
                                 type="button"
                                 onClick={() =>

@@ -363,7 +363,7 @@ export type SupportCategory =
   | 'other';
 
 export type TicketPriority = 'normal' | 'high' | 'urgent';
-export type TicketStatus = 'submitted' | 'in_progress' | 'resolved' | 'closed';
+export type TicketStatus = 'submitted' | 'under_review' | 'in_progress' | 'resolved' | 'closed';
 
 export interface SupportTicket {
   id: string;
@@ -371,6 +371,7 @@ export interface SupportTicket {
   customerId: string;
   customerName: string;
   customerPhone: string;
+  accountType?: UserRole | string;
   villageName?: string;
   category: SupportCategory | string;
   categoryLabel?: string;
@@ -381,7 +382,10 @@ export interface SupportTicket {
   relatedBookingId?: string;
   attachmentName?: string;
   attachmentSize?: string;
+  attachmentUrl?: string;
+  internalNote?: string;
   adminResponse?: string;
+  respondedAt?: string;
   resolvedBy?: string;
   resolvedAt?: string;
   createdAt: string;

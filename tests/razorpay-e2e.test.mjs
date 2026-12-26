@@ -1118,3 +1118,432 @@ test('E2E: Post an Ad full lifecycle across Provider, Business, Property Owner, 
     fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(prop.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
   ]);
 });
+
+test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles & Concurrent Duplicate Prevention', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const custEmail = `qa_uniq_cust_${rand}@example.com`;
+  const custPhone = `951100${rand}`;
+
+  // 1. Simplified registration without businessName, category, or WhatsApp toggle succeeds for all 4 roles
+  const rCust = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Simple Cust ${rand}`,
+      email: custEmail,
+      phone: custPhone,
+      password: 'Password@123',
+      role: 'customer',
+    }),
+  });
+  assert.equal(rCust.status, 201);
+  const dCust = await rCust.json();
+
+  // 2. Same email (uppercase + whitespace) across a different role (provider) MUST fail with 409
+  const dupEmailRes = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Dup Email Prov ${rand}`,
+      email: `  ${custEmail.toUpperCase()}  `,
+      phone: `952200${rand}`,
+      password: 'Password@123',
+      role: 'provider',
+    }),
+  });
+  assert.equal(dupEmailRes.status, 409);
+  const dupEmailData = await dupEmailRes.json();
+  assert.equal(dupEmailData.error, 'This email address is already registered. Please log in using your existing account.');
+
+  // 3. Same phone (+91 formatted) across a different role (business) MUST fail with 409
+  const dupPhoneRes = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Dup Phone Biz ${rand}`,
+      email: `qa_uniq_biz_${rand}@example.com`,
+      phone: `+91 ${custPhone}`,
+      password: 'Password@123',
+      role: 'business',
+    }),
+  });
+  assert.equal(dupPhoneRes.status, 409);
+  const dupPhoneData = await dupPhoneRes.json();
+  assert.equal(dupPhoneData.error, 'This mobile number is already registered. Please use your existing account.');
+
+  // 4. Simplified registration succeeds for provider, business, and property_owner with unique credentials
+  const rProv = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Simple Prov ${rand}`,
+      email: `qa_uniq_prov_${rand}@example.com`,
+      phone: `952200${rand}`,
+      password: 'Password@123',
+      role: 'provider',
+    }),
+  });
+  assert.equal(rProv.status, 201);
+  const dProv = await rProv.json();
+
+  const rBiz = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Simple Biz ${rand}`,
+      email: `qa_uniq_biz_${rand}@example.com`,
+      phone: `953300${rand}`,
+      password: 'Password@123',
+      role: 'business',
+    }),
+  });
+  assert.equal(rBiz.status, 201);
+  const dBiz = await rBiz.json();
+
+  // 5. Simultaneous concurrent duplicate registrations: only one succeeds (201), the other is rejected (409/400)
+  const propEmail = `qa_uniq_prop_${rand}@example.com`;
+  const propPhone = `954400${rand}`;
+  const [c1, c2] = await Promise.all([
+    fetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `QA Conc Prop ${rand}`,
+        email: propEmail,
+        phone: propPhone,
+        password: 'Password@123',
+        role: 'property_owner',
+      }),
+    }),
+    fetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `QA Conc Prop ${rand}`,
+        email: propEmail,
+        phone: propPhone,
+        password: 'Password@123',
+        role: 'property_owner',
+      }),
+    }),
+  ]);
+  const statuses = [c1.status, c2.status].sort((a, b) => a - b);
+  assert.equal(statuses[0], 201);
+  assert.ok(statuses[1] === 409 || statuses[1] === 400);
+  const dProp = c1.status === 201 ? await c1.json() : await c2.json();
+
+  // Cleanup all 4 test users via Super Admin
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  const admCookie = admRes.headers.get('set-cookie');
+  await Promise.all(
+    [dCust.user?.id, dProv.user?.id, dBiz.user?.id, dProp.user?.id]
+      .filter(Boolean)
+      .map((id) =>
+        fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: { Cookie: admCookie },
+        })
+      )
+  );
+});
+
+test('E2E: Suggestions & Complaints across Customer, Provider, Business, Property Owner, Isolation & Admin Resolution', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const regUser = async (role, idx) => {
+    const phone = `94${idx}100${rand}`;
+    const res = await fetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `QA Support ${role} ${rand}`,
+        email: `qa_sup_${role}_${rand}@example.com`,
+        phone,
+        password: 'Password@123',
+        role,
+      }),
+    });
+    assert.equal(res.status, 201);
+    const data = await res.json();
+    return { user: data.user, cookie: res.headers.get('set-cookie') };
+  };
+
+  const [cust, prov, biz, prop] = await Promise.all([
+    regUser('customer', 1),
+    regUser('provider', 2),
+    regUser('business', 3),
+    regUser('property_owner', 4),
+  ]);
+
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+  const submitFor = async (cookie, category, label) => {
+    const res = await fetch(`${BASE}/api/support`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({
+        category,
+        categoryLabel: category === 'suggestion' ? 'Suggestion' : 'Complaint',
+        subject: `QA ${label} ${category} ${rand}`,
+        description: `End-to-end ${category} submitted by ${label} account ${rand}.`,
+        priority: category === 'complaint' ? 'urgent' : 'normal',
+        attachmentName: 'proof.png',
+        attachmentSize: '1 KB',
+        attachmentUrl: tinyPng,
+      }),
+    });
+    assert.equal(res.status, 201);
+    return (await res.json()).ticket;
+  };
+
+  // Each of the 4 non-admin roles submits 1 Suggestion and 1 Complaint
+  const [cSug, cCmp, pSug, pCmp, bSug, bCmp, prSug, prCmp] = await Promise.all([
+    submitFor(cust.cookie, 'suggestion', 'customer'),
+    submitFor(cust.cookie, 'complaint', 'customer'),
+    submitFor(prov.cookie, 'suggestion', 'provider'),
+    submitFor(prov.cookie, 'complaint', 'provider'),
+    submitFor(biz.cookie, 'suggestion', 'business'),
+    submitFor(biz.cookie, 'complaint', 'business'),
+    submitFor(prop.cookie, 'suggestion', 'property_owner'),
+    submitFor(prop.cookie, 'complaint', 'property_owner'),
+  ]);
+
+  assert.equal(cSug.accountType, 'customer');
+  assert.equal(pCmp.accountType, 'provider');
+  assert.equal(bSug.accountType, 'business');
+  assert.equal(prCmp.accountType, 'property_owner');
+
+  // Verify user-level isolation: Customer sees only Customer's 2 tickets; Provider sees only Provider's 2 tickets
+  const [custMine, provMine] = await Promise.all([
+    fetch(`${BASE}/api/support`, { headers: { Cookie: cust.cookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/support`, { headers: { Cookie: prov.cookie } }).then((r) => r.json()),
+  ]);
+  assert.equal(custMine.items.length, 2);
+  assert.ok(custMine.items.every((t) => t.customerId === cust.user.id));
+  assert.equal(provMine.items.length, 2);
+  assert.ok(provMine.items.every((t) => t.customerId === prov.user.id));
+
+  // Non-admin cannot update/respond to tickets (403)
+  const nonAdminPatch = await fetch(`${BASE}/api/support`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: cust.cookie },
+    body: JSON.stringify({ ticketId: cCmp.id, status: 'resolved', adminResponse: 'Hacked' }),
+  });
+  assert.equal(nonAdminPatch.status, 403);
+
+  // Admin logs in, views all 8 submissions, updates status + internalNote + adminResponse
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+
+  const admList = await fetch(`${BASE}/api/support`, { headers: { Cookie: admCookie } }).then((r) => r.json());
+  for (const tid of [cSug.id, cCmp.id, pSug.id, pCmp.id, bSug.id, bCmp.id, prSug.id, prCmp.id]) {
+    assert.ok(admList.items.some((t) => t.id === tid));
+  }
+
+  const updRes = await fetch(`${BASE}/api/support`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      ticketId: pCmp.id,
+      status: 'under_review',
+      internalNote: 'Verified provider screenshot',
+      adminResponse: 'We have reviewed your complaint and escalated it.',
+    }),
+  });
+  assert.equal(updRes.status, 200);
+  const updData = await updRes.json();
+  assert.equal(updData.ticket.status, 'under_review');
+  assert.equal(updData.ticket.adminResponse, 'We have reviewed your complaint and escalated it.');
+
+  // Original provider verifies updated status and response appear in their list
+  const provAfter = await fetch(`${BASE}/api/support`, { headers: { Cookie: prov.cookie } }).then((r) => r.json());
+  const updatedTicket = provAfter.items.find((t) => t.id === pCmp.id);
+  assert.equal(updatedTicket?.status, 'under_review');
+  assert.equal(updatedTicket?.adminResponse, 'We have reviewed your complaint and escalated it.');
+
+  // Cleanup test users
+  await Promise.all(
+    [cust.user.id, prov.user.id, biz.user.id, prop.user.id].map((id) =>
+      fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Cookie: admCookie },
+      })
+    )
+  );
+});
+
+test('E2E: Change Password, 5-Field Registration & Admin Role Access Control', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const email = `qa_pw_${rand}@example.com`;
+  const phone = `931100${rand}`;
+  const oldPw = 'OldPass@123';
+  const newPw = 'NewPass@456';
+
+  // 1. Public registration rejects village_admin and super_admin (400)
+  for (const adminRole of ['village_admin', 'super_admin']) {
+    const r = await fetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `Sneaky ${adminRole}`,
+        email: `sneaky_${adminRole}_${rand}@example.com`,
+        phone: `939900${rand}`,
+        password: oldPw,
+        confirmPassword: oldPw,
+        role: adminRole,
+      }),
+    });
+    assert.equal(r.status, 400, `Public registration must reject ${adminRole}`);
+  }
+
+  // 2. Public registration rejects confirmPassword mismatch (400)
+  const mismatchReg = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Pw User ${rand}`,
+      email,
+      phone,
+      password: oldPw,
+      confirmPassword: 'DifferentPassword@1',
+      role: 'customer',
+    }),
+  });
+  assert.equal(mismatchReg.status, 400);
+
+  // 3. Valid 5-field public registration succeeds (201)
+  const regRes = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: `QA Pw User ${rand}`,
+      email,
+      phone,
+      password: oldPw,
+      confirmPassword: oldPw,
+      role: 'customer',
+    }),
+  });
+  assert.equal(regRes.status, 201);
+  const regData = await regRes.json();
+  const userId = regData.user.id;
+  const userCookie = regRes.headers.get('set-cookie');
+  assert.ok(userCookie);
+
+  // 4. Change Password: wrong old password -> 401
+  const wrongOld = await fetch(`${BASE}/api/auth/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+    body: JSON.stringify({ oldPassword: 'WrongPassword!', newPassword: newPw, confirmPassword: newPw }),
+  });
+  assert.equal(wrongOld.status, 401);
+  assert.equal((await wrongOld.json()).error, 'Your current password is incorrect.');
+
+  // 5. Change Password: confirm mismatch -> 400
+  const mismatchPw = await fetch(`${BASE}/api/auth/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+    body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw, confirmPassword: 'DifferentNew@1' }),
+  });
+  assert.equal(mismatchPw.status, 400);
+  assert.equal((await mismatchPw.json()).error, 'New password and confirm password do not match.');
+
+  // 6. Change Password: reuse old password -> 400
+  const reusePw = await fetch(`${BASE}/api/auth/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+    body: JSON.stringify({ oldPassword: oldPw, newPassword: oldPw, confirmPassword: oldPw }),
+  });
+  assert.equal(reusePw.status, 400);
+
+  // 7. Change Password: valid change -> 200
+  const okPw = await fetch(`${BASE}/api/auth/change-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+    body: JSON.stringify({ oldPassword: oldPw, newPassword: newPw, confirmPassword: newPw }),
+  });
+  assert.equal(okPw.status, 200);
+  assert.equal((await okPw.json()).message, 'Your password has been changed successfully.');
+
+  // 8. Old password login fails (401), new password login succeeds (200)
+  const oldLogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phoneOrEmail: email, passwordOrPin: oldPw, mode: 'password' }),
+  });
+  assert.equal(oldLogin.status, 401);
+
+  const newLogin = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phoneOrEmail: email, passwordOrPin: newPw, mode: 'password' }),
+  });
+  assert.equal(newLogin.status, 200);
+
+  // 9. Role security: village_admin cannot create village_admin or super_admin (403)
+  const vaLogin = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'village_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(vaLogin.status, 200);
+  const vaCookie = vaLogin.headers.get('set-cookie');
+
+  for (const targetRole of ['village_admin', 'super_admin']) {
+    const blocked = await fetch(`${BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: vaCookie },
+      body: JSON.stringify({
+        fullName: `Blocked ${targetRole}`,
+        phone: `937700${rand}`,
+        email: `blocked_${targetRole}_${rand}@example.com`,
+        password: 'Password@123',
+        role: targetRole,
+        villageId: 'v_kaza',
+      }),
+    });
+    assert.equal(blocked.status, 403, `Local Admin must not create ${targetRole}`);
+  }
+
+  // 10. Super Admin can create village_admin (201) & clean up both test accounts
+  const saLogin = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(saLogin.status, 200);
+  const saCookie = saLogin.headers.get('set-cookie');
+
+  const saCreateVa = await fetch(`${BASE}/api/admin/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: saCookie },
+    body: JSON.stringify({
+      fullName: `QA Local Admin ${rand}`,
+      phone: `938800${rand}`,
+      email: `qa_va_${rand}@example.com`,
+      password: 'Password@123',
+      role: 'village_admin',
+      villageId: 'v_kaza',
+    }),
+  });
+  assert.equal(saCreateVa.status, 201);
+  const createdVaId = (await saCreateVa.json()).user?.id;
+
+  // Cleanup test accounts
+  await Promise.all(
+    [userId, createdVaId].filter(Boolean).map((id) =>
+      fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Cookie: saCookie },
+      })
+    )
+  );
+});

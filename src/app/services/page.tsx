@@ -16,12 +16,13 @@ import {
   X,
   SlidersHorizontal,
   Wrench,
+  Heart,
 } from 'lucide-react';
 
 function ServicesContent() {
   const { t, isTelugu } = useLanguage();
   const { selectedVillageId, setSelectedVillageId, villages, matchesSelectedLocation } = useLocation();
-  const { providers } = useMarketplace();
+  const { providers, favorites } = useMarketplace();
   const searchParams = useSearchParams();
 
   const initialCat = searchParams?.get('cat') || 'all';
@@ -31,13 +32,27 @@ function ServicesContent() {
   const [selectedCategory, setSelectedCategory] = useState(initialCat);
   const [minRating, setMinRating] = useState<number>(0);
   const [onlyVerified, setOnlyVerified] = useState(false);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  const favProvidersCount = useMemo(
+    () =>
+      providers.filter(
+        (p) =>
+          favorites.providers.includes(p.id) &&
+          matchesSelectedLocation(p.villageId, p.villageName, p.serviceAreas)
+      ).length,
+    [providers, favorites.providers, matchesSelectedLocation]
+  );
 
   // Filtered providers calculation (supports scalable nearby area discovery)
   const filteredProviders = useMemo(() => {
     return providers
       .filter((p) => {
         if (!matchesSelectedLocation(p.villageId, p.villageName, p.serviceAreas)) {
+          return false;
+        }
+        if (onlyFavorites && !favorites.providers.includes(p.id)) {
           return false;
         }
 
@@ -98,7 +113,7 @@ function ServicesContent() {
           b.serviceAreas.some((area) => area.trim().toLowerCase() === selectedHubName));
       return (aCovers ? 0 : 1) - (bCovers ? 0 : 1);
     });
-  }, [providers, villages, selectedVillageId, selectedCategory, onlyVerified, minRating, searchTerm, matchesSelectedLocation]);
+  }, [providers, villages, selectedVillageId, selectedCategory, onlyVerified, onlyFavorites, favorites.providers, minRating, searchTerm, matchesSelectedLocation]);
 
   return (
     <div className="bg-surface-bg pb-10 pt-4 sm:pt-6">
@@ -179,6 +194,24 @@ function ServicesContent() {
 
           {/* Category Horizontal Pills */}
           <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scrollbar-none">
+            <button
+              type="button"
+              onClick={() => setOnlyFavorites((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border ${
+                onlyFavorites
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                  : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+              }`}
+            >
+              <Heart className={`w-3.5 h-3.5 ${onlyFavorites ? 'fill-current' : ''}`} />
+              <span>{isTelugu ? 'ఇష్టమైనవి' : 'Favourites'}</span>
+              {favProvidersCount > 0 && (
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${onlyFavorites ? 'bg-white/25 text-white' : 'bg-white text-rose-700'}`}>
+                  {favProvidersCount}
+                </span>
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}

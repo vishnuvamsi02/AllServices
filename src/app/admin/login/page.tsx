@@ -37,18 +37,44 @@ function AdminLoginContent() {
 
   const [adminType, setAdminType] = useState<'village_admin' | 'super_admin'>('village_admin');
 
-  // Village Admin state
+  const ADMIN_VILLAGE_SAVED_KEY = 'a2z_remembered_admin_village_phone';
+  const ADMIN_SUPER_SAVED_KEY = 'a2z_remembered_super_admin_email';
+
+  // Village Admin state (Google-style Remember Me saves identifier only, never passcode/password)
   const [selectedVillageId, setSelectedVillageId] = useState('v_kaza');
-  const [villageOfficerPhone, setVillageOfficerPhone] = useState('9848011223');
-  const [villagePasscode, setVillagePasscode] = useState('panchayat#2026');
+  const [villageOfficerPhone, setVillageOfficerPhone] = useState('');
+  const [villagePasscode, setVillagePasscode] = useState('');
+  const [villageRememberMe, setVillageRememberMe] = useState(false);
+  const [villageHasSaved, setVillageHasSaved] = useState(false);
   const [showVillagePass, setShowVillagePass] = useState(false);
   const [panchayatConsent, setPanchayatConsent] = useState(true);
 
   // Super Admin state
-  const [superEmail, setSuperEmail] = useState('admin@atozservices.in');
-  const [superPassword, setSuperPassword] = useState('A2ZMaster#AP2026');
+  const [superEmail, setSuperEmail] = useState('');
+  const [superPassword, setSuperPassword] = useState('');
+  const [superRememberMe, setSuperRememberMe] = useState(false);
+  const [superHasSaved, setSuperHasSaved] = useState(false);
   const [showSuperPass, setShowSuperPass] = useState(false);
-  const [totpCode, setTotpCode] = useState('849201');
+  const [totpCode, setTotpCode] = useState('');
+
+  useEffect(() => {
+    try {
+      const savedVillagePhone = window.localStorage.getItem(ADMIN_VILLAGE_SAVED_KEY);
+      if (savedVillagePhone && savedVillagePhone.trim()) {
+        setVillageOfficerPhone(savedVillagePhone.trim());
+        setVillageRememberMe(true);
+        setVillageHasSaved(true);
+      }
+      const savedSuperEmail = window.localStorage.getItem(ADMIN_SUPER_SAVED_KEY);
+      if (savedSuperEmail && savedSuperEmail.trim()) {
+        setSuperEmail(savedSuperEmail.trim());
+        setSuperRememberMe(true);
+        setSuperHasSaved(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -89,6 +115,17 @@ function AdminLoginContent() {
 
     setIsLoading(false);
     if (res.success) {
+      try {
+        if (villageRememberMe) {
+          window.localStorage.setItem(ADMIN_VILLAGE_SAVED_KEY, villageOfficerPhone.trim());
+          setVillageHasSaved(true);
+        } else {
+          window.localStorage.removeItem(ADMIN_VILLAGE_SAVED_KEY);
+          setVillageHasSaved(false);
+        }
+      } catch {
+        // ignore
+      }
       setSuccessMessage(isTelugu ? 'ధృవీకరణ విజయవంతమైంది! లోకల్ అడ్మిన్ డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'Authorization verified! Redirecting to Local Admin Dashboard...');
       router.push('/dashboard/village-admin');
     } else {
@@ -127,6 +164,17 @@ function AdminLoginContent() {
 
     setIsLoading(false);
     if (res.success) {
+      try {
+        if (superRememberMe) {
+          window.localStorage.setItem(ADMIN_SUPER_SAVED_KEY, superEmail.trim().toLowerCase());
+          setSuperHasSaved(true);
+        } else {
+          window.localStorage.removeItem(ADMIN_SUPER_SAVED_KEY);
+          setSuperHasSaved(false);
+        }
+      } catch {
+        // ignore
+      }
       setSuccessMessage(isTelugu ? 'స్టేట్ అడ్మిన్ ధృవీకరణ పూర్తయింది! డాష్‌బోర్డుకు మళ్లుతున్నారు...' : 'State Command access granted! Redirecting to Super Admin Dashboard...');
       router.push('/dashboard/super-admin');
     } else {
@@ -387,6 +435,35 @@ function AdminLoginContent() {
                 </span>
               </label>
 
+              <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
+                <label className="flex items-center gap-2 font-semibold text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={villageRememberMe}
+                    onChange={(e) => setVillageRememberMe(e.target.checked)}
+                    className="rounded border-slate-300 text-primary focus:ring-primary"
+                  />
+                  <span>{isTelugu ? 'నన్ను గుర్తుంచుకో' : 'Remember me'}</span>
+                </label>
+                {villageHasSaved && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        window.localStorage.removeItem(ADMIN_VILLAGE_SAVED_KEY);
+                      } catch {}
+                      setVillageOfficerPhone('');
+                      setVillagePasscode('');
+                      setVillageHasSaved(false);
+                      setVillageRememberMe(false);
+                    }}
+                    className="font-bold text-rose-600 hover:underline"
+                  >
+                    {isTelugu ? 'సేవ్ చేసిన ఖాతాను తొలగించు' : 'Forget saved account'}
+                  </button>
+                )}
+              </div>
+
               {/* Submit Button */}
               <button
                 type="submit"
@@ -504,6 +581,35 @@ function AdminLoginContent() {
                   placeholder="849201"
                   className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-black text-slate-900 tracking-widest text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 transition-all font-mono"
                 />
+              </div>
+
+              <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
+                <label className="flex items-center gap-2 font-semibold text-slate-600 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={superRememberMe}
+                    onChange={(e) => setSuperRememberMe(e.target.checked)}
+                    className="rounded border-slate-300 text-primary focus:ring-primary"
+                  />
+                  <span>{isTelugu ? 'నన్ను గుర్తుంచుకో' : 'Remember me'}</span>
+                </label>
+                {superHasSaved && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      try {
+                        window.localStorage.removeItem(ADMIN_SUPER_SAVED_KEY);
+                      } catch {}
+                      setSuperEmail('');
+                      setSuperPassword('');
+                      setSuperHasSaved(false);
+                      setSuperRememberMe(false);
+                    }}
+                    className="font-bold text-rose-600 hover:underline"
+                  >
+                    {isTelugu ? 'సేవ్ చేసిన ఖాతాను తొలగించు' : 'Forget saved account'}
+                  </button>
+                )}
               </div>
 
               {/* Submit Button */}
