@@ -156,11 +156,11 @@ function ServicesContent() {
                 options={[
                   {
                     value: 'all',
-                    label: isTelugu ? 'అన్ని ప్రాంతాలు (All AP)' : 'All Local Areas (Consolidated)',
+                    label: isTelugu ? 'అన్ని ప్రాంతాలు' : 'All Local Areas',
                   },
                   ...villages.map((v) => ({
                     value: v.id,
-                    label: `${isTelugu ? v.teluguName : v.name} (${v.mandal})`,
+                    label: isTelugu ? v.teluguName : v.name,
                   })),
                 ]}
               />

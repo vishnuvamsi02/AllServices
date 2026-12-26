@@ -164,7 +164,7 @@ export default function RegisterAgentPage() {
             >
               {villages.map((v) => (
                 <option key={v.id} value={v.id}>
-                  {isTelugu ? v.teluguName : v.name} ({v.mandal})
+                  {isTelugu ? v.teluguName : v.name}
                 </option>
               ))}
             </select>

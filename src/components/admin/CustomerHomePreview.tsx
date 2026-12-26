@@ -49,12 +49,12 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
   const scopeLabel =
     scopeVillageId === 'all'
       ? isTelugu
-        ? 'ఆంధ్రప్రదేశ్ అంతటా (అన్ని ప్రాంతాలు)'
-        : 'All Local Areas (Statewide Coverage)'
+        ? 'అన్ని ప్రాంతాలు'
+        : 'All Local Areas'
       : activeVillage
       ? isTelugu
-        ? `${activeVillage.teluguName} (${activeVillage.mandal})`
-        : `${activeVillage.name} (${activeVillage.mandal}, ${activeVillage.district})`
+        ? activeVillage.teluguName
+        : activeVillage.name
       : 'Local Area';
 
   const scopedProviders = useMemo(() => {

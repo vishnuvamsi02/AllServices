@@ -1139,7 +1139,7 @@ export async function createEnquiryRecord(
 
   const db = await getDbClient();
   if (db) {
-    await db.from('enquiries').insert({
+    const corePayload = {
       id: newEnquiry.id,
       customer_id: newEnquiry.customerId,
       customer_name: newEnquiry.customerName,
@@ -1158,11 +1158,17 @@ export async function createEnquiryRecord(
       status: newEnquiry.status,
       vehicle_id: newEnquiry.vehicleId || null,
       vehicle_details: newEnquiry.vehicleDetails || null,
-      created_by: audit.createdBy,
       created_at: audit.createdAt,
-      updated_by: audit.updatedBy,
       updated_at: audit.updatedAt,
+    };
+    const { error: insertErr } = await db.from('enquiries').insert({
+      ...corePayload,
+      created_by: audit.createdBy,
+      updated_by: audit.updatedBy,
     });
+    if (insertErr) {
+      await db.from('enquiries').insert(corePayload);
+    }
   }
 
   await recordAuditHistory({
@@ -1320,20 +1326,26 @@ export async function transitionEnquiryStatus(params: {
 
   const db = await getDbClient();
   if (db) {
-    await db
+    const coreUpdate = {
+      status: updated.status,
+      work_description: updated.workDescription || null,
+      amount_charged: typeof updated.amountCharged === 'number' ? updated.amountCharged : null,
+      amount_display: updated.amount || null,
+      completion_confirmed_by_provider: Boolean(updated.completionConfirmedByProvider),
+      eligible_for_reward: Boolean(updated.eligibleForReward),
+      completed_at: updated.status === 'completed' ? new Date().toISOString() : null,
+      updated_at: audit.updatedAt,
+    };
+    const { error: updateErr } = await db
       .from('enquiries')
       .update({
-        status: updated.status,
-        work_description: updated.workDescription || null,
-        amount_charged: typeof updated.amountCharged === 'number' ? updated.amountCharged : null,
-        amount_display: updated.amount || null,
-        completion_confirmed_by_provider: Boolean(updated.completionConfirmedByProvider),
-        eligible_for_reward: Boolean(updated.eligibleForReward),
-        completed_at: updated.status === 'completed' ? new Date().toISOString() : null,
+        ...coreUpdate,
         updated_by: audit.updatedBy,
-        updated_at: audit.updatedAt,
       })
       .eq('id', updated.id);
+    if (updateErr) {
+      await db.from('enquiries').update(coreUpdate).eq('id', updated.id);
+    }
   }
 
   await recordAuditHistory({
