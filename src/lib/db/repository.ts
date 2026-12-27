@@ -1593,24 +1593,39 @@ export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026)
     }
   }
 
+  const isTargetDemo = targetCustomerId === 'cust_101';
+  const customerClaims = store.rewardClaims.filter(
+    (c) => c.customerId === targetCustomerId || (isTargetDemo && c.customerId === 'cust_101')
+  );
+
+  // Exclude bookings already consumed by redeemed rewards so each redemption starts a new 10-service cycle
+  const consumedBookingIds = new Set<string>();
+  customerClaims
+    .filter((c) => c.status === 'redeemed')
+    .forEach((c) => {
+      (c.contributingBookingIds || []).forEach((bid) => consumedBookingIds.add(bid));
+    });
+
   const completions = store.serviceCompletions.filter(
     (c) =>
-      (c.customerId === targetCustomerId || c.customerId === 'cust_101') &&
+      (c.customerId === targetCustomerId || (isTargetDemo && c.customerId === 'cust_101')) &&
       c.month === month &&
       c.year === year &&
       c.status === 'verified' &&
       c.providerConfirmation === true &&
-      c.actualAmount > 0
+      c.actualAmount > 0 &&
+      !consumedBookingIds.has(c.bookingId)
   );
 
   const uniqueBookingIds = Array.from(new Set(completions.map((c) => c.bookingId)));
   const required = store.rewardConfig.requiredCompletedServices || 10;
   const eligibleCount = uniqueBookingIds.length;
+  const cycleNumber = customerClaims.filter((c) => c.status === 'redeemed').length + 1;
 
   const claims =
     user.role === 'village_admin' || user.role === 'super_admin'
       ? store.rewardClaims
-      : store.rewardClaims.filter((c) => c.customerId === targetCustomerId || c.customerId === 'cust_101');
+      : customerClaims;
 
   return {
     config: store.rewardConfig,
@@ -1618,6 +1633,7 @@ export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026)
     progress: {
       month,
       year,
+      cycleNumber,
       eligibleServiceCount: eligibleCount,
       requiredCount: required,
       progressPercent: Math.min(100, Math.round((eligibleCount / required) * 100)),
@@ -1646,20 +1662,24 @@ export async function submitCustomerRewardClaim(user: AppUser, rewardId: string,
     };
   }
 
+  // Prevent duplicate claims within the same active 10-service cycle
   const alreadyClaimed = store.rewardClaims.some(
     (c) =>
-      (c.customerId === user.id || c.customerId === 'cust_101') &&
+      c.customerId === user.id &&
       c.month === month &&
       c.year === year &&
-      c.status !== 'rejected'
+      (c.status === 'pending_admin_approval' || c.status === 'approved')
   );
   if (alreadyClaimed) {
     return {
       success: false,
-      error: 'You have already submitted a reward claim for this calendar month.',
+      error: 'You have already claimed a reward for this 10-service cycle. Only one reward is allowed per cycle.',
       statusCode: 409,
     };
   }
+
+  const required = store.rewardConfig.requiredCompletedServices || 10;
+  const cycleBookingIds = Array.from(new Set(snapshot.completions.map((c) => c.bookingId))).slice(0, required);
 
   const uniqueClaimId = `CLM-${year}${String(month).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`;
   const voucherCode = `RW-${Math.floor(10000 + Math.random() * 89999)}`;
@@ -1678,9 +1698,11 @@ export async function submitCustomerRewardClaim(user: AppUser, rewardId: string,
     requestedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     voucherCode,
     redemptionCode: voucherCode,
-    contributingBookingsCount: snapshot.progress.eligibleServiceCount,
-    totalServiceAmount: snapshot.completions.reduce((s, c) => s + Number(c.actualAmount || 0), 0),
-    contributingBookingIds: snapshot.completions.map((c) => c.bookingId),
+    contributingBookingsCount: cycleBookingIds.length,
+    totalServiceAmount: snapshot.completions
+      .filter((c) => cycleBookingIds.includes(c.bookingId))
+      .reduce((s, c) => s + Number(c.actualAmount || 0), 0),
+    contributingBookingIds: cycleBookingIds,
   };
 
   store.rewardClaims = [newClaim, ...store.rewardClaims];
@@ -1690,8 +1712,12 @@ export async function submitCustomerRewardClaim(user: AppUser, rewardId: string,
 export function performAdminRewardAction(
   actor: AppUser,
   input: {
-    action: 'approve' | 'reject' | 'redeem' | 'update_config';
+    action: 'approve' | 'reject' | 'redeem' | 'update_config' | 'toggle_reward' | 'update_reward';
     claimId?: string;
+    rewardId?: string;
+    active?: boolean;
+    inventoryCount?: number;
+    validityDays?: number;
     reason?: string;
     fulfilledBy?: string;
     requiredCompletedServices?: number;
@@ -1700,6 +1726,30 @@ export function performAdminRewardAction(
   }
 ) {
   const store = getStore();
+  if (input.action === 'toggle_reward' || input.action === 'update_reward') {
+    if (actor.role !== 'super_admin') {
+      return { success: false, error: 'Only Super Admin can manage reward catalog options', statusCode: 403 };
+    }
+    const rIdx = store.rewardDefinitions.findIndex((r) => r.id === input.rewardId);
+    if (rIdx === -1) {
+      return { success: false, error: 'Reward option not found', statusCode: 404 };
+    }
+    const existing = store.rewardDefinitions[rIdx];
+    const nextActive = typeof input.active === 'boolean' ? input.active : input.action === 'toggle_reward' ? !existing.active : existing.active;
+    store.rewardDefinitions[rIdx] = {
+      ...existing,
+      active: nextActive,
+      ...(typeof input.inventoryCount === 'number' ? { inventoryCount: input.inventoryCount } : {}),
+    };
+    if (nextActive) {
+      if (!store.rewardConfig.allowedRewardIds.includes(existing.id)) {
+        store.rewardConfig.allowedRewardIds = [...store.rewardConfig.allowedRewardIds, existing.id];
+      }
+    } else {
+      store.rewardConfig.allowedRewardIds = store.rewardConfig.allowedRewardIds.filter((id) => id !== existing.id);
+    }
+    return { success: true, definition: store.rewardDefinitions[rIdx], definitions: store.rewardDefinitions };
+  }
   if (input.action === 'update_config') {
     if (actor.role !== 'super_admin') {
       return { success: false, error: 'Only Super Admin can modify global reward system settings', statusCode: 403 };

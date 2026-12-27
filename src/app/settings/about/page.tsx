@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { ArrowLeft, Sparkles, ShieldCheck, Users, HeartHandshake, MapPin } from 'lucide-react';
+import { ArrowLeft, Star, ShieldCheck, Users, HeartHandshake, MapPin } from 'lucide-react';
 
 export default function SettingsAboutPage() {
   const router = useRouter();

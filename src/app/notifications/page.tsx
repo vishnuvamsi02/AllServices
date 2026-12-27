@@ -15,7 +15,7 @@ import {
   ArrowRight,
   LogIn,
   BellOff,
-  Sparkles,
+  Star,
   Trash2,
   X,
 } from 'lucide-react';
@@ -76,7 +76,7 @@ export default function NotificationsPage() {
       };
     }
     return {
-      icon: Sparkles,
+      icon: Star,
       gradient: 'from-emerald-500 to-teal-600',
       badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
       label: 'Update',

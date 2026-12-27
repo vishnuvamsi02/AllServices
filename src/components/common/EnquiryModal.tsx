@@ -12,7 +12,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Car,
-  Sparkles,
+  Star,
 } from 'lucide-react';
 
 interface EnquiryModalProps {
@@ -307,7 +307,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({ isOpen, onClose, tar
 
             {/* Reward Program notice */}
             <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+              <Star className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
                 Completing this service counts towards your <strong>Monthly 10-Service Reward</strong> (unlock Free Wash, ₹450 Service Kit, or AC Clean).
               </span>

@@ -22,7 +22,7 @@ import {
   LogIn,
   X,
   Bike,
-  Sparkles,
+  Zap,
   LayoutGrid,
   Home,
   Compass,
@@ -409,7 +409,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
                 data-tooltip="Discover verified local experts nearby"
                 className="btn-shimmer btn-cta-glow px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                <Sparkles className="w-4 h-4 shrink-0" />
+                <Zap className="w-4 h-4 shrink-0" />
                 <span>{isTelugu ? 'సర్వీస్ బుక్ చేయి' : 'Book Service'}</span>
               </Link>
             </div>

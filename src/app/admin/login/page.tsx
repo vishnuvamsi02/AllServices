@@ -18,7 +18,7 @@ import {
   ArrowRight,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
+  Star,
   MapPin,
   Eye,
   EyeOff,

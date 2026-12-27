@@ -15,7 +15,7 @@ import { PaidAdsShowcase } from './PaidAdsShowcase';
 import {
   Phone,
   Star,
-  Sparkles,
+  Award,
   MapPin,
   ChevronLeft,
   ChevronRight,
@@ -209,7 +209,7 @@ export const TopPromotionsCarousel: React.FC = () => {
             {isTelugu ? 'ప్రధాన ప్రకటనలు & పోస్టర్లు' : 'Featured Local Ads & Posters'}
           </h2>
           <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 shrink-0 whitespace-nowrap">
-            <Sparkles className="w-2.5 h-2.5" />
+            <Award className="w-2.5 h-2.5" />
             {isTelugu ? 'ధృవీకరించబడినవి' : 'Verified'}
           </span>
         </div>

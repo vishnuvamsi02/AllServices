@@ -20,7 +20,7 @@ import {
   Maximize2,
   Home,
   Check,
-  Sparkles,
+  Star,
   Award,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -202,7 +202,7 @@ export default function PropertyDetailPage() {
             {/* Quick Specs Overview */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">
               <h2 className="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-primary" />
+                <Star className="w-5 h-5 text-primary" />
                 <span>{isTelugu ? 'ఆస్తి ముఖ్య వివరాలు' : 'Property Specifications'}</span>
               </h2>
 

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { CheckCircle2, AlertCircle, Info, X, Sparkles } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export const ToastContainer: React.FC = () => {
   const { toasts, removeToast } = useMarketplace();
@@ -48,7 +48,7 @@ export const ToastContainer: React.FC = () => {
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                {isSuccess && <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                {isSuccess && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
                 <h4 className="text-xs sm:text-sm font-black tracking-tight truncate">
                   {toast.title}
                 </h4>

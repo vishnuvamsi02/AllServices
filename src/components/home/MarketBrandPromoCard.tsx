@@ -10,7 +10,7 @@ import {
   Users,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
+  Award,
   PhoneCall,
   IndianRupee,
   Globe2,
@@ -100,7 +100,7 @@ export const MarketBrandPromoCard: React.FC = () => {
             href="/services"
             className="btn-shimmer btn-cta-glow px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-black rounded-2xl shadow-xl flex items-center gap-2.5 group"
           >
-            <Sparkles className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
+            <Award className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
             <span>{isTelugu ? 'నిపుణులను చూడండి' : 'Explore Verified Pros'}</span>
             <ArrowRight className="w-4 h-4 text-white/80" />
           </Link>
@@ -144,7 +144,7 @@ export const MarketBrandPromoCard: React.FC = () => {
                 href="/services"
                 className="btn-shimmer btn-cta-glow inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-xs sm:text-sm font-black shadow-lg"
               >
-                <Sparkles className="w-4 h-4 shrink-0" />
+                <Award className="w-4 h-4 shrink-0" />
                 <span>{isTelugu ? 'సేవలను అన్వేషించండి' : 'Explore Services'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>

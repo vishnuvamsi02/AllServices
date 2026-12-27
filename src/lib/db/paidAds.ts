@@ -9,6 +9,7 @@ import {
   type AuditFields,
 } from './audit';
 import type { AppUser } from '@/data/types';
+import { MOCK_VILLAGES } from '@/data/mockData';
 
 export const PAID_AD_FEE_INR = 499;
 export const PAID_AD_DURATION_DAYS = 30;
@@ -407,6 +408,52 @@ export async function createAndPayPaidAd(params: {
 
   if (params.mode === 'draft') {
     store.ads = [baseAd, ...store.ads];
+    const db = await getDb();
+    if (db) {
+      try {
+        await db.from('paid_advertisements').insert({
+          id: baseAd.id,
+          advertiser_id: baseAd.advertiserId,
+          advertiser_role: baseAd.advertiserRole,
+          advertiser_name: baseAd.advertiserName,
+          title: baseAd.title,
+          category: baseAd.category,
+          entity_name: baseAd.entityName,
+          short_description: baseAd.shortDescription,
+          detailed_description: baseAd.detailedDescription,
+          contact_name: baseAd.contactName,
+          contact_phone: baseAd.contactPhone,
+          whatsapp_number: baseAd.whatsappNumber,
+          email: baseAd.email,
+          poster_image_url: baseAd.posterImageUrl,
+          additional_images: baseAd.additionalImages,
+          headline: baseAd.headline,
+          special_offers: baseAd.specialOffers || null,
+          promoted_items: baseAd.promotedItems,
+          website_or_social_link: baseAd.websiteOrSocialLink || null,
+          state: baseAd.state,
+          district: baseAd.district,
+          city_town: baseAd.cityTown,
+          area_locality: baseAd.areaLocality,
+          village_id: baseAd.villageId,
+          full_address: baseAd.fullAddress || null,
+          target_customer_category: baseAd.targetCustomerCategory,
+          target_location: baseAd.targetLocation,
+          target_service_category: baseAd.targetServiceCategory,
+          fee_inr: PAID_AD_FEE_INR,
+          duration_days: PAID_AD_DURATION_DAYS,
+          payment_status: baseAd.paymentStatus,
+          advertisement_status: baseAd.advertisementStatus,
+          submitted_at: baseAd.submittedAt,
+          created_by: baseAd.createdBy,
+          created_at: baseAd.createdAt,
+          updated_by: baseAd.updatedBy,
+          updated_at: baseAd.updatedAt,
+        });
+      } catch {
+        // Fallback safely to in-memory store
+      }
+    }
     await recordAuditHistory({
       entityType: 'paid_ad',
       entityId: adId,
@@ -935,13 +982,27 @@ export async function listPublicActivePaidAds(filters?: { villageId?: string; ca
   return all.filter((ad) => {
     if (ad.advertisementStatus !== 'active' || ad.paymentStatus !== 'succeeded') return false;
     if (ad.expiryDate && new Date(ad.expiryDate).getTime() <= Date.now()) return false;
-    if (
-      filters?.villageId &&
-      filters.villageId !== 'all' &&
-      ad.villageId !== filters.villageId &&
-      ad.targetLocation.toLowerCase() !== 'all'
-    ) {
-      return false;
+    if (filters?.villageId && filters.villageId !== 'all') {
+      const targetLocRaw = (ad.targetLocation || '').trim().toLowerCase();
+      const targetTokens = targetLocRaw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      const requestedVillage = MOCK_VILLAGES.find((v) => v.id === filters.villageId);
+      const requestedName = requestedVillage?.name.trim().toLowerCase() || '';
+      const isGlobal =
+        targetLocRaw === 'all' ||
+        targetLocRaw === 'all areas' ||
+        targetLocRaw === 'all hubs' ||
+        targetTokens.includes('all');
+      const matchesTargetList =
+        ad.villageId === filters.villageId ||
+        targetTokens.includes(filters.villageId.toLowerCase()) ||
+        (Boolean(requestedName) && targetTokens.includes(requestedName));
+
+      if (!isGlobal && !matchesTargetList) {
+        return false;
+      }
     }
     if (
       filters?.category &&

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
+import { CustomSelect } from './CustomSelect';
 import { SupportCategory } from '@/data/types';
 import {
   X,
@@ -92,18 +93,20 @@ export const SupportFeedbackModal: React.FC<SupportFeedbackModalProps> = ({
             <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
               Select Category
             </label>
-            <select
+            <CustomSelect
+              compact
               value={category}
-              onChange={(e) => setCategory(e.target.value as SupportCategory)}
-              className="w-full p-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 bg-white"
-            >
-              <option value="complaint">Complaint / Billing Dispute</option>
-              <option value="query">General Query & Doubts</option>
-              <option value="service_issue">Service-Related Issues</option>
-              <option value="suggestion">Suggestions for Improvement</option>
-              <option value="rewards_offers">Rewards & Offers Help</option>
-              <option value="other">Other Feedback</option>
-            </select>
+              onChange={(val) => setCategory(val as SupportCategory)}
+              ariaLabel="Select Category"
+              options={[
+                { value: 'complaint', label: 'Complaint / Billing Dispute' },
+                { value: 'query', label: 'General Query & Doubts' },
+                { value: 'service_issue', label: 'Service-Related Issues' },
+                { value: 'suggestion', label: 'Suggestions for Improvement' },
+                { value: 'rewards_offers', label: 'Rewards & Offers Help' },
+                { value: 'other', label: 'Other Feedback' },
+              ]}
+            />
           </div>
 
           <div>

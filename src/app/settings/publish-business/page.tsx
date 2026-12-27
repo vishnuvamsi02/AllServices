@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLocation } from '@/context/LocationContext';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import {
   ArrowLeft,
@@ -14,7 +15,7 @@ import {
   CheckCircle2,
   UploadCloud,
   FileCheck,
-  Sparkles,
+  Star,
 } from 'lucide-react';
 
 export default function PublishBusinessPage() {
@@ -126,17 +127,15 @@ export default function PublishBusinessPage() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               {isTelugu ? 'వ్యాపార విభాగం' : 'Business Category'}
             </label>
-            <select
+            <CustomSelect
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
-            >
-              {categories.map((c, i) => (
-                <option key={i} value={c.en}>
-                  {isTelugu ? c.te : c.en}
-                </option>
-              ))}
-            </select>
+              onChange={setCategory}
+              ariaLabel={isTelugu ? 'వ్యాపార విభాగం' : 'Business Category'}
+              options={categories.map((c) => ({
+                value: c.en,
+                label: isTelugu ? c.te : c.en,
+              }))}
+            />
           </div>
 
           <div>
@@ -174,17 +173,15 @@ export default function PublishBusinessPage() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               {isTelugu ? 'స్థానిక ప్రాంతం' : 'Local Area'}
             </label>
-            <select
+            <CustomSelect
               value={villageId}
-              onChange={(e) => setVillageId(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
-            >
-              {villages.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {isTelugu ? v.teluguName : v.name}
-                </option>
-              ))}
-            </select>
+              onChange={setVillageId}
+              ariaLabel={isTelugu ? 'స్థానిక ప్రాంతం' : 'Local Area'}
+              options={villages.map((v) => ({
+                value: v.id,
+                label: isTelugu ? v.teluguName : v.name,
+              }))}
+            />
           </div>
 
           <div>

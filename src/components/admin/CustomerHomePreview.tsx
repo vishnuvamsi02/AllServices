@@ -15,7 +15,7 @@ import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import {
   Eye,
   MapPin,
-  Sparkles,
+  Star,
   Wrench,
   Home,
   LayoutGrid,
@@ -173,7 +173,7 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
                   Customer View • {activeVillage ? activeVillage.name : 'All Regions'}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black inline-flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" />
+                  <Star className="w-3 h-3" />
                   <span>{scopedProviders.length} Local Experts Active</span>
                 </span>
               </div>

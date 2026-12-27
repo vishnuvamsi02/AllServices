@@ -46,7 +46,7 @@ import {
   Clock,
   ShieldCheck,
   FileText,
-  Sparkles,
+  Megaphone,
   PackageCheck,
   Check,
   BarChart3,
@@ -486,7 +486,7 @@ function SuperAdminDashboardContent() {
                 : 'text-slate-700 hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Megaphone className="w-4 h-4" />
             <span>Poster / Advertisement Management</span>
           </button>
 
@@ -969,7 +969,7 @@ function SuperAdminDashboardContent() {
                 Active loyalty catalog offerings unlocked once 10 completed services are verified.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {rewardDefinitions.map((reward) => {
                   const iconStyle = getCategoryStyle(reward.icon);
                   return (
@@ -979,7 +979,7 @@ function SuperAdminDashboardContent() {
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <div className={`w-12 h-12 rounded-2xl ${iconStyle.iconGradient} text-white flex items-center justify-center shadow-md`}>
+                        <div className={`w-12 h-12 rounded-2xl ${iconStyle.iconGradient} text-slate-800 flex items-center justify-center shadow-sm border border-slate-200/70`}>
                           <CategoryServiceIcon iconName={reward.icon} className="w-7 h-7" />
                         </div>
                         <span className={`px-2.5 py-1 rounded-full text-xs font-black ${
@@ -994,22 +994,40 @@ function SuperAdminDashboardContent() {
 
                     <div className="mt-4 pt-3 border-t border-slate-200 text-xs space-y-2">
                       <div className="flex justify-between font-bold">
-                        <span className="text-slate-500">Retail Value:</span>
-                        <span className="text-slate-900">₹{reward.retailValue}</span>
+                        <span className="text-slate-500">Customer Cost:</span>
+                        <span className="text-emerald-700 font-black">FREE</span>
                       </div>
                       <div className="flex justify-between font-bold">
                         <span className="text-slate-500">Voucher Validity:</span>
                         <span className="text-slate-900">60 Days</span>
                       </div>
                       <div className="flex justify-between font-bold">
-                        <span className="text-slate-500">Workshop Stock:</span>
+                        <span className="text-slate-500">Available Stock:</span>
                         <span className="text-emerald-700 font-black">{reward.inventoryCount} Units</span>
                       </div>
                       <button
                         type="button"
-                        onClick={() => {
-                          updateRewardDefinition(reward.id, { active: !reward.active });
-                          showToast('info', 'Reward Status', `Toggled "${reward.name}" ${!reward.active ? 'Active' : 'Inactive'}`);
+                        onClick={async () => {
+                          const nextActive = !reward.active;
+                          try {
+                            const res = await fetch('/api/rewards', {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                action: 'toggle_reward',
+                                rewardId: reward.id,
+                                active: nextActive,
+                              }),
+                            });
+                            if (!res.ok) {
+                              showToast('error', 'Update Failed', 'Could not update reward status on server.');
+                              return;
+                            }
+                            updateRewardDefinition(reward.id, { active: nextActive });
+                            showToast('info', 'Reward Status Updated', `"${reward.name}" is now ${nextActive ? 'Active' : 'Disabled'}`);
+                          } catch {
+                            showToast('error', 'Network Error', 'Unable to update reward status right now.');
+                          }
                         }}
                         className="w-full mt-2 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-800 text-xs font-bold transition-colors"
                       >

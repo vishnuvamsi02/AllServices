@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { CustomSelect } from './CustomSelect';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { ShieldCheck, X, CheckCircle2, Upload, FileText } from 'lucide-react';
 
@@ -77,16 +78,18 @@ export const VerifyAccountModal: React.FC<VerifyAccountModalProps> = ({ isOpen, 
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                 {isTelugu ? 'పత్రం రకం' : 'Document Type'} *
               </label>
-              <select
+              <CustomSelect
+                compact
                 value={docType}
-                onChange={(e) => setDocType(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800"
-              >
-                <option value="aadhaar">{isTelugu ? 'ఆధార్ కార్డు (Aadhaar Card)' : 'Aadhaar Card'}</option>
-                <option value="trade">{isTelugu ? 'గ్రామ పంచాయతీ ట్రేడ్ లైసెన్స్' : 'Panchayat Trade License'}</option>
-                <option value="voter">{isTelugu ? 'ఓటరు గుర్తింపు కార్డు' : 'Voter ID Card'}</option>
-                <option value="passbook">{isTelugu ? 'రైతు పట్టాదారు పాస్ బుక్' : 'Pattadar Passbook'}</option>
-              </select>
+                onChange={setDocType}
+                ariaLabel={isTelugu ? 'పత్రం రకం' : 'Document Type'}
+                options={[
+                  { value: 'aadhaar', label: isTelugu ? 'ఆధార్ కార్డు (Aadhaar Card)' : 'Aadhaar Card' },
+                  { value: 'trade', label: isTelugu ? 'గ్రామ పంచాయతీ ట్రేడ్ లైసెన్స్' : 'Panchayat Trade License' },
+                  { value: 'voter', label: isTelugu ? 'ఓటరు గుర్తింపు కార్డు' : 'Voter ID Card' },
+                  { value: 'passbook', label: isTelugu ? 'రైతు పట్టాదారు పాస్ బుక్' : 'Pattadar Passbook' },
+                ]}
+              />
             </div>
 
             <div>

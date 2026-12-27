@@ -11,7 +11,7 @@ import {
   TrendingUp,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
+  Star,
   Zap,
   Award,
   ArrowRight,
@@ -152,7 +152,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
             <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mt-4">
               <div className="group rounded-2xl bg-white border border-slate-200/90 p-3 text-center shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300">
                 <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-blue-50 text-blue-600 mb-1 transition-transform duration-300 group-hover:scale-110">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Star className="w-3.5 h-3.5" />
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums block leading-none">
                   {membership.totalLeads}
@@ -303,7 +303,7 @@ export const MembershipLeadsPanel: React.FC<MembershipLeadsPanelProps> = ({
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
+              <Star className="w-5 h-5 text-amber-500" />
               <span>Paid Membership Plans & Lead Packs</span>
             </h3>
             <p className="text-xs text-slate-500 font-medium">

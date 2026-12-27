@@ -18,7 +18,7 @@ import {
   Wrench,
   CheckCircle,
   ArrowRight,
-  Sparkles,
+  Award,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -159,7 +159,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
             <div className="mt-3 pt-3 border-t border-slate-100 space-y-2">
               <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400">
                 <span className="inline-flex items-center gap-1 text-primary">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
+                  <Award className="w-3 h-3 text-amber-500" />
                   <span>{isTelugu ? 'ప్రధాన సేవలు' : 'Top Featured Services'}</span>
                 </span>
                 <span className="text-emerald-700">{isTelugu ? 'ప్రారంభ ధరలు' : 'Starts From'}</span>

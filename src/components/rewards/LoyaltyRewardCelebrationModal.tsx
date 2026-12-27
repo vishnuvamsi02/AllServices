@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Award, Gift, Sparkles, CheckCircle2, ArrowRight, Wrench } from 'lucide-react';
+import { Award, Gift, Star, CheckCircle2, ArrowRight, Wrench, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -106,6 +106,16 @@ export const LoyaltyRewardCelebrationModal: React.FC = () => {
       aria-label="Loyalty point added"
     >
       <div className="relative w-full max-w-md rounded-3xl bg-white border border-amber-200 shadow-2xl overflow-hidden animate-pop-celebrate">
+        {/* Top-Right Close Cross Button */}
+        <button
+          type="button"
+          onClick={() => setCelebratingItem(null)}
+          aria-label="Close rewards modal"
+          className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center backdrop-blur-xs transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
         {/* Top Festive Header */}
         <div className="relative bg-gradient-to-br from-[#0B1F3A] via-[#173763] to-[#0E5A5F] px-6 pt-7 pb-6 text-white overflow-hidden">
           <div className="absolute -left-10 -top-10 w-40 h-40 rounded-full bg-amber-400/20 blur-2xl pointer-events-none" />
@@ -118,8 +128,8 @@ export const LoyaltyRewardCelebrationModal: React.FC = () => {
               <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-xl border-2 border-white/85 animate-bounce">
                 <Gift className="w-10 h-10 stroke-[2.2]" />
               </div>
-              <Sparkles className="w-6 h-6 text-amber-300 absolute -top-2 -right-4 animate-pulse" />
-              <Sparkles className="w-5 h-5 text-emerald-300 absolute -bottom-1 -left-4 animate-pulse" />
+              <Star className="w-6 h-6 text-amber-300 absolute -top-2 -right-4 animate-pulse" />
+              <Star className="w-5 h-5 text-emerald-300 absolute -bottom-1 -left-4 animate-pulse" />
             </div>
 
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/45 text-emerald-100 text-[11px] font-black uppercase tracking-wider mb-2.5 shadow-xs">

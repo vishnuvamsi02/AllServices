@@ -29,7 +29,7 @@ import {
   LogIn,
   Wrench,
   Receipt,
-  Sparkles,
+  BadgeCheck,
   Gift,
   Award,
   Car,
@@ -240,7 +240,7 @@ export default function CustomerDashboardPage() {
                 href="/services"
                 className="px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center gap-1.5"
               >
-                <Sparkles className="w-4 h-4" />
+                <BadgeCheck className="w-4 h-4" />
                 <span>{isTelugu ? 'సర్వీస్ బుక్ చేయండి' : 'Book Service'}</span>
               </Link>
               <Link
@@ -342,7 +342,7 @@ export default function CustomerDashboardPage() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <BadgeCheck className="w-4 h-4" />
             <span>{isTelugu ? 'సిఫార్సులు' : 'Recommendations'}</span>
           </button>
 
@@ -981,7 +981,7 @@ export default function CustomerDashboardPage() {
         {activeTab === 'recommendations' && (
           <div className="space-y-4">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
+              <BadgeCheck className="w-5 h-5 text-amber-500" />
               <span>{isTelugu ? 'మీ ప్రాంతంలో అగ్రశ్రేణి నిపుణుల సిఫార్సులు' : 'Top Recommendations in Your Local Area'}</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

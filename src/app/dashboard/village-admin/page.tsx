@@ -57,7 +57,7 @@ import {
   TrendingUp,
   LogIn,
   Search,
-  Sparkles,
+  Star,
 } from 'lucide-react';
 
 function VillageAdminDashboardContent() {
@@ -121,7 +121,7 @@ function VillageAdminDashboardContent() {
   const assignedVillageId = currentUser?.villageId || 'v_kaza';
   const village = MOCK_VILLAGES.find((v) => v.id === assignedVillageId) || MOCK_VILLAGES[0];
   const [rewardFilter, setRewardFilter] = useState<'all' | 'pending_admin_approval' | 'approved' | 'redeemed' | 'rejected'>('all');
-  const [rewardTypeFilter, setRewardTypeFilter] = useState<'all' | 'wash' | 'oil' | 'ac'>('all');
+  const [rewardTypeFilter, setRewardTypeFilter] = useState<'all' | 'bike_wash' | 'ac' | 'tank' | 'biryani'>('all');
   const [claimSearch, setClaimSearch] = useState<string>('');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>('all');
 
@@ -166,9 +166,10 @@ function VillageAdminDashboardContent() {
       return false;
     }
     const rTitle = `${claim.rewardTitle || claim.rewardName}`.toLowerCase();
-    if (rewardTypeFilter === 'wash' && !rTitle.includes('wash')) return false;
-    if (rewardTypeFilter === 'oil' && !rTitle.includes('oil')) return false;
+    if (rewardTypeFilter === 'bike_wash' && !rTitle.includes('bike')) return false;
     if (rewardTypeFilter === 'ac' && !rTitle.includes('ac')) return false;
+    if (rewardTypeFilter === 'tank' && !rTitle.includes('tank')) return false;
+    if (rewardTypeFilter === 'biryani' && !rTitle.includes('biryani')) return false;
 
     if (claimSearch.trim()) {
       const q = claimSearch.toLowerCase();
@@ -521,7 +522,7 @@ function VillageAdminDashboardContent() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Star className="w-4 h-4" />
             <span>Poster / Advertisement Management</span>
           </button>
 
@@ -648,9 +649,10 @@ function VillageAdminDashboardContent() {
                     ariaLabel="Filter by reward category"
                     options={[
                       { value: 'all', label: 'Category: All Rewards' },
-                      { value: 'wash', label: 'Reward: Free Bike Water Wash' },
-                      { value: 'oil', label: 'Reward: 1L Engine Oil Packet' },
-                      { value: 'ac', label: 'Reward: Free AC Cleaning' },
+                      { value: 'bike_wash', label: 'Reward: Bike Wash' },
+                      { value: 'ac', label: 'Reward: Basic AC Cleaning' },
+                      { value: 'tank', label: 'Reward: Basic Water Tank Cleaning' },
+                      { value: 'biryani', label: 'Reward: Biryani' },
                     ]}
                   />
                 </div>

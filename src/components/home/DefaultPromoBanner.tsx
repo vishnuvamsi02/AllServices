@@ -7,7 +7,7 @@ import {
   TrendingUp,
   Megaphone,
   MapPin,
-  Sparkles,
+  Award,
   Wrench,
   Paintbrush,
   Star,
@@ -190,7 +190,7 @@ export const DefaultPromoBanner: React.FC<DefaultPromoBannerProps> = ({
                 <div className="mt-2.5 grid grid-cols-2 gap-1.5">
                   {[
                     { icon: Zap, label: 'Electric', tint: 'bg-amber-50 text-amber-600' },
-                    { icon: Sparkles, label: 'Clean', tint: 'bg-teal-50 text-teal-600' },
+                    { icon: Award, label: 'Clean', tint: 'bg-teal-50 text-teal-600' },
                     { icon: Wrench, label: 'Repair', tint: 'bg-sky-50 text-sky-600' },
                     { icon: Paintbrush, label: 'Paint', tint: 'bg-rose-50 text-rose-500' },
                   ].map(({ icon: CardIcon, label, tint }) => (

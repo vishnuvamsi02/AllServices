@@ -3,7 +3,7 @@
 import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import Link from 'next/link';
-import { Wrench, Store, Building2, Sparkles, ArrowRight } from 'lucide-react';
+import { Wrench, Store, Building2, Star, ArrowRight } from 'lucide-react';
 
 export const RegisterCTASection: React.FC = () => {
   const { t, isTelugu } = useLanguage();
@@ -18,7 +18,7 @@ export const RegisterCTASection: React.FC = () => {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4 border border-white/10">
-          <Sparkles className="w-4 h-4 text-accent fill-current" />
+          <Star className="w-4 h-4 text-accent fill-current" />
           <span>{isTelugu ? 'ఉచిత స్థానిక నమోదు' : 'Free Local Registration'}</span>
         </div>
 

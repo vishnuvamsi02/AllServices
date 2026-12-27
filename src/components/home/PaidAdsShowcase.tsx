@@ -13,7 +13,7 @@ import {
   MapPin,
   Phone,
   Send,
-  Sparkles,
+  Star,
   Tag,
   X,
   CheckCircle2,
@@ -142,7 +142,7 @@ export const PaidAdsShowcase: React.FC = () => {
       <div className="flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-xs">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Star className="w-3.5 h-3.5" />
           </span>
           <div>
             <h3 className="text-sm sm:text-base font-black text-slate-900">

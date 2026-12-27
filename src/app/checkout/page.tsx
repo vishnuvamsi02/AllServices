@@ -18,7 +18,7 @@ import {
   Mail,
   Phone,
   MapPin,
-  Sparkles,
+  Star,
   Plus,
   Minus,
   Receipt,

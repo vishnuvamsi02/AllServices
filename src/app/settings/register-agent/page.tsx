@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLocation } from '@/context/LocationContext';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import {
   ArrowLeft,
@@ -15,7 +16,7 @@ import {
   Phone,
   User,
   GraduationCap,
-  Sparkles,
+  Star,
 } from 'lucide-react';
 
 export default function RegisterAgentPage() {
@@ -157,17 +158,15 @@ export default function RegisterAgentPage() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               {isTelugu ? 'స్థానిక ప్రాంతం & మండలం' : 'Local Area & Mandal'}
             </label>
-            <select
+            <CustomSelect
               value={villageId}
-              onChange={(e) => setVillageId(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
-            >
-              {villages.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {isTelugu ? v.teluguName : v.name}
-                </option>
-              ))}
-            </select>
+              onChange={setVillageId}
+              ariaLabel={isTelugu ? 'స్థానిక ప్రాంతం & మండలం' : 'Local Area & Mandal'}
+              options={villages.map((v) => ({
+                value: v.id,
+                label: isTelugu ? v.teluguName : v.name,
+              }))}
+            />
           </div>
 
           <div>

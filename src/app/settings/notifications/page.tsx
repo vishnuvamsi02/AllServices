@@ -10,7 +10,7 @@ import {
   MessageCircle,
   Phone,
   CheckCircle2,
-  Sparkles,
+  Star,
   ShieldAlert,
   Building2,
   Megaphone,
@@ -84,7 +84,7 @@ export default function NotificationsPage() {
     },
     {
       key: 'villageNews' as const,
-      icon: Sparkles,
+      icon: Star,
       color: 'bg-amber-50 text-amber-600',
       titleEn: 'Community & Local Announcements',
       titleTe: 'స్థానిక అడ్మిన్ ప్రకటనలు',

@@ -10,7 +10,7 @@ import {
   Zap,
   CheckCircle2,
   XCircle,
-  Sparkles,
+  Star,
   ArrowRight,
   ThumbsUp,
   Award,
@@ -391,7 +391,7 @@ export const MarketingValuePropsSection: React.FC = () => {
                   data-tooltip="Explore all 24 local service categories"
                   className="btn-cta-glow w-full min-h-[48px] px-5 py-3 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-2xl border border-white/20 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 whitespace-nowrap"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                  <Star className="w-4 h-4 text-amber-400 shrink-0" />
                   <span>{isTelugu ? 'సేవా విభాగాలు చూడండి' : 'Browse Categories'}</span>
                 </Link>
               )}

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Crown,
-  Sparkles,
+  Star,
   CheckCircle2,
   AlertTriangle,
   ArrowRight,
@@ -121,7 +121,7 @@ export const MembershipActivationBanner: React.FC<MembershipActivationBannerProp
             href="/settings/subscription-model"
             className="px-5 py-2.5 rounded-full bg-white hover:bg-amber-50 border-2 border-amber-300 text-slate-900 text-xs font-black text-center transition-all flex items-center justify-center gap-1.5 shadow-xs"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+            <Star className="w-3.5 h-3.5 text-amber-600" />
             <span>Explore Membership Plans</span>
           </Link>
           {onActivateClick ? (

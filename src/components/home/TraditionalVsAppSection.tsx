@@ -9,7 +9,7 @@ import {
   Zap,
   CheckCircle2,
   XCircle,
-  Sparkles,
+  Star,
   Award,
   Timer,
   LayoutGrid,
@@ -113,7 +113,7 @@ export const TraditionalVsAppSection: React.FC = () => {
                 <span>{isTelugu ? 'స్పష్టమైన పోలిక' : 'Side-by-Side Comparison'}</span>
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5 flex-wrap">
-                <Sparkles className="w-6 h-6 text-amber-500 shrink-0" />
+                <Star className="w-6 h-6 text-amber-500 shrink-0" />
                 <span>
                   {isTelugu
                     ? 'ఏ టు జెడ్ సర్వీసెస్ వర్సెస్ బయటి ఏజెన్సీలు'

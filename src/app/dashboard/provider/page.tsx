@@ -47,7 +47,7 @@ import {
   Trash2,
   Tag,
   ClipboardList,
-  Sparkles,
+  BadgeCheck,
   MessageSquare,
   Award,
   X,
@@ -599,7 +599,7 @@ function ProviderDashboardContent() {
           <div className="relative z-10 mt-5 pt-4 border-t border-white/15 flex items-center gap-2 overflow-x-auto no-scrollbar">
             {[
               { id: 'overview', en: 'Full Hub Overview', te: 'పూర్తి డ్యాష్‌బోర్డ్', icon: Briefcase },
-              { id: 'promote', en: 'Promote / Post Ad (₹499)', te: 'ప్రకటన పోస్ట్ (₹499)', icon: Sparkles },
+              { id: 'promote', en: 'Promote / Post Ad (₹499)', te: 'ప్రకటన పోస్ట్ (₹499)', icon: BadgeCheck },
               { id: 'requests', en: `Requests (${myBookings.length})`, te: `అభ్యర్థనలు (${myBookings.length})`, icon: ClipboardList, badge: pendingCount },
               { id: 'services', en: `My Services (${myProfile.services.length})`, te: `నా సేవలు (${myProfile.services.length})`, icon: Tag },
               { id: 'reviews', en: `Reviews (${totalReviewCount})`, te: `సమీక్షలు (${totalReviewCount})`, icon: Star },
@@ -1786,7 +1786,7 @@ function ProviderDashboardContent() {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <Sparkles className="w-5 h-5" />
+                  <BadgeCheck className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-slate-900">

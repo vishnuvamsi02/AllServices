@@ -11,7 +11,7 @@ import {
   Crown,
   CheckCircle2,
   ShieldCheck,
-  Sparkles,
+  Award,
   Phone,
   Gift,
   LayoutGrid,
@@ -224,7 +224,7 @@ export default function SubscriptionModelPage() {
                   <span>All Features Unlocked</span>
                 </AppCardChip>
                 <AppCardChip>
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  <Award className="w-3.5 h-3.5 text-primary" />
                   <span>Lifetime Free Access</span>
                 </AppCardChip>
               </div>

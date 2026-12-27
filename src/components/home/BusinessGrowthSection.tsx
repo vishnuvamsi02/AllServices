@@ -13,7 +13,7 @@ import {
   Quote,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
+  BadgeCheck,
   Award,
   ShieldCheck,
   MapPin,
@@ -240,7 +240,7 @@ export const BusinessGrowthSection: React.FC = () => {
               href="/auth/register?role=business"
               className="btn-shimmer btn-cta-glow inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-black shadow-md whitespace-nowrap"
             >
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              <BadgeCheck className="w-4 h-4 text-amber-400 shrink-0" />
               <span>{isTelugu ? 'మీ వ్యాపారాన్ని చేర్చండి' : 'Join as a Partner'}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>

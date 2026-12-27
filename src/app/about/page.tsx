@@ -8,7 +8,7 @@ import {
   Heart,
   Users,
   MapPin,
-  Sparkles,
+  Star,
   PhoneCall,
   CheckCircle2,
   Building2,
@@ -29,7 +29,7 @@ export default function AboutPage() {
         {/* Hero Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
-            <Sparkles className="w-4 h-4 text-accent fill-current" />
+            <Star className="w-4 h-4 text-accent fill-current" />
             <span>{isTelugu ? 'ఆంధ్రప్రదేశ్ స్థానిక వేదిక' : 'Andhra Pradesh Local Platform'}</span>
           </div>
 

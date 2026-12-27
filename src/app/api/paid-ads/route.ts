@@ -40,7 +40,7 @@ const createPaidAdSchema = z.object({
   villageId: z.string().trim().min(2).max(64).default('v_kaza'),
   fullAddress: z.string().trim().max(300).optional(),
   targetCustomerCategory: z.string().trim().min(2, 'Target customer category is required').max(100),
-  targetLocation: z.string().trim().min(2, 'Target location is required').max(100),
+  targetLocation: z.string().trim().min(2, 'Please select at least one target area').max(400),
   targetServiceCategory: z.string().trim().min(2, 'Target service category is required').max(100),
 });
 
@@ -65,7 +65,7 @@ const patchPaidAdSchema = z.object({
   cityTown: z.string().trim().min(2).max(80).optional(),
   areaLocality: z.string().trim().min(2).max(120).optional(),
   villageId: z.string().trim().min(2).max(64).optional(),
-  targetLocation: z.string().trim().min(2).max(100).optional(),
+  targetLocation: z.string().trim().min(2).max(400).optional(),
   targetCustomerCategory: z.string().trim().min(2).max(100).optional(),
   targetServiceCategory: z.string().trim().min(2).max(100).optional(),
 });
@@ -141,7 +141,7 @@ export async function POST(request: Request) {
         villageId: sanitizeText(d.villageId, 64),
         fullAddress: d.fullAddress ? sanitizeText(d.fullAddress, 300) : undefined,
         targetCustomerCategory: sanitizeText(d.targetCustomerCategory, 100),
-        targetLocation: sanitizeText(d.targetLocation, 100),
+        targetLocation: sanitizeText(d.targetLocation, 400),
         targetServiceCategory: sanitizeText(d.targetServiceCategory, 100),
       },
     });
@@ -221,7 +221,7 @@ export async function PATCH(request: Request) {
         ...(d.cityTown ? { cityTown: sanitizeText(d.cityTown, 80) } : {}),
         ...(d.areaLocality ? { areaLocality: sanitizeText(d.areaLocality, 120) } : {}),
         ...(d.villageId ? { villageId: sanitizeText(d.villageId, 64) } : {}),
-        ...(d.targetLocation ? { targetLocation: sanitizeText(d.targetLocation, 100) } : {}),
+        ...(d.targetLocation ? { targetLocation: sanitizeText(d.targetLocation, 400) } : {}),
         ...(d.targetCustomerCategory ? { targetCustomerCategory: sanitizeText(d.targetCustomerCategory, 100) } : {}),
         ...(d.targetServiceCategory ? { targetServiceCategory: sanitizeText(d.targetServiceCategory, 100) } : {}),
       },

@@ -4,7 +4,7 @@ import React from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import {
-  Sparkles,
+  Star,
   Gift,
   Tag,
   Bell,
@@ -44,7 +44,7 @@ export const SocialMediaCommunitySection: React.FC = () => {
       iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/25',
     },
     {
-      icon: Sparkles,
+      icon: Star,
       titleEn: 'Care Reels',
       titleTe: 'త్వరిత చిట్కాలు',
       descEn: 'Quick 60s home care tips.',

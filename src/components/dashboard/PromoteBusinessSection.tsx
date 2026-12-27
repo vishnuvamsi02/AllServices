@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Megaphone,
   Plus,
@@ -10,7 +11,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Clock,
-  Sparkles,
+  Star,
   RefreshCw,
   Upload,
   Phone,
@@ -31,6 +32,8 @@ import {
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { SmartImage } from '@/components/common/SmartImage';
+import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { compressImageToDataUrl } from '@/utils/compressImage';
 import { DefaultPromoBanner } from '@/components/home/DefaultPromoBanner';
 import { useAuth } from '@/context/AuthContext';
@@ -49,9 +52,6 @@ interface PromoteBusinessSectionProps {
   defaultVillageId?: string;
 }
 
-const DEFAULT_POSTER =
-  'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&q=80&w=800';
-
 export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
   role,
   defaultEntityName = '',
@@ -59,6 +59,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
   defaultEmail = '',
   defaultVillageId = 'v_kaza',
 }) => {
+  const router = useRouter();
   const { currentUser } = useAuth();
   const [subTab, setSubTab] = useState<'ads' | 'create' | 'leads'>('ads');
   const [ads, setAds] = useState<PaidAdvertisementRecord[]>([]);
@@ -70,6 +71,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [categoryQuery, setCategoryQuery] = useState('');
   const [hubOpen, setHubOpen] = useState(false);
+  const [hubQuery, setHubQuery] = useState('');
   const hubRef = useRef<HTMLDivElement>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -109,7 +111,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
     contactPhone: defaultPhone,
     whatsappNumber: defaultPhone,
     email: defaultEmail,
-    posterImageUrl: DEFAULT_POSTER,
+    posterImageUrl: '',
     headline: '',
     specialOffers: '',
     promotedItems: '',
@@ -125,11 +127,39 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
     targetServiceCategory: categoryList[0] || 'General Services',
   };
 
+  const [selectedTargetVillageIds, setSelectedTargetVillageIds] = useState<string[]>([
+    villageMeta?.id || 'v_kaza',
+  ]);
   const [form, setForm] = useState(initialForm);
+
+  const toggleTargetArea = (vId: string) => {
+    setSelectedTargetVillageIds((prev) =>
+      prev.includes(vId) ? prev.filter((id) => id !== vId) : [...prev, vId]
+    );
+  };
+
+  const toggleSelectAllTargetAreas = () => {
+    if (selectedTargetVillageIds.length === MOCK_VILLAGES.length) {
+      setSelectedTargetVillageIds([]);
+    } else {
+      setSelectedTargetVillageIds(MOCK_VILLAGES.map((v) => v.id));
+    }
+  };
+
+  const selectedTargetSummary =
+    selectedTargetVillageIds.length === MOCK_VILLAGES.length
+      ? 'All Areas'
+      : selectedTargetVillageIds
+          .map((id) => MOCK_VILLAGES.find((v) => v.id === id)?.name)
+          .filter(Boolean)
+          .join(', ');
 
   useEffect(() => {
     if (editingAdId) return;
     const nextVillage = MOCK_VILLAGES.find((v) => v.id === defaultVillageId) || MOCK_VILLAGES[0];
+    setSelectedTargetVillageIds((prev) =>
+      prev.length > 0 ? prev : [nextVillage?.id || 'v_kaza']
+    );
     setForm((prev) => ({
       ...prev,
       entityName: defaultEntityName || prev.entityName,
@@ -225,17 +255,40 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
 
   const handlePayAndPromote = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!form.posterImageUrl.trim()) {
+      setFeedback({
+        type: 'error',
+        text: 'Please upload a 16:9 poster image before submitting.',
+      });
+      return;
+    }
+    if (selectedTargetVillageIds.length === 0) {
+      setFeedback({
+        type: 'error',
+        text: 'Please select at least one area where your ad should show up.',
+      });
+      return;
+    }
     setSubmitting(true);
     setFeedback(null);
     try {
-      const selectedVillage = MOCK_VILLAGES.find((v) => v.id === form.villageId) || MOCK_VILLAGES[0];
+      const primaryVillageId = selectedTargetVillageIds[0] || form.villageId;
+      const selectedVillage =
+        MOCK_VILLAGES.find((v) => v.id === primaryVillageId) || MOCK_VILLAGES[0];
+      const computedTargetLocation =
+        selectedTargetVillageIds.length === MOCK_VILLAGES.length
+          ? 'All Areas'
+          : selectedTargetVillageIds
+              .map((id) => MOCK_VILLAGES.find((v) => v.id === id)?.name)
+              .filter(Boolean)
+              .join(', ');
       const safeTitle = form.title.trim();
       const safeEntity = form.entityName.trim() || currentUser?.name || safeTitle;
       const safeContactName = form.contactName.trim() || currentUser?.name || safeEntity;
       const safeEmail = form.email.trim() || currentUser?.email || 'contact@a2zservices.in';
-      const safeDistrict = form.district.trim() || selectedVillage?.district || 'Guntur';
-      const safeCity = form.cityTown.trim() || selectedVillage?.name || 'Kaza';
-      const safeArea = form.areaLocality.trim() || selectedVillage?.name || safeCity;
+      const safeDistrict = selectedVillage?.district || form.district.trim() || 'Guntur';
+      const safeCity = selectedVillage?.name || form.cityTown.trim() || 'Kaza';
+      const safeArea = selectedVillage?.name || form.areaLocality.trim() || safeCity;
       const autoShortDesc =
         form.shortDescription.trim().length >= 5
           ? form.shortDescription.trim()
@@ -243,7 +296,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
       const autoDetailedDesc =
         form.detailedDescription.trim().length >= 10
           ? form.detailedDescription.trim()
-          : `${safeEntity} provides verified ${form.category} services in ${safeCity}, ${safeDistrict}. Call or WhatsApp directly to enquire.`;
+          : `${safeEntity} provides verified ${form.category} services in ${computedTargetLocation || safeCity}. Call or WhatsApp directly to enquire.`;
 
       const normalizedPayload = {
         ...form,
@@ -255,11 +308,12 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
         email: safeEmail,
         headline: form.headline.trim().length >= 3 ? form.headline.trim() : safeTitle,
         promotedItems: form.promotedItems.trim().length >= 2 ? form.promotedItems.trim() : form.category,
+        villageId: selectedVillage?.id || form.villageId,
         district: safeDistrict,
         cityTown: safeCity,
         areaLocality: safeArea,
         targetCustomerCategory: form.targetCustomerCategory.trim() || 'Local Residents & Families',
-        targetLocation: form.targetLocation.trim() || safeCity,
+        targetLocation: computedTargetLocation || safeCity,
         targetServiceCategory: form.targetServiceCategory.trim() || form.category,
       };
 
@@ -289,29 +343,21 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
         return;
       }
 
-      const idemKey = `A2Z-AD-${Date.now()}-${Math.floor(1000 + Math.random() * 8999)}`;
       const res = await fetch('/api/paid-ads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...normalizedPayload,
-          mode: 'pay',
-          paymentOutcome: 'succeeded',
-          idempotencyKey: idemKey,
+          mode: 'draft',
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setFeedback({ type: 'error', text: data.error || 'Payment or submission failed.' });
+      if (!res.ok || !data.ad?.id) {
+        setFeedback({ type: 'error', text: data.error || 'Could not save advertisement details before checkout.' });
         return;
       }
-      setFeedback({
-        type: 'success',
-        text: '₹499 payment verified! Your advertisement is now Paid – Pending Admin Approval.',
-      });
-      setForm(initialForm);
-      setSubTab('ads');
-      await loadData();
+      router.push(`/checkout?type=paid_ad&id=${encodeURIComponent(data.ad.id)}`);
+      return;
     } catch {
       setFeedback({ type: 'error', text: 'Network error while processing ₹499 promotion.' });
     } finally {
@@ -342,34 +388,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
   };
 
   const handleRenew = async (adId: string) => {
-    setSubmitting(true);
-    setFeedback(null);
-    try {
-      const res = await fetch('/api/paid-ads', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          adId,
-          action: 'renew',
-          paymentOutcome: 'succeeded',
-          idempotencyKey: `A2Z-REN-${Date.now()}`,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setFeedback({ type: 'error', text: data.error || 'Renewal failed.' });
-        return;
-      }
-      setFeedback({
-        type: 'success',
-        text: '₹499 renewal payment verified! Advertisement re-submitted for 30-day approval.',
-      });
-      await loadData();
-    } catch {
-      setFeedback({ type: 'error', text: 'Network error while renewing advertisement.' });
-    } finally {
-      setSubmitting(false);
-    }
+    router.push(`/checkout?type=paid_ad&id=${encodeURIComponent(adId)}`);
   };
 
   const handleLeadStatusChange = async (leadId: string, leadStatus: PaidAdLeadStatus) => {
@@ -410,7 +429,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
             </div>
             <div>
               <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-black uppercase tracking-wider border border-amber-200">
-                ₹499 / 30 Days • Admin Approved
+                ₹499 / 30 Days
               </span>
               <h3 className="text-lg font-black text-slate-900 mt-0.5">
                 Promote Your Business / Post Advertisement
@@ -450,7 +469,6 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
           {[
             { id: 'ads' as const, label: `My Advertisements (${ads.length})`, icon: Megaphone },
             { id: 'create' as const, label: editingAdId ? 'Edit Advertisement' : 'Post an Advertisement (₹499)', icon: Plus },
-            { id: 'leads' as const, label: `My Advertisement Leads (${leads.length})`, icon: Users },
           ].map((t) => {
             const Icon = t.icon;
             const active = subTab === t.id;
@@ -567,6 +585,24 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                         type="button"
                         onClick={() => {
                           setEditingAdId(ad.id);
+                          const rawTarget = (ad.targetLocation || '').trim().toLowerCase();
+                          if (rawTarget === 'all' || rawTarget === 'all areas' || rawTarget === 'all hubs') {
+                            setSelectedTargetVillageIds(MOCK_VILLAGES.map((v) => v.id));
+                          } else {
+                            const tokens = rawTarget
+                              .split(',')
+                              .map((t) => t.trim())
+                              .filter(Boolean);
+                            const matchedIds = MOCK_VILLAGES.filter(
+                              (v) =>
+                                v.id === ad.villageId ||
+                                tokens.includes(v.name.toLowerCase()) ||
+                                tokens.includes(v.id.toLowerCase())
+                            ).map((v) => v.id);
+                            setSelectedTargetVillageIds(
+                              matchedIds.length > 0 ? matchedIds : [ad.villageId || villageMeta?.id || 'v_kaza']
+                            );
+                          }
                           setForm({
                             ...initialForm,
                             title: ad.title,
@@ -667,33 +703,56 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
           <form onSubmit={handlePayAndPromote} className="space-y-4">
             {/* 1. 16:9 Poster Image */}
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/70 space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                  1. Upload Poster Image (16:9 Ratio) *
-                </h4>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-800">
-                  16:9 Landscape • e.g. 1280×720 or 1920×1080
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-black text-amber-900 cursor-pointer inline-flex items-center gap-1.5 hover:bg-amber-100 transition-colors">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload 16:9 Poster</span>
-                  <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePosterFile} className="hidden" />
-                </label>
-                <input
-                  required
-                  type="text"
-                  value={form.posterImageUrl}
-                  onChange={(e) => setForm({ ...form, posterImageUrl: e.target.value })}
-                  placeholder="Or paste HTTPS image URL..."
-                  className="flex-1 min-w-[200px] px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                />
-              </div>
-              {form.posterImageUrl && (
-                <div className="max-w-md aspect-video rounded-2xl overflow-hidden border border-amber-200/80 bg-slate-100 shadow-xs">
-                  <SmartImage src={form.posterImageUrl} alt="16:9 Poster Preview" className="w-full h-full object-cover" />
+              <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                1. Upload Poster Image (16:9 Ratio) *
+              </h4>
+
+              {form.posterImageUrl ? (
+                <div className="relative max-w-lg aspect-video rounded-2xl overflow-hidden border border-amber-200/80 bg-slate-100 shadow-sm group">
+                  <SmartImage
+                    src={form.posterImageUrl}
+                    alt="16:9 Poster Preview"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-slate-950/75 via-slate-950/30 to-transparent flex items-center justify-end gap-2">
+                    <label className="px-3 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 text-[11px] font-black cursor-pointer inline-flex items-center gap-1.5 shadow-md transition-colors">
+                      <Upload className="w-3 h-3" />
+                      <span>Change Poster</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handlePosterFile}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setForm((prev) => ({ ...prev, posterImageUrl: '' }))}
+                      className="px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-black inline-flex items-center gap-1 shadow-md transition-colors"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Remove</span>
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center max-w-lg aspect-video rounded-2xl border-2 border-dashed border-amber-300 bg-gradient-to-br from-amber-50/60 via-white to-slate-50 hover:border-primary/60 hover:bg-amber-50/90 transition-all cursor-pointer p-5 text-center group">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3 shadow-xs group-hover:scale-105 transition-transform">
+                    <Upload className="w-5 h-5" />
+                  </div>
+                  <span className="text-sm font-black text-slate-800">
+                    Click to Upload 16:9 Poster
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-500 mt-1">
+                    PNG, JPG or WEBP • Recommended 1280×720 or 1920×1080
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handlePosterFile}
+                    className="hidden"
+                  />
+                </label>
               )}
             </div>
 
@@ -717,43 +776,209 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
 
                 <div>
                   <label className="text-[11px] font-bold text-slate-700 block mb-1">Category *</label>
-                  <select
-                    required
+                  <CustomSelect
+                    compact
                     value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value, targetServiceCategory: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-primary"
-                  >
-                    {MOCK_CATEGORIES.map((c) => (
-                      <option key={c.id} value={c.name}>{c.name}</option>
-                    ))}
-                    {MOCK_PROPERTY_CATEGORIES.map((p) => (
-                      <option key={p.id} value={p.titleEn}>{p.titleEn}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, category: val, targetServiceCategory: val })}
+                    ariaLabel="Category"
+                    options={[
+                      ...MOCK_CATEGORIES.map((c) => ({ value: c.name, label: c.name })),
+                      ...MOCK_PROPERTY_CATEGORIES.map((p) => ({ value: p.titleEn, label: p.titleEn })),
+                    ]}
+                  />
                 </div>
 
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Local Area / Hub *</label>
-                  <select
-                    required
-                    value={form.villageId}
-                    onChange={(e) => {
-                      const v = MOCK_VILLAGES.find((item) => item.id === e.target.value) || MOCK_VILLAGES[0];
-                      setForm({
-                        ...form,
-                        villageId: v.id,
-                        district: v.district || 'Guntur',
-                        cityTown: v.name,
-                        areaLocality: v.name,
-                        targetLocation: v.name,
-                      });
-                    }}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-primary"
+                <div ref={hubRef} className="relative">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="text-[11px] font-bold text-slate-700">
+                      Show Ad In These Areas *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={toggleSelectAllTargetAreas}
+                      className="text-[10px] font-extrabold text-primary hover:underline"
+                    >
+                      {selectedTargetVillageIds.length === MOCK_VILLAGES.length
+                        ? 'Clear All'
+                        : 'Select All Areas'}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={hubOpen}
+                    onClick={() => setHubOpen((prev) => !prev)}
+                    className={`w-full flex items-center justify-between gap-2 rounded-xl border bg-white px-3 py-2 text-left text-xs font-bold transition-all cursor-pointer ${
+                      hubOpen
+                        ? 'border-primary ring-2 ring-primary/15 shadow-xs'
+                        : 'border-slate-200 hover:border-slate-300'
+                    }`}
                   >
-                    {MOCK_VILLAGES.map((v) => (
-                      <option key={v.id} value={v.id}>{v.name} ({v.district})</option>
-                    ))}
-                  </select>
+                    <span className="flex items-center gap-2 min-w-0 flex-1">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span
+                        className={`truncate ${
+                          selectedTargetVillageIds.length > 0 ? 'text-slate-900' : 'text-slate-400'
+                        }`}
+                      >
+                        {selectedTargetVillageIds.length === 0
+                          ? 'Choose areas where ad will show'
+                          : selectedTargetVillageIds.length === MOCK_VILLAGES.length
+                          ? `All Areas (${MOCK_VILLAGES.length} hubs)`
+                          : `${selectedTargetVillageIds.length} area${selectedTargetVillageIds.length > 1 ? 's' : ''} selected`}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
+                        hubOpen ? 'rotate-180 text-primary' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {hubOpen && (
+                    <div
+                      role="listbox"
+                      aria-multiselectable="true"
+                      className="absolute left-0 right-0 mt-2 z-50 rounded-2xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      {/* Clean Search Header */}
+                      <div className="p-2.5 border-b border-slate-100 bg-slate-50/80 flex items-center gap-2">
+                        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <input
+                          type="text"
+                          value={hubQuery}
+                          onChange={(e) => setHubQuery(e.target.value)}
+                          placeholder="Search areas or districts..."
+                          className="w-full text-xs font-semibold text-slate-800 bg-transparent outline-none placeholder:text-slate-400"
+                        />
+                        {hubQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setHubQuery('')}
+                            className="p-0.5 rounded-full text-slate-400 hover:text-slate-700"
+                            aria-label="Clear area search"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Light, Airy Option Rows */}
+                      <div className="p-2 space-y-1 max-h-56 overflow-y-auto">
+                        {MOCK_VILLAGES.filter((v) => {
+                          const q = hubQuery.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            v.name.toLowerCase().includes(q) ||
+                            v.district.toLowerCase().includes(q)
+                          );
+                        }).map((v) => {
+                          const isSelected = selectedTargetVillageIds.includes(v.id);
+                          return (
+                            <button
+                              key={v.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              onClick={() => toggleTargetArea(v.id)}
+                              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left text-xs border transition-all ${
+                                isSelected
+                                  ? 'bg-emerald-50/90 border-emerald-200/90 text-emerald-950 shadow-2xs'
+                                  : 'bg-white border-transparent text-slate-700 hover:bg-slate-50 hover:border-slate-200/70'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                    isSelected
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-slate-100 text-slate-400'
+                                  }`}
+                                >
+                                  <MapPin className="w-3.5 h-3.5" />
+                                </span>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate font-extrabold">{v.name}</span>
+                                  <span
+                                    className={`block text-[10px] truncate ${
+                                      isSelected ? 'text-emerald-700/90 font-semibold' : 'text-slate-400 font-medium'
+                                    }`}
+                                  >
+                                    {v.district} District
+                                  </span>
+                                </span>
+                              </span>
+
+                              <span
+                                className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${
+                                  isSelected
+                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                                    : 'border-slate-300 bg-white'
+                                }`}
+                              >
+                                {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                              </span>
+                            </button>
+                          );
+                        })}
+                        {MOCK_VILLAGES.filter((v) => {
+                          const q = hubQuery.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            v.name.toLowerCase().includes(q) ||
+                            v.district.toLowerCase().includes(q)
+                          );
+                        }).length === 0 && (
+                          <div className="py-5 text-center text-xs font-semibold text-slate-400">
+                            No matching areas found
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Clean Popover Footer */}
+                      <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-500">
+                          {selectedTargetVillageIds.length} of {MOCK_VILLAGES.length} selected
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHubOpen(false);
+                            setHubQuery('');
+                          }}
+                          className="px-3.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black transition-colors"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {selectedTargetVillageIds.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {selectedTargetVillageIds.map((id) => {
+                        const v = MOCK_VILLAGES.find((item) => item.id === id);
+                        if (!v) return null;
+                        return (
+                          <span
+                            key={id}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold"
+                          >
+                            <span>{v.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleTargetArea(id)}
+                              className="p-0.5 rounded-full hover:bg-emerald-200/70 text-emerald-700"
+                              aria-label={`Remove ${v.name}`}
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -778,6 +1003,30 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                     placeholder="10-digit WhatsApp number"
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
                   />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                    About This Advertisement *
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    maxLength={220}
+                    value={form.shortDescription}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        shortDescription: e.target.value,
+                        detailedDescription: e.target.value,
+                      })
+                    }
+                    placeholder="Describe what this advertisement is promoting (e.g. Fast house wiring, inverter installation & motor repair in Kaza)..."
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary resize-none"
+                  />
+                  <span className="text-[10px] text-slate-400 font-semibold block text-right mt-0.5">
+                    {form.shortDescription.length}/220 characters
+                  </span>
                 </div>
               </div>
             </div>
@@ -822,13 +1071,13 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                 disabled={submitting}
                 className="btn-shimmer btn-cta-glow px-6 py-3 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-black inline-flex items-center gap-2 shadow-md disabled:opacity-60"
               >
-                <Sparkles className="w-4 h-4 text-amber-300" />
+                <Megaphone className="w-4 h-4 text-amber-300" />
                 <span>
                   {submitting
                     ? 'Processing...'
                     : editingAdId
                     ? 'Save Changes & Submit for Review'
-                    : 'Pay ₹499 & Promote My Advertisement'}
+                    : 'Proceed to Checkout — ₹499'}
                 </span>
               </button>
             </div>
@@ -865,17 +1114,20 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                   ) : (
                     <span className="text-[11px] text-slate-400 font-semibold">Contact masked</span>
                   )}
-                  <select
+                  <CustomSelect
+                    compact
                     value={lead.leadStatus}
-                    onChange={(e) => handleLeadStatusChange(lead.id, e.target.value as PaidAdLeadStatus)}
-                    className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 outline-none"
-                  >
-                    <option value="new">New</option>
-                    <option value="contacted">Contacted</option>
-                    <option value="follow_up_required">Follow-up Required</option>
-                    <option value="converted">Converted</option>
-                    <option value="not_interested">Not Interested</option>
-                  </select>
+                    onChange={(val) => handleLeadStatusChange(lead.id, val as PaidAdLeadStatus)}
+                    ariaLabel="Lead Status"
+                    className="min-w-[155px]"
+                    options={[
+                      { value: 'new', label: 'New' },
+                      { value: 'contacted', label: 'Contacted' },
+                      { value: 'follow_up_required', label: 'Follow-up Required' },
+                      { value: 'converted', label: 'Converted' },
+                      { value: 'not_interested', label: 'Not Interested' },
+                    ]}
+                  />
                 </div>
               </div>
             ))}
@@ -888,24 +1140,84 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
         )}
       </div>
 
-      {/* Preview Modal */}
+      {/* Live Homepage Ads Carousel Preview Modal */}
       {showPreview && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 border border-amber-200 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase text-amber-700">Customer Card Preview</span>
-              <button type="button" onClick={() => setShowPreview(false)} className="p-1.5 rounded-full bg-slate-100">
+        <div className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 border border-amber-200 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0">
+                  <Megaphone className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-800 block">
+                    Live Ads Section Preview (16:9)
+                  </span>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    Exactly how customers see your poster in Featured Local Ads &amp; Posters
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreview(false)}
+                className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                aria-label="Close preview"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="aspect-video rounded-2xl overflow-hidden bg-slate-100">
-              <SmartImage src={form.posterImageUrl} alt={form.title || 'Preview'} className="w-full h-full object-cover" />
+
+            {/* Exact 16:9 Carousel Poster Frame */}
+            <div className="relative rounded-3xl overflow-hidden bg-slate-900 border-2 border-slate-200 aspect-video shadow-xl">
+              {form.posterImageUrl ? (
+                <SmartImage
+                  src={form.posterImageUrl}
+                  alt={form.title || 'Advertisement Preview'}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-slate-300 p-4 text-center">
+                  <Upload className="w-7 h-7 text-amber-300 mb-2" />
+                  <span className="text-xs font-black text-white">No poster uploaded yet</span>
+                  <span className="text-[11px] text-slate-400 mt-0.5">Upload a 16:9 image to preview it here</span>
+                </div>
+              )}
+              <span className="absolute top-3 right-3 z-20 inline-flex items-center justify-center gap-0.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 text-[11px] font-black text-white tabular-nums">
+                <span className="text-amber-300">1</span>
+                <span className="text-white/60 mx-0.5">/</span>
+                <span className="text-white/90">1</span>
+              </span>
+
+              <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
+                <span className="px-4 py-2 bg-emerald-500 text-white text-xs font-extrabold rounded-full shadow-lg flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
+                  <span>Call</span>
+                </span>
+                <span className="px-4 py-2 bg-white text-slate-900 text-xs font-extrabold rounded-full shadow-lg flex items-center gap-1.5">
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+                  <span>WhatsApp</span>
+                </span>
+              </div>
             </div>
-            <div>
-              <AppCardChip className="mb-1.5 py-0.5 px-2 text-[10px]">{form.category}</AppCardChip>
-              <h4 className="text-base font-black text-slate-900">{form.title || 'Advertisement Title'}</h4>
-              <p className="text-xs font-bold text-slate-500">{form.entityName || 'Your Business Name'}</p>
-              <p className="text-xs text-slate-600 mt-1">{form.shortDescription || 'Short promotional description...'}</p>
+
+            {/* Ad Details Summary */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-sm font-black text-slate-900">
+                  {form.title || 'Your Advertisement Title'}
+                </h4>
+                <div className="flex items-center gap-1.5">
+                  <AppCardChip className="py-0.5 px-2 text-[10px]">{form.category}</AppCardChip>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                    <MapPin className="w-3 h-3 text-primary" />
+                    {selectedTargetSummary || form.cityTown || 'Local Area'}
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {form.shortDescription || 'Your advertisement description will appear here.'}
+              </p>
             </div>
           </div>
         </div>

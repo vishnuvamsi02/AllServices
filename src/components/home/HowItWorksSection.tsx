@@ -9,7 +9,7 @@ import {
   Gift,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
+  Star,
   PhoneCall,
 } from 'lucide-react';
 
@@ -80,7 +80,7 @@ export const HowItWorksSection: React.FC = () => {
         {/* Top Centered Header */}
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-black uppercase tracking-wider mb-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
             <span>{isTelugu ? '3 సులభ దశలు' : '3 Simple Steps'}</span>
           </div>
 

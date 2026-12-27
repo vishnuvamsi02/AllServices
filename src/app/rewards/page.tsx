@@ -12,7 +12,7 @@ import { matchesCalendarMonth, parseMonthKeyParts } from '@/utils/dateFilter';
 import {
   Gift,
   Award,
-  Sparkles,
+  Star,
   CheckCircle2,
   Clock,
   Calendar,

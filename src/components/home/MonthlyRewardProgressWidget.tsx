@@ -10,7 +10,8 @@ import {
   Timer,
   RotateCcw,
   Calendar,
-  Sparkles,
+  Award,
+  Gift,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -96,7 +97,7 @@ export const MonthlyRewardProgressWidget: React.FC<MonthlyRewardProgressWidgetPr
       {/* Floating "+1 Verified!" Animated Badge when Service Count Increases */}
       {countBumped && (
         <div className="animate-float-up-badge absolute -top-3 right-6 z-20 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-black shadow-lg border border-white/40">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <Award className="w-3.5 h-3.5 text-amber-300" />
           <span>{isTelugu ? '+1 సేవ పూర్తయింది!' : '+1 Service Verified!'}</span>
         </div>
       )}
@@ -133,14 +134,32 @@ export const MonthlyRewardProgressWidget: React.FC<MonthlyRewardProgressWidgetPr
               <span className="text-slate-300 mx-1.5">•</span>
               <span className="text-amber-700">{progress.remainingCount} {isTelugu ? 'పెండింగ్' : 'Pending'}</span>
             </h3>
-            <p className="text-[11px] sm:text-xs font-semibold text-slate-500 mt-0.5">
-              {progress.rewardUnlocked
-                ? isTelugu
-                  ? 'మీ ఉచిత నెలవారీ రివార్డ్ అన్‌లాక్ అయింది!'
-                  : '10/10 verified — your free monthly reward is ready to claim!'
-                : isTelugu
-                ? `ఉచిత రివార్డ్ పొందడానికి ఈ నెలలో మరో ${progress.remainingCount} సేవలు పూర్తి చేయండి`
-                : `Complete ${progress.remainingCount} more verified services this month to unlock a free reward`}
+            <p className="text-[11px] sm:text-xs font-bold text-slate-600 mt-0.5">
+              {(() => {
+                const count = progress.eligibleServiceCount;
+                const req = progress.requiredCount || 10;
+                if (count >= req || progress.rewardUnlocked) {
+                  return isTelugu
+                    ? 'అభినందనలు! మీ ఉచిత రివార్డ్‌ను ఎంచుకోండి!'
+                    : 'Congratulations! Choose your FREE REWARD!';
+                }
+                if (count === 9) {
+                  return isTelugu ? 'కేవలం మరో 1 సేవ మాత్రమే!' : 'Just ONE more service!';
+                }
+                if (count >= 7) {
+                  return isTelugu ? 'మీ రివార్డ్ చాలా దగ్గరలో ఉంది!' : 'Your reward is getting closer!';
+                }
+                if (count >= 5) {
+                  return isTelugu ? 'మీ ఉచిత రివార్డ్‌కు సగం దూరం!' : 'Halfway to your FREE REWARD!';
+                }
+                if (count >= 3) {
+                  return isTelugu ? 'మీరు మంచి పురోగతిలో ఉన్నారు!' : "You're making progress!";
+                }
+                if (count >= 1) {
+                  return isTelugu ? 'చాలా మంచి ప్రారంభం!' : "You're off to a great start!";
+                }
+                return isTelugu ? 'మీ రివార్డ్ ప్రయాణాన్ని ప్రారంభించండి!' : 'Start your reward journey!';
+              })()}
             </p>
           </div>
         </div>
@@ -207,7 +226,7 @@ export const MonthlyRewardProgressWidget: React.FC<MonthlyRewardProgressWidgetPr
 
         <div className="group flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-gradient-to-br from-white to-amber-50/80 border border-amber-200/80 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm hover:border-amber-300">
           <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs transition-transform duration-300 group-hover:scale-110">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <Gift className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </span>
           <span className="text-[10px] sm:text-xs font-extrabold text-slate-800 text-center sm:text-left leading-tight">
             {isTelugu ? 'ఉచిత రివార్డు పొందండి' : 'Unlock Free Reward'}

@@ -145,8 +145,12 @@ export const claimRewardSchema = z.object({
 });
 
 export const adminRewardActionSchema = z.object({
-  action: z.enum(['approve', 'reject', 'redeem', 'update_config']),
+  action: z.enum(['approve', 'reject', 'redeem', 'update_config', 'toggle_reward', 'update_reward']),
   claimId: z.string().trim().max(80).optional(),
+  rewardId: z.string().trim().max(64).optional(),
+  active: z.boolean().optional(),
+  inventoryCount: z.coerce.number().int().min(0).max(10000).optional(),
+  validityDays: z.coerce.number().int().min(1).max(365).optional(),
   reason: z.string().trim().max(500).optional(),
   fulfilledBy: z.string().trim().max(120).optional(),
   requiredCompletedServices: z.coerce.number().int().min(1).max(50).optional(),

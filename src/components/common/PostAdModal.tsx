@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   MapPin,
   Check,
-  Sparkles,
+  Star,
   Image as ImageIcon,
   UploadCloud,
   Tag,
@@ -345,7 +345,7 @@ export const PostAdModal: React.FC<PostAdModalProps> = ({ isOpen, onClose }) => 
                       </span>
                     ) : (
                       <span className="text-emerald-700 font-extrabold flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-emerald-600" />
+                        <Star className="w-3 h-3 text-emerald-600" />
                         {selectedVillageIds.length} {isTelugu ? 'ప్రాంతాలు ఎంచుకోబడ్డాయి' : `Local Area${selectedVillageIds.length > 1 ? 's' : ''} Selected`}
                       </span>
                     )}

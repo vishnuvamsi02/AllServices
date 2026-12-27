@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useLocation } from '@/context/LocationContext';
+import { CustomSelect } from './CustomSelect';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { PropertyListing } from '@/data/types';
 import { Home, X, CheckCircle2, MapPin, Phone, IndianRupee, Maximize2 } from 'lucide-react';
@@ -188,17 +189,16 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
                 <label className="text-xs font-extrabold text-slate-700 block mb-1.5">
                   {isTelugu ? 'ఆస్తి రకం' : 'Property Category'}
                 </label>
-                <select
+                <CustomSelect
+                  compact
                   value={propertyType}
-                  onChange={(e) => handleCategoryChange(e.target.value as PropertyListing['propertyType'])}
-                  className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-primary"
-                >
-                  {PROPERTY_TYPE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {isTelugu ? opt.labelTe : opt.labelEn}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => handleCategoryChange(val as PropertyListing['propertyType'])}
+                  ariaLabel={isTelugu ? 'ఆస్తి రకం' : 'Property Category'}
+                  options={PROPERTY_TYPE_OPTIONS.map((opt) => ({
+                    value: opt.value,
+                    label: isTelugu ? opt.labelTe : opt.labelEn,
+                  }))}
+                />
               </div>
 
               <div>
@@ -244,17 +244,16 @@ export const PostPropertyModal: React.FC<PostPropertyModalProps> = ({ isOpen, on
                   <MapPin className="w-3.5 h-3.5 text-primary" />
                   <span>{isTelugu ? 'ప్రాంతం' : 'Local Area'}</span>
                 </label>
-                <select
+                <CustomSelect
+                  compact
                   value={villageId}
-                  onChange={(e) => setVillageId(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-primary"
-                >
-                  {villages.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setVillageId}
+                  ariaLabel={isTelugu ? 'ప్రాంతం' : 'Local Area'}
+                  options={villages.map((v) => ({
+                    value: v.id,
+                    label: isTelugu ? v.teluguName : v.name,
+                  }))}
+                />
               </div>
 
               <div>

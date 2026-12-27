@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import {
@@ -109,16 +110,17 @@ export default function VerifyAccountPage() {
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               {isTelugu ? 'ధృవీకరణ పత్రం రకం' : 'Identity Document Type'}
             </label>
-            <select
+            <CustomSelect
               value={docType}
-              onChange={(e) => setDocType(e.target.value)}
-              className="w-full h-11 px-3.5 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10 text-sm font-semibold text-slate-900 bg-white"
-            >
-              <option value="aadhaar">{isTelugu ? 'ఆధార్ కార్డు (Aadhaar Card)' : 'Aadhaar Card'}</option>
-              <option value="voter">{isTelugu ? 'ఓటరు గుర్తింపు కార్డు (Voter ID)' : 'Voter ID'}</option>
-              <option value="sachiwalayam">{isTelugu ? 'స్థానిక నివాస ధృవీకరణ పత్రం' : 'Local Residence Certificate'}</option>
-              <option value="trade">{isTelugu ? 'వృత్తి / వ్యాపార లైసెన్స్' : 'Trade License / Shop Act'}</option>
-            </select>
+              onChange={setDocType}
+              ariaLabel={isTelugu ? 'ధృవీకరణ పత్రం రకం' : 'Identity Document Type'}
+              options={[
+                { value: 'aadhaar', label: isTelugu ? 'ఆధార్ కార్డు (Aadhaar Card)' : 'Aadhaar Card' },
+                { value: 'voter', label: isTelugu ? 'ఓటరు గుర్తింపు కార్డు (Voter ID)' : 'Voter ID' },
+                { value: 'sachiwalayam', label: isTelugu ? 'స్థానిక నివాస ధృవీకరణ పత్రం' : 'Local Residence Certificate' },
+                { value: 'trade', label: isTelugu ? 'వృత్తి / వ్యాపార లైసెన్స్' : 'Trade License / Shop Act' },
+              ]}
+            />
           </div>
 
           <div>

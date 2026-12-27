@@ -11,6 +11,7 @@ import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSe
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import {
   Building2,
   Home,
@@ -20,7 +21,7 @@ import {
   IndianRupee,
   LogIn,
   ShieldCheck,
-  Sparkles,
+  Star,
   Phone,
   Clock,
   Tag,
@@ -181,8 +182,8 @@ export default function PropertyOwnerDashboardPage() {
           {[
             { id: 'leads' as const, label: isTelugu ? 'కస్టమర్ లీడ్‌లు' : 'Customer Leads', icon: Users },
             { id: 'properties' as const, label: isTelugu ? 'నా ఆస్తులు' : 'My Properties', icon: Building2 },
-            { id: 'promote' as const, label: isTelugu ? 'ప్రకటన పోస్ట్ (₹499)' : 'Promote Business / Ads', icon: Sparkles },
-            { id: 'membership' as const, label: isTelugu ? 'మెంబర్‌షిప్ & లీడ్స్' : 'Membership & Lead Pack', icon: Sparkles },
+            { id: 'promote' as const, label: isTelugu ? 'ప్రకటన పోస్ట్ (₹499)' : 'Promote Business / Ads', icon: Star },
+            { id: 'membership' as const, label: isTelugu ? 'మెంబర్‌షిప్ & లీడ్స్' : 'Membership & Lead Pack', icon: Star },
           ].map((tab) => {
             const TabIcon = tab.icon;
             const active = activeTab === tab.id;
@@ -206,7 +207,7 @@ export default function PropertyOwnerDashboardPage() {
             href="/support"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-black transition-all shrink-0 border bg-white text-slate-700 border-slate-200 hover:border-primary hover:text-primary"
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+            <Star className="w-3.5 h-3.5 text-emerald-600" />
             <span>{isTelugu ? 'సలహాలు & ఫిర్యాదులు' : 'Suggestions & Complaints'}</span>
           </Link>
         </div>
@@ -321,21 +322,24 @@ export default function PropertyOwnerDashboardPage() {
                             </button>
                           </>
                         )}
-                        <select
+                        <CustomSelect
+                          compact
                           value={enq.status}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             updateEnquiryStatus(
                               enq.id,
-                              e.target.value as 'new' | 'accepted' | 'in_progress' | 'completed'
+                              val as 'new' | 'accepted' | 'in_progress' | 'completed'
                             )
                           }
-                          className="px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 outline-none"
-                        >
-                          <option value="new">New</option>
-                          <option value="accepted">Accepted</option>
-                          <option value="in_progress">Site Visit Scheduled</option>
-                          <option value="completed">Completed</option>
-                        </select>
+                          ariaLabel="Enquiry Status"
+                          className="min-w-[150px]"
+                          options={[
+                            { value: 'new', label: 'New' },
+                            { value: 'accepted', label: 'Accepted' },
+                            { value: 'in_progress', label: 'Site Visit Scheduled' },
+                            { value: 'completed', label: 'Completed' },
+                          ]}
+                        />
                       </div>
                     </div>
                   </div>

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { CustomSelect } from './CustomSelect';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { Headphones, X, CheckCircle2, Send } from 'lucide-react';
 
@@ -79,16 +80,18 @@ export const RaiseTicketModal: React.FC<RaiseTicketModalProps> = ({ isOpen, onCl
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                 {isTelugu ? 'సమస్య విభాగం' : 'Issue Category'} *
               </label>
-              <select
+              <CustomSelect
+                compact
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800"
-              >
-                <option value="listing">{isTelugu ? 'సర్వీస్ / షాప్ లిస్టింగ్ సమస్య' : 'Service or Shop Listing Issue'}</option>
-                <option value="verification">{isTelugu ? 'లోకల్ ధృవీకరణ బ్యాడ్జ్' : 'Verification Badge Help'}</option>
-                <option value="telugu">{isTelugu ? 'తెలుగు అనువాదంలో సాయం' : 'Telugu Translation Assistance'}</option>
-                <option value="technical">{isTelugu ? 'యాప్ సాంకేతిక సమస్య' : 'App or Phone Login Error'}</option>
-              </select>
+                onChange={setCategory}
+                ariaLabel={isTelugu ? 'సమస్య విభాగం' : 'Issue Category'}
+                options={[
+                  { value: 'listing', label: isTelugu ? 'సర్వీస్ / షాప్ లిస్టింగ్ సమస్య' : 'Service or Shop Listing Issue' },
+                  { value: 'verification', label: isTelugu ? 'లోకల్ ధృవీకరణ బ్యాడ్జ్' : 'Verification Badge Help' },
+                  { value: 'telugu', label: isTelugu ? 'తెలుగు అనువాదంలో సాయం' : 'Telugu Translation Assistance' },
+                  { value: 'technical', label: isTelugu ? 'యాప్ సాంకేతిక సమస్య' : 'App or Phone Login Error' },
+                ]}
+              />
             </div>
 
             <div>

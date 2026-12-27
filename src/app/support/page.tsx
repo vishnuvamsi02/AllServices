@@ -26,7 +26,7 @@ import {
   ArrowRight,
   ExternalLink,
   ChevronDown,
-  Sparkles,
+  Star,
   Gift,
   Wrench,
   ThumbsUp,
