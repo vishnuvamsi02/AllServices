@@ -301,14 +301,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             )}
           </div>
 
-          {/* Right Action: Platform Earnings (Providers/Businesses) + Animated Rewards Icon (Customers Only) + Notifications + Language + Settings */}
+          {/* Right Action: Platform Earnings (Providers/Businesses) + Rewards + Notifications + Language + Profile */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PlatformEarningsPill compact />
             {isLoggedIn && role === 'customer' && (
               <Link
                 href="/rewards"
                 data-tooltip="View your Monthly Free Rewards progress"
-                className="animate-reward-pill flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-300 text-amber-950 font-black text-[11px] sm:text-xs shadow-xs transition-transform hover:scale-105 min-h-[36px]"
+                className="flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3 rounded-full bg-white hover:bg-amber-50 border border-slate-200/80 text-slate-800 font-bold text-[11px] sm:text-xs shadow-xs transition-all hover:scale-105 shrink-0"
               >
                 <ColorfulRewardIcon className="w-5 h-5 shrink-0" animated />
                 <span className="hidden sm:inline">Rewards</span>
@@ -321,7 +321,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             {isLoggedIn && role !== 'guest' ? (
               <Link
                 href="/settings"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center text-primary font-black text-sm hover:scale-105 hover:border-primary transition-all shrink-0"
+                className="w-9 h-9 rounded-full bg-white border border-slate-200/80 shadow-xs flex items-center justify-center text-primary font-black text-sm hover:scale-105 hover:border-primary/40 transition-all shrink-0"
                 title={`${currentUser?.name || 'Account'} — Settings`}
               >
                 {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : 'U'}
@@ -329,7 +329,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             ) : (
               <Link
                 href="/auth/login"
-                className="btn-cta-glow flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3.5 sm:py-1.5 rounded-xl sm:rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs min-h-[36px] shrink-0"
+                className="btn-cta-glow flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:px-3.5 sm:py-1.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs shrink-0"
                 title="Login / Sign Up"
               >
                 <LogIn className="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0" />

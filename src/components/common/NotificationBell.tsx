@@ -67,7 +67,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ compact = fa
         data-tooltip={isTelugu ? 'నోటిఫికేషన్లు' : 'View Notifications'}
         className={`relative flex items-center justify-center border transition-all active:scale-95 ${
           compact
-            ? 'w-9 h-9 rounded-xl bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700 shadow-xs'
+            ? 'w-9 h-9 rounded-full bg-white hover:bg-slate-50 border-slate-200/80 text-slate-700 shadow-xs'
             : 'p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700 hover:text-primary'
         }`}
       >

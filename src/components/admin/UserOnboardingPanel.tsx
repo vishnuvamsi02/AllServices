@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES, MOCK_VILLAGES } from '@/data/mockData';
 import type { UserRole } from '@/data/types';
 import type { OnboardedUserRecord } from '@/lib/db/memberships';
@@ -454,19 +455,13 @@ export const UserOnboardingPanel: React.FC<UserOnboardingPanelProps> = ({
                       <MapPin className="w-3.5 h-3.5 text-primary" />
                       <span>Assigned Hub <span className="text-rose-500">*</span></span>
                     </label>
-                    <select
-                      required
+                    <CustomSelect
                       disabled={!isSuper}
                       value={form.villageId}
-                      onChange={(e) => setForm({ ...form, villageId: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:border-primary outline-none disabled:opacity-75"
-                    >
-                      {MOCK_VILLAGES.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setForm({ ...form, villageId: val })}
+                      ariaLabel="Assigned Hub"
+                      options={MOCK_VILLAGES.map((v) => ({ value: v.id, label: v.name }))}
+                    />
                   </div>
                 )}
 

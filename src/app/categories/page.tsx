@@ -126,8 +126,8 @@ export default function CategoriesPage() {
                 href={`/services?cat=${cat.slug}`}
                 className={`p-4 sm:p-5 rounded-3xl ${style.cardBg} border ${style.border} shadow-xs hover:shadow-card transition-all duration-300 flex items-start gap-4 group hover:-translate-y-0.5 active:scale-[0.99]`}
               >
-                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                  <CategoryServiceIcon iconName={cat.icon} className="w-8 h-8 sm:w-9 sm:h-9" />
+                <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] ${style.iconGradient} border border-slate-100 ${style.iconShadow} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
+                  <CategoryServiceIcon iconName={cat.icon} className="w-10 h-10 sm:w-11 sm:h-11" />
                 </div>
 
                 <div className="flex-1 min-w-0">
@@ -138,20 +138,9 @@ export default function CategoriesPage() {
                     <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
                   </div>
 
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-2.5">
+                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
                     {isTelugu ? cat.teluguDescription : cat.description}
                   </p>
-
-                  <div className="flex flex-wrap gap-1">
-                    {cat.popularServices.slice(0, 2).map((pop, idx) => (
-                      <span
-                        key={idx}
-                        className="px-2 py-0.5 rounded-md bg-slate-50 text-[10px] font-bold text-slate-600 border border-slate-200/60"
-                      >
-                        {pop}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               </Link>
             );

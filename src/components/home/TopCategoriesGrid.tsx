@@ -83,8 +83,8 @@ export const TopCategoriesGrid: React.FC = () => {
         </div>
       </div>
 
-      {/* Vibrant Colorful Grid with Multi-Service Icons */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      {/* Clean Minimalist Squircle Grid */}
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 pt-1">
         {visibleCategories.map((cat) => {
           const style = getCategoryStyle(cat.icon);
 
@@ -93,25 +93,19 @@ export const TopCategoriesGrid: React.FC = () => {
               key={cat.id}
               href={`/services?cat=${cat.slug}`}
               data-tooltip={`Browse verified providers for ${cat.name}`}
-              className={`category-card-smooth relative overflow-hidden p-3.5 sm:p-4 rounded-2xl ${style.cardBg} border ${style.border} flex flex-col items-center justify-center text-center group shadow-xs hover:shadow-xl hover:border-primary/40 min-h-[144px] sm:min-h-[154px]`}
+              className="group flex flex-col items-center text-center focus:outline-none"
             >
-              {/* Colorful Top Micro-Accent Strip */}
-              <div className={`absolute top-0 inset-x-0 h-1 bg-gradient-to-r ${style.accentBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300`} />
-
               <div
-                className={`category-icon-smooth icon-3d-pedestal w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${style.iconGradient} text-white ${style.iconShadow} ring-4 ${style.ringColor} flex items-center justify-center mb-3`}
+                className={`relative w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] rounded-[22px] sm:rounded-[26px] bg-white border border-slate-100 ${style.iconShadow} ${style.squircleHoverBg} flex items-center justify-center transition-all duration-300 ease-out group-hover:-translate-y-1.5 group-hover:shadow-[0_14px_26px_-8px_rgba(15,23,42,0.14)] group-active:scale-95`}
               >
-                <CategoryServiceIcon iconName={cat.icon} className="category-svg-smooth w-8 h-8 sm:w-9 sm:h-9 relative z-10 drop-shadow-[0_3px_4px_rgba(0,0,0,0.28)]" />
+                <CategoryServiceIcon
+                  iconName={cat.icon}
+                  className="w-11 h-11 sm:w-12 sm:h-12 transition-transform duration-300 ease-out group-hover:scale-110"
+                />
               </div>
 
-              <span className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-primary transition-colors duration-200 line-clamp-1 leading-snug">
+              <span className="mt-2.5 text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-primary transition-colors duration-200 leading-tight line-clamp-2 max-w-[92px] sm:max-w-[104px]">
                 {isTelugu ? cat.teluguName : cat.name}
-              </span>
-
-              <span
-                className={`mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${style.pillBg} line-clamp-1 max-w-full transition-transform duration-200 group-hover:scale-105`}
-              >
-                {cat.popularServices[0] || 'Fast Service'}
               </span>
             </Link>
           );

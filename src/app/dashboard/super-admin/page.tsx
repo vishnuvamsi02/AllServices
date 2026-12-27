@@ -110,49 +110,110 @@ function SuperAdminDashboardContent() {
   const [newVillagePincode, setNewVillagePincode] = useState('');
   const [newVillageAdmin, setNewVillageAdmin] = useState('');
 
-  // Active village list
+  // Active village list & live users from backend
   const [allVillagesList, setAllVillagesList] = useState<Village[]>(MOCK_VILLAGES);
+  const [adminUsers, setAdminUsers] = useState<Array<{ id: string; role: string; villageId?: string; isActive?: boolean }>>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
 
-  const handleAddVillage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newVillageName) return;
-
-    const newV: Village = {
-      id: `v_${Date.now()}`,
-      name: newVillageName,
-      teluguName: newVillageTelugu || newVillageName,
-      code: `AP-${newVillageDistrict.substring(0, 3).toUpperCase()}-${Math.floor(10 + Math.random() * 89)}`,
-      mandal: newVillageMandal,
-      district: newVillageDistrict,
-      pincode: newVillagePincode,
-      population: 5000,
-      adminName: newVillageAdmin || 'Assigned Officer',
-      adminPhone: '9848099881',
-      status: 'active',
-      registeredCount: {
-        customers: 12,
-        providers: 2,
-        businesses: 3,
-        properties: 1,
-        enquiries: 0,
-      },
+  useEffect(() => {
+    if (!isLoggedIn || role !== 'super_admin') return;
+    let active = true;
+    const loadAdminUsers = async () => {
+      setUsersLoading(true);
+      try {
+        const res = await fetch('/api/admin/users', { cache: 'no-store' });
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.items)) {
+          setAdminUsers(data.items);
+        }
+      } catch {
+        // leave current state intact on network error
+      } finally {
+        if (active) setUsersLoading(false);
+      }
     };
+    void loadAdminUsers();
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn, role, activeTab]);
 
-    setAllVillagesList([newV, ...allVillagesList]);
-    setShowAddVillageModal(false);
-    setNewVillageName('');
-    setNewVillageTelugu('');
-    setNewVillageMandal('');
-    setNewVillagePincode('');
+  const handleAddVillage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newVillageName.trim()) return;
+
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newVillageName.trim(),
+          mandal: newVillageMandal.trim() || newVillageName.trim(),
+          district: newVillageDistrict.trim() || 'Guntur',
+          pincode: newVillagePincode.trim(),
+          adminName: newVillageAdmin.trim() || 'Assigned Officer',
+          adminPhone: '9848099881',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast('error', 'Failed to Create Hub', data.error || 'Please check the hub details and try again.');
+        return;
+      }
+
+      const createdVillage: Village = data.village || {
+        id: `v_${Date.now()}`,
+        name: newVillageName.trim(),
+        teluguName: newVillageTelugu.trim() || newVillageName.trim(),
+        code: `AP-${newVillageDistrict.substring(0, 3).toUpperCase()}-${Math.floor(10 + Math.random() * 89)}`,
+        mandal: newVillageMandal.trim(),
+        district: newVillageDistrict.trim(),
+        pincode: newVillagePincode.trim(),
+        population: 0,
+        adminName: newVillageAdmin.trim() || 'Assigned Officer',
+        adminPhone: '9848099881',
+        status: 'active',
+        registeredCount: {
+          customers: 0,
+          providers: 0,
+          businesses: 0,
+          properties: 0,
+          enquiries: 0,
+        },
+      };
+
+      setAllVillagesList((prev) => [createdVillage, ...prev]);
+      showToast('success', 'Local Hub Created', `${createdVillage.name} has been added to the platform.`);
+      setShowAddVillageModal(false);
+      setNewVillageName('');
+      setNewVillageTelugu('');
+      setNewVillageMandal('');
+      setNewVillagePincode('');
+      setNewVillageAdmin('');
+    } catch {
+      showToast('error', 'Network Error', 'Unable to reach server while creating the hub.');
+    }
   };
 
-  // Aggregated totals
-  const totalPop = allVillagesList.reduce((acc, v) => acc + v.population, 0);
-  const totalCustomers = allVillagesList.reduce((acc, v) => acc + v.registeredCount.customers, 0);
-  const totalProviders = allVillagesList.reduce((acc, v) => acc + v.registeredCount.providers, 0);
-  const totalBusinesses = allVillagesList.reduce((acc, v) => acc + v.registeredCount.businesses, 0);
-  const totalProperties = allVillagesList.reduce((acc, v) => acc + v.registeredCount.properties, 0);
-  const totalEnquiries = allVillagesList.reduce((acc, v) => acc + v.registeredCount.enquiries, 0);
+  // Dynamic, live-computed totals scoped by selectedVillageScope
+  const scopeMatches = (villageId?: string) =>
+    selectedVillageScope === 'all' || villageId === selectedVillageScope;
+
+  const scopedUsers = adminUsers.filter((u) => scopeMatches(u.villageId));
+  const scopedProviders = providers.filter((p) => scopeMatches(p.villageId));
+  const scopedBusinesses = businesses.filter((b) => scopeMatches(b.villageId));
+  const scopedEnquiries = enquiries.filter((e) => scopeMatches(e.villageId));
+  const respondedEnquiries = scopedEnquiries.filter((e) => e.status !== 'new').length;
+  const responseRatePercent =
+    scopedEnquiries.length > 0 ? Math.round((respondedEnquiries / scopedEnquiries.length) * 100) : 0;
+
+  const totalVillageAdmins = scopedUsers.filter((u) => u.role === 'village_admin').length;
+  const totalCustomers = scopedUsers.filter((u) => u.role === 'customer').length;
+  const totalProviders = scopedProviders.length;
+  const totalBusinesses = scopedBusinesses.length;
+  const totalEnquiries = scopedEnquiries.length;
+  const totalPop = allVillagesList.reduce((acc, v) => acc + (v.population || 0), 0);
+  const totalProperties = properties.filter((p) => scopeMatches(p.villageId)).length;
 
   // Protected Route Access Guard for Super Admin
   if (!isLoggedIn || role !== 'super_admin') {
@@ -227,6 +288,7 @@ function SuperAdminDashboardContent() {
                 </span>
                 <CustomSelect
                   compact
+                  variant="dark"
                   value={selectedVillageScope}
                   onChange={setSelectedVillageScope}
                   ariaLabel={t('dashboards.superAdmin.viewingVillage')}
@@ -252,66 +314,70 @@ function SuperAdminDashboardContent() {
           </div>
         </div>
 
-        {/* 6 High-Level Statistics Cards */}
+        {/* 6 High-Level Live Statistics Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {t('dashboards.superAdmin.totalVillages')}
             </span>
-            <span className="text-2xl font-black text-purple-700 mt-1 block">
-              {allVillagesList.length}
+            <span className="text-2xl font-black text-purple-700 mt-1 block tabular-nums">
+              {selectedVillageScope === 'all' ? allVillagesList.length : 1}
             </span>
-            <span className="text-[10px] text-emerald-600 font-semibold">100% Operational</span>
+            <span className="text-[10px] text-emerald-600 font-semibold">
+              {selectedVillageScope === 'all' ? 'Active Hubs' : 'Filtered Hub'}
+            </span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {t('dashboards.superAdmin.totalVillageAdmins')}
             </span>
-            <span className="text-2xl font-black text-indigo-700 mt-1 block">
-              {allVillagesList.length}
+            <span className="text-2xl font-black text-indigo-700 mt-1 block tabular-nums">
+              {usersLoading ? '—' : totalVillageAdmins}
             </span>
-            <span className="text-[10px] text-slate-500">1 per local area</span>
+            <span className="text-[10px] text-slate-500">Assigned officers</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {isTelugu ? 'మొత్తం వినియోగదారులు' : 'Total Customers'}
             </span>
-            <span className="text-2xl font-black text-primary mt-1 block">
-              {totalCustomers}
+            <span className="text-2xl font-black text-primary mt-1 block tabular-nums">
+              {usersLoading ? '—' : totalCustomers}
             </span>
-            <span className="text-[10px] text-emerald-600 font-semibold">+14% this month</span>
+            <span className="text-[10px] text-slate-500 font-semibold">Registered accounts</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {isTelugu ? 'సేవా నిపుణులు' : 'Providers'}
             </span>
-            <span className="text-2xl font-black text-emerald-600 mt-1 block">
+            <span className="text-2xl font-black text-emerald-600 mt-1 block tabular-nums">
               {totalProviders}
             </span>
-            <span className="text-[10px] text-emerald-600 font-semibold">Verified</span>
+            <span className="text-[10px] text-emerald-600 font-semibold">Live listings</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {isTelugu ? 'గ్రామ దుకాణాలు' : 'Businesses'}
             </span>
-            <span className="text-2xl font-black text-amber-600 mt-1 block">
+            <span className="text-2xl font-black text-amber-600 mt-1 block tabular-nums">
               {totalBusinesses}
             </span>
-            <span className="text-[10px] text-slate-500">Local shops</span>
+            <span className="text-[10px] text-slate-500">Live shops</span>
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-card">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-card">
+            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
               {isTelugu ? 'మొత్తం విచారణలు' : 'Total Enquiries'}
             </span>
-            <span className="text-2xl font-black text-rose-600 mt-1 block">
+            <span className="text-2xl font-black text-rose-600 mt-1 block tabular-nums">
               {totalEnquiries}
             </span>
-            <span className="text-[10px] text-emerald-600 font-semibold">94% Response</span>
+            <span className="text-[10px] text-emerald-600 font-semibold">
+              {totalEnquiries > 0 ? `${responseRatePercent}% Responded` : 'No enquiries yet'}
+            </span>
           </div>
         </div>
 
@@ -535,9 +601,10 @@ function SuperAdminDashboardContent() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Array.from(new Set(allVillagesList.map((v) => v.district))).map((districtName) => {
                   const hubs = allVillagesList.filter((v) => v.district === districtName);
-                  const distProviders = hubs.reduce((acc, v) => acc + v.registeredCount.providers, 0);
-                  const distBiz = hubs.reduce((acc, v) => acc + v.registeredCount.businesses, 0);
-                  const distPop = hubs.reduce((acc, v) => acc + v.population, 0);
+                  const hubIds = new Set(hubs.map((h) => h.id));
+                  const distProviders = providers.filter((p) => hubIds.has(p.villageId)).length;
+                  const distBiz = businesses.filter((b) => hubIds.has(b.villageId)).length;
+                  const distEnq = enquiries.filter((e) => hubIds.has(e.villageId)).length;
 
                   return (
                     <div
@@ -568,8 +635,8 @@ function SuperAdminDashboardContent() {
                           <span className="font-black text-amber-700">{distBiz}</span>
                         </div>
                         <div>
-                          <span className="text-[10px] text-slate-400 font-bold block">Reach</span>
-                          <span className="font-black text-indigo-700">{(distPop / 1000).toFixed(1)}k</span>
+                          <span className="text-[10px] text-slate-400 font-bold block">Enquiries</span>
+                          <span className="font-black text-indigo-700">{distEnq}</span>
                         </div>
                       </div>
 
@@ -614,7 +681,7 @@ function SuperAdminDashboardContent() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs sm:text-sm">
+                <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                       <th className="py-3.5 px-4 rounded-l-xl">Local Area & Code</th>
@@ -649,20 +716,20 @@ function SuperAdminDashboardContent() {
                             <div className="text-[11px] text-slate-400">{v.adminPhone}</div>
                           </td>
 
-                          <td className="py-4 px-4 text-center font-bold text-slate-800">
-                            {v.registeredCount.customers}
+                          <td className="py-4 px-4 text-center font-bold text-slate-800 tabular-nums">
+                            {adminUsers.filter((u) => u.role === 'customer' && u.villageId === v.id).length}
                           </td>
 
-                          <td className="py-4 px-4 text-center font-bold text-emerald-700">
-                            {v.registeredCount.providers}
+                          <td className="py-4 px-4 text-center font-bold text-emerald-700 tabular-nums">
+                            {providers.filter((p) => p.villageId === v.id).length}
                           </td>
 
-                          <td className="py-4 px-4 text-center font-bold text-amber-700">
-                            {v.registeredCount.businesses}
+                          <td className="py-4 px-4 text-center font-bold text-amber-700 tabular-nums">
+                            {businesses.filter((b) => b.villageId === v.id).length}
                           </td>
 
-                          <td className="py-4 px-4 text-center font-bold text-purple-700">
-                            {v.registeredCount.enquiries}
+                          <td className="py-4 px-4 text-center font-bold text-purple-700 tabular-nums">
+                            {enquiries.filter((e) => e.villageId === v.id).length}
                           </td>
 
                           <td className="py-4 px-4 text-right">

@@ -9,11 +9,11 @@ export const LanguageSelector: React.FC<{ compact?: boolean }> = ({ compact = fa
 
   if (compact) {
     return (
-      <div className="inline-flex items-center bg-white/95 border border-slate-200/90 rounded-full p-0.5 shadow-xs shrink-0">
+      <div className="inline-flex items-center h-9 bg-white border border-slate-200/80 rounded-full p-0.5 shadow-xs shrink-0">
         <button
           type="button"
           onClick={() => setLanguage('en')}
-          className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-all ${
+          className={`h-full px-2.5 text-[11px] font-bold rounded-full transition-all flex items-center justify-center ${
             language === 'en'
               ? 'bg-primary text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900'
@@ -25,7 +25,7 @@ export const LanguageSelector: React.FC<{ compact?: boolean }> = ({ compact = fa
         <button
           type="button"
           onClick={() => setLanguage('te')}
-          className={`px-2.5 py-1 text-[11px] font-bold rounded-full transition-all ${
+          className={`h-full px-2.5 text-[11px] font-bold rounded-full transition-all flex items-center justify-center ${
             language === 'te'
               ? 'bg-primary text-white shadow-xs'
               : 'text-slate-600 hover:text-slate-900'

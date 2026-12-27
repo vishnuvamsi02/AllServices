@@ -69,6 +69,8 @@ function VillageAdminDashboardContent() {
     approvePendingItem,
     rejectPendingItem,
     enquiries,
+    providers,
+    businesses,
     rewardClaims,
     adminApproveRewardClaim,
     adminRejectRewardClaim,
@@ -77,6 +79,33 @@ function VillageAdminDashboardContent() {
     supportTickets,
     updateSupportTicket,
   } = useMarketplace();
+
+  // Live users scoped to this Local Admin's hub (enforced server-side by /api/admin/users)
+  const [hubUsers, setHubUsers] = useState<Array<{ id: string; role: string; villageId?: string }>>([]);
+  const [hubUsersLoading, setHubUsersLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoggedIn || (role !== 'village_admin' && role !== 'super_admin')) return;
+    let active = true;
+    const loadHubUsers = async () => {
+      setHubUsersLoading(true);
+      try {
+        const res = await fetch('/api/admin/users', { cache: 'no-store' });
+        const data = await res.json();
+        if (active && res.ok && Array.isArray(data.items)) {
+          setHubUsers(data.items);
+        }
+      } catch {
+        // leave current state intact on network error
+      } finally {
+        if (active) setHubUsersLoading(false);
+      }
+    };
+    void loadHubUsers();
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn, role]);
 
   // Active admin tab
   const [adminTab, setAdminTab] = useState<'rewards' | 'approvals' | 'enquiries' | 'support' | 'analytics' | 'ads' | 'users' | 'memberships' | 'payments' | 'audit'>('rewards');
@@ -120,8 +149,16 @@ function VillageAdminDashboardContent() {
       matchesCalendarMonth(selectedMonthKey, { dateStrings: [e.completedAt, e.bookingDate, e.createdAt] })
   );
 
-  // Filter reward claims by status, reward category, search query & calendar month
+  // Top 5 live hub-scoped statistics
+  const hubCustomerCount = hubUsers.filter((u) => u.role === 'customer' && (!u.villageId || u.villageId === village.id)).length;
+  const hubProviderCount = providers.filter((p) => p.villageId === village.id).length;
+  const hubBusinessCount = businesses.filter((b) => b.villageId === village.id).length;
+
+  // Filter reward claims by hub isolation, status, reward category, search query & calendar month
   const filteredClaims = rewardClaims.filter((claim) => {
+    if ((claim as { villageId?: string }).villageId && (claim as { villageId?: string }).villageId !== village.id) {
+      return false;
+    }
     if (!matchesCalendarMonth(selectedMonthKey, { month: claim.month, year: claim.year, dateStrings: [claim.requestedAt] })) {
       return false;
     }
@@ -339,64 +376,64 @@ function VillageAdminDashboardContent() {
           </div>
         </div>
 
-        {/* Top 5 Village Statistics Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 mb-6">
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-card">
+        {/* Top 5 Live Village Statistics Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 mb-6">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-card">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
               <Gift className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
               Reward Claims
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">
-              {rewardClaims.length}
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block tabular-nums">
+              {filteredClaims.length}
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-card">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-card">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
               <Users className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
               {t('dashboards.villageAdmin.totalCustomers')}
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">
-              {village.registeredCount.customers}
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block tabular-nums">
+              {hubUsersLoading ? '—' : hubCustomerCount}
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-card">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-card">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
               <Wrench className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
               {t('dashboards.villageAdmin.totalProviders')}
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">
-              {village.registeredCount.providers}
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block tabular-nums">
+              {hubProviderCount}
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-card">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-card">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
               <Store className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
               {t('dashboards.villageAdmin.totalBusinesses')}
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">
-              {village.registeredCount.businesses}
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block tabular-nums">
+              {hubBusinessCount}
             </span>
           </div>
 
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-card col-span-2 sm:col-span-1">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-card col-span-2 lg:col-span-1">
             <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider block">
               Pending Approvals
             </span>
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block tabular-nums">
               {villageApprovals.length}
             </span>
           </div>

@@ -140,19 +140,40 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
     },
   ];
 
-  // Dynamic multipliers based on scope
-  const multiplier = villageScope === 'all' ? 1 : villageScope === 'v_kaza' ? 0.32 : villageScope === 'v_chinchinaada' ? 0.36 : 0.18;
+  // Real live metrics scoped by villageScope
+  const scopedEnquiries = useMemo(
+    () =>
+      enquiries.filter((e) => villageScope === 'all' || e.villageId === villageScope),
+    [enquiries, villageScope]
+  );
+  const scopedClaims = useMemo(
+    () =>
+      rewardClaims.filter(
+        (c) =>
+          villageScope === 'all' ||
+          !(c as { villageId?: string }).villageId ||
+          (c as { villageId?: string }).villageId === villageScope
+      ),
+    [rewardClaims, villageScope]
+  );
 
+  const totalBookings = scopedEnquiries.length;
+  const completedServices = scopedEnquiries.filter((e) => e.status === 'completed').length;
+  const totalGmv = scopedEnquiries
+    .filter((e) => e.status === 'completed')
+    .reduce((sum, e) => sum + (parseFloat(String(e.amount || '').replace(/[^\d.]/g, '')) || 0), 0);
+  const totalLoyaltyTrackers = scopedClaims.length;
+  const unlockedMilestones = scopedClaims.filter(
+    (c) => c.status === 'pending_admin_approval' || c.status === 'approved' || c.status === 'redeemed'
+  ).length;
+  const redeemedVouchers = scopedClaims.filter((c) => c.status === 'redeemed').length;
+
+  // Placeholder traffic metrics kept distinct from live booking/reward totals
+  const multiplier = villageScope === 'all' ? 1 : villageScope === 'v_kaza' ? 0.32 : villageScope === 'v_chinchinaada' ? 0.36 : 0.18;
   const totalVisits = Math.round(48250 * multiplier);
   const uniqueUsers = Math.round(31480 * multiplier);
   const mobileSharePercent = 88.6;
   const desktopSharePercent = 11.4;
-  const totalBookings = Math.round(3840 * multiplier);
-  const completedServices = Math.round(3120 * multiplier);
-  const totalGmv = Math.round(1485600 * multiplier);
-  const totalLoyaltyTrackers = Math.round(1420 * multiplier);
-  const unlockedMilestones = Math.round(480 * multiplier);
-  const redeemedVouchers = Math.round(310 * multiplier);
 
   // SVG Chart Calculations
   const maxVisits = Math.max(...dailyTrafficData.map((d) => d.visits));
@@ -171,7 +192,28 @@ export const AnalyticsDashboardView: React.FC<AnalyticsDashboardViewProps> = ({
   const areaD = `${pathD} L ${points[points.length - 1].x} ${svgHeight - paddingY} L ${points[0].x} ${svgHeight - paddingY} Z`;
 
   const handleExportCSV = () => {
-    showToast('success', 'Exporting Analytics CSV', 'Generating comprehensive analytics spreadsheet for download.');
+    const headers = ['ID', 'Customer', 'Phone', 'Service', 'Target', 'Area', 'Status', 'Date'];
+    const rows = scopedEnquiries.map((e) => [
+      e.id,
+      `"${(e.customerName || '').replace(/"/g, '""')}"`,
+      e.customerPhone || '',
+      `"${(e.serviceRequested || '').replace(/"/g, '""')}"`,
+      `"${(e.targetName || '').replace(/"/g, '""')}"`,
+      `"${(e.villageName || '').replace(/"/g, '""')}"`,
+      e.status || '',
+      e.createdAt || '',
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `a2z-analytics-${villageScope}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('success', 'CSV Downloaded', `Exported ${scopedEnquiries.length} live enquiry records.`);
   };
 
   const handleExportPDF = () => {

@@ -129,10 +129,9 @@ export const Navbar: React.FC = () => {
               <Link
                 href="/rewards"
                 data-tooltip="View Monthly Loyalty Rewards"
-                className="animate-reward-pill h-9 px-2.5 rounded-xl text-amber-950 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-300/90 hover:bg-amber-100 transition-colors flex items-center gap-1.5 text-[11px] font-black shadow-2xs"
+                className="w-9 h-9 rounded-full bg-white border border-slate-200/80 hover:bg-amber-50 transition-colors flex items-center justify-center shadow-xs shrink-0"
               >
-                <ColorfulRewardIcon className="w-4 h-4 shrink-0" animated />
-                <span className="hidden xs:inline">7/10</span>
+                <ColorfulRewardIcon className="w-5 h-5 shrink-0" animated />
               </Link>
             )}
             <NotificationBell compact />

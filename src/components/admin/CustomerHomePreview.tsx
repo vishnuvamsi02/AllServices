@@ -7,6 +7,7 @@ import { useLocation } from '@/context/LocationContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { MOCK_CATEGORIES } from '@/data/mockData';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { PropertyCard } from '@/components/cards/PropertyCard';
@@ -129,20 +130,24 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {allowScopeSelect && onScopeChange && (
-              <select
+              <CustomSelect
+                compact
+                variant="dark"
                 value={scopeVillageId}
-                onChange={(e) => onScopeChange(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-extrabold focus:outline-none focus:border-amber-400"
-              >
-                <option value="all" className="text-slate-900">
-                  {isTelugu ? 'అన్ని ప్రాంతాలు (Statewide)' : 'All Areas (Statewide)'}
-                </option>
-                {villages.map((v) => (
-                  <option key={v.id} value={v.id} className="text-slate-900">
-                    {isTelugu ? v.teluguName : v.name}
-                  </option>
-                ))}
-              </select>
+                onChange={onScopeChange}
+                ariaLabel={isTelugu ? 'ప్రాంతం ఎంచుకోండి' : 'Select viewing area'}
+                className="min-w-[190px]"
+                options={[
+                  {
+                    value: 'all',
+                    label: isTelugu ? 'అన్ని ప్రాంతాలు (Statewide)' : 'All Areas (Statewide)',
+                  },
+                  ...villages.map((v) => ({
+                    value: v.id,
+                    label: isTelugu ? v.teluguName : v.name,
+                  })),
+                ]}
+              />
             )}
 
             <Link
@@ -307,9 +312,6 @@ export const CustomerHomePreview: React.FC<CustomerHomePreviewProps> = ({
                       <div className="min-w-0">
                         <span className="text-xs font-black text-slate-900 block truncate">
                           {isTelugu ? cat.teluguName : cat.name}
-                        </span>
-                        <span className="text-[10px] text-slate-500 block truncate">
-                          {cat.popularServices[0]}
                         </span>
                       </div>
                     </div>

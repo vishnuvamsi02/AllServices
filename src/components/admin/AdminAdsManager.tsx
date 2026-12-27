@@ -18,6 +18,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { SmartImage } from '@/components/common/SmartImage';
 import { compressImageToDataUrl } from '@/utils/compressImage';
 import { MOCK_VILLAGES } from '@/data/mockData';
@@ -297,14 +298,15 @@ export const AdminAdsManager: React.FC<AdminAdsManagerProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-white rounded-2xl p-4 border border-amber-200/70">
             <div>
               <label className="text-[11px] font-extrabold text-slate-700 uppercase block mb-1">Format *</label>
-              <select
+              <CustomSelect
                 value={form.adType}
-                onChange={(e) => setForm({ ...form, adType: e.target.value as 'poster' | 'offer' })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 outline-none focus:border-primary"
-              >
-                <option value="poster">Visual Poster</option>
-                <option value="offer">Promotional Offer</option>
-              </select>
+                onChange={(val) => setForm({ ...form, adType: val as 'poster' | 'offer' })}
+                ariaLabel="Format"
+                options={[
+                  { value: 'poster', label: 'Visual Poster' },
+                  { value: 'offer', label: 'Promotional Offer' },
+                ]}
+              />
             </div>
 
             <div>
@@ -440,10 +442,10 @@ export const AdminAdsManager: React.FC<AdminAdsManagerProps> = ({
                   Target Local Area
                 </span>
                 {isSuper ? (
-                  <select
+                  <CustomSelect
+                    compact
                     value={form.targetVillageIds[0] || 'all'}
-                    onChange={(e) => {
-                      const val = e.target.value;
+                    onChange={(val) => {
                       const vObj = MOCK_VILLAGES.find((v) => v.id === val);
                       setForm({
                         ...form,
@@ -451,15 +453,12 @@ export const AdminAdsManager: React.FC<AdminAdsManagerProps> = ({
                         locationEn: val === 'all' ? 'All Hubs' : vObj?.name || 'All Hubs',
                       });
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 outline-none"
-                  >
-                    <option value="all">All Areas & Hubs (Global)</option>
-                    {MOCK_VILLAGES.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name}
-                      </option>
-                    ))}
-                  </select>
+                    ariaLabel="Target Local Area"
+                    options={[
+                      { value: 'all', label: 'All Areas & Hubs (Global)' },
+                      ...MOCK_VILLAGES.map((v) => ({ value: v.id, label: v.name })),
+                    ]}
+                  />
                 ) : (
                   <div className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900">
                     Locked to {assignedVillage.name}

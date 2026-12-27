@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { LanguageSelector } from '@/components/common/LanguageSelector';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { MOCK_VILLAGES } from '@/data/mockData';
 import {
   ShieldCheck,
@@ -362,17 +363,15 @@ function AdminLoginContent() {
                   <MapPin className="w-3.5 h-3.5 text-primary" />
                   <span>{isTelugu ? 'స్థానిక పరిధిని ఎంచుకోండి (Jurisdiction)' : 'Assigned Local Jurisdiction'}</span>
                 </label>
-                <select
+                <CustomSelect
                   value={selectedVillageId}
-                  onChange={(e) => setSelectedVillageId(e.target.value)}
-                  className="w-full py-3 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                >
-                  {MOCK_VILLAGES.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {isTelugu ? v.teluguName : v.name} — Code: {v.code}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedVillageId}
+                  ariaLabel={isTelugu ? 'స్థానిక పరిధిని ఎంచుకోండి' : 'Assigned Local Jurisdiction'}
+                  options={MOCK_VILLAGES.map((v) => ({
+                    value: v.id,
+                    label: `${isTelugu ? v.teluguName : v.name} — Code: ${v.code}`,
+                  }))}
+                />
               </div>
 
               {/* Officer Mobile Number */}

@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import { useLocation } from '@/context/LocationContext';
 import { useAuth } from '@/context/AuthContext';
+import { useMarketplace } from '@/context/MarketplaceContext';
 import { SmartImage } from '@/components/common/SmartImage';
 import { AppCard } from '@/components/common/AppCard';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
@@ -23,7 +25,32 @@ import type { PaidAdvertisementRecord } from '@/lib/db/paidAds';
 export const PaidAdsShowcase: React.FC = () => {
   const { selectedVillageId } = useLocation();
   const { currentUser } = useAuth();
+  const { providers, businesses } = useMarketplace();
   const [ads, setAds] = useState<PaidAdvertisementRecord[]>([]);
+
+  const getAdvertiserDetailHref = (ad: PaidAdvertisementRecord): string => {
+    const cleanPhone = (ad.contactPhone || '').replace(/\D/g, '').slice(-10);
+    if (ad.advertiserRole === 'provider') {
+      const matched = providers.find(
+        (p) =>
+          p.id === ad.advertiserId ||
+          (cleanPhone && (p.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone)
+      );
+      return `/services/${matched ? matched.id : ad.advertiserId}`;
+    }
+    if (ad.advertiserRole === 'business') {
+      const matched = businesses.find(
+        (b) =>
+          b.id === ad.advertiserId ||
+          (cleanPhone && (b.phone || '').replace(/\D/g, '').slice(-10) === cleanPhone)
+      );
+      return `/businesses/${matched ? matched.id : ad.advertiserId}`;
+    }
+    if (ad.advertiserRole === 'property_owner') {
+      return '/properties';
+    }
+    return '/services';
+  };
   const [selectedAd, setSelectedAd] = useState<PaidAdvertisementRecord | null>(null);
   const [enquiryAd, setEnquiryAd] = useState<PaidAdvertisementRecord | null>(null);
 
@@ -132,11 +159,16 @@ export const PaidAdsShowcase: React.FC = () => {
         {ads.map((ad) => (
           <AppCard key={ad.id} className="flex flex-col justify-between h-full">
             <div className="space-y-3">
-              <div className="relative h-40 rounded-2xl overflow-hidden bg-slate-100 border border-amber-200/70">
+              <Link
+                href={getAdvertiserDetailHref(ad)}
+                onClick={() => trackClick(ad.id)}
+                className="block relative aspect-video rounded-2xl overflow-hidden bg-slate-100 border border-amber-200/70 group cursor-pointer"
+                aria-label={`View details for ${ad.entityName || ad.title}`}
+              >
                 <SmartImage
                   src={ad.posterImageUrl}
                   alt={ad.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                 />
                 <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#0F172A]/85 text-amber-300 text-[10px] font-black uppercase">
                   {ad.category}
@@ -147,7 +179,7 @@ export const PaidAdsShowcase: React.FC = () => {
                     {ad.specialOffers}
                   </span>
                 )}
-              </div>
+              </Link>
 
               <div>
                 <p className="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider truncate">

@@ -32,6 +32,7 @@ import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { SmartImage } from '@/components/common/SmartImage';
 import { compressImageToDataUrl } from '@/utils/compressImage';
+import { DefaultPromoBanner } from '@/components/home/DefaultPromoBanner';
 import { useAuth } from '@/context/AuthContext';
 import { MOCK_CATEGORIES, MOCK_PROPERTY_CATEGORIES, MOCK_VILLAGES } from '@/data/mockData';
 import type {
@@ -58,6 +59,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
   defaultEmail = '',
   defaultVillageId = 'v_kaza',
 }) => {
+  const { currentUser } = useAuth();
   const [subTab, setSubTab] = useState<'ads' | 'create' | 'leads'>('ads');
   const [ads, setAds] = useState<PaidAdvertisementRecord[]>([]);
   const [leads, setLeads] = useState<PaidAdLeadRecord[]>([]);
@@ -184,12 +186,38 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
       return;
     }
     try {
+      // Check image aspect ratio against 16:9 (allow small rounding tolerance)
+      const imgUrl = URL.createObjectURL(file);
+      const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(imgUrl);
+          resolve({ width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(imgUrl);
+          reject(new Error('Invalid image'));
+        };
+        img.src = imgUrl;
+      });
+      const ratio = dims.width / Math.max(1, dims.height);
+      const targetRatio = 16 / 9;
+      if (Math.abs(ratio - targetRatio) > 0.18) {
+        setFeedback({
+          type: 'error',
+          text: `Please upload a 16:9 landscape poster image (e.g. 1280×720 or 1920×1080). Selected image is ${dims.width}×${dims.height}.`,
+        });
+        e.target.value = '';
+        return;
+      }
+
       const compressed = await compressImageToDataUrl(file, {
         maxDimension: 1280,
         maxBytes: 260_000,
         quality: 0.82,
       });
       setForm((prev) => ({ ...prev, posterImageUrl: compressed.dataUrl }));
+      setFeedback({ type: 'success', text: `16:9 poster uploaded (${dims.width}×${dims.height}).` });
     } catch {
       setFeedback({ type: 'error', text: 'Could not process the selected poster image.' });
     }
@@ -200,6 +228,41 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
     setSubmitting(true);
     setFeedback(null);
     try {
+      const selectedVillage = MOCK_VILLAGES.find((v) => v.id === form.villageId) || MOCK_VILLAGES[0];
+      const safeTitle = form.title.trim();
+      const safeEntity = form.entityName.trim() || currentUser?.name || safeTitle;
+      const safeContactName = form.contactName.trim() || currentUser?.name || safeEntity;
+      const safeEmail = form.email.trim() || currentUser?.email || 'contact@a2zservices.in';
+      const safeDistrict = form.district.trim() || selectedVillage?.district || 'Guntur';
+      const safeCity = form.cityTown.trim() || selectedVillage?.name || 'Kaza';
+      const safeArea = form.areaLocality.trim() || selectedVillage?.name || safeCity;
+      const autoShortDesc =
+        form.shortDescription.trim().length >= 5
+          ? form.shortDescription.trim()
+          : `${safeTitle} — ${form.category} services in ${safeCity}.`.slice(0, 200);
+      const autoDetailedDesc =
+        form.detailedDescription.trim().length >= 10
+          ? form.detailedDescription.trim()
+          : `${safeEntity} provides verified ${form.category} services in ${safeCity}, ${safeDistrict}. Call or WhatsApp directly to enquire.`;
+
+      const normalizedPayload = {
+        ...form,
+        title: safeTitle,
+        entityName: safeEntity,
+        shortDescription: autoShortDesc,
+        detailedDescription: autoDetailedDesc,
+        contactName: safeContactName,
+        email: safeEmail,
+        headline: form.headline.trim().length >= 3 ? form.headline.trim() : safeTitle,
+        promotedItems: form.promotedItems.trim().length >= 2 ? form.promotedItems.trim() : form.category,
+        district: safeDistrict,
+        cityTown: safeCity,
+        areaLocality: safeArea,
+        targetCustomerCategory: form.targetCustomerCategory.trim() || 'Local Residents & Families',
+        targetLocation: form.targetLocation.trim() || safeCity,
+        targetServiceCategory: form.targetServiceCategory.trim() || form.category,
+      };
+
       if (editingAdId) {
         const res = await fetch('/api/paid-ads', {
           method: 'PATCH',
@@ -207,25 +270,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
           body: JSON.stringify({
             adId: editingAdId,
             action: 'edit',
-            title: form.title,
-            category: form.category,
-            entityName: form.entityName,
-            shortDescription: form.shortDescription,
-            detailedDescription: form.detailedDescription,
-            contactName: form.contactName,
-            contactPhone: form.contactPhone,
-            whatsappNumber: form.whatsappNumber,
-            email: form.email,
-            posterImageUrl: form.posterImageUrl,
-            headline: form.headline,
-            specialOffers: form.specialOffers,
-            promotedItems: form.promotedItems,
-            cityTown: form.cityTown,
-            areaLocality: form.areaLocality,
-            villageId: form.villageId,
-            targetLocation: form.targetLocation,
-            targetCustomerCategory: form.targetCustomerCategory,
-            targetServiceCategory: form.targetServiceCategory,
+            ...normalizedPayload,
           }),
         });
         const data = await res.json();
@@ -249,7 +294,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...form,
+          ...normalizedPayload,
           mode: 'pay',
           paymentOutcome: 'succeeded',
           idempotencyKey: idemKey,
@@ -473,7 +518,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                   className="p-4 rounded-2xl border border-amber-200/80 bg-white space-y-3 shadow-2xs"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
+                    <div className="w-28 aspect-video rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
                       <SmartImage src={ad.posterImageUrl} alt={ad.title} className="w-full h-full object-cover" />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
@@ -583,217 +628,146 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
               ))}
 
               {!loading && ads.length === 0 && (
-                <div className="col-span-full py-10 text-center text-xs font-semibold text-slate-400">
-                  No paid advertisements posted yet. Click &ldquo;Post an Advertisement&rdquo; to promote for ₹499 / 30 days.
+                <div className="col-span-full flex flex-col items-center justify-center gap-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingAdId(null);
+                      setForm(initialForm);
+                      setSubTab('create');
+                    }}
+                    className="group relative w-full max-w-4xl overflow-hidden rounded-3xl border border-amber-200/80 shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/40 text-left"
+                    aria-label="Promote your business — Post your ad now"
+                  >
+                    <DefaultPromoBanner compact />
+                  </button>
+                  <p className="text-center text-xs font-semibold text-slate-500 max-w-md">
+                    You haven&apos;t posted any advertisements yet. Tap the poster or click{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingAdId(null);
+                        setForm(initialForm);
+                        setSubTab('create');
+                      }}
+                      className="font-black text-primary hover:underline"
+                    >
+                      Post an Advertisement
+                    </button>{' '}
+                    to start promoting your business.
+                  </p>
                 </div>
               )}
             </div>
           </div>
         )}
 
-        {/* TAB 2: POST / EDIT ADVERTISEMENT FORM + ₹499 PLAN */}
+        {/* TAB 2: POST / EDIT ADVERTISEMENT FORM (ESSENTIAL FIELDS ONLY) + ₹499 PLAN */}
         {subTab === 'create' && (
-          <form onSubmit={handlePayAndPromote} className="space-y-5">
-            {/* Basic Info */}
-            <div className="bg-white rounded-2xl p-4 border border-amber-200/70 space-y-3">
+          <form onSubmit={handlePayAndPromote} className="space-y-4">
+            {/* 1. 16:9 Poster Image */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/70 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                  1. Upload Poster Image (16:9 Ratio) *
+                </h4>
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-extrabold text-amber-800">
+                  16:9 Landscape • e.g. 1280×720 or 1920×1080
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-black text-amber-900 cursor-pointer inline-flex items-center gap-1.5 hover:bg-amber-100 transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload 16:9 Poster</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePosterFile} className="hidden" />
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.posterImageUrl}
+                  onChange={(e) => setForm({ ...form, posterImageUrl: e.target.value })}
+                  placeholder="Or paste HTTPS image URL..."
+                  className="flex-1 min-w-[200px] px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
+                />
+              </div>
+              {form.posterImageUrl && (
+                <div className="max-w-md aspect-video rounded-2xl overflow-hidden border border-amber-200/80 bg-slate-100 shadow-xs">
+                  <SmartImage src={form.posterImageUrl} alt="16:9 Poster Preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+            </div>
+
+            {/* 2. Essential Details Only */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/70 space-y-3">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                1. Basic Advertisement Information
+                2. Required Ad Details
               </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="sm:col-span-2">
                   <label className="text-[11px] font-bold text-slate-700 block mb-1">Advertisement Title *</label>
                   <input
                     required
                     type="text"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    placeholder="e.g. Festival 20% Off Electrical Care"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
+                    placeholder="e.g. Sri Sai Electrical Works"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
                   />
                 </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Category *</label>
-                  {(() => {
-                    const selSvc = MOCK_CATEGORIES.find((c) => c.name === form.category);
-                    const selProp = MOCK_PROPERTY_CATEGORIES.find((p) => p.titleEn === form.category);
-                    return (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setCategoryOpen((o) => !o)}
-                          className="w-full px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FFFDF5] to-white border-2 border-amber-200/90 hover:border-amber-400 text-left flex items-center justify-between gap-3 transition-all shadow-2xs"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            {selSvc ? (
-                              (() => {
-                                const st = getCategoryStyle(selSvc.icon);
-                                return (
-                                  <>
-                                    <span className={`w-9 h-9 rounded-xl ${st.iconGradient} ${st.iconShadow} text-white flex items-center justify-center shrink-0`}>
-                                      <CategoryServiceIcon iconName={selSvc.icon} className="w-5 h-5" />
-                                    </span>
-                                    <span className="text-xs sm:text-sm font-black text-slate-900 truncate">{selSvc.name}</span>
-                                  </>
-                                );
-                              })()
-                            ) : selProp ? (
-                              (() => {
-                                const meta = getPropertyCategoryIcon(selProp.titleEn);
-                                const PIcon = meta.Icon;
-                                return (
-                                  <>
-                                    <span className={`w-9 h-9 rounded-xl bg-gradient-to-br ${meta.gradient} text-white flex items-center justify-center shrink-0 shadow-sm`}>
-                                      <PIcon className="w-5 h-5" />
-                                    </span>
-                                    <span className="text-xs sm:text-sm font-black text-slate-900 truncate">{selProp.titleEn}</span>
-                                  </>
-                                );
-                              })()
-                            ) : (
-                              <span className="text-xs font-bold text-slate-600">{form.category}</span>
-                            )}
-                          </div>
-                          <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform duration-200 ${categoryOpen ? 'rotate-180 text-primary' : ''}`} />
-                        </button>
 
-                        {categoryOpen && (
-                          <div className="mt-2.5 w-full bg-gradient-to-br from-[#FFFDF5] via-white to-slate-50 rounded-2xl shadow-lg border-2 border-amber-200/90 p-3 space-y-2.5">
-                            <div className="flex items-center gap-2">
-                              <div className="relative flex-1">
-                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                                <input
-                                  type="text"
-                                  value={categoryQuery}
-                                  onChange={(e) => setCategoryQuery(e.target.value)}
-                                  placeholder="Search categories..."
-                                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                                />
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setCategoryOpen(false)}
-                                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
-                              >
-                                Close
-                              </button>
-                            </div>
-                            <div className="max-h-72 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1">
-                              {role === 'property_owner'
-                                ? MOCK_PROPERTY_CATEGORIES.filter((pc) =>
-                                    pc.titleEn.toLowerCase().includes(categoryQuery.toLowerCase())
-                                  ).map((pc) => {
-                                    const meta = getPropertyCategoryIcon(pc.titleEn);
-                                    const PIcon = meta.Icon;
-                                    const isSel = form.category === pc.titleEn;
-                                    return (
-                                      <button
-                                        key={pc.id}
-                                        type="button"
-                                        onClick={() => {
-                                          setForm({ ...form, category: pc.titleEn, targetServiceCategory: pc.titleEn });
-                                          setCategoryOpen(false);
-                                          setCategoryQuery('');
-                                        }}
-                                        className={`flex items-center gap-2.5 p-2.5 rounded-2xl text-left border-2 transition-all ${
-                                          isSel ? 'bg-amber-50 border-amber-400 shadow-xs' : 'bg-white border-slate-100 hover:border-amber-300'
-                                        }`}
-                                      >
-                                        <span className={`w-10 h-10 rounded-xl bg-gradient-to-br ${meta.gradient} text-white flex items-center justify-center shrink-0 shadow-sm`}>
-                                          <PIcon className="w-5 h-5" />
-                                        </span>
-                                        <span className="text-xs font-black text-slate-900 truncate">{pc.titleEn}</span>
-                                      </button>
-                                    );
-                                  })
-                                : MOCK_CATEGORIES.filter((cat) =>
-                                    cat.name.toLowerCase().includes(categoryQuery.toLowerCase())
-                                  ).map((cat) => {
-                                    const st = getCategoryStyle(cat.icon);
-                                    const isSel = form.category === cat.name;
-                                    return (
-                                      <button
-                                        key={cat.id}
-                                        type="button"
-                                        onClick={() => {
-                                          setForm({ ...form, category: cat.name, targetServiceCategory: cat.name });
-                                          setCategoryOpen(false);
-                                          setCategoryQuery('');
-                                        }}
-                                        className={`flex items-center gap-2.5 p-2.5 rounded-2xl text-left border-2 transition-all ${
-                                          isSel ? 'bg-amber-50 border-amber-400 shadow-xs' : `${st.cardBg} border-slate-100 hover:border-amber-300`
-                                        }`}
-                                      >
-                                        <span className={`w-10 h-10 rounded-xl ${st.iconGradient} ${st.iconShadow} text-white flex items-center justify-center shrink-0`}>
-                                          <CategoryServiceIcon iconName={cat.icon} className="w-6 h-6" />
-                                        </span>
-                                        <div className="min-w-0">
-                                          <span className="text-xs font-black text-slate-900 block truncate">{cat.name}</span>
-                                          <span className="text-[10px] text-slate-500 block truncate">{cat.popularServices[0] || cat.description}</span>
-                                        </div>
-                                      </button>
-                                    );
-                                  })}
-                            </div>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
                 <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Business / Service / Property Name *</label>
-                  <input
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Category *</label>
+                  <select
                     required
-                    type="text"
-                    value={form.entityName}
-                    onChange={(e) => setForm({ ...form, entityName: e.target.value })}
-                    placeholder="Your business or brand name"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value, targetServiceCategory: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-primary"
+                  >
+                    {MOCK_CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.name}>{c.name}</option>
+                    ))}
+                    {MOCK_PROPERTY_CATEGORIES.map((p) => (
+                      <option key={p.id} value={p.titleEn}>{p.titleEn}</option>
+                    ))}
+                  </select>
                 </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Short Description *</label>
-                  <input
-                    required
-                    type="text"
-                    value={form.shortDescription}
-                    onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
-                    placeholder="One-line highlight shown on customer cards"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-                <div className="sm:col-span-2 lg:col-span-3">
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Detailed Description *</label>
-                  <textarea
-                    required
-                    rows={3}
-                    value={form.detailedDescription}
-                    onChange={(e) => setForm({ ...form, detailedDescription: e.target.value })}
-                    placeholder="Full details of your offer, timings, and services..."
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
+
                 <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Contact Person *</label>
-                  <input
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Local Area / Hub *</label>
+                  <select
                     required
-                    type="text"
-                    value={form.contactName}
-                    onChange={(e) => setForm({ ...form, contactName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
+                    value={form.villageId}
+                    onChange={(e) => {
+                      const v = MOCK_VILLAGES.find((item) => item.id === e.target.value) || MOCK_VILLAGES[0];
+                      setForm({
+                        ...form,
+                        villageId: v.id,
+                        district: v.district || 'Guntur',
+                        cityTown: v.name,
+                        areaLocality: v.name,
+                        targetLocation: v.name,
+                      });
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-primary"
+                  >
+                    {MOCK_VILLAGES.map((v) => (
+                      <option key={v.id} value={v.id}>{v.name} ({v.district})</option>
+                    ))}
+                  </select>
                 </div>
+
                 <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Contact Phone *</label>
+                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Calling Number *</label>
                   <input
                     required
                     type="tel"
                     value={form.contactPhone}
                     onChange={(e) => setForm({ ...form, contactPhone: e.target.value })}
-                    placeholder="10-digit mobile"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
+                    placeholder="10-digit calling number"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
                   />
                 </div>
+
                 <div>
                   <label className="text-[11px] font-bold text-slate-700 block mb-1">WhatsApp Number *</label>
                   <input
@@ -801,176 +775,9 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                     type="tel"
                     value={form.whatsappNumber}
                     onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
-                    placeholder="10-digit WhatsApp"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
+                    placeholder="10-digit WhatsApp number"
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
                   />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Email Address *</label>
-                  <input
-                    required
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="contact@example.com"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Content & Poster */}
-            <div className="bg-white rounded-2xl p-4 border border-amber-200/70 space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                2. Poster Upload & Promotional Content
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Promotional Headline *</label>
-                  <input
-                    required
-                    type="text"
-                    value={form.headline}
-                    onChange={(e) => setForm({ ...form, headline: e.target.value })}
-                    placeholder="e.g. Same-Day Service at Lowest Local Price"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Special Offers / Discounts</label>
-                  <input
-                    type="text"
-                    value={form.specialOffers}
-                    onChange={(e) => setForm({ ...form, specialOffers: e.target.value })}
-                    placeholder="e.g. Flat 20% OFF this month"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Products / Services Promoted *</label>
-                  <input
-                    required
-                    type="text"
-                    value={form.promotedItems}
-                    onChange={(e) => setForm({ ...form, promotedItems: e.target.value })}
-                    placeholder="e.g. Wiring, Inverter Setup, MCB Repair"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Website / Social Link (Optional)</label>
-                  <input
-                    type="url"
-                    value={form.websiteOrSocialLink}
-                    onChange={(e) => setForm({ ...form, websiteOrSocialLink: e.target.value })}
-                    placeholder="https://..."
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Main Poster Image (Upload or HTTPS URL) *</label>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 text-xs font-black text-amber-900 cursor-pointer inline-flex items-center gap-1.5 hover:bg-amber-100">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Poster (PNG/JPG/WEBP)</span>
-                      <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePosterFile} className="hidden" />
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={form.posterImageUrl}
-                      onChange={(e) => setForm({ ...form, posterImageUrl: e.target.value })}
-                      placeholder="https://..."
-                      className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Location & Target Audience */}
-            <div className="bg-white rounded-2xl p-4 border border-amber-200/70 space-y-3">
-              <h4 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                3. Location & Target Audience
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div className="relative" ref={hubRef}>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Local Hub *</label>
-                  {(() => {
-                    const selHub = MOCK_VILLAGES.find((x) => x.id === form.villageId) || MOCK_VILLAGES[0];
-                    return (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setHubOpen((o) => !o)}
-                          className="w-full px-3 py-2 rounded-xl bg-white border-2 border-amber-200/90 hover:border-amber-400 text-left flex items-center justify-between gap-2 transition-all shadow-2xs"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
-                              <MapPin className="w-3.5 h-3.5" />
-                            </span>
-                            <span className="text-xs font-black text-slate-900 truncate">{selHub?.name}</span>
-                          </div>
-                          <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${hubOpen ? 'rotate-180 text-primary' : ''}`} />
-                        </button>
-
-                        {hubOpen && (
-                          <div className="absolute left-0 right-0 mt-1.5 rounded-2xl bg-white border-2 border-amber-200/90 shadow-xl p-1.5 z-40 space-y-1 max-h-60 overflow-y-auto">
-                            {MOCK_VILLAGES.map((v) => {
-                              const isSel = form.villageId === v.id;
-                              return (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setForm({
-                                      ...form,
-                                      villageId: v.id,
-                                      district: v.district || form.district,
-                                      cityTown: v.name || form.cityTown,
-                                      targetLocation: v.name || form.targetLocation,
-                                    });
-                                    setHubOpen(false);
-                                  }}
-                                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition-all ${
-                                    isSel ? 'bg-amber-50 border border-amber-300/80' : 'hover:bg-slate-50 border border-transparent'
-                                  }`}
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0">
-                                      <MapPin className="w-3.5 h-3.5" />
-                                    </span>
-                                    <span className="text-xs font-black text-slate-900 truncate">{v.name}</span>
-                                  </div>
-                                  {isSel && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">State *</label>
-                  <input required type="text" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">District *</label>
-                  <input required type="text" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">City / Town *</label>
-                  <input required type="text" value={form.cityTown} onChange={(e) => setForm({ ...form, cityTown: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Area / Locality *</label>
-                  <input required type="text" value={form.areaLocality} onChange={(e) => setForm({ ...form, areaLocality: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary" />
-                </div>
-                <div>
-                  <label className="text-[11px] font-bold text-slate-700 block mb-1">Target Customer Category *</label>
-                  <input required type="text" value={form.targetCustomerCategory} onChange={(e) => setForm({ ...form, targetCustomerCategory: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium outline-none focus:border-primary" />
                 </div>
               </div>
             </div>
@@ -1091,7 +898,7 @@ export const PromoteBusinessSection: React.FC<PromoteBusinessSectionProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="h-40 rounded-2xl overflow-hidden bg-slate-100">
+            <div className="aspect-video rounded-2xl overflow-hidden bg-slate-100">
               <SmartImage src={form.posterImageUrl} alt={form.title || 'Preview'} className="w-full h-full object-cover" />
             </div>
             <div>

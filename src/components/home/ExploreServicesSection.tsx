@@ -324,13 +324,13 @@ export const ExploreServicesSection: React.FC = () => {
               }`}
             >
               <div
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
+                className={`w-12 h-12 rounded-[18px] bg-white shadow-sm flex items-center justify-center mb-2 transition-transform group-hover:scale-110 ${
                   isSelected
-                    ? 'bg-white/20 text-white ring-2 ring-white/40'
-                    : tab.unselectedIconBg
+                    ? 'ring-2 ring-white/60 shadow-md'
+                    : 'border border-slate-100'
                 }`}
               >
-                <CategoryServiceIcon iconName={tab.iconName} className="w-6 h-6" />
+                <CategoryServiceIcon iconName={tab.iconName} className="w-8 h-8" />
               </div>
               <span className="text-xs sm:text-sm font-black leading-snug">
                 {isTelugu ? tab.labelTe : tab.labelEn}
@@ -367,11 +367,9 @@ export const ExploreServicesSection: React.FC = () => {
                     <span>{item.badge}</span>
                   </div>
 
-                  {/* Top Right Colorful Category Icon Squircle */}
-                  <div
-                    className={`absolute top-3 right-3 w-11 h-11 rounded-2xl bg-gradient-to-br ${item.iconBg} text-white shadow-lg flex items-center justify-center ring-2 ring-white/80 group-hover:scale-110 transition-transform`}
-                  >
-                    <CategoryServiceIcon iconName={item.iconName} className="w-6 h-6" />
+                  {/* Top Right Minimalist Category Icon Squircle */}
+                  <div className="absolute top-3 right-3 w-11 h-11 rounded-[15px] bg-white/95 backdrop-blur-md shadow-md flex items-center justify-center ring-1 ring-slate-100/80 group-hover:scale-110 transition-transform">
+                    <CategoryServiceIcon iconName={item.iconName} className="w-8 h-8" />
                   </div>
 
                   {/* Bottom Left Highlight Tag Chip (No Pricing) */}
