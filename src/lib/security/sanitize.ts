@@ -48,10 +48,13 @@ export const publicRegisterSchema = z
     email: z.string().trim().min(1, 'Email address is required').email('Please enter a valid email address.'),
     password: z.string().min(6, 'Password must be at least 6 characters').max(128),
     confirmPassword: z.string().max(128).optional(),
-    role: z.enum(['customer', 'provider', 'business', 'property_owner']).default('customer'),
+    role: z.enum(['customer', 'provider'], {
+      message: 'Public registration only allows Customer or Provider accounts.',
+    }).default('customer'),
     villageId: z.string().trim().min(2).max(64).default('v_kaza'),
     businessName: z.string().trim().max(120).optional(),
     category: z.string().trim().max(80).optional(),
+    couponCode: z.string().trim().max(40).optional(),
   })
   .refine((data) => !data.confirmPassword || data.confirmPassword === data.password, {
     message: 'Password and confirm password do not match.',
@@ -145,9 +148,32 @@ export const claimRewardSchema = z.object({
 });
 
 export const adminRewardActionSchema = z.object({
-  action: z.enum(['approve', 'reject', 'redeem', 'update_config', 'toggle_reward', 'update_reward']),
+  action: z.enum([
+    'approve',
+    'reject',
+    'redeem',
+    'update_config',
+    'toggle_reward',
+    'update_reward',
+    'create_reward',
+    'delete_reward',
+  ]),
   claimId: z.string().trim().max(80).optional(),
   rewardId: z.string().trim().max(64).optional(),
+  name: z.string().trim().min(2).max(120).optional(),
+  teluguName: z.string().trim().max(120).optional(),
+  description: z.string().trim().max(600).optional(),
+  teluguDescription: z.string().trim().max(600).optional(),
+  imageUrl: z.string().trim().max(500000).optional(),
+  requiredPoints: z.coerce.number().int().min(1).max(10000).optional(),
+  retailValue: z.coerce.number().min(0).max(500000).optional(),
+  oneTimePerCustomer: z.boolean().optional(),
+  assignedProviderId: z.string().trim().max(120).nullable().optional(),
+  assignedProviderName: z.string().trim().max(160).nullable().optional(),
+  assignedProviderType: z.enum(['provider', 'business']).nullable().optional(),
+  storeName: z.string().trim().max(160).optional(),
+  redemptionLocation: z.string().trim().max(260).optional(),
+  redemptionInstructions: z.string().trim().max(600).optional(),
   active: z.boolean().optional(),
   inventoryCount: z.coerce.number().int().min(0).max(10000).optional(),
   validityDays: z.coerce.number().int().min(1).max(365).optional(),

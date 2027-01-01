@@ -9,6 +9,7 @@ import { VehicleSelectorModal } from '@/components/common/VehicleSelectorModal';
 import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { AvailableRewardsSection } from '@/components/rewards/AvailableRewardsSection';
 import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
@@ -70,8 +71,18 @@ export default function CustomerDashboardPage() {
   const prevCountRef = useRef<number | null>(null);
   const [reviewModalTarget, setReviewModalTarget] = useState<{ id: string; targetName: string } | null>(null);
   const [showVehicleModal, setShowVehicleModal] = useState(false);
-  const [selectedRewardId, setSelectedRewardId] = useState<string>('engine_oil_packet');
+  const [selectedRewardId, setSelectedRewardId] = useState<string>('free_bike_wash');
   const [claimSuccessMessage, setClaimSuccessMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const tabParam = sp.get('tab');
+      if (tabParam && ['bookings', 'rewards', 'vehicles', 'favorites', 'profile', 'recommendations'].includes(tabParam)) {
+        setActiveTab(tabParam as typeof activeTab);
+      }
+    } catch {}
+  }, []);
 
   const isGuest = !isLoggedIn || role === 'guest';
   const customerId = currentUser?.id || 'cust_101';
@@ -113,17 +124,19 @@ export default function CustomerDashboardPage() {
   // Recommended providers for village
   const recommendedProviders = providers.slice(0, 3);
 
-  const handleClaimReward = (rewardId: string) => {
-    const res = claimMonthlyReward(customerId, rewardId);
+  const handleClaimReward = async (rewardId: string) => {
+    const res = await claimMonthlyReward(customerId, rewardId);
     if (res.success) {
       const rewardObj = rewardDefinitions.find((r) => r.id === rewardId);
       const title = (isTelugu ? rewardObj?.teluguName : rewardObj?.name) || 'Loyalty Reward';
+      const code = res.voucherCode || res.claim?.couponCode || '';
+      const store = res.claim?.storeName || 'A to Z Partner Center';
       setClaimSuccessMessage(
         isTelugu
-          ? `రివార్డ్ క్లెయిమ్ (${title}) విజయవంతంగా నమోదైంది! అడ్మిన్ ఆమోదం కోసం వేచి ఉంది.`
-          : `Reward claim for "${title}" submitted successfully! Awaiting Admin verification.`
+          ? `రివార్డ్ "${title}" అన్‌లాక్ అయింది! కోడ్: ${code} (${store} వద్ద 7 రోజులలోపు ఉపయోగించండి).`
+          : `Congratulations! "${title}" unlocked! Code: ${code} — redeem at ${store} within 7 days.`
       );
-      setTimeout(() => setClaimSuccessMessage(null), 7000);
+      setTimeout(() => setClaimSuccessMessage(null), 9000);
     }
   };
 
@@ -295,7 +308,7 @@ export default function CustomerDashboardPage() {
             }`}
           >
             <Gift className="w-4 h-4 text-amber-600" />
-            <span>{isTelugu ? 'నెలవారీ రివార్డులు' : 'Monthly Rewards'}</span>
+            <span>{isTelugu ? 'అందుబాటులో ఉన్న రివార్డులు' : 'Available Rewards'}</span>
             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-amber-400 text-slate-950 shadow-2xs">
               {progress.eligibleServiceCount}/10
             </span>
@@ -440,8 +453,8 @@ export default function CustomerDashboardPage() {
               </div>
             </div>
 
-            {/* Choose Your Free Reward – Redesigned Interactive Component */}
-            <ChooseRewardSection />
+            {/* Available Rewards, Confirmation Popup, Coupon Generation & History */}
+            <AvailableRewardsSection />
 
             {/* Contributing Services Table */}
             <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-card">

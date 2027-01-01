@@ -1124,7 +1124,23 @@ test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles &
   const custEmail = `qa_uniq_cust_${rand}@example.com`;
   const custPhone = `951100${rand}`;
 
-  // 1. Simplified registration without businessName, category, or WhatsApp toggle succeeds for all 4 roles
+  // 0. Public registration must strictly reject business, property_owner, village_admin, super_admin (400)
+  for (const blockedRole of ['business', 'property_owner', 'village_admin', 'super_admin']) {
+    const blockedRes = await fetch(`${BASE}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: `Blocked ${blockedRole}`,
+        email: `blocked_${blockedRole}_${rand}@example.com`,
+        phone: `958800${rand}`,
+        password: 'Password@123',
+        role: blockedRole,
+      }),
+    });
+    assert.equal(blockedRes.status, 400, `Public registration must block role "${blockedRole}"`);
+  }
+
+  // 1. Simplified registration succeeds for customer
   const rCust = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1155,23 +1171,23 @@ test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles &
   const dupEmailData = await dupEmailRes.json();
   assert.equal(dupEmailData.error, 'This email address is already registered. Please log in using your existing account.');
 
-  // 3. Same phone (+91 formatted) across a different role (business) MUST fail with 409
+  // 3. Same phone (+91 formatted) across a different role (provider) MUST fail with 409
   const dupPhoneRes = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      fullName: `QA Dup Phone Biz ${rand}`,
-      email: `qa_uniq_biz_${rand}@example.com`,
+      fullName: `QA Dup Phone Prov ${rand}`,
+      email: `qa_uniq_prov_dup_${rand}@example.com`,
       phone: `+91 ${custPhone}`,
       password: 'Password@123',
-      role: 'business',
+      role: 'provider',
     }),
   });
   assert.equal(dupPhoneRes.status, 409);
   const dupPhoneData = await dupPhoneRes.json();
   assert.equal(dupPhoneData.error, 'This mobile number is already registered. Please use your existing account.');
 
-  // 4. Simplified registration succeeds for provider, business, and property_owner with unique credentials
+  // 4. Simplified registration succeeds for provider with unique credentials
   const rProv = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1186,53 +1202,39 @@ test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles &
   assert.equal(rProv.status, 201);
   const dProv = await rProv.json();
 
-  const rBiz = await fetch(`${BASE}/api/auth/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fullName: `QA Simple Biz ${rand}`,
-      email: `qa_uniq_biz_${rand}@example.com`,
-      phone: `953300${rand}`,
-      password: 'Password@123',
-      role: 'business',
-    }),
-  });
-  assert.equal(rBiz.status, 201);
-  const dBiz = await rBiz.json();
-
   // 5. Simultaneous concurrent duplicate registrations: only one succeeds (201), the other is rejected (409/400)
-  const propEmail = `qa_uniq_prop_${rand}@example.com`;
-  const propPhone = `954400${rand}`;
+  const concEmail = `qa_uniq_conc_${rand}@example.com`;
+  const concPhone = `954400${rand}`;
   const [c1, c2] = await Promise.all([
     fetch(`${BASE}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        fullName: `QA Conc Prop ${rand}`,
-        email: propEmail,
-        phone: propPhone,
+        fullName: `QA Conc Prov ${rand}`,
+        email: concEmail,
+        phone: concPhone,
         password: 'Password@123',
-        role: 'property_owner',
+        role: 'provider',
       }),
     }),
     fetch(`${BASE}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        fullName: `QA Conc Prop ${rand}`,
-        email: propEmail,
-        phone: propPhone,
+        fullName: `QA Conc Prov ${rand}`,
+        email: concEmail,
+        phone: concPhone,
         password: 'Password@123',
-        role: 'property_owner',
+        role: 'provider',
       }),
     }),
   ]);
   const statuses = [c1.status, c2.status].sort((a, b) => a - b);
   assert.equal(statuses[0], 201);
   assert.ok(statuses[1] === 409 || statuses[1] === 400);
-  const dProp = c1.status === 201 ? await c1.json() : await c2.json();
+  const dConc = c1.status === 201 ? await c1.json() : await c2.json();
 
-  // Cleanup all 4 test users via Super Admin
+  // Cleanup all test users via Super Admin
   const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1240,7 +1242,7 @@ test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles &
   });
   const admCookie = admRes.headers.get('set-cookie');
   await Promise.all(
-    [dCust.user?.id, dProv.user?.id, dBiz.user?.id, dProp.user?.id]
+    [dCust.user?.id, dProv.user?.id, dConc.user?.id]
       .filter(Boolean)
       .map((id) =>
         fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(id)}`, {
@@ -1253,7 +1255,15 @@ test('E2E: Simplified Registration, Global Email/Phone Uniqueness Across Roles &
 
 test('E2E: Suggestions & Complaints across Customer, Provider, Business, Property Owner, Isolation & Admin Resolution', async () => {
   const rand = Math.floor(1000 + Math.random() * 8999);
-  const regUser = async (role, idx) => {
+  const admSetupRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admSetupRes.status, 200);
+  const admCookie = admSetupRes.headers.get('set-cookie');
+
+  const regPublic = async (role, idx) => {
     const phone = `94${idx}100${rand}`;
     const res = await fetch(`${BASE}/api/auth/register`, {
       method: 'POST',
@@ -1271,11 +1281,38 @@ test('E2E: Suggestions & Complaints across Customer, Provider, Business, Propert
     return { user: data.user, cookie: res.headers.get('set-cookie') };
   };
 
+  const regPrivileged = async (role, idx) => {
+    const phone = `94${idx}100${rand}`;
+    const createRes = await fetch(`${BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify({
+        fullName: `QA Support ${role} ${rand}`,
+        email: `qa_sup_${role}_${rand}@example.com`,
+        phone,
+        password: 'Password@123',
+        role,
+        villageId: 'v_kaza',
+        businessName: role === 'business' ? `QA Sup Biz ${rand}` : undefined,
+        category: role === 'business' ? 'Agriculture & Seeds' : 'Residential Plot',
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const createdUser = (await createRes.json()).user;
+    const loginRes = await fetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'Password@123', mode: 'password' }),
+    });
+    assert.equal(loginRes.status, 200);
+    return { user: createdUser, cookie: loginRes.headers.get('set-cookie') };
+  };
+
   const [cust, prov, biz, prop] = await Promise.all([
-    regUser('customer', 1),
-    regUser('provider', 2),
-    regUser('business', 3),
-    regUser('property_owner', 4),
+    regPublic('customer', 1),
+    regPublic('provider', 2),
+    regPrivileged('business', 3),
+    regPrivileged('property_owner', 4),
   ]);
 
   const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -1334,15 +1371,7 @@ test('E2E: Suggestions & Complaints across Customer, Provider, Business, Propert
   });
   assert.equal(nonAdminPatch.status, 403);
 
-  // Admin logs in, views all 8 submissions, updates status + internalNote + adminResponse
-  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
-  });
-  assert.equal(admRes.status, 200);
-  const admCookie = admRes.headers.get('set-cookie');
-
+  // Admin updates status + internalNote + adminResponse (reuse admCookie created above)
   const admList = await fetch(`${BASE}/api/support`, { headers: { Cookie: admCookie } }).then((r) => r.json());
   for (const tid of [cSug.id, cCmp.id, pSug.id, pCmp.id, bSug.id, bCmp.id, prSug.id, prCmp.id]) {
     assert.ok(admList.items.some((t) => t.id === tid));
@@ -1386,12 +1415,13 @@ test('E2E: Change Password, 5-Field Registration & Admin Role Access Control', a
   const phone = `931100${rand}`;
   const oldPw = 'OldPass@123';
   const newPw = 'NewPass@456';
+  const ipHdr = { 'x-forwarded-for': '10.99.1.1' };
 
   // 1. Public registration rejects village_admin and super_admin (400)
   for (const adminRole of ['village_admin', 'super_admin']) {
     const r = await fetch(`${BASE}/api/auth/register`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...ipHdr },
       body: JSON.stringify({
         fullName: `Sneaky ${adminRole}`,
         email: `sneaky_${adminRole}_${rand}@example.com`,
@@ -1407,7 +1437,7 @@ test('E2E: Change Password, 5-Field Registration & Admin Role Access Control', a
   // 2. Public registration rejects confirmPassword mismatch (400)
   const mismatchReg = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
     body: JSON.stringify({
       fullName: `QA Pw User ${rand}`,
       email,
@@ -1422,7 +1452,7 @@ test('E2E: Change Password, 5-Field Registration & Admin Role Access Control', a
   // 3. Valid 5-field public registration succeeds (201)
   const regRes = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
     body: JSON.stringify({
       fullName: `QA Pw User ${rand}`,
       email,
@@ -1546,4 +1576,489 @@ test('E2E: Change Password, 5-Field Registration & Admin Role Access Control', a
       })
     )
   );
+});
+
+test('E2E: Signup Coupon Codes, Customer/Provider Only Registration & LOYAL-XXXXXX 7-Day One-Time Reward Redemption', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const ipHdr = { 'x-forwarded-for': '10.99.2.1' };
+
+  // 1. Validate signup coupon API: valid, role-locked, expired, and invalid
+  const vValid = await fetch(`${BASE}/api/coupons/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({ code: 'welcome10', role: 'customer' }),
+  });
+  assert.equal(vValid.status, 200);
+  const vValidData = await vValid.json();
+  assert.equal(vValidData.valid, true);
+  assert.equal(vValidData.code, 'WELCOME10');
+  assert.ok(vValidData.benefitLabel);
+
+  const vRoleLock = await fetch(`${BASE}/api/coupons/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({ code: 'PROLAUNCH', role: 'customer' }),
+  });
+  assert.equal(vRoleLock.status, 400);
+
+  const vExpired = await fetch(`${BASE}/api/coupons/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({ code: 'EXPIRED2025', role: 'customer' }),
+  });
+  assert.equal(vExpired.status, 400);
+
+  const vInvalid = await fetch(`${BASE}/api/coupons/validate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({ code: 'BOGUS999', role: 'customer' }),
+  });
+  assert.equal(vInvalid.status, 400);
+
+  // 2. Registration with invalid/expired coupon rejected (400)
+  const badCouponReg = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({
+      fullName: `QA Bad Coupon ${rand}`,
+      email: `qa_bad_cp_${rand}@example.com`,
+      phone: `921100${rand}`,
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+      role: 'customer',
+      couponCode: 'EXPIRED2025',
+    }),
+  });
+  assert.equal(badCouponReg.status, 400);
+
+  // 3. Registration with valid coupon WELCOME10 succeeds and saves appliedCouponCode on user
+  const okCustReg = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({
+      fullName: `QA Coupon Cust ${rand}`,
+      email: `qa_cp_cust_${rand}@example.com`,
+      phone: `922200${rand}`,
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+      role: 'customer',
+      couponCode: 'WELCOME10',
+    }),
+  });
+  assert.equal(okCustReg.status, 201);
+  const okCustData = await okCustReg.json();
+  assert.equal(okCustData.user.appliedCouponCode, 'WELCOME10');
+  assert.ok(okCustData.user.appliedCouponBenefit);
+  const custCookie = okCustReg.headers.get('set-cookie');
+
+  // 4. Registration for Provider with PROLAUNCH succeeds
+  const okProvReg = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({
+      fullName: `QA Coupon Prov ${rand}`,
+      email: `qa_cp_prov_${rand}@example.com`,
+      phone: `923300${rand}`,
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+      role: 'provider',
+      couponCode: 'PROLAUNCH',
+    }),
+  });
+  assert.equal(okProvReg.status, 201);
+  const okProvData = await okProvReg.json();
+  assert.equal(okProvData.user.appliedCouponCode, 'PROLAUNCH');
+  const provCookie = okProvReg.headers.get('set-cookie');
+
+  // 5. Demo customer (cust_101) logs in -> verifies reward eligibility & claims a unique LOYAL-XXXXXX code
+  //    First verify cust_101 or newly registered customer without 10 services is rejected (400)
+  const ineligibleClaim = await fetch(`${BASE}/api/rewards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({ rewardId: 'free_bike_wash', month: 11, year: 2026 }),
+  });
+  assert.equal(ineligibleClaim.status, 400);
+
+  // Customer is strictly forbidden (403) from looking up or redeeming reward coupons
+  const custRedeemBlocked = await fetch(`${BASE}/api/rewards/redeem-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({ code: 'LOYAL-ABC123' }),
+  });
+  assert.equal(custRedeemBlocked.status, 403);
+
+  // Provider looking up a non-existent code gets 404
+  const notFoundCode = await fetch(`${BASE}/api/rewards/redeem-code?code=LOYAL-ZZZZZZ`, {
+    headers: { Cookie: provCookie },
+  });
+  assert.equal(notFoundCode.status, 404);
+
+  // Use admin demo switch to test cust_101 or check if cust_101 has 10 completions in Nov 2026
+  const custDemoLogin = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(custDemoLogin.status, 200);
+  const admCookie = custDemoLogin.headers.get('set-cookie');
+
+  // Complete 10 verified bookings for the new test customer via real enquiry -> accept -> complete flow
+  // Activate provider membership first
+  await fetch(`${BASE}/api/admin/memberships`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ ownerId: okProvData.user.id, ownerRole: 'provider', action: 'activate', planId: 'plan_pro_50' }),
+  });
+
+  for (let i = 1; i <= 10; i++) {
+    const enqRes = await fetch(`${BASE}/api/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+      body: JSON.stringify({
+        targetType: 'provider',
+        targetId: okProvData.user.id,
+        targetName: okProvData.user.name,
+        customerName: okCustData.user.name,
+        customerPhone: okCustData.user.phone,
+        villageId: 'v_kaza',
+        villageName: 'Kaza',
+        serviceRequested: `Loyalty Test Job ${i}`,
+        message: `Completed job #${i} for loyalty reward test`,
+        bookingDate: `2026-11-${String(i).padStart(2, '0')}`,
+      }),
+    });
+    assert.equal(enqRes.status, 201, `Enquiry #${i} failed`);
+    const enqId = (await enqRes.json()).enquiry.id;
+
+    const accRes = await fetch(`${BASE}/api/enquiries`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+      body: JSON.stringify({ id: enqId, status: 'accepted' }),
+    });
+    assert.equal(accRes.status, 200);
+
+    const compRes = await fetch(`${BASE}/api/enquiries`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+      body: JSON.stringify({
+        id: enqId,
+        status: 'completed',
+        workDescription: `Verified job #${i}`,
+        amountCharged: 250,
+        providerConfirmation: true,
+      }),
+    });
+    assert.equal(compRes.status, 200);
+  }
+
+  // 6. Admin assigns a reward specifically to okProvData.user.id, then customer claims it
+  const now = new Date();
+  const claimMonth = now.getMonth() + 1 === 12 ? 11 : now.getMonth() + 1;
+  const claimYear = now.getFullYear();
+
+  const assignRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      action: 'update_reward',
+      rewardId: 'free_bike_wash',
+      assignedProviderId: okProvData.user.id,
+      assignedProviderName: okProvData.user.name,
+      assignedProviderType: 'provider',
+      requiredPoints: 10,
+      validityDays: 7,
+    }),
+  });
+  assert.equal(assignRes.status, 200);
+
+  const claimRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({ rewardId: 'free_bike_wash', month: claimMonth, year: claimYear }),
+  });
+  assert.equal(claimRes.status, 201);
+  const claimData = await claimRes.json();
+  const issuedCode = claimData.claim.couponCode;
+  assert.match(issuedCode, /^LOYAL-[A-Z0-9]{6}$/);
+  assert.equal(claimData.claim.couponStatus, 'ACTIVE');
+  assert.equal(claimData.claim.assignedProviderId, okProvData.user.id);
+  assert.equal(claimData.points.available, 0);
+  assert.equal(claimData.points.deducted, 10);
+  assert.ok(claimData.claim.storeName);
+  assert.ok(claimData.claim.redemptionLocation);
+  const diffDays = (new Date(claimData.claim.expiresAt).getTime() - new Date(claimData.claim.generatedAt).getTime()) / (1000 * 60 * 60 * 24);
+  assert.ok(diffDays > 6.99 && diffDays < 7.01, `Expected 7-day expiry, got ${diffDays}`);
+
+  // Second claim fails (400) because 10 points were already deducted (available === 0)
+  const noPtsRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({ rewardId: 'biryani', month: claimMonth, year: claimYear }),
+  });
+  assert.equal(noPtsRes.status, 400);
+
+  // 7. Assigned Provider looks up the active LOYAL-XXXXXX code
+  const lookupRes = await fetch(`${BASE}/api/rewards/redeem-code?code=${encodeURIComponent(issuedCode)}`, {
+    headers: { Cookie: provCookie },
+  });
+  assert.equal(lookupRes.status, 200);
+  const lookupData = await lookupRes.json();
+  assert.equal(lookupData.coupon.code, issuedCode);
+  assert.equal(lookupData.coupon.status, 'ACTIVE');
+
+  // 8. Concurrent double redemption by the assigned provider: ONLY ONE succeeds (200), the other fails (409)
+  const [red1, red2] = await Promise.all([
+    fetch(`${BASE}/api/rewards/redeem-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+      body: JSON.stringify({ code: issuedCode }),
+    }),
+    fetch(`${BASE}/api/rewards/redeem-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+      body: JSON.stringify({ code: issuedCode }),
+    }),
+  ]);
+  const redStatuses = [red1.status, red2.status].sort((a, b) => a - b);
+  assert.equal(redStatuses[0], 200, `Expected one 200 redeem, got ${redStatuses}`);
+  assert.equal(redStatuses[1], 409, `Expected one 409 conflict, got ${redStatuses}`);
+
+  // 9. Re-redeeming an already redeemed code fails (409)
+  const againRedeem = await fetch(`${BASE}/api/rewards/redeem-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: provCookie },
+    body: JSON.stringify({ code: issuedCode }),
+  });
+  assert.equal(againRedeem.status, 409);
+
+  // Cleanup test accounts
+  await Promise.all(
+    [okCustData.user.id, okProvData.user.id].map((id) =>
+      fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Cookie: admCookie },
+      })
+    )
+  );
+});
+
+test('E2E: Admin Reward Management (Free Coffee), Assigned Provider Snapshot, Strict Unauthorized Provider Rejection (403) & Full History', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const ipHdr = { 'x-forwarded-for': '10.99.3.1' };
+
+  const admRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(admRes.status, 200);
+  const admCookie = admRes.headers.get('set-cookie');
+
+  const createAcc = async (body) => {
+    const r = await fetch(`${BASE}/api/admin/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+      body: JSON.stringify(body),
+    });
+    assert.equal(r.status, 201);
+    return (await r.json()).user;
+  };
+  const loginAs = async (phone) => {
+    const r = await fetch(`${BASE}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...ipHdr },
+      body: JSON.stringify({ phoneOrEmail: phone, passwordOrPin: 'Pass@1234', mode: 'password' }),
+    });
+    assert.equal(r.status, 200);
+    return r.headers.get('set-cookie');
+  };
+
+  // Create ABC Coffee Shop (provA), XYZ Store (provB), and Customer
+  const cust = await createAcc({
+    fullName: `QA Coffee Cust ${rand}`,
+    phone: `911100${rand}`,
+    email: `qa_cc_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'customer',
+    villageId: 'v_kaza',
+  });
+  const provA = await createAcc({
+    fullName: `ABC Coffee Shop ${rand}`,
+    businessName: `ABC Coffee Shop ${rand}`,
+    phone: `912200${rand}`,
+    email: `qa_abc_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'business',
+    villageId: 'v_kaza',
+    category: 'Cafe',
+  });
+  const provB = await createAcc({
+    fullName: `XYZ Store ${rand}`,
+    businessName: `XYZ Store ${rand}`,
+    phone: `913300${rand}`,
+    email: `qa_xyz_${rand}@example.com`,
+    password: 'Pass@1234',
+    role: 'business',
+    villageId: 'v_kaza',
+    category: 'General Store',
+  });
+
+  await fetch(`${BASE}/api/admin/memberships`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({ ownerId: provA.id, ownerRole: 'business', action: 'activate', planId: 'plan_pro_50' }),
+  });
+
+  const [custCookie, abcCookie, xyzCookie] = await Promise.all([
+    loginAs(cust.phone),
+    loginAs(provA.phone),
+    loginAs(provB.phone),
+  ]);
+
+  // 1. Admin creates "Free Coffee" (10 pts) assigned to ABC Coffee Shop
+  const createRwRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      action: 'create_reward',
+      name: `Free Coffee ${rand}`,
+      description: 'Fresh filter coffee cup at ABC Coffee Shop.',
+      requiredPoints: 10,
+      validityDays: 7,
+      inventoryCount: 20,
+      active: true,
+      oneTimePerCustomer: true,
+      assignedProviderId: provA.id,
+      assignedProviderName: `ABC Coffee Shop ${rand}`,
+      assignedProviderType: 'business',
+      storeName: `ABC Coffee Shop ${rand}`,
+      redemptionLocation: 'Main Road, Kaza Center',
+    }),
+  });
+  assert.equal(createRwRes.status, 200);
+  const coffeeReward = (await createRwRes.json()).definition;
+  assert.equal(coffeeReward.assignedProviderId, provA.id);
+
+  // 2. Customer completes 10 verified bookings -> earns 10 points
+  for (let i = 1; i <= 10; i++) {
+    const enqRes = await fetch(`${BASE}/api/enquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+      body: JSON.stringify({
+        targetType: 'business',
+        targetId: provA.id,
+        targetName: `ABC Coffee Shop ${rand}`,
+        customerName: cust.fullName,
+        customerPhone: cust.phone,
+        villageId: 'v_kaza',
+        villageName: 'Kaza',
+        serviceRequested: `Coffee Order #${i}`,
+        message: `Test order ${i}`,
+      }),
+    });
+    assert.equal(enqRes.status, 201);
+    const enqId = (await enqRes.json()).enquiry.id;
+
+    await fetch(`${BASE}/api/enquiries`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: abcCookie },
+      body: JSON.stringify({ id: enqId, status: 'accepted' }),
+    });
+    const compRes = await fetch(`${BASE}/api/enquiries`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: abcCookie },
+      body: JSON.stringify({
+        id: enqId,
+        status: 'completed',
+        workDescription: `Fulfilled #${i}`,
+        amountCharged: 120,
+        providerConfirmation: true,
+      }),
+    });
+    assert.equal(compRes.status, 200);
+  }
+
+  // 3. Customer sees Available Rewards with 10 points and claims Free Coffee
+  const custBefore = await fetch(`${BASE}/api/rewards`, { headers: { Cookie: custCookie } }).then((r) => r.json());
+  assert.equal(custBefore.points.available, 10);
+  assert.ok(custBefore.definitions.some((d) => d.id === coffeeReward.id));
+
+  const claimRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: custCookie },
+    body: JSON.stringify({ rewardId: coffeeReward.id }),
+  });
+  assert.equal(claimRes.status, 201);
+  const claimData = await claimRes.json();
+  const coffeeCode = claimData.claim.couponCode;
+  assert.match(coffeeCode, /^LOYAL-[A-Z0-9]{6}$/);
+  assert.equal(claimData.points.available, 0);
+  assert.equal(claimData.points.deducted, 10);
+  assert.equal(claimData.claim.assignedProviderId, provA.id);
+
+  // 4. Admin reassigns Free Coffee to XYZ Store -> ALREADY-ISSUED coupon MUST remain bound to ABC Coffee Shop!
+  const reassignRes = await fetch(`${BASE}/api/rewards`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: admCookie },
+    body: JSON.stringify({
+      action: 'update_reward',
+      rewardId: coffeeReward.id,
+      assignedProviderId: provB.id,
+      assignedProviderName: `XYZ Store ${rand}`,
+      assignedProviderType: 'business',
+    }),
+  });
+  assert.equal(reassignRes.status, 200);
+
+  // 5. Strict Isolation: ABC Coffee Shop sees the coupon; XYZ Store sees 0 coupons & gets 403 verifying/redeeming it!
+  const [abcList, xyzList] = await Promise.all([
+    fetch(`${BASE}/api/rewards/redeem-code`, { headers: { Cookie: abcCookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/rewards/redeem-code`, { headers: { Cookie: xyzCookie } }).then((r) => r.json()),
+  ]);
+  assert.ok(abcList.items.some((c) => c.code === coffeeCode));
+  assert.equal(xyzList.items.length, 0);
+
+  const xyzVerify = await fetch(`${BASE}/api/rewards/redeem-code?code=${encodeURIComponent(coffeeCode)}`, {
+    headers: { Cookie: xyzCookie },
+  });
+  assert.equal(xyzVerify.status, 403);
+
+  const xyzRedeem = await fetch(`${BASE}/api/rewards/redeem-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: xyzCookie },
+    body: JSON.stringify({ code: coffeeCode }),
+  });
+  assert.equal(xyzRedeem.status, 403);
+
+  // 6. ABC Coffee Shop verifies & confirms redemption -> REDEEMED!
+  const abcVerify = await fetch(`${BASE}/api/rewards/redeem-code?code=${encodeURIComponent(coffeeCode)}`, {
+    headers: { Cookie: abcCookie },
+  });
+  assert.equal(abcVerify.status, 200);
+
+  const abcRedeem = await fetch(`${BASE}/api/rewards/redeem-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: abcCookie },
+    body: JSON.stringify({ code: coffeeCode }),
+  });
+  assert.equal(abcRedeem.status, 200);
+  assert.equal((await abcRedeem.json()).coupon.status, 'REDEEMED');
+
+  // 7. Customer sees REDEEMED status & Admin Reward Coupon History shows it under providerId=provA.id
+  const [custAfter, admHistory] = await Promise.all([
+    fetch(`${BASE}/api/rewards`, { headers: { Cookie: custCookie } }).then((r) => r.json()),
+    fetch(`${BASE}/api/rewards?status=REDEEMED&providerId=${encodeURIComponent(provA.id)}`, {
+      headers: { Cookie: admCookie },
+    }).then((r) => r.json()),
+  ]);
+  assert.equal(custAfter.claims.find((c) => c.couponCode === coffeeCode)?.couponStatus, 'REDEEMED');
+  assert.ok(admHistory.coupons.some((c) => c.code === coffeeCode && c.status === 'REDEEMED'));
+
+  // Cleanup test reward (will deactivate preserving history) & test accounts
+  await Promise.all([
+    fetch(`${BASE}/api/rewards?rewardId=${encodeURIComponent(coffeeReward.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(cust.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(provA.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(provB.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+  ]);
 });

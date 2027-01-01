@@ -85,7 +85,7 @@ interface MarketplaceContextType {
   notifications: AppNotification[];
 
   getMonthlyRewardProgress: (customerId: string, month?: number, year?: number) => MonthlyProgressResult;
-  claimMonthlyReward: (customerId: string, rewardId: string, allowDemoClaim?: boolean) => { success: boolean; claimId?: string; voucherCode?: string; error?: string };
+  claimMonthlyReward: (customerId: string, rewardId: string, month?: number, year?: number) => Promise<{ success: boolean; claim?: RewardClaim; claimId?: string; voucherCode?: string; error?: string }>;
   lastCompletionEvent: { bookingId: string; customerId: string; newCount: number; requiredCount: number; timestamp: number } | null;
   adminApproveRewardClaim: (claimId: string, adminId?: string, adminName?: string) => void;
   adminRejectRewardClaim: (claimId: string, reason: string, adminId?: string, adminName?: string) => void;
@@ -742,99 +742,88 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   };
 
-  // Customer Claims 1 of 3 Rewards
-  const claimMonthlyReward = (
+  // Customer Claims 1 of 4 Rewards (strictly backend-generated unique LOYAL-XXXXXX code)
+  const claimMonthlyReward = async (
     customerId: string,
     rewardId: string,
-    allowDemoClaim = false
-  ): { success: boolean; claimId?: string; voucherCode?: string; error?: string } => {
-    const progress = getMonthlyRewardProgress(customerId);
+    month = 11,
+    year = 2026
+  ): Promise<{ success: boolean; claim?: RewardClaim; claimId?: string; voucherCode?: string; error?: string }> => {
+    const progress = getMonthlyRewardProgress(customerId, month, year);
 
-    if (!progress.rewardUnlocked && !allowDemoClaim) {
-      showToast('error', 'Eligibility Not Met', `You need 10 completed services this month to unlock a reward. Current: ${progress.eligibleServiceCount}/10.`);
-      return { success: false, error: 'Ineligible' };
-    }
-
-    if (progress.claimed && !allowDemoClaim) {
-      showToast('info', 'Reward Already Claimed', `You have already claimed your reward for ${progress.monthName} ${progress.year} (Claim ID: ${progress.activeClaim?.uniqueClaimId}).`);
-      return { success: false, error: 'Already claimed' };
-    }
-
-    const rewardDef = rewardDefinitions.find((r) => r.id === rewardId) || rewardDefinitions[0];
+    const rewardDef = rewardDefinitions.find((r) => r.id === rewardId);
     if (!rewardDef || !rewardDef.active) {
       showToast('error', 'Reward Unavailable', 'Selected reward is currently out of stock or inactive.');
-      return { success: false, error: 'Invalid reward' };
+      return { success: false, error: 'Selected reward is currently unavailable.' };
     }
 
-    const claimCounter = rewardClaims.length + 1;
-    const uniqueClaimId = `CLM-${progress.year}${String(progress.month).padStart(2, '0')}-${String(claimCounter).padStart(3, '0')}`;
-    const voucherCode = `SEVA-${Math.floor(10000 + Math.random() * 89999)}`;
-    const totalAmount = progress.completions.reduce((acc, c) => acc + c.actualAmount, 0);
-    const contributingIds = progress.completions.map((c) => c.bookingId);
+    try {
+      const response = await fetch('/api/rewards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rewardId, month, year }),
+      });
+      const data = await response.json().catch(() => ({}));
 
-    const newClaim: RewardClaim = {
-      id: `claim_${Date.now()}`,
-      uniqueClaimId,
-      customerId,
-      customerName: 'K. Srinivasa Rao (Ravi Teja)',
-      customerPhone: '9848111222',
-      month: progress.month,
-      year: progress.year,
-      rewardId: rewardDef.id,
-      rewardName: rewardDef.name,
-      rewardTitle: rewardDef.name,
-      voucherCode,
-      redemptionCode: voucherCode,
-      status: rewardConfig.approvalRequired ? 'pending_admin_approval' : 'approved',
-      requestedAt: `${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`,
-      contributingBookingsCount: allowDemoClaim ? 10 : progress.eligibleServiceCount,
-      totalServiceAmount: totalAmount,
-      contributingBookingIds: contributingIds,
-    };
+      if (!response.ok || !data?.claim) {
+        const errMsg = data?.error || `Complete ${progress.remainingCount} more verified services to unlock this reward.`;
+        showToast('error', 'Unable to Claim Reward', errMsg);
+        return { success: false, error: errMsg };
+      }
 
-    setRewardClaims((prev) => [newClaim, ...prev]);
+      const serverClaim: RewardClaim = data.claim;
+      const issuedCode = serverClaim.couponCode || serverClaim.voucherCode || serverClaim.redemptionCode || '';
 
-    fetch('/api/rewards', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rewardId, month: 11, year: 2026 }),
-    }).catch(() => {});
+      setRewardClaims((prev) => [
+        serverClaim,
+        ...prev.filter((c) => c.id !== serverClaim.id && c.uniqueClaimId !== serverClaim.uniqueClaimId),
+      ]);
 
-    // Audit Log
-    const audit: RewardAuditLog = {
-      id: `aud_${Date.now()}`,
-      actorId: customerId,
-      actorName: 'Ravi Teja (Customer)',
-      actorRole: 'customer',
-      action: 'CLAIM_SUBMITTED',
-      entityId: uniqueClaimId,
-      newStatus: newClaim.status,
-      notes: `Claim submitted for ${rewardDef.name}. Services verified. Total services value: ₹${totalAmount.toLocaleString('en-IN')}`,
-      timestamp: newClaim.requestedAt,
-    };
-    setRewardAuditLogs((prev) => [audit, ...prev]);
+      // Audit Log
+      const audit: RewardAuditLog = {
+        id: `aud_${Date.now()}`,
+        actorId: customerId,
+        actorName: serverClaim.customerName || 'Customer',
+        actorRole: 'customer',
+        action: 'CLAIM_SUBMITTED',
+        entityId: serverClaim.uniqueClaimId,
+        newStatus: serverClaim.status,
+        notes: `Reward coupon ${issuedCode} generated for ${serverClaim.rewardName} (7-day validity).`,
+        timestamp: serverClaim.generatedAt || new Date().toISOString(),
+      };
+      setRewardAuditLogs((prev) => [audit, ...prev]);
 
-    // Admin Notification
-    const notif: AppNotification = {
-      id: `notif_${Date.now()}`,
-      userId: 'v_admin_kaza',
-      userRole: 'village_admin',
-      title: '🎁 New Reward Claim Requires Approval',
-      message: `Ravi Teja submitted claim ${uniqueClaimId} for ${rewardDef.name} with 10 completed bookings (₹${totalAmount.toLocaleString('en-IN')}).`,
-      type: 'reward',
-      timestamp: 'Just now',
-      read: false,
-      actionUrl: '/dashboard/village-admin?tab=rewards',
-    };
-    setNotifications((prev) => [notif, ...prev]);
+      // Admin Notification
+      const notif: AppNotification = {
+        id: `notif_${Date.now()}`,
+        userId: 'v_admin_kaza',
+        userRole: 'village_admin',
+        title: 'New Reward Coupon Generated',
+        message: `${serverClaim.customerName} unlocked "${serverClaim.rewardName}" (${issuedCode}). Redeem at ${serverClaim.storeName || 'Partner Hub'}.`,
+        type: 'reward',
+        timestamp: 'Just now',
+        read: false,
+        actionUrl: '/dashboard/village-admin?tab=rewards',
+      };
+      setNotifications((prev) => [notif, ...prev]);
 
-    showToast(
-      'success',
-      '🎉 Free Reward Claimed! / రివార్డ్ క్లెయిమ్ విజయవంతం!',
-      `Voucher ${voucherCode} issued for "${rewardDef.name}" (Claim #${uniqueClaimId}).`
-    );
+      showToast(
+        'success',
+        'Reward Unlocked!',
+        `Your unique code ${issuedCode} is ready to redeem at ${serverClaim.storeName || 'our partner center'}.`
+      );
 
-    return { success: true, claimId: uniqueClaimId, voucherCode };
+      return {
+        success: true,
+        claim: serverClaim,
+        claimId: serverClaim.uniqueClaimId,
+        voucherCode: issuedCode,
+      };
+    } catch {
+      const errMsg = 'Network error while generating your reward code. Please try again.';
+      showToast('error', 'Claim Failed', errMsg);
+      return { success: false, error: errMsg };
+    }
   };
 
   // Admin Approves Claim

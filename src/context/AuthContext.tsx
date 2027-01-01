@@ -14,10 +14,11 @@ interface RegisterPayload {
   email?: string;
   password: string;
   confirmPassword?: string;
-  role: 'customer' | 'provider' | 'business' | 'property_owner';
+  role: 'customer' | 'provider';
   villageId: string;
   businessName?: string;
   category?: string;
+  couponCode?: string;
 }
 
 interface AuthContextType {

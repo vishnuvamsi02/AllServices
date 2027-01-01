@@ -3,6 +3,7 @@ import { attachSessionCookie } from '@/lib/auth/session';
 import { isSupabaseConfigured } from '@/lib/env';
 import { createSupabaseServerClient, createSupabaseAdminClient } from '@/lib/supabase/server';
 import { checkGlobalEmailAndPhoneUniqueness, registerOnboardedListingInCatalog, saveRegisteredUser, updateProviderProfileRecord } from '@/lib/db/repository';
+import { recordSignupCouponApplication, validateSignupCoupon } from '@/lib/db/coupons';
 import { hashPassword } from '@/lib/security/crypto';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
 import { normalizeIndianPhone, publicRegisterSchema, sanitizeText } from '@/lib/security/sanitize';
@@ -38,6 +39,22 @@ export async function POST(request: Request) {
     const dupCheck = await checkGlobalEmailAndPhoneUniqueness(cleanEmail, cleanPhone);
     if (dupCheck.error) {
       return NextResponse.json({ error: dupCheck.error }, { status: 409 });
+    }
+
+    // Validate optional signup coupon code strictly on backend BEFORE creating user
+    let appliedCoupon: { code: string; benefitLabel: string } | null = null;
+    if (parsed.data.couponCode && parsed.data.couponCode.trim()) {
+      const couponCheck = await validateSignupCoupon(parsed.data.couponCode, parsed.data.role);
+      if (!couponCheck.valid || !couponCheck.code || !couponCheck.benefitLabel) {
+        return NextResponse.json(
+          { error: couponCheck.error || 'Invalid or expired coupon code.' },
+          { status: 400 }
+        );
+      }
+      appliedCoupon = {
+        code: couponCheck.code,
+        benefitLabel: couponCheck.benefitLabel,
+      };
     }
 
     let userId = `user_${Date.now()}`;
@@ -89,6 +106,8 @@ export async function POST(request: Request) {
             business_name: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : null,
             trade_category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : null,
             is_verified: parsed.data.role === 'customer',
+            applied_coupon_code: appliedCoupon?.code || null,
+            applied_coupon_benefit: appliedCoupon?.benefitLabel || null,
           },
           { onConflict: 'id' }
         );
@@ -139,27 +158,38 @@ export async function POST(request: Request) {
       villageName: village.name,
       languagePreference: 'en',
       isVerified: parsed.data.role === 'customer',
+      ...(appliedCoupon
+        ? {
+            appliedCouponCode: appliedCoupon.code,
+            appliedCouponBenefit: appliedCoupon.benefitLabel,
+          }
+        : {}),
     };
+
+    if (appliedCoupon) {
+      await recordSignupCouponApplication({
+        code: appliedCoupon.code,
+        userId,
+        email: cleanEmail,
+        phone: cleanPhone,
+        role: parsed.data.role,
+        benefitLabel: appliedCoupon.benefitLabel,
+      });
+    }
 
     saveRegisteredUser(appUser, passwordHash);
 
     // Create catalog profile/listing in inactive/unpurchased state (hidden until membership is activated)
-    if (
-      parsed.data.role === 'provider' ||
-      parsed.data.role === 'business' ||
-      parsed.data.role === 'property_owner'
-    ) {
-      const defaultCategory =
-        parsed.data.role === 'property_owner' ? 'Residential Plot' : 'General Services';
+    if (parsed.data.role === 'provider') {
       await registerOnboardedListingInCatalog({
         id: userId,
-        role: parsed.data.role,
+        role: 'provider',
         fullName: cleanName,
         phone: cleanPhone,
         villageId: village.id,
         villageName: village.name,
         businessName: parsed.data.businessName ? sanitizeText(parsed.data.businessName, 120) : cleanName,
-        category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : defaultCategory,
+        category: parsed.data.category ? sanitizeText(parsed.data.category, 80) : 'General Services',
       });
       if (parsed.data.role === 'provider') {
         const waDigits =

@@ -18,6 +18,8 @@ import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel'
 import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
+import { AdminRewardManagementPanel } from '@/components/admin/AdminRewardManagementPanel';
+import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { CustomSelect } from '@/components/common/CustomSelect';
@@ -863,6 +865,7 @@ function SuperAdminDashboardContent() {
         {/* Tab 4: Loyalty Rewards Engine & Statewide Audits */}
         {activeTab === 'rewards_config' && (
           <div className="space-y-6">
+            <AdminRewardManagementPanel />
             
             {/* Global Engine Configuration Form */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-card">

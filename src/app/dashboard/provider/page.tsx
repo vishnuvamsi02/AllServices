@@ -12,6 +12,7 @@ import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
+import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import { calculateProviderProfileCompletion } from '@/lib/providers/profileCompletion';
 import {
@@ -744,6 +745,10 @@ function ProviderDashboardContent() {
               onStatusMessage={(type, msg) =>
                 showToast(type, type === 'success' ? 'Membership Updated' : 'Membership Notice', msg)
               }
+            />
+            <RedeemCustomerCouponCard
+              title="Customer Reward Redemption"
+              subtitle="Enter a customer's LOYAL-XXXXXX code to verify assignment, 7-day expiry, and confirm one-time redemption."
             />
           </div>
         )}

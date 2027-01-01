@@ -464,7 +464,7 @@ const _CLEARED_KAZA_VEHICLES: CustomerVehicle[] = [
   },
 ];
 
-// 4 Selectable Monthly Rewards (choose any 1 for every 10 completed services)
+// 4 Selectable Monthly Rewards (Admin-assigned provider/business & required loyalty points)
 export const MOCK_REWARD_DEFINITIONS: RewardDefinition[] = [
   {
     id: 'free_bike_wash',
@@ -477,6 +477,16 @@ export const MOCK_REWARD_DEFINITIONS: RewardDefinition[] = [
     badge: 'Popular Choice',
     active: true,
     inventoryCount: 50,
+    imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&q=80&w=700',
+    requiredPoints: 10,
+    validityDays: 7,
+    oneTimePerCustomer: false,
+    assignedProviderId: 'p_chanti_wash',
+    assignedProviderName: 'Chanti Car Care & 4-Wheeler Mechanic',
+    assignedProviderType: 'provider',
+    storeName: 'Chanti Wash Center',
+    redemptionLocation: 'Main Road Junction, Chinchinaada Center',
+    redemptionInstructions: 'Present your LOYAL coupon code at Chanti Wash Center reception before starting the wash. Valid for one-time use within 7 days.',
   },
   {
     id: 'free_ac_cleaning',
@@ -489,6 +499,16 @@ export const MOCK_REWARD_DEFINITIONS: RewardDefinition[] = [
     badge: 'Best Value',
     active: true,
     inventoryCount: 35,
+    imageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=700',
+    requiredPoints: 10,
+    validityDays: 7,
+    oneTimePerCustomer: false,
+    assignedProviderId: 'p_hemanth_ac',
+    assignedProviderName: 'Hemanth Cooling AC, Fridge & RO Tech',
+    assignedProviderType: 'provider',
+    storeName: 'Hemanth Cooling Care Desk',
+    redemptionLocation: 'Service Partner Hub, Chinchinaada Center (Doorstep / Branch)',
+    redemptionInstructions: 'Share your LOYAL coupon code with the assigned AC technician or hub counter to redeem your free basic AC cleaning within 7 days.',
   },
   {
     id: 'basic_water_tank_cleaning',
@@ -501,6 +521,16 @@ export const MOCK_REWARD_DEFINITIONS: RewardDefinition[] = [
     badge: 'Home Care',
     active: true,
     inventoryCount: 30,
+    imageUrl: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&q=80&w=700',
+    requiredPoints: 10,
+    validityDays: 7,
+    oneTimePerCustomer: false,
+    assignedProviderId: 'p_satya_plumbing',
+    assignedProviderName: 'Satyanarayana Plumbing & Sanitary Works',
+    assignedProviderType: 'provider',
+    storeName: 'Satyanarayana Home Cleaning Hub',
+    redemptionLocation: 'Palakollu Rural Main Road (Doorstep Service)',
+    redemptionInstructions: 'Present your LOYAL coupon code to the cleaning supervisor before starting the tank wash. One-time redemption valid for 7 days.',
   },
   {
     id: 'biryani',
@@ -513,6 +543,16 @@ export const MOCK_REWARD_DEFINITIONS: RewardDefinition[] = [
     badge: 'Food Treat',
     active: true,
     inventoryCount: 60,
+    imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=700',
+    requiredPoints: 10,
+    validityDays: 7,
+    oneTimePerCustomer: false,
+    assignedProviderId: 'b_godavari_auto_spares',
+    assignedProviderName: 'Sri Venkateswara Partner Counter',
+    assignedProviderType: 'business',
+    storeName: 'Sri Annapurna Kitchen Partner',
+    redemptionLocation: 'Near Panchayat Office, Main Road, Chinchinaada',
+    redemptionInstructions: 'Show your LOYAL coupon code at the billing counter before ordering to claim your complimentary biryani. Valid for 7 days.',
   },
 ];
 

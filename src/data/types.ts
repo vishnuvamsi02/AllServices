@@ -282,7 +282,32 @@ export interface RewardDefinition {
   badge: string;
   active: boolean;
   inventoryCount: number;
+  imageUrl?: string;
+  requiredPoints: number;
+  validityDays: number;
+  oneTimePerCustomer?: boolean;
+  assignedProviderId?: string | null;
+  assignedProviderName?: string | null;
+  assignedProviderType?: 'provider' | 'business' | null;
+  storeName?: string;
+  redemptionLocation?: string;
+  redemptionInstructions?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+export interface LoyaltyPointTransaction {
+  id: string;
+  customerId: string;
+  type: 'earned' | 'deducted';
+  points: number;
+  balanceAfter?: number;
+  reason: string;
+  referenceId: string;
+  createdAt: string;
+}
+
+export type RewardCouponStatus = 'ACTIVE' | 'REDEEMED' | 'EXPIRED';
 
 export interface RewardClaim {
   id: string;
@@ -295,7 +320,21 @@ export interface RewardClaim {
   rewardId: string;
   rewardName: string;
   rewardTitle?: string;
+  rewardDescription?: string;
   status: 'pending_admin_approval' | 'approved' | 'rejected' | 'redeemed';
+  couponStatus?: RewardCouponStatus;
+  couponCode?: string;
+  pointsDeducted?: number;
+  assignedProviderId?: string | null;
+  assignedProviderName?: string | null;
+  assignedProviderType?: 'provider' | 'business' | null;
+  redeemedByProviderId?: string | null;
+  redeemedByProviderName?: string | null;
+  storeName?: string;
+  redemptionLocation?: string;
+  redemptionInstructions?: string;
+  generatedAt?: string;
+  expiresAt?: string;
   requestedAt: string;
   claimedAt?: string;
   approvedBy?: string;
@@ -402,4 +441,6 @@ export interface AppUser {
   villageName?: string;
   languagePreference: Language;
   isVerified?: boolean;
+  appliedCouponCode?: string;
+  appliedCouponBenefit?: string;
 }

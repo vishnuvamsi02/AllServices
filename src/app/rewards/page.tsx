@@ -5,24 +5,28 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
+import { AvailableRewardsSection } from '@/components/rewards/AvailableRewardsSection';
 import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { matchesCalendarMonth, parseMonthKeyParts } from '@/utils/dateFilter';
 import {
+  formatCouponDate,
+  formatRemainingCountdown,
+  resolveClientCouponStatus,
+} from '@/utils/couponDisplay';
+import {
   Gift,
-  Award,
-  Star,
   CheckCircle2,
   Clock,
-  Calendar,
   QrCode,
   Check,
   Lock,
-  Timer,
-  AlertTriangle,
-  RotateCcw,
   LogIn,
+  Copy,
+  Store,
+  MapPin,
+  AlertTriangle,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -33,14 +37,22 @@ export default function MonthlyRewardsPage() {
     getMonthlyRewardProgress,
     rewardClaims,
     lastCompletionEvent,
+    showToast,
   } = useMarketplace();
 
   const customerId = currentUser?.id || 'cust_101';
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>('2026-11'); // Nov 2026
   const [showClaimSuccessModal, setShowClaimSuccessModal] = useState<string | null>(null);
+  const [copiedClaimCode, setCopiedClaimCode] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [daysLeft, setDaysLeft] = useState<number>(16);
   const [countBumped, setCountBumped] = useState(false);
   const prevCountRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const now = new Date();
@@ -164,10 +176,10 @@ export default function MonthlyRewardsPage() {
           />
         </div>
 
-        {/* ======================================================== */}
-        {/* REWARD SELECTION CARDS (HIGHLY INTERACTIVE REDESIGN)      */}
-        {/* ======================================================== */}
-        <ChooseRewardSection />
+        {/* AVAILABLE REWARDS, CLAIMING, COUPONS & POINTS HISTORY */}
+        <div className="mb-8">
+          <AvailableRewardsSection />
+        </div>
 
         {/* ======================================================== */}
         {/* CONTRIBUTING SERVICES BREAKDOWN TABLE                    */}
@@ -235,51 +247,128 @@ export default function MonthlyRewardsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {myClaims.map((claim) => (
-                <div
-                  key={claim.id}
-                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900">{claim.rewardName}</span>
-                      <span className="font-mono text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                        {claim.uniqueClaimId}
-                      </span>
+              {myClaims.map((claim) => {
+                const code = claim.couponCode || claim.voucherCode || claim.redemptionCode || '';
+                const expiryDate = claim.expiresAt || claim.validUntil;
+                const generatedDate = claim.generatedAt || claim.requestedAt;
+                const couponStatus = resolveClientCouponStatus(
+                  claim.couponStatus,
+                  claim.status,
+                  expiryDate
+                );
+                const countdown = formatRemainingCountdown(expiryDate, nowMs);
+
+                return (
+                  <div
+                    key={claim.id}
+                    className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 text-xs"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-black text-slate-900">{claim.rewardName}</span>
+                          <span className="font-mono text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
+                            {claim.uniqueClaimId}
+                          </span>
+                        </div>
+                        {claim.rewardDescription && (
+                          <p className="text-[11px] text-slate-600">{claim.rewardDescription}</p>
+                        )}
+                      </div>
+
+                      <div className="shrink-0">
+                        {couponStatus === 'REDEEMED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-600 text-white">
+                            <Check className="w-3 h-3" />
+                            <span>REDEEMED</span>
+                          </span>
+                        )}
+                        {couponStatus === 'EXPIRED' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-200">
+                            <AlertTriangle className="w-3 h-3" />
+                            <span>EXPIRED</span>
+                          </span>
+                        )}
+                        {couponStatus === 'ACTIVE' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 border border-blue-200">
+                            <CheckCircle2 className="w-3 h-3 text-blue-600" />
+                            <span>ACTIVE</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-slate-500 text-[11px]">
-                      Month: {claim.month}/2026 • Requested: {claim.requestedAt}
-                    </p>
-                    {claim.redemptionCode && (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-mono font-black text-xs border border-emerald-300">
-                        <QrCode className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>Voucher Code: {claim.redemptionCode}</span>
+
+                    {code && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50 border border-dashed border-amber-300">
+                        <div className="inline-flex items-center gap-2">
+                          <QrCode className="w-4 h-4 text-amber-700 shrink-0" />
+                          <span className="font-mono font-black text-sm tracking-widest text-amber-950">
+                            {code}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {couponStatus === 'ACTIVE' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-900 bg-white/80 px-2 py-0.5 rounded-full border border-amber-200">
+                              <Clock className="w-3 h-3 text-amber-600" />
+                              <span>{countdown}</span>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(code).catch(() => {});
+                              setCopiedClaimCode(code);
+                              showToast('success', 'Code Copied!', `Reward code ${code} copied.`);
+                              setTimeout(() => setCopiedClaimCode(null), 2500);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-black transition-colors"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>{copiedClaimCode === code ? 'Copied' : 'Copy'}</span>
+                          </button>
+                        </div>
                       </div>
                     )}
-                  </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                    {claim.status === 'pending_admin_approval' && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        <span>Pending Admin Approval</span>
-                      </span>
-                    )}
-                    {claim.status === 'approved' && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3 text-blue-600" />
-                        <span>Approved - Show Voucher to Workshop</span>
-                      </span>
-                    )}
-                    {claim.status === 'redeemed' && (
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white flex items-center gap-1">
-                        <Check className="w-3 h-3" />
-                        <span>Redeemed ({claim.redeemedAt?.split(' at ')[0]})</span>
-                      </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] pt-1">
+                      <div className="flex items-start gap-2">
+                        <Store className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-slate-400 font-bold block text-[10px] uppercase">Store / Partner</span>
+                          <span className="font-bold text-slate-800">{claim.storeName || 'A to Z Services Partner Hub'}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                        <div>
+                          <span className="text-slate-400 font-bold block text-[10px] uppercase">Redemption Location</span>
+                          <span className="font-semibold text-slate-700">{claim.redemptionLocation || 'Main Road Center, Kaza Hub'}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 font-bold text-[10px] uppercase block">Generated</span>
+                        <span className="font-semibold text-slate-700">{formatCouponDate(generatedDate)}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-400 font-bold text-[10px] uppercase block">
+                          {couponStatus === 'REDEEMED' ? 'Redeemed On' : 'Valid Until (7 Days)'}
+                        </span>
+                        <span className={`font-semibold ${couponStatus === 'EXPIRED' ? 'text-rose-700' : 'text-slate-700'}`}>
+                          {couponStatus === 'REDEEMED' && claim.redeemedAt
+                            ? formatCouponDate(claim.redeemedAt)
+                            : formatCouponDate(expiryDate)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {claim.redemptionInstructions && (
+                      <p className="text-[11px] text-slate-600 bg-white rounded-xl border border-slate-200/80 px-3 py-2 leading-relaxed">
+                        {claim.redemptionInstructions}
+                      </p>
                     )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

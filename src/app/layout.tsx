@@ -5,7 +5,6 @@ import { LocationProvider } from '@/context/LocationContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { RouteAuthGuard } from '@/components/auth/RouteAuthGuard';
 import { MarketplaceProvider } from '@/context/MarketplaceContext';
-import { RoleSwitcherBar } from '@/components/layout/RoleSwitcherBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BottomNav } from '@/components/layout/BottomNav';
@@ -37,7 +36,6 @@ export default function RootLayout({
             <AuthProvider>
               <RouteAuthGuard />
               <MarketplaceProvider>
-                <RoleSwitcherBar />
                 <Navbar />
                 <main className="flex-1 px-2 sm:px-0 pb-24 sm:pb-28">
                   {children}

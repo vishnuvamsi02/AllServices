@@ -9,6 +9,7 @@ import { SmartImage } from '@/components/common/SmartImage';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
+import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { CompleteJobModal } from '@/components/common/CompleteJobModal';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import {
@@ -188,6 +189,12 @@ export default function BusinessDashboardPage() {
         {/* Membership, Lead Tracking & Total Platform Earnings (Business Portal) */}
         <div className="mb-6">
           <MembershipLeadsPanel role="business" />
+          <div className="mt-6">
+            <RedeemCustomerCouponCard
+              title="Customer Reward Redemption"
+              subtitle="Verify and redeem reward coupons assigned exclusively to your business."
+            />
+          </div>
           <div className="mt-6">
             <PromoteBusinessSection
               role="business"

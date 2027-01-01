@@ -13,8 +13,6 @@ import {
   User,
   Lock,
   Mail,
-  Building,
-  Store,
   Wrench,
   UserCheck,
   CheckCircle2,
@@ -25,14 +23,17 @@ import {
   AlertCircle,
   ShieldCheck,
   Loader2,
+  Tag,
+  X,
 } from 'lucide-react';
 
 interface RegisterRoleMeta {
-  key: 'customer' | 'provider' | 'business' | 'property_owner';
+  key: 'customer' | 'provider';
   labelEn: string;
   labelTe: string;
   descEn: string;
   descTe: string;
+  bulletsEn: string[];
   icon: React.FC<{ className?: string }>;
   gradient: string;
 }
@@ -42,37 +43,29 @@ const REGISTER_ROLES: RegisterRoleMeta[] = [
     key: 'customer',
     labelEn: 'Customer',
     labelTe: 'వినియోగదారుడు',
-    descEn: 'Book services & earn rewards',
-    descTe: 'సేవలు బుక్ చేసి రివార్డులు పొందండి',
+    descEn: 'Earn loyalty points, claim rewards & discover providers',
+    descTe: 'పాయింట్లు సంపాదించి రివార్డులు పొందండి',
+    bulletsEn: [
+      'Earn loyalty points & claim rewards',
+      'Redeem unique reward coupon codes',
+      'Discover & contact registered providers',
+    ],
     icon: UserCheck,
     gradient: 'from-blue-500 to-indigo-600',
   },
   {
     key: 'provider',
-    labelEn: 'Service Provider',
-    labelTe: 'సేవా నిపుణుడు',
-    descEn: 'Offer skills & get leads',
-    descTe: 'మీ నైపుణ్యంతో కస్టమర్లను పొందండి',
+    labelEn: 'Provider',
+    labelTe: 'సేవా నిపుణుడు / వ్యాపారం',
+    descEn: 'Register business or services & manage reward redemptions',
+    descTe: 'మీ వ్యాపారం & సేవలను నమోదు చేయండి',
+    bulletsEn: [
+      'Register business or service profile',
+      'Connect directly with customers',
+      'Redeem authorized customer reward codes',
+    ],
     icon: Wrench,
     gradient: 'from-emerald-500 to-teal-600',
-  },
-  {
-    key: 'business',
-    labelEn: 'Local Business',
-    labelTe: 'వ్యాపార యజమాని',
-    descEn: 'List shop & receive orders',
-    descTe: 'మీ దుకాణం & ఆర్డర్లను పెంచుకోండి',
-    icon: Store,
-    gradient: 'from-violet-500 to-purple-600',
-  },
-  {
-    key: 'property_owner',
-    labelEn: 'Property Owner',
-    labelTe: 'ఆస్తి యజమాని',
-    descEn: 'Direct listings • 0% fee',
-    descTe: 'నేరుగా ఆస్తి ప్రకటనలు • 0% ఫీజు',
-    icon: Building,
-    gradient: 'from-cyan-500 to-sky-600',
   },
 ];
 
@@ -84,21 +77,26 @@ function RegisterContent() {
 
   const rawRole = searchParams?.get('role') as UserRole | null;
   const initialRole: RegisterRoleMeta['key'] =
-    rawRole === 'provider' || rawRole === 'business' || rawRole === 'property_owner'
-      ? rawRole
-      : 'customer';
+    rawRole === 'provider' ? 'provider' : 'customer';
 
   const [step, setStep] = useState<1 | 2>(1);
   const [activeRole, setActiveRole] = useState<RegisterRoleMeta['key']>(initialRole);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Essential account creation fields only (exactly 5 fields)
+  // Essential account creation fields + optional coupon code
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [couponCode, setCouponCode] = useState('');
+  const [couponChecking, setCouponChecking] = useState(false);
+  const [couponState, setCouponState] = useState<{
+    status: 'idle' | 'valid' | 'invalid';
+    message?: string;
+    code?: string;
+  }>({ status: 'idle' });
 
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -136,6 +134,45 @@ function RegisterContent() {
     setStep(2);
   };
 
+  const handleValidateCoupon = async (overrideCode?: string) => {
+    const code = (overrideCode ?? couponCode).trim().toUpperCase();
+    if (!code) {
+      setCouponState({ status: 'idle' });
+      return true;
+    }
+    setCouponChecking(true);
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, role: activeRole }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.valid) {
+        setCouponState({
+          status: 'invalid',
+          message: data.error || 'Invalid or expired coupon code.',
+        });
+        return false;
+      }
+      setCouponCode(data.code || code);
+      setCouponState({
+        status: 'valid',
+        code: data.code || code,
+        message: `Applied: ${data.benefitLabel || 'Special offer unlocked!'}`,
+      });
+      return true;
+    } catch {
+      setCouponState({
+        status: 'invalid',
+        message: 'Unable to validate coupon code right now.',
+      });
+      return false;
+    } finally {
+      setCouponChecking(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -143,6 +180,14 @@ function RegisterContent() {
       setErrorMsg(isTelugu ? 'పాస్‌వర్డ్ మరియు నిర్ధారణ పాస్‌వర్డ్ సరిపోలడం లేదు.' : 'Password and confirm password do not match.');
       setStep(1);
       return;
+    }
+    const cleanCoupon = couponCode.trim().toUpperCase();
+    if (cleanCoupon) {
+      const valid = await handleValidateCoupon(cleanCoupon);
+      if (!valid) {
+        setErrorMsg('Please remove or fix the invalid coupon code before creating your account.');
+        return;
+      }
     }
     setIsSubmitting(true);
 
@@ -156,6 +201,7 @@ function RegisterContent() {
       confirmPassword,
       role: activeRole,
       villageId: 'v_kaza',
+      ...(cleanCoupon ? { couponCode: cleanCoupon } : {}),
     });
 
     setIsSubmitting(false);
@@ -167,8 +213,6 @@ function RegisterContent() {
     setIsDone(true);
     setTimeout(() => {
       if (activeRole === 'provider') router.push('/dashboard/provider');
-      else if (activeRole === 'business') router.push('/dashboard/business');
-      else if (activeRole === 'property_owner') router.push('/dashboard/property-owner');
       else router.push('/dashboard/customer');
     }, 900);
   };
@@ -385,6 +429,65 @@ function RegisterContent() {
                     </button>
                   </div>
                 </div>
+
+                <div className="sm:col-span-2 pt-1">
+                  <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
+                    {isTelugu ? 'కూపన్ కోడ్ (ఐచ్ఛికం)' : 'Enter Coupon Code (Optional)'}
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag className="w-4 h-4 text-amber-500 absolute left-3.5 top-3" />
+                      <input
+                        type="text"
+                        value={couponCode}
+                        onChange={(e) => {
+                          setCouponCode(e.target.value.toUpperCase());
+                          if (couponState.status !== 'idle') setCouponState({ status: 'idle' });
+                        }}
+                        placeholder="e.g. WELCOME10"
+                        maxLength={40}
+                        className="w-full pl-10 pr-8 py-2.5 text-sm font-mono uppercase bg-white border border-slate-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                      />
+                      {couponCode && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCouponCode('');
+                            setCouponState({ status: 'idle' });
+                          }}
+                          aria-label="Clear coupon code"
+                          className="absolute right-2.5 top-3 text-slate-400 hover:text-slate-700"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={couponChecking || !couponCode.trim()}
+                      onClick={() => void handleValidateCoupon()}
+                      className="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 text-xs font-black transition-colors disabled:opacity-50 inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      {couponChecking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                      <span>{isTelugu ? 'తనిఖీ' : 'Apply'}</span>
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Have a coupon code? Enter it here to unlock your special offer.
+                  </p>
+                  {couponState.status === 'valid' && (
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>{couponState.message}</span>
+                    </p>
+                  )}
+                  {couponState.status === 'invalid' && (
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{couponState.message}</span>
+                    </p>
+                  )}
+                </div>
               </div>
 
               <button
@@ -440,7 +543,7 @@ function RegisterContent() {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {REGISTER_ROLES.map((r) => {
                   const Icon = r.icon;
                   const isSel = activeRole === r.key;
@@ -452,7 +555,7 @@ function RegisterContent() {
                         setActiveRole(r.key);
                         setErrorMsg('');
                       }}
-                      className={`group p-3.5 rounded-2xl border-2 text-left transition-all duration-200 flex flex-col gap-2 active:scale-[0.98] ${
+                      className={`group p-4 rounded-2xl border-2 text-left transition-all duration-200 flex flex-col gap-2.5 active:scale-[0.98] ${
                         isSel
                           ? 'bg-amber-50/80 border-amber-400 ring-2 ring-amber-300/60 shadow-md scale-[1.01]'
                           : 'bg-white border-slate-200/90 hover:border-amber-300 hover:shadow-xs'
@@ -467,12 +570,20 @@ function RegisterContent() {
                         {isSel && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
                       </div>
                       <div>
-                        <span className="text-xs sm:text-sm font-black text-slate-900 block leading-tight">
+                        <span className="text-sm font-black text-slate-900 block leading-tight">
                           {isTelugu ? r.labelTe : r.labelEn}
                         </span>
-                        <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium block mt-0.5 leading-snug">
+                        <span className="text-[11px] text-slate-500 font-medium block mt-0.5 leading-snug">
                           {isTelugu ? r.descTe : r.descEn}
                         </span>
+                        <ul className="mt-2 space-y-1">
+                          {r.bulletsEn.map((b) => (
+                            <li key={b} className="flex items-center gap-1.5 text-[11px] text-slate-600 font-medium">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </button>
                   );

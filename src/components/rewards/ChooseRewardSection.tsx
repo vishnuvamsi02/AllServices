@@ -1,11 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { RewardClaim } from '@/data/types';
 import { ColorfulRewardIcon } from '../common/ColorfulRewardIcon';
+import {
+  formatCouponDate,
+  formatRemainingCountdown,
+  resolveClientCouponStatus,
+} from '@/utils/couponDisplay';
 import {
   Gift,
   Bike,
@@ -17,15 +22,15 @@ import {
   ArrowRight,
   ShieldCheck,
   Check,
-  Flame,
-  Zap,
-  ChevronDown,
-  ChevronUp,
   Copy,
   PackageCheck,
-  Info,
   Trophy,
   PartyPopper,
+  MapPin,
+  Clock,
+  Store,
+  Loader2,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -57,11 +62,17 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
     showToast,
   } = useMarketplace();
 
-  const [demoUnlocked, setDemoUnlocked] = useState(false);
-  const [selectedRewardId, setSelectedRewardId] = useState<string>('engine_oil_packet');
-  const [expandedDetailsId, setExpandedDetailsId] = useState<string | null>(null);
+  const [selectedRewardId, setSelectedRewardId] = useState<string>('free_bike_wash');
+  const [claimingRewardId, setClaimingRewardId] = useState<string | null>(null);
   const [activeClaimModal, setActiveClaimModal] = useState<RewardClaim | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (!activeClaimModal) return;
+    const interval = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(interval);
+  }, [activeClaimModal]);
 
   // Only customers can view and claim rewards
   if (!isLoggedIn || role !== 'customer') {
@@ -70,8 +81,8 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
 
   const customerId = currentUser?.id || 'cust_101';
   const realProgress = getMonthlyRewardProgress(customerId, 11, 2026);
-  const isUnlocked = demoUnlocked || realProgress.rewardUnlocked;
-  const isClaimed = !demoUnlocked && realProgress.claimed;
+  const isUnlocked = realProgress.rewardUnlocked;
+  const isClaimed = realProgress.claimed;
 
   const REWARD_IMAGE_MAP: Record<string, string> = {
     free_bike_wash: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&q=80&w=700',
@@ -179,42 +190,26 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
     }
   };
 
-  const handleClaim = (rewardId: string) => {
-    const res = claimMonthlyReward(customerId, rewardId, demoUnlocked);
-    if (res.success) {
-      const rewardObj = rewardDefinitions.find((r) => r.id === rewardId) || rewardDefinitions[0];
-      const vCode = res.voucherCode || `SEVA-${Math.floor(10000 + Math.random() * 89999)}`;
-      const claimRecord: RewardClaim = {
-        id: res.claimId || `claim_${Date.now()}`,
-        uniqueClaimId: res.claimId || `CLM-202611-${Math.floor(100 + Math.random() * 899)}`,
-        customerId,
-        customerName: currentUser?.name || 'Ravi Teja',
-        customerPhone: currentUser?.phone || '9848111222',
-        month: 11,
-        year: 2026,
-        rewardId,
-        rewardName: rewardObj?.name || 'Complimentary Reward',
-        rewardTitle: rewardObj?.name || 'Complimentary Reward',
-        status: 'pending_admin_approval',
-        requestedAt: 'Just now',
-        redemptionCode: vCode,
-        voucherCode: vCode,
-        contributingBookingsCount: 10,
-        totalServiceAmount: 5400,
-        contributingBookingIds: ['BK-101', 'BK-102', 'BK-103', 'BK-104', 'BK-105', 'BK-106', 'BK-107', 'BK-108', 'BK-109', 'BK-110'],
-      };
-
-      setActiveClaimModal(claimRecord);
-      if (onClaimSuccess) onClaimSuccess(claimRecord);
-    } else {
-      showToast('error', 'Claim Request Error', res.error || 'Complete 10 verified services first.');
+  const handleClaim = async (rewardId: string) => {
+    if (claimingRewardId) return;
+    setClaimingRewardId(rewardId);
+    try {
+      const res = await claimMonthlyReward(customerId, rewardId, 11, 2026);
+      if (res.success && res.claim) {
+        setNowMs(Date.now());
+        setActiveClaimModal(res.claim);
+        if (onClaimSuccess) onClaimSuccess(res.claim);
+      }
+    } finally {
+      setClaimingRewardId(null);
     }
   };
 
   const copyVoucherToClipboard = (code: string) => {
-    navigator.clipboard.writeText(code);
+    if (!code) return;
+    navigator.clipboard.writeText(code).catch(() => {});
     setCopiedCode(true);
-    showToast('success', 'Voucher Copied!', `Code ${code} copied cleanly to your clipboard.`);
+    showToast('success', 'Code Copied!', `Reward code ${code} copied to your clipboard.`);
     setTimeout(() => setCopiedCode(false), 3000);
   };
 
@@ -287,9 +282,8 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
             const isThisClaimed = Boolean(claimedRewardId && claimedRewardId === reward.id);
             const isDisabledByOtherClaim = Boolean(isClaimed && !isThisClaimed);
             const theme = getRewardColorThemes(reward.id, isSelected);
-            const details = rewardPerksMap[reward.id];
-            const isExpanded = expandedDetailsId === reward.id;
             const rewardImg = REWARD_IMAGE_MAP[reward.id];
+            const isThisClaiming = claimingRewardId === reward.id;
 
             return (
               <div
@@ -342,20 +336,30 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
                   {isUnlocked && !isClaimed ? (
                     <button
                       type="button"
+                      disabled={Boolean(claimingRewardId)}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedRewardId(reward.id);
-                        handleClaim(reward.id);
+                        void handleClaim(reward.id);
                       }}
-                      className={`btn-shimmer btn-cta-glow w-full py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 ${
+                      className={`btn-shimmer btn-cta-glow w-full py-3 rounded-2xl text-xs sm:text-sm font-black shadow-md flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed ${
                         isSelected
                           ? `${theme.btnBg} shadow-lg ring-2 ring-white/50`
                           : 'bg-slate-900 hover:bg-slate-800 text-white'
                       }`}
                     >
-                      <Gift className="w-4 h-4 fill-current" />
-                      <span>{isTelugu ? 'క్లెయిమ్ రివార్డ్' : 'CLAIM REWARD'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {isThisClaiming ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>{isTelugu ? 'కోడ్ రూపొందిస్తున్నాము...' : 'Generating Code...'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Gift className="w-4 h-4 fill-current" />
+                          <span>{isTelugu ? 'క్లెయిమ్ రివార్డ్' : 'CLAIM REWARD'}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   ) : isClaimed ? (
                     <div className={`py-2.5 px-3 rounded-2xl text-center text-xs font-bold flex items-center justify-center gap-1.5 ${
@@ -426,88 +430,162 @@ export const ChooseRewardSection: React.FC<ChooseRewardSectionProps> = ({
 
       </div>
 
-      {/* CELEBRATORY REWARD SELECTION SUCCESS MODAL WITH CONFETTI */}
-      {activeClaimModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="animate-pop-celebrate relative overflow-hidden bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-emerald-200 text-center">
-            
-            {/* Celebratory Falling Confetti Ribbon Pieces */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 overflow-hidden">
-              {CONFETTI_PIECES.map((piece, idx) => (
-                <span
-                  key={idx}
-                  className={`absolute top-0 w-2.5 h-4 rounded-sm ${piece.color}`}
-                  style={{
-                    left: piece.left,
-                    animation: `confettiFall 2.2s ease-out ${piece.delay} infinite`,
-                  }}
-                />
-              ))}
-            </div>
+      {/* CELEBRATORY REWARD COUPON VOUCHER MODAL WITH CONFETTI */}
+      {activeClaimModal && (() => {
+        const displayCode =
+          activeClaimModal.couponCode ||
+          activeClaimModal.voucherCode ||
+          activeClaimModal.redemptionCode ||
+          '';
+        const effectiveStatus = resolveClientCouponStatus(
+          activeClaimModal.couponStatus,
+          activeClaimModal.status,
+          activeClaimModal.expiresAt || activeClaimModal.validUntil
+        );
+        const generatedDate = activeClaimModal.generatedAt || activeClaimModal.requestedAt;
+        const expiryDate = activeClaimModal.expiresAt || activeClaimModal.validUntil;
+        const countdownLabel = formatRemainingCountdown(expiryDate, nowMs);
 
-            {/* Golden Trophy Burst Emblem */}
-            <div className="relative z-10 w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white flex items-center justify-center mx-auto mb-4 shadow-xl shadow-amber-500/30 animate-float-gentle">
-              <Trophy className="w-10 h-10 stroke-[2.2px]" />
-              <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-4 ring-white shadow-sm">
-                <Check className="w-4 h-4 stroke-[3px]" />
-              </span>
-            </div>
-
-            <div className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black uppercase tracking-wider mb-2">
-              <PartyPopper className="w-3.5 h-3.5" />
-              <span>{isTelugu ? 'రివార్డ్ విజయవంతం' : 'Reward Claim Confirmed!'}</span>
-            </div>
-
-            <h3 className="relative z-10 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-              {isTelugu ? 'మీ ఉచిత రివార్డ్ సిద్ధమైంది!' : 'Your Free Reward Is On The Way!'}
-            </h3>
-
-            <p className="relative z-10 text-xs sm:text-sm text-slate-600 mt-1.5 max-w-sm mx-auto leading-relaxed">
-              Your selection for <span className="font-bold text-slate-900">{activeClaimModal.rewardName}</span> has been submitted under ID <span className="font-mono font-bold text-primary">{activeClaimModal.uniqueClaimId}</span>.
-            </p>
-
-            {/* Animated Dashed Voucher Box */}
-            <div className="relative z-10 my-5 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-dashed border-amber-300 text-center space-y-2 shadow-inner">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                Your A to Z Services Voucher Code
-              </span>
-
-              <div className="flex items-center justify-center gap-2">
-                <span className="font-mono text-2xl font-black text-amber-950 tracking-widest">
-                  {activeClaimModal.voucherCode || activeClaimModal.redemptionCode}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copyVoucherToClipboard(activeClaimModal.voucherCode || activeClaimModal.redemptionCode || '')}
-                  className="p-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 transition-colors active:scale-90"
-                  title="Copy Code"
-                >
-                  <Copy className="w-4 h-4" />
-                </button>
-              </div>
-
-              {copiedCode && (
-                <span className="text-[11px] font-bold text-emerald-700 block">✓ Voucher Code Copied!</span>
-              )}
-
-              <p className="text-[11px] text-amber-900/80 font-medium pt-1">
-                Valid for 60 days across all partner service teams & centers in your local area & district.
-              </p>
-            </div>
-
-            <div className="relative z-10 flex gap-2">
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="animate-pop-celebrate relative overflow-hidden bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-emerald-200 max-h-[92vh] overflow-y-auto">
+              {/* Close button */}
               <button
                 type="button"
                 onClick={() => setActiveClaimModal(null)}
-                className="btn-shimmer btn-cta-glow w-full py-3.5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white font-black text-xs sm:text-sm rounded-2xl shadow-lg"
+                aria-label="Close reward modal"
+                className="absolute top-3.5 right-3.5 z-20 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors"
               >
-                {isTelugu ? 'ధన్యవాదాలు / పూర్తి చేయండి' : 'Done & Celebrate'}
+                <X className="w-4 h-4" />
               </button>
-            </div>
 
+              {/* Celebratory Falling Confetti Ribbon Pieces */}
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-36 overflow-hidden">
+                {CONFETTI_PIECES.map((piece, idx) => (
+                  <span
+                    key={idx}
+                    className={`absolute top-0 w-2.5 h-4 rounded-sm ${piece.color}`}
+                    style={{
+                      left: piece.left,
+                      animation: `confettiFall 2.2s ease-out ${piece.delay} infinite`,
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Golden Trophy Burst Emblem */}
+              <div className="relative z-10 w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white flex items-center justify-center mx-auto mb-3 shadow-xl shadow-amber-500/30">
+                <Trophy className="w-8 h-8 stroke-[2.2px]" />
+                <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-4 ring-white shadow-sm">
+                  <Check className="w-3.5 h-3.5 stroke-[3px]" />
+                </span>
+              </div>
+
+              <div className="relative z-10 text-center">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider mb-1.5">
+                  <PartyPopper className="w-3.5 h-3.5" />
+                  <span>{effectiveStatus}</span>
+                </div>
+
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                  {isTelugu
+                    ? 'అభినందనలు! మీరు ఉచిత రివార్డ్ పొందారు!'
+                    : "Congratulations! You've unlocked a reward!"}
+                </h3>
+
+                <p className="text-xs sm:text-sm font-bold text-primary mt-1">
+                  {activeClaimModal.rewardName}
+                </p>
+                {activeClaimModal.rewardDescription && (
+                  <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                    {activeClaimModal.rewardDescription}
+                  </p>
+                )}
+              </div>
+
+              {/* Unique LOYAL-XXXXXX Coupon Box */}
+              <div className="relative z-10 my-4 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border-2 border-dashed border-amber-300 text-center space-y-1.5 shadow-inner">
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+                  Your Unique Reward Code
+                </span>
+
+                <div className="flex items-center justify-center gap-2">
+                  <span className="font-mono text-2xl font-black text-amber-950 tracking-widest">
+                    {displayCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyVoucherToClipboard(displayCode)}
+                    className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 text-[11px] font-black transition-colors active:scale-95"
+                    title="Copy Reward Code"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 border border-amber-200 text-[10px] font-extrabold text-amber-900">
+                  <Clock className="w-3 h-3 text-amber-600" />
+                  <span>{countdownLabel}</span>
+                </div>
+              </div>
+
+              {/* Redemption Store, Location, Dates & Instructions */}
+              <div className="relative z-10 rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 text-left text-xs">
+                <div className="flex items-start gap-2">
+                  <Store className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Claim your reward at
+                    </span>
+                    <span className="font-black text-slate-900">
+                      {activeClaimModal.storeName || 'A to Z Services Partner Hub'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                      Exact Redemption Location
+                    </span>
+                    <span className="font-semibold text-slate-700">
+                      {activeClaimModal.redemptionLocation || 'Main Road Center, Kaza Hub'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 text-[11px]">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 block">Generated</span>
+                    <span className="font-bold text-slate-800">{formatCouponDate(generatedDate)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 block">Expires (7 Days)</span>
+                    <span className="font-bold text-rose-700">{formatCouponDate(expiryDate)}</span>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-slate-600 pt-2 border-t border-slate-200/80 leading-relaxed">
+                  {activeClaimModal.redemptionInstructions ||
+                    'Please present this unique code at the specified location within 7 days to redeem your reward.'}
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveClaimModal(null)}
+                  className="btn-shimmer btn-cta-glow w-full py-3 bg-gradient-to-r from-slate-900 to-indigo-950 text-white font-black text-xs sm:text-sm rounded-2xl shadow-lg"
+                >
+                  {isTelugu ? 'పూర్తి చేయండి' : 'Done'}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
     </div>
   );

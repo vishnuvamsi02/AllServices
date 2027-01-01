@@ -3,10 +3,12 @@ import {
   AppUser,
   BusinessListing,
   Enquiry,
+  LoyaltyPointTransaction,
   PromoCarouselAd,
   PropertyListing,
   RewardAuditLog,
   RewardClaim,
+  RewardCouponStatus,
   RewardDefinition,
   RewardSystemConfig,
   ServiceCompletionRecord,
@@ -44,6 +46,13 @@ import {
   SYSTEM_ACTOR,
   type AuditActor,
 } from './audit';
+import {
+  generateUniqueLoyaltyCode,
+  listRewardCoupons,
+  registerRewardCoupon,
+  resolveEffectiveCouponStatus,
+  REWARD_COUPON_VALIDITY_DAYS,
+} from './coupons';
 
 const SEEDED_PROMO_ADS: PromoCarouselAd[] = [
   {
@@ -76,6 +85,8 @@ interface ServerDbStore {
   rewardConfig: RewardSystemConfig;
   rewardClaims: RewardClaim[];
   rewardAuditLogs: RewardAuditLog[];
+  pointTransactions: LoyaltyPointTransaction[];
+  claimLocks: Set<string>;
   notifications: AppNotification[];
   supportTickets: SupportTicket[];
   promoAds: PromoCarouselAd[];
@@ -98,6 +109,8 @@ function getStore(): ServerDbStore {
       rewardConfig: structuredClone(MOCK_REWARD_CONFIG),
       rewardClaims: structuredClone(MOCK_REWARD_CLAIMS),
       rewardAuditLogs: structuredClone(MOCK_REWARD_AUDIT_LOGS),
+      pointTransactions: [],
+      claimLocks: new Set(),
       notifications: structuredClone(MOCK_NOTIFICATIONS),
       supportTickets: structuredClone(MOCK_SUPPORT_TICKETS),
       promoAds: structuredClone(SEEDED_PROMO_ADS),
@@ -1541,7 +1554,127 @@ export async function submitVerifiedReviewRecord(params: {
 // Rewards & Claims (Server Source of Truth)
 // ---------------------------------------------------------------------------
 
-export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026) {
+export interface RedemptionPartnerOption {
+  id: string;
+  name: string;
+  type: 'provider' | 'business';
+  category: string;
+  location: string;
+  phone: string;
+}
+
+function getApprovedRedemptionPartners(store: ServerDbStore): RedemptionPartnerOption[] {
+  const seen = new Set<string>();
+  const partners: RedemptionPartnerOption[] = [];
+
+  for (const p of store.providers) {
+    if (p.status !== 'active' || seen.has(p.id)) continue;
+    seen.add(p.id);
+    partners.push({
+      id: p.id,
+      name: p.name,
+      type: 'provider',
+      category: p.category || 'Service Provider',
+      location: p.address ? `${p.address}, ${p.villageName}` : p.villageName || 'Local Hub',
+      phone: p.phone,
+    });
+  }
+
+  for (const b of store.businesses) {
+    if (b.status !== 'active' || seen.has(b.id)) continue;
+    seen.add(b.id);
+    partners.push({
+      id: b.id,
+      name: b.name,
+      type: 'business',
+      category: b.category || 'Business',
+      location: b.address || b.villageName || 'Local Hub',
+      phone: b.phone,
+    });
+  }
+
+  // Include newly registered provider/business accounts from auth store so Admin can assign them too
+  for (const u of Array.from(store.registeredUsers.values())) {
+    if ((u.role === 'provider' || u.role === 'business') && !seen.has(u.id)) {
+      seen.add(u.id);
+      partners.push({
+        id: u.id,
+        name: u.name,
+        type: u.role === 'business' ? 'business' : 'provider',
+        category: u.role === 'business' ? 'Business' : 'Service Provider',
+        location: u.villageName || 'Local Hub',
+        phone: u.phone,
+      });
+    }
+  }
+
+  return partners.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function computeCustomerLoyaltyPoints(store: ServerDbStore, customerId: string) {
+  const isTargetDemo = customerId === 'cust_101';
+  const verifiedCompletions = store.serviceCompletions.filter(
+    (c) =>
+      (c.customerId === customerId || (isTargetDemo && c.customerId === 'cust_101')) &&
+      c.status === 'verified' &&
+      c.providerConfirmation === true &&
+      c.actualAmount > 0
+  );
+
+  // Deduplicate by bookingId so each completed service earns exactly 1 point
+  const uniqueEarnedMap = new Map<string, ServiceCompletionRecord>();
+  for (const c of verifiedCompletions) {
+    if (!uniqueEarnedMap.has(c.bookingId)) {
+      uniqueEarnedMap.set(c.bookingId, c);
+    }
+  }
+
+  const earned = uniqueEarnedMap.size;
+  const customerDeductions = store.pointTransactions.filter(
+    (t) =>
+      (t.customerId === customerId || (isTargetDemo && t.customerId === 'cust_101')) &&
+      t.type === 'deducted'
+  );
+
+  // Deduplicate deductions by referenceId so points can never be deducted twice
+  const uniqueDeductionsMap = new Map<string, LoyaltyPointTransaction>();
+  for (const tx of customerDeductions) {
+    if (!uniqueDeductionsMap.has(tx.referenceId)) {
+      uniqueDeductionsMap.set(tx.referenceId, tx);
+    }
+  }
+
+  const deducted = Array.from(uniqueDeductionsMap.values()).reduce((sum, tx) => sum + tx.points, 0);
+  const available = Math.max(0, earned - deducted);
+
+  const earnedTxs: LoyaltyPointTransaction[] = Array.from(uniqueEarnedMap.values()).map((c) => ({
+    id: `pt_earn_${c.bookingId}`,
+    customerId: c.customerId,
+    type: 'earned',
+    points: 1,
+    reason: `Completed service: ${c.serviceName}`,
+    referenceId: c.bookingId,
+    createdAt: c.completedAt,
+  }));
+
+  const transactions: LoyaltyPointTransaction[] = [
+    ...Array.from(uniqueDeductionsMap.values()),
+    ...earnedTxs,
+  ];
+
+  return { earned, deducted, available, transactions };
+}
+
+export async function getRewardsSnapshot(
+  user: AppUser,
+  month = 11,
+  year = 2026,
+  couponFilters?: {
+    status?: RewardCouponStatus | 'ALL';
+    providerId?: string;
+    customerId?: string;
+  }
+) {
   const store = getStore();
   const targetCustomerId = user.role === 'customer' ? user.id || 'cust_101' : 'cust_101';
 
@@ -1594,6 +1727,7 @@ export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026)
   }
 
   const isTargetDemo = targetCustomerId === 'cust_101';
+  const isAdmin = user.role === 'village_admin' || user.role === 'super_admin';
   const customerClaims = store.rewardClaims.filter(
     (c) => c.customerId === targetCustomerId || (isTargetDemo && c.customerId === 'cust_101')
   );
@@ -1622,14 +1756,43 @@ export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026)
   const eligibleCount = uniqueBookingIds.length;
   const cycleNumber = customerClaims.filter((c) => c.status === 'redeemed').length + 1;
 
-  const claims =
-    user.role === 'village_admin' || user.role === 'super_admin'
-      ? store.rewardClaims
-      : customerClaims;
+  const points = computeCustomerLoyaltyPoints(store, targetCustomerId);
+
+  const coupons = await listRewardCoupons(
+    isAdmin
+      ? {
+          status: couponFilters?.status || 'ALL',
+          assignedProviderId: couponFilters?.providerId,
+          customerId: couponFilters?.customerId,
+        }
+      : user.role === 'customer'
+      ? { customerId: targetCustomerId }
+      : { assignedProviderId: user.id }
+  );
+
+  const hydratedClaims = (isAdmin ? store.rewardClaims : customerClaims).map((c) => {
+    const baseStatus = c.status === 'redeemed' ? 'REDEEMED' : c.couponStatus || 'ACTIVE';
+    const effective = c.expiresAt
+      ? resolveEffectiveCouponStatus({ status: baseStatus, expiresAt: c.expiresAt })
+      : baseStatus;
+    return {
+      ...c,
+      couponCode: c.couponCode || c.voucherCode || c.redemptionCode,
+      couponStatus: effective,
+    };
+  });
+
+  // Backfill defaults for any legacy reward definition missing new fields
+  const definitions = store.rewardDefinitions.map((r) => ({
+    ...r,
+    requiredPoints: r.requiredPoints || 10,
+    validityDays: r.validityDays || 7,
+  }));
 
   return {
     config: store.rewardConfig,
-    definitions: store.rewardDefinitions,
+    definitions,
+    points,
     progress: {
       month,
       year,
@@ -1638,83 +1801,297 @@ export async function getRewardsSnapshot(user: AppUser, month = 11, year = 2026)
       requiredCount: required,
       progressPercent: Math.min(100, Math.round((eligibleCount / required) * 100)),
       remainingCount: Math.max(0, required - eligibleCount),
-      rewardUnlocked: eligibleCount >= required,
+      rewardUnlocked: points.available >= required || eligibleCount >= required,
     },
-    claims,
+    claims: hydratedClaims,
+    coupons,
+    partners: isAdmin ? getApprovedRedemptionPartners(store) : [],
     completions,
-    auditLogs: user.role === 'village_admin' || user.role === 'super_admin' ? store.rewardAuditLogs : [],
+    auditLogs: isAdmin ? store.rewardAuditLogs : [],
   };
 }
 
 export async function submitCustomerRewardClaim(user: AppUser, rewardId: string, month = 11, year = 2026) {
   const store = getStore();
-  const snapshot = await getRewardsSnapshot(user, month, year);
-  const rewardDef = store.rewardDefinitions.find((r) => r.id === rewardId && r.active);
-  if (!rewardDef) {
-    return { success: false, error: 'Selected reward is inactive or invalid', statusCode: 400 };
-  }
+  if (!store.claimLocks) store.claimLocks = new Set();
+  if (!store.pointTransactions) store.pointTransactions = [];
 
-  if (!snapshot.progress.rewardUnlocked) {
-    return {
-      success: false,
-      error: `Complete ${snapshot.progress.remainingCount} more verified services this month to unlock a free reward.`,
-      statusCode: 400,
+  const lockKey = `${user.id}::${rewardId}`;
+  if (store.claimLocks.has(lockKey)) {
+    return { success: false, error: 'A reward claim is already being processed. Please wait.', statusCode: 409 };
+  }
+  store.claimLocks.add(lockKey);
+
+  try {
+    await getRewardsSnapshot(user, month, year);
+    const rewardDef = store.rewardDefinitions.find((r) => r.id === rewardId);
+    if (!rewardDef || !rewardDef.active) {
+      return { success: false, error: 'Selected reward is inactive or unavailable.', statusCode: 400 };
+    }
+
+    if (typeof rewardDef.inventoryCount === 'number' && rewardDef.inventoryCount <= 0) {
+      return { success: false, error: 'This reward is currently out of stock.', statusCode: 400 };
+    }
+
+    // Enforce Admin-assigned provider/business requirement before claim!
+    if (!rewardDef.assignedProviderId) {
+      return {
+        success: false,
+        error: 'This reward has not yet been assigned to a redemption provider/business by the Admin.',
+        statusCode: 400,
+      };
+    }
+
+    // Prevent repeat claim on one-time rewards
+    if (rewardDef.oneTimePerCustomer) {
+      const alreadyClaimedThisReward = store.rewardClaims.some(
+        (c) =>
+          c.customerId === user.id &&
+          c.rewardId === rewardDef.id &&
+          c.status !== 'rejected'
+      );
+      if (alreadyClaimedThisReward) {
+        return {
+          success: false,
+          error: 'You have already claimed this one-time reward.',
+          statusCode: 409,
+        };
+      }
+    }
+
+    const requiredPoints = rewardDef.requiredPoints || 10;
+    const currentPoints = computeCustomerLoyaltyPoints(store, user.id);
+
+    if (currentPoints.available < requiredPoints) {
+      const needed = requiredPoints - currentPoints.available;
+      return {
+        success: false,
+        error: `You need ${needed} more loyalty point${needed === 1 ? '' : 's'} to claim "${rewardDef.name}". (Available: ${currentPoints.available}, Required: ${requiredPoints})`,
+        statusCode: 400,
+      };
+    }
+
+    const uniqueClaimId = `CLM-${year}${String(month).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`;
+    const claimId = `claim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const couponCode = await generateUniqueLoyaltyCode();
+    const validityDays = rewardDef.validityDays || 7;
+    const generatedAtDate = new Date();
+    const expiresAtDate = new Date(generatedAtDate.getTime() + validityDays * 24 * 60 * 60 * 1000);
+    const generatedAt = generatedAtDate.toISOString();
+    const expiresAt = expiresAtDate.toISOString();
+
+    // Snapshot assigned provider/business directly onto claim & coupon so future admin edits NEVER alter issued coupons
+    const assignedProviderId = rewardDef.assignedProviderId;
+    const assignedProviderName = rewardDef.assignedProviderName || rewardDef.storeName || 'Authorized Partner';
+    const assignedProviderType = rewardDef.assignedProviderType || 'provider';
+    const storeName = rewardDef.storeName || assignedProviderName;
+    const redemptionLocation = rewardDef.redemptionLocation || 'Authorized Partner Center';
+    const redemptionInstructions =
+      rewardDef.redemptionInstructions ||
+      `Present this unique code at ${storeName} within ${validityDays} days to redeem your reward.`;
+
+    // Deduct points atomically (guarded by unique referenceId = claimId)
+    const balanceAfter = Math.max(0, currentPoints.available - requiredPoints);
+    const deductionTx: LoyaltyPointTransaction = {
+      id: `pt_ded_${claimId}`,
+      customerId: user.id,
+      type: 'deducted',
+      points: requiredPoints,
+      balanceAfter,
+      reason: `Claimed reward: ${rewardDef.name} (${couponCode})`,
+      referenceId: claimId,
+      createdAt: generatedAt,
     };
-  }
+    store.pointTransactions = [deductionTx, ...store.pointTransactions];
 
-  // Prevent duplicate claims within the same active 10-service cycle
-  const alreadyClaimed = store.rewardClaims.some(
-    (c) =>
-      c.customerId === user.id &&
-      c.month === month &&
-      c.year === year &&
-      (c.status === 'pending_admin_approval' || c.status === 'approved')
-  );
-  if (alreadyClaimed) {
-    return {
-      success: false,
-      error: 'You have already claimed a reward for this 10-service cycle. Only one reward is allowed per cycle.',
-      statusCode: 409,
+    // Record Supabase point deduction if migration 019 is applied
+    const db = await getDbClient();
+    if (db) {
+      Promise.resolve(
+        db.from('loyalty_point_transactions').insert({
+          id: deductionTx.id,
+          customer_id: deductionTx.customerId,
+          tx_type: 'deducted',
+          points: deductionTx.points,
+          balance_after: deductionTx.balanceAfter,
+          reason: deductionTx.reason,
+          reference_id: deductionTx.referenceId,
+        })
+      ).catch(() => {});
+    }
+
+    const newClaim: RewardClaim = {
+      id: claimId,
+      uniqueClaimId,
+      customerId: user.id,
+      customerName: user.name,
+      customerPhone: user.phone,
+      month,
+      year,
+      rewardId,
+      rewardName: rewardDef.name,
+      rewardTitle: rewardDef.name,
+      rewardDescription: rewardDef.description,
+      pointsDeducted: requiredPoints,
+      assignedProviderId,
+      assignedProviderName,
+      assignedProviderType,
+      status: 'approved',
+      couponStatus: 'ACTIVE',
+      couponCode,
+      storeName,
+      redemptionLocation,
+      redemptionInstructions,
+      generatedAt,
+      expiresAt,
+      validUntil: expiresAt,
+      requestedAt: generatedAtDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      voucherCode: couponCode,
+      redemptionCode: couponCode,
+      contributingBookingsCount: requiredPoints,
+      totalServiceAmount: 0,
+      contributingBookingIds: [],
     };
+
+    const coupon = await registerRewardCoupon({ claim: newClaim, rewardDef });
+    store.rewardClaims = [newClaim, ...store.rewardClaims];
+
+    // Decrement available reward inventory
+    const rIdx = store.rewardDefinitions.findIndex((r) => r.id === rewardDef.id);
+    if (rIdx !== -1 && store.rewardDefinitions[rIdx].inventoryCount > 0) {
+      store.rewardDefinitions[rIdx] = {
+        ...store.rewardDefinitions[rIdx],
+        inventoryCount: store.rewardDefinitions[rIdx].inventoryCount - 1,
+      };
+    }
+
+    // Audit log + notification to customer & assigned provider
+    store.rewardAuditLogs = [
+      {
+        id: `aud_${Date.now()}`,
+        actorId: user.id,
+        actorName: user.name,
+        actorRole: user.role,
+        action: 'COUPON_CLAIMED',
+        entityId: uniqueClaimId,
+        claimId: uniqueClaimId,
+        newStatus: 'ACTIVE',
+        actor: user.name,
+        details: `Claimed "${rewardDef.name}" (${requiredPoints} pts deducted). Coupon ${couponCode} assigned to ${assignedProviderName}.`,
+        notes: `Coupon ${couponCode} assigned to ${assignedProviderName}.`,
+        timestamp: generatedAtDate.toLocaleString('en-IN'),
+      },
+      ...store.rewardAuditLogs,
+    ];
+
+    store.notifications = [
+      {
+        id: `notif_rw_${Date.now()}`,
+        userId: assignedProviderId,
+        userRole: assignedProviderType === 'business' ? 'business' : 'provider',
+        title: 'New Reward Coupon Assigned',
+        message: `${user.name} claimed "${rewardDef.name}" (${couponCode}) to redeem at your business within ${validityDays} days.`,
+        type: 'reward',
+        timestamp: 'Just now',
+        read: false,
+        actionUrl: assignedProviderType === 'business' ? '/dashboard/business' : '/dashboard/provider',
+      },
+      ...store.notifications,
+    ];
+
+    const updatedPoints = computeCustomerLoyaltyPoints(store, user.id);
+    return { success: true, claim: newClaim, coupon, points: updatedPoints };
+  } finally {
+    store.claimLocks.delete(lockKey);
   }
-
-  const required = store.rewardConfig.requiredCompletedServices || 10;
-  const cycleBookingIds = Array.from(new Set(snapshot.completions.map((c) => c.bookingId))).slice(0, required);
-
-  const uniqueClaimId = `CLM-${year}${String(month).padStart(2, '0')}-${Math.floor(100 + Math.random() * 899)}`;
-  const voucherCode = `RW-${Math.floor(10000 + Math.random() * 89999)}`;
-  const newClaim: RewardClaim = {
-    id: `claim_${Date.now()}`,
-    uniqueClaimId,
-    customerId: user.id,
-    customerName: user.name,
-    customerPhone: user.phone,
-    month,
-    year,
-    rewardId,
-    rewardName: rewardDef.name,
-    rewardTitle: rewardDef.name,
-    status: store.rewardConfig.approvalRequired ? 'pending_admin_approval' : 'approved',
-    requestedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    voucherCode,
-    redemptionCode: voucherCode,
-    contributingBookingsCount: cycleBookingIds.length,
-    totalServiceAmount: snapshot.completions
-      .filter((c) => cycleBookingIds.includes(c.bookingId))
-      .reduce((s, c) => s + Number(c.actualAmount || 0), 0),
-    contributingBookingIds: cycleBookingIds,
-  };
-
-  store.rewardClaims = [newClaim, ...store.rewardClaims];
-  return { success: true, claim: newClaim };
 }
 
-export function performAdminRewardAction(
+export function markClaimRedeemedByCode(code: string, fulfilledBy: string, redeemedByProviderId?: string) {
+  const store = getStore();
+  const normalized = code.trim().toUpperCase();
+  const nowStr = new Date().toISOString();
+  const idx = store.rewardClaims.findIndex(
+    (c) =>
+      (c.couponCode || '').toUpperCase() === normalized ||
+      (c.voucherCode || '').toUpperCase() === normalized ||
+      (c.redemptionCode || '').toUpperCase() === normalized
+  );
+  if (idx !== -1) {
+    const existing = store.rewardClaims[idx];
+    store.rewardClaims[idx] = {
+      ...existing,
+      status: 'redeemed',
+      couponStatus: 'REDEEMED',
+      redeemedAt: nowStr,
+      redeemedBy: fulfilledBy,
+      fulfilledBy,
+      redeemedByProviderId: redeemedByProviderId || existing.assignedProviderId || null,
+      redeemedByProviderName: fulfilledBy,
+    };
+
+    // Notify customer immediately
+    store.notifications = [
+      {
+        id: `notif_red_${Date.now()}`,
+        userId: existing.customerId,
+        userRole: 'customer',
+        title: 'Reward Coupon Redeemed',
+        message: `Your coupon ${normalized} for "${existing.rewardName}" was redeemed at ${fulfilledBy}.`,
+        type: 'reward',
+        timestamp: 'Just now',
+        read: false,
+        actionUrl: '/dashboard/customer?tab=rewards',
+      },
+      ...store.notifications,
+    ];
+
+    store.rewardAuditLogs = [
+      {
+        id: `aud_red_${Date.now()}`,
+        actorId: redeemedByProviderId || 'partner',
+        actorName: fulfilledBy,
+        actorRole: 'provider',
+        action: 'REWARD_REDEEMED',
+        entityId: existing.uniqueClaimId,
+        claimId: existing.uniqueClaimId,
+        actor: fulfilledBy,
+        details: `Coupon ${normalized} (${existing.rewardName}) redeemed by ${fulfilledBy}.`,
+        notes: `Coupon ${normalized} redeemed.`,
+        timestamp: new Date().toLocaleString('en-IN'),
+      },
+      ...store.rewardAuditLogs,
+    ];
+  }
+}
+
+export async function performAdminRewardAction(
   actor: AppUser,
   input: {
-    action: 'approve' | 'reject' | 'redeem' | 'update_config' | 'toggle_reward' | 'update_reward';
+    action:
+      | 'approve'
+      | 'reject'
+      | 'redeem'
+      | 'update_config'
+      | 'toggle_reward'
+      | 'update_reward'
+      | 'create_reward'
+      | 'delete_reward';
     claimId?: string;
     rewardId?: string;
+    name?: string;
+    teluguName?: string;
+    description?: string;
+    teluguDescription?: string;
+    imageUrl?: string;
+    requiredPoints?: number;
+    retailValue?: number;
+    oneTimePerCustomer?: boolean;
+    assignedProviderId?: string | null;
+    assignedProviderName?: string | null;
+    assignedProviderType?: 'provider' | 'business' | null;
+    storeName?: string;
+    redemptionLocation?: string;
+    redemptionInstructions?: string;
     active?: boolean;
     inventoryCount?: number;
     validityDays?: number;
@@ -1726,21 +2103,174 @@ export function performAdminRewardAction(
   }
 ) {
   const store = getStore();
-  if (input.action === 'toggle_reward' || input.action === 'update_reward') {
-    if (actor.role !== 'super_admin') {
-      return { success: false, error: 'Only Super Admin can manage reward catalog options', statusCode: 403 };
+  const db = await getDbClient();
+
+  if (input.action === 'create_reward') {
+    if (!input.name || input.name.trim().length < 2) {
+      return { success: false, error: 'Reward name is required.', statusCode: 400 };
     }
+    if (!input.assignedProviderId) {
+      return {
+        success: false,
+        error: 'Please assign a registered provider or business to redeem this reward.',
+        statusCode: 400,
+      };
+    }
+
+    const partners = getApprovedRedemptionPartners(store);
+    const partner = partners.find((p) => p.id === input.assignedProviderId);
+    const assignedName = partner?.name || input.assignedProviderName || input.storeName || 'Authorized Partner';
+    const assignedType = partner?.type || input.assignedProviderType || 'provider';
+    const newId = `rw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date().toISOString();
+
+    const newReward: RewardDefinition = {
+      id: newId,
+      name: input.name.trim(),
+      teluguName: input.teluguName?.trim() || input.name.trim(),
+      description: input.description?.trim() || `Redeemable exclusively at ${assignedName}.`,
+      teluguDescription: input.teluguDescription?.trim() || input.description?.trim() || `Redeemable at ${assignedName}.`,
+      retailValue: typeof input.retailValue === 'number' ? input.retailValue : 0,
+      icon: 'Gift',
+      badge: 'New Reward',
+      active: typeof input.active === 'boolean' ? input.active : true,
+      inventoryCount: typeof input.inventoryCount === 'number' ? input.inventoryCount : 50,
+      imageUrl: input.imageUrl?.trim() || undefined,
+      requiredPoints: typeof input.requiredPoints === 'number' ? input.requiredPoints : 10,
+      validityDays: typeof input.validityDays === 'number' ? input.validityDays : 7,
+      oneTimePerCustomer: Boolean(input.oneTimePerCustomer),
+      assignedProviderId: input.assignedProviderId,
+      assignedProviderName: assignedName,
+      assignedProviderType: assignedType,
+      storeName: input.storeName?.trim() || assignedName,
+      redemptionLocation: input.redemptionLocation?.trim() || partner?.location || 'Main Road Center',
+      redemptionInstructions:
+        input.redemptionInstructions?.trim() ||
+        `Present your unique LOYAL coupon code at ${assignedName} within ${input.validityDays || 7} days to redeem.`,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    store.rewardDefinitions = [newReward, ...store.rewardDefinitions];
+    if (newReward.active && !store.rewardConfig.allowedRewardIds.includes(newId)) {
+      store.rewardConfig.allowedRewardIds = [...store.rewardConfig.allowedRewardIds, newId];
+    }
+
+    if (db) {
+      Promise.resolve(
+        db.from('rewards_catalog').insert({
+          id: newReward.id,
+          name: newReward.name,
+          telugu_name: newReward.teluguName,
+          description: newReward.description,
+          telugu_description: newReward.teluguDescription,
+          image_url: newReward.imageUrl || null,
+          required_points: newReward.requiredPoints,
+          retail_value: newReward.retailValue,
+          validity_days: newReward.validityDays,
+          inventory_count: newReward.inventoryCount,
+          one_time_per_customer: Boolean(newReward.oneTimePerCustomer),
+          active: newReward.active,
+          assigned_provider_id: newReward.assignedProviderId,
+          assigned_provider_name: newReward.assignedProviderName,
+          assigned_provider_type: newReward.assignedProviderType,
+          store_name: newReward.storeName,
+          redemption_location: newReward.redemptionLocation,
+          redemption_instructions: newReward.redemptionInstructions,
+        })
+      ).catch(() => {});
+    }
+
+    return {
+      success: true,
+      definition: newReward,
+      definitions: store.rewardDefinitions,
+    };
+  }
+
+  if (input.action === 'delete_reward') {
+    const rIdx = store.rewardDefinitions.findIndex((r) => r.id === input.rewardId);
+    if (rIdx === -1) {
+      return { success: false, error: 'Reward not found.', statusCode: 404 };
+    }
+    const target = store.rewardDefinitions[rIdx];
+    const hasExistingCoupons = store.rewardClaims.some((c) => c.rewardId === target.id);
+    if (hasExistingCoupons) {
+      // Preserve historical claims by deactivating rather than deleting
+      store.rewardDefinitions[rIdx] = { ...target, active: false, updatedAt: new Date().toISOString() };
+      store.rewardConfig.allowedRewardIds = store.rewardConfig.allowedRewardIds.filter((id) => id !== target.id);
+    } else {
+      store.rewardDefinitions = store.rewardDefinitions.filter((r) => r.id !== target.id);
+      store.rewardConfig.allowedRewardIds = store.rewardConfig.allowedRewardIds.filter((id) => id !== target.id);
+    }
+    if (db) {
+      Promise.resolve(
+        hasExistingCoupons
+          ? db.from('rewards_catalog').update({ active: false }).eq('id', target.id)
+          : db.from('rewards_catalog').delete().eq('id', target.id)
+      ).catch(() => {});
+    }
+    return {
+      success: true,
+      deactivatedInsteadOfDeleted: hasExistingCoupons,
+      definitions: store.rewardDefinitions,
+    };
+  }
+
+  if (input.action === 'toggle_reward' || input.action === 'update_reward') {
     const rIdx = store.rewardDefinitions.findIndex((r) => r.id === input.rewardId);
     if (rIdx === -1) {
       return { success: false, error: 'Reward option not found', statusCode: 404 };
     }
     const existing = store.rewardDefinitions[rIdx];
-    const nextActive = typeof input.active === 'boolean' ? input.active : input.action === 'toggle_reward' ? !existing.active : existing.active;
-    store.rewardDefinitions[rIdx] = {
+    const nextActive =
+      typeof input.active === 'boolean'
+        ? input.active
+        : input.action === 'toggle_reward'
+        ? !existing.active
+        : existing.active;
+
+    let nextAssignedId = existing.assignedProviderId ?? null;
+    let nextAssignedName = existing.assignedProviderName ?? null;
+    let nextAssignedType = existing.assignedProviderType ?? null;
+    let nextLocation = existing.redemptionLocation;
+
+    if (input.assignedProviderId !== undefined) {
+      const partners = getApprovedRedemptionPartners(store);
+      const partner = partners.find((p) => p.id === input.assignedProviderId);
+      nextAssignedId = input.assignedProviderId || null;
+      nextAssignedName = partner?.name || input.assignedProviderName || null;
+      nextAssignedType = partner?.type || input.assignedProviderType || null;
+      if (partner?.location && !input.redemptionLocation) {
+        nextLocation = partner.location;
+      }
+    }
+
+    const updatedReward: RewardDefinition = {
       ...existing,
-      active: nextActive,
+      ...(input.name ? { name: input.name } : {}),
+      ...(input.teluguName !== undefined ? { teluguName: input.teluguName || existing.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.teluguDescription !== undefined ? { teluguDescription: input.teluguDescription } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl || undefined } : {}),
+      ...(typeof input.requiredPoints === 'number' ? { requiredPoints: input.requiredPoints } : {}),
+      ...(typeof input.retailValue === 'number' ? { retailValue: input.retailValue } : {}),
+      ...(typeof input.validityDays === 'number' ? { validityDays: input.validityDays } : {}),
+      ...(typeof input.oneTimePerCustomer === 'boolean' ? { oneTimePerCustomer: input.oneTimePerCustomer } : {}),
       ...(typeof input.inventoryCount === 'number' ? { inventoryCount: input.inventoryCount } : {}),
+      ...(input.storeName !== undefined ? { storeName: input.storeName || nextAssignedName || existing.storeName } : {}),
+      ...(input.redemptionLocation !== undefined ? { redemptionLocation: input.redemptionLocation } : { redemptionLocation: nextLocation }),
+      ...(input.redemptionInstructions !== undefined ? { redemptionInstructions: input.redemptionInstructions } : {}),
+      assignedProviderId: nextAssignedId,
+      assignedProviderName: nextAssignedName,
+      assignedProviderType: nextAssignedType,
+      active: nextActive,
+      updatedAt: new Date().toISOString(),
     };
+
+    // NOTE: Already-issued coupons retain their snapshotted assignedProviderId/Name!
+    store.rewardDefinitions[rIdx] = updatedReward;
+
     if (nextActive) {
       if (!store.rewardConfig.allowedRewardIds.includes(existing.id)) {
         store.rewardConfig.allowedRewardIds = [...store.rewardConfig.allowedRewardIds, existing.id];
@@ -1748,8 +2278,35 @@ export function performAdminRewardAction(
     } else {
       store.rewardConfig.allowedRewardIds = store.rewardConfig.allowedRewardIds.filter((id) => id !== existing.id);
     }
-    return { success: true, definition: store.rewardDefinitions[rIdx], definitions: store.rewardDefinitions };
+
+    if (db) {
+      Promise.resolve(
+        db
+          .from('rewards_catalog')
+          .update({
+            name: updatedReward.name,
+            description: updatedReward.description,
+            image_url: updatedReward.imageUrl || null,
+            required_points: updatedReward.requiredPoints,
+            validity_days: updatedReward.validityDays,
+            inventory_count: updatedReward.inventoryCount,
+            one_time_per_customer: Boolean(updatedReward.oneTimePerCustomer),
+            active: updatedReward.active,
+            assigned_provider_id: updatedReward.assignedProviderId,
+            assigned_provider_name: updatedReward.assignedProviderName,
+            assigned_provider_type: updatedReward.assignedProviderType,
+            store_name: updatedReward.storeName,
+            redemption_location: updatedReward.redemptionLocation,
+            redemption_instructions: updatedReward.redemptionInstructions,
+            updated_at: updatedReward.updatedAt,
+          })
+          .eq('id', updatedReward.id)
+      ).catch(() => {});
+    }
+
+    return { success: true, definition: updatedReward, definitions: store.rewardDefinitions };
   }
+
   if (input.action === 'update_config') {
     if (actor.role !== 'super_admin') {
       return { success: false, error: 'Only Super Admin can modify global reward system settings', statusCode: 403 };
@@ -1774,7 +2331,7 @@ export function performAdminRewardAction(
   const nowStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   if (input.action === 'approve') {
-    const voucher = claim.voucherCode || `RW-${Math.floor(10000 + Math.random() * 89999)}`;
+    const voucher = claim.couponCode || claim.voucherCode || `RW-${Math.floor(10000 + Math.random() * 89999)}`;
     store.rewardClaims[claimIdx] = {
       ...claim,
       status: 'approved',
@@ -1796,6 +2353,7 @@ export function performAdminRewardAction(
     store.rewardClaims[claimIdx] = {
       ...claim,
       status: 'redeemed',
+      couponStatus: 'REDEEMED',
       redeemedAt: nowStr,
       redeemedBy: input.fulfilledBy || actor.name,
       fulfilledBy: input.fulfilledBy || actor.name,
@@ -1808,11 +2366,14 @@ export function performAdminRewardAction(
       actorId: actor.id,
       actorName: actor.name,
       actorRole: actor.role,
+      actor: actor.name,
       action: input.action.toUpperCase(),
       entityId: claim.uniqueClaimId,
+      claimId: claim.uniqueClaimId,
       previousStatus: claim.status,
       newStatus: store.rewardClaims[claimIdx].status,
       notes: input.reason || `Action performed by ${actor.name}`,
+      details: input.reason || `Action performed by ${actor.name}`,
       timestamp: nowStr,
     },
     ...store.rewardAuditLogs,

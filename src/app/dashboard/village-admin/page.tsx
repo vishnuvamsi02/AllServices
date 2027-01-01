@@ -16,6 +16,8 @@ import { AdminMembershipsPanel } from '@/components/admin/AdminMembershipsPanel'
 import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
+import { AdminRewardManagementPanel } from '@/components/admin/AdminRewardManagementPanel';
+import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
 import { CustomSelect } from '@/components/common/CustomSelect';
@@ -604,6 +606,7 @@ function VillageAdminDashboardContent() {
         {/* TAB 1: MONTHLY REWARD CLAIMS VERIFICATION (Req #7: Redesigned Individual Cards + Multi-Attribute Filters) */}
         {adminTab === 'rewards' && (
           <div className="space-y-4">
+            <AdminRewardManagementPanel />
             {/* Header + Multi-Attribute Filter Card */}
             <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
