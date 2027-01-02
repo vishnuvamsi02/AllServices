@@ -13,7 +13,7 @@ export default function AdminAnalyticsPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen pb-16 pt-3 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Navigation Breadcrumb */}
         <div className="flex items-center justify-between gap-3 mb-6">

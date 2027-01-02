@@ -13,6 +13,7 @@ import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPane
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { matchesCalendarMonth } from '@/utils/dateFilter';
 import { calculateProviderProfileCompletion } from '@/lib/providers/profileCompletion';
 import {
@@ -500,6 +501,9 @@ function ProviderDashboardContent() {
           </div>
         )}
 
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
+
         {/* Req #4: Completely Redesigned Provider Hero Profile Card (Screenshot 3 Redesign) */}
         <MembershipActivationBanner role="provider" />
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F274A] via-[#174A7E] to-[#0D335B] text-white p-4 sm:p-7 shadow-2xl border border-white/15">
@@ -933,7 +937,7 @@ function ProviderDashboardContent() {
                       <div className="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500" />
 
                       {/* Header Row */}
-                      <div className="px-4 sm:px-6 py-3.5 bg-amber-50/40 border-b border-amber-200/60 flex items-center justify-between flex-wrap gap-2">
+                      <div className="px-2.5 sm:px-6 py-3.5 bg-amber-50/40 border-b border-amber-200/60 flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-[11px] font-black text-amber-300 bg-[#0F172A] px-3 py-1 rounded-full shadow-xs">
                             #{b.id}

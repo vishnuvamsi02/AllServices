@@ -8,7 +8,7 @@ export default function TermsPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen py-10 sm:py-16">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto px-2.5 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-card space-y-6 text-sm text-slate-700 leading-relaxed">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
             {isTelugu ? 'నిబంధనలు & షరతులు (Terms & Conditions)' : 'Terms & Conditions'}

@@ -15,7 +15,7 @@ export default function ContactPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen py-10 sm:py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         <div className="text-center max-w-2xl mx-auto mb-12">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">

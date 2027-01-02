@@ -33,7 +33,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen pb-16 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 space-y-6">
         {/* Header */}
         <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-card flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">

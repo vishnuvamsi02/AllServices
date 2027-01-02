@@ -19,6 +19,7 @@ import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
 import { AdminRewardManagementPanel } from '@/components/admin/AdminRewardManagementPanel';
+import { AdminSpecialOffersPanel } from '@/components/admin/AdminSpecialOffersPanel';
 import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { CategoryServiceIcon, getCategoryStyle } from '@/components/common/CategoryServiceIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
@@ -57,9 +58,10 @@ import {
   Eye,
   MapPin,
   IndianRupee,
+  BadgePercent,
 } from 'lucide-react';
 
-type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'customer_preview' | 'onboarding' | 'ads' | 'memberships' | 'payments' | 'support' | 'audit';
+type SuperAdminTab = 'state_hub' | 'analytics' | 'villages' | 'categories' | 'rewards_config' | 'special_offers' | 'customer_preview' | 'onboarding' | 'ads' | 'memberships' | 'payments' | 'support' | 'audit';
 
 function SuperAdminDashboardContent() {
   const { t, isTelugu } = useLanguage();
@@ -86,7 +88,7 @@ function SuperAdminDashboardContent() {
     const tabParam = searchParams.get('tab');
     if (
       tabParam &&
-      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'customer_preview', 'onboarding', 'ads', 'memberships', 'payments', 'support', 'audit'].includes(tabParam)
+      ['state_hub', 'analytics', 'villages', 'categories', 'rewards_config', 'special_offers', 'customer_preview', 'onboarding', 'ads', 'memberships', 'payments', 'support', 'audit'].includes(tabParam)
     ) {
       setActiveTab(tabParam as SuperAdminTab);
     } else if (tabParam === 'overview') {
@@ -258,7 +260,7 @@ function SuperAdminDashboardContent() {
 
   return (
     <div className="bg-surface-bg pb-10 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Super Admin Master Header */}
         <div className="bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-card mb-8">
@@ -520,6 +522,19 @@ function SuperAdminDashboardContent() {
 
           <button
             type="button"
+            onClick={() => setActiveTab('special_offers')}
+            className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
+              activeTab === 'special_offers'
+                ? 'bg-rose-600 text-white shadow-sm font-black'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            <BadgePercent className="w-4 h-4" />
+            <span>Special Offers &amp; Discounts</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('support')}
             className={`flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 ${
               activeTab === 'support'
@@ -550,6 +565,9 @@ function SuperAdminDashboardContent() {
 
         {/* TAB: SUPER ADMIN PAYMENTS & REFUNDS */}
         {activeTab === 'payments' && <AdminPaymentsPanel />}
+
+        {/* TAB: SUPER ADMIN SPECIAL OFFERS & DISCOUNTS */}
+        {activeTab === 'special_offers' && <AdminSpecialOffersPanel />}
 
         {/* TAB: SUPER ADMIN SUGGESTIONS & COMPLAINTS */}
         {activeTab === 'support' && <AdminSupportPanel mode="super_admin" />}
@@ -1067,7 +1085,37 @@ function SuperAdminDashboardContent() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Stacked Cards */}
+              <div className="md:hidden space-y-2.5">
+                {rewardAuditLogs
+                  .filter((log) => matchesCalendarMonth(auditMonthKey, { dateStrings: [log.timestamp] }))
+                  .map((log) => (
+                    <div key={log.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                          log.action === 'CLAIM_APPROVED'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : log.action === 'REWARD_REDEEMED'
+                            ? 'bg-blue-100 text-blue-800'
+                            : log.action === 'CLAIM_REJECTED'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-amber-100 text-amber-900'
+                        }`}>
+                          {log.action.replace('_', ' ')}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-500">{log.timestamp}</span>
+                      </div>
+                      <p className="font-bold text-slate-900 break-words">{log.actor}</p>
+                      <p className="text-[11px] text-slate-600 break-words">{log.details}</p>
+                      {log.claimId && (
+                        <p className="font-mono text-[10px] font-bold text-slate-500">{log.claimId}</p>
+                      )}
+                    </div>
+                  ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider bg-slate-50/60">

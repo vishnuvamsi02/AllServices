@@ -444,3 +444,28 @@ export interface AppUser {
   appliedCouponCode?: string;
   appliedCouponBenefit?: string;
 }
+
+export type SpecialOfferDiscountType = 'percentage' | 'flat' | 'custom';
+export type SpecialOfferAudience = 'all' | 'roles' | 'areas' | 'roles_and_areas';
+export type SpecialOfferStatus = 'active' | 'paused' | 'expired';
+
+export interface SpecialOffer {
+  id: string;
+  title: string;
+  description: string;
+  discountType: SpecialOfferDiscountType;
+  discountLabel: string;
+  promoCode?: string | null;
+  targetAudience: SpecialOfferAudience;
+  targetRoles: UserRole[];
+  targetAreaIds: string[];
+  startsAt: string;
+  expiresAt: string;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
+  status: SpecialOfferStatus;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}

@@ -24,7 +24,7 @@ export default function AboutPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen py-8 sm:py-14">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Hero Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">

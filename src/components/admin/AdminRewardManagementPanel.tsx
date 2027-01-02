@@ -327,7 +327,7 @@ export const AdminRewardManagementPanel: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-5">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-6 border border-slate-200/90 shadow-card space-y-4 sm:space-y-5 min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
         <div className="flex items-start gap-3">
@@ -365,7 +365,7 @@ export const AdminRewardManagementPanel: React.FC = () => {
       </div>
 
       {/* Sub-navigation tabs */}
-      <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-2xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setSubTab('catalog')}
@@ -555,52 +555,100 @@ export const AdminRewardManagementPanel: React.FC = () => {
               No reward coupons match the current filters.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
-              <table className="w-full text-left text-xs min-w-[780px]">
-                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-wider border-b border-slate-200">
-                  <tr>
-                    <th className="py-3 px-3.5">Customer</th>
-                    <th className="py-3 px-3.5">Reward</th>
-                    <th className="py-3 px-3.5">Coupon Code</th>
-                    <th className="py-3 px-3.5">Assigned Provider / Business</th>
-                    <th className="py-3 px-3.5">Generated</th>
-                    <th className="py-3 px-3.5">Expires</th>
-                    <th className="py-3 px-3.5">Redeemed</th>
-                    <th className="py-3 px-3.5">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {coupons.map((c) => (
-                    <tr key={c.code} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-3.5">
-                        <span className="font-bold text-slate-900 block">{c.customerName}</span>
-                        <span className="text-[10px] text-slate-500">{c.customerPhone}</span>
-                      </td>
-                      <td className="py-3 px-3.5 font-bold text-slate-800">{c.rewardName}</td>
-                      <td className="py-3 px-3.5">
-                        <span className="font-mono font-black text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                          {c.code}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3.5">
-                        <span className="font-semibold text-slate-800 block">
-                          {c.assignedProviderName || c.storeName}
-                        </span>
-                        <span className="text-[10px] text-slate-500 truncate max-w-[180px] block">
-                          {c.redemptionLocation}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3.5 text-slate-600">{formatCouponDate(c.generatedAt)}</td>
-                      <td className="py-3 px-3.5 text-slate-600">{formatCouponDate(c.expiresAt)}</td>
-                      <td className="py-3 px-3.5 text-slate-600">
-                        {c.redeemedAt ? formatCouponDate(c.redeemedAt) : '—'}
-                      </td>
-                      <td className="py-3 px-3.5">{couponStatusBadge(c.status)}</td>
+            <>
+              {/* Mobile Stacked Cards (Zero Horizontal Scroll) */}
+              <div className="md:hidden space-y-2.5">
+                {coupons.map((c) => (
+                  <div
+                    key={c.code}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-black text-slate-900 block break-words">{c.customerName}</span>
+                        <span className="text-[11px] text-slate-500 break-all">{c.customerPhone}</span>
+                      </div>
+                      <div className="shrink-0">{couponStatusBadge(c.status)}</div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+                      <span className="font-bold text-slate-800 break-words">{c.rewardName}</span>
+                      <span className="font-mono font-black text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-[11px]">
+                        {c.code}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-slate-600 space-y-1">
+                      <p className="break-words">
+                        <span className="font-bold text-slate-500">Partner: </span>
+                        {c.assignedProviderName || c.storeName}
+                      </p>
+                      <p className="break-words">
+                        <span className="font-bold text-slate-500">Generated: </span>
+                        {formatCouponDate(c.generatedAt)}
+                      </p>
+                      <p className="break-words">
+                        <span className="font-bold text-slate-500">Expires: </span>
+                        {formatCouponDate(c.expiresAt)}
+                      </p>
+                      {c.redeemedAt && (
+                        <p className="break-words text-emerald-700 font-semibold">
+                          Redeemed: {formatCouponDate(c.redeemedAt)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
+                <table className="w-full text-left text-xs min-w-[780px]">
+                  <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-wider border-b border-slate-200">
+                    <tr>
+                      <th className="py-3 px-3.5">Customer</th>
+                      <th className="py-3 px-3.5">Reward</th>
+                      <th className="py-3 px-3.5">Coupon Code</th>
+                      <th className="py-3 px-3.5">Assigned Provider / Business</th>
+                      <th className="py-3 px-3.5">Generated</th>
+                      <th className="py-3 px-3.5">Expires</th>
+                      <th className="py-3 px-3.5">Redeemed</th>
+                      <th className="py-3 px-3.5">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {coupons.map((c) => (
+                      <tr key={c.code} className="hover:bg-slate-50/70">
+                        <td className="py-3 px-3.5">
+                          <span className="font-bold text-slate-900 block">{c.customerName}</span>
+                          <span className="text-[10px] text-slate-500">{c.customerPhone}</span>
+                        </td>
+                        <td className="py-3 px-3.5 font-bold text-slate-800">{c.rewardName}</td>
+                        <td className="py-3 px-3.5">
+                          <span className="font-mono font-black text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                            {c.code}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3.5">
+                          <span className="font-semibold text-slate-800 block">
+                            {c.assignedProviderName || c.storeName}
+                          </span>
+                          <span className="text-[10px] text-slate-500 truncate max-w-[180px] block">
+                            {c.redemptionLocation}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3.5 text-slate-600">{formatCouponDate(c.generatedAt)}</td>
+                        <td className="py-3 px-3.5 text-slate-600">{formatCouponDate(c.expiresAt)}</td>
+                        <td className="py-3 px-3.5 text-slate-600">
+                          {c.redeemedAt ? formatCouponDate(c.redeemedAt) : '—'}
+                        </td>
+                        <td className="py-3 px-3.5">{couponStatusBadge(c.status)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}

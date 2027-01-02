@@ -17,6 +17,7 @@ import { AdminPaidAdsPanel } from '@/components/admin/AdminPaidAdsPanel';
 import { AdminPaymentsPanel } from '@/components/admin/AdminPaymentsPanel';
 import { AdminSupportPanel } from '@/components/admin/AdminSupportPanel';
 import { AdminRewardManagementPanel } from '@/components/admin/AdminRewardManagementPanel';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
@@ -328,8 +329,11 @@ function VillageAdminDashboardContent() {
 
   return (
     <div className="bg-surface-bg pb-16 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
+
         {/* Village Admin Header with Strict Data Isolation Notice */}
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-card mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

@@ -171,7 +171,7 @@ export const AvailableRewardsSection: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* AVAILABLE REWARDS */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-card space-y-5">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-7 border border-slate-200/90 shadow-card space-y-4 sm:space-y-5 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-start gap-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
@@ -340,13 +340,13 @@ export const AvailableRewardsSection: React.FC = () => {
       </div>
 
       {/* MY CLAIMED REWARDS & LOYALTY POINTS HISTORY */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-card space-y-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-7 border border-slate-200/90 shadow-card space-y-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
             <Award className="w-5 h-5 text-amber-500" />
             <span>My Claimed Rewards &amp; Points History</span>
           </h3>
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-full sm:w-fit">
             <button
               type="button"
               onClick={() => setHistoryTab('coupons')}

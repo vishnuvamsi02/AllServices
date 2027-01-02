@@ -181,7 +181,7 @@ export const RedeemCustomerCouponCard: React.FC<RedeemCustomerCouponCardProps> =
   };
 
   return (
-    <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-card space-y-5">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-6 border border-slate-200/90 shadow-card space-y-4 sm:space-y-5 min-w-0">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
@@ -373,32 +373,57 @@ export const RedeemCustomerCouponCard: React.FC<RedeemCustomerCouponCardProps> =
             No reward coupons are currently assigned to your account.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
-            <table className="w-full text-left text-xs min-w-[540px]">
-              <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-wider border-b border-slate-200">
-                <tr>
-                  <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Reward</th>
-                  <th className="py-2.5 px-3">Coupon Code</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {history.map((item) => (
-                  <tr key={item.code} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 px-3 font-bold text-slate-900">{item.customerName}</td>
-                    <td className="py-2.5 px-3 text-slate-700">{item.rewardName}</td>
-                    <td className="py-2.5 px-3 font-mono font-black text-amber-900">{item.code}</td>
-                    <td className="py-2.5 px-3">{statusBadge(item.status)}</td>
-                    <td className="py-2.5 px-3 text-slate-500">
+          <>
+            {/* Mobile Stacked Cards (Zero Horizontal Scroll) */}
+            <div className="md:hidden space-y-2.5">
+              {history.map((item) => (
+                <div
+                  key={item.code}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-bold text-slate-900 break-words min-w-0">{item.customerName}</span>
+                    <div className="shrink-0">{statusBadge(item.status)}</div>
+                  </div>
+                  <p className="text-slate-700 font-semibold break-words">{item.rewardName}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+                    <span className="font-mono font-black text-amber-900 text-[11px]">{item.code}</span>
+                    <span className="text-[11px] text-slate-500">
                       {formatCouponDate(item.redeemedAt || item.generatedAt)}
-                    </td>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200">
+              <table className="w-full text-left text-xs min-w-[540px]">
+                <thead className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Reward</th>
+                    <th className="py-2.5 px-3">Coupon Code</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3">Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {history.map((item) => (
+                    <tr key={item.code} className="hover:bg-slate-50/70">
+                      <td className="py-2.5 px-3 font-bold text-slate-900">{item.customerName}</td>
+                      <td className="py-2.5 px-3 text-slate-700">{item.rewardName}</td>
+                      <td className="py-2.5 px-3 font-mono font-black text-amber-900">{item.code}</td>
+                      <td className="py-2.5 px-3">{statusBadge(item.status)}</td>
+                      <td className="py-2.5 px-3 text-slate-500">
+                        {formatCouponDate(item.redeemedAt || item.generatedAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>

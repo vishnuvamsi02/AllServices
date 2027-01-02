@@ -162,21 +162,23 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFFDF5] via-[#F7FBF9] to-[#EFF6FF] flex flex-col items-center justify-center px-4 py-8 sm:py-12">
-      <div className="w-full max-w-lg space-y-5">
+    <div className="min-h-screen bg-gradient-to-br from-[#FFFDF5] via-[#F7FBF9] to-[#EFF6FF] flex flex-col items-center justify-center px-2.5 py-6 sm:px-4 sm:py-12">
+      <div className="w-full max-w-lg space-y-5 min-w-0">
         <AppCard hoverable={false} className="shadow-xl border-amber-200/90">
           {/* Header: Brand Logo & Language Toggle */}
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-amber-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-full bg-[#0F172A] text-amber-300 font-black text-sm flex items-center justify-center shadow-sm">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-amber-100 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-[#0F172A] text-amber-300 font-black text-xs sm:text-sm flex items-center justify-center shadow-sm">
                 A2Z
               </div>
-              <div>
-                <p className="text-sm font-black text-slate-900 leading-tight">A to Z Services</p>
-                <p className="text-[11px] font-semibold text-slate-500">Local Services &amp; Marketplace</p>
+              <div className="min-w-0">
+                <p className="text-sm font-black text-slate-900 leading-tight truncate">A to Z Services</p>
+                <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">Local Services &amp; Marketplace</p>
               </div>
             </div>
-            <LanguageSelector />
+            <div className="shrink-0">
+              <LanguageSelector compact />
+            </div>
           </div>
 
           {error && (

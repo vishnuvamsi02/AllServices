@@ -10,6 +10,7 @@ import { MOCK_CATEGORIES } from '@/data/mockData';
 import { HeroSection, LaunchSearchSection } from '@/components/home/HeroSection';
 import { TopPromotionsCarousel } from '@/components/home/TopPromotionsCarousel';
 import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { ExploreServicesSection } from '@/components/home/ExploreServicesSection';
 import { TopCategoriesGrid } from '@/components/home/TopCategoriesGrid';
 import { MarketBrandPromoCard } from '@/components/home/MarketBrandPromoCard';
@@ -89,9 +90,12 @@ export default function HomePage() {
       {/* Top Bar + Welcome Greeting */}
       <HeroSection mode={mode} onModeChange={setMode} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         {/* 1. Rewards Section Card */}
         <MonthlyRewardProgressWidget />
+
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
 
         {/* 2. Ads Section */}
         <TopPromotionsCarousel />

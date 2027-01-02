@@ -79,15 +79,6 @@ export default function SettingsPage() {
           : undefined,
     },
     {
-      id: 'shortlisted_properties',
-      labelEn: 'Shortlisted Properties',
-      labelTe: 'ఇష్టపడిన ఆస్తులు',
-      href: '/settings/shortlisted-properties',
-      icon: Heart,
-      color: 'bg-sky-50 text-sky-600',
-      badge: favorites.properties.length > 0 ? `${favorites.properties.length}` : undefined,
-    },
-    {
       id: 'notification_settings',
       labelEn: 'Notification Settings',
       labelTe: 'నోటిఫికేషన్ సెట్టింగ్స్',
@@ -95,28 +86,24 @@ export default function SettingsPage() {
       icon: Bell,
       color: 'bg-sky-50 text-sky-600',
     },
-    {
-      id: 'publish_business',
-      labelEn: 'Publish Business',
-      labelTe: 'వ్యాపారాన్ని ప్రచురించండి',
-      href: '/settings/publish-business',
-      icon: Briefcase,
-      color: 'bg-sky-50 text-sky-600',
-    },
+    ...(role !== 'customer'
+      ? [
+          {
+            id: 'publish_business',
+            labelEn: 'Publish Business',
+            labelTe: 'వ్యాపారాన్ని ప్రచురించండి',
+            href: '/settings/publish-business',
+            icon: Briefcase,
+            color: 'bg-sky-50 text-sky-600',
+          },
+        ]
+      : []),
     {
       id: 'raise_ticket',
       labelEn: 'Suggestions & Complaints',
       labelTe: 'సలహాలు & ఫిర్యాదులు',
       href: '/support',
       icon: Headphones,
-      color: 'bg-sky-50 text-sky-600',
-    },
-    {
-      id: 'verify_account',
-      labelEn: 'Verify Your Account',
-      labelTe: 'ఖాతా ధృవీకరణ (లోకల్ అడ్మిన్)',
-      href: '/settings/verify-account',
-      icon: ShieldCheck,
       color: 'bg-sky-50 text-sky-600',
     },
     {
@@ -152,18 +139,22 @@ export default function SettingsPage() {
             href: '/settings/subscription-model',
             icon: CreditCard,
             color: role === 'customer' ? 'bg-amber-50 text-amber-600' : 'bg-sky-50 text-sky-600',
-            badge: role === 'customer' ? 'PRO • FREE' : undefined,
+            badge: role === 'customer' ? 'PRO' : undefined,
           },
         ]
       : []),
-    {
-      id: 'properties_guidelines',
-      labelEn: 'Properties Guidelines',
-      labelTe: 'ఆస్తి లిస్టింగ్ మార్గదర్శకాలు',
-      href: '/settings/properties-guidelines',
-      icon: FileText,
-      color: 'bg-sky-50 text-sky-600',
-    },
+    ...(role !== 'customer'
+      ? [
+          {
+            id: 'properties_guidelines',
+            labelEn: 'Properties Guidelines',
+            labelTe: 'ఆస్తి లిస్టింగ్ మార్గదర్శకాలు',
+            href: '/settings/properties-guidelines',
+            icon: FileText,
+            color: 'bg-sky-50 text-sky-600',
+          },
+        ]
+      : []),
     {
       id: 'delete_account',
       labelEn: 'Delete Account',
@@ -172,14 +163,6 @@ export default function SettingsPage() {
       icon: Trash2,
       color: 'bg-rose-50 text-rose-500',
       isDanger: true,
-    },
-    {
-      id: 'register_agent',
-      labelEn: 'Register as Local Agent',
-      labelTe: 'లోకల్ ఏజెంట్‌గా నమోదు',
-      href: '/settings/register-agent',
-      icon: Users,
-      color: 'bg-sky-50 text-sky-600',
     },
   ];
 

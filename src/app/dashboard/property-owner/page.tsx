@@ -8,6 +8,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPanel';
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { AppCard, AppCardChip } from '@/components/common/AppCard';
 import { SmartImage } from '@/components/common/SmartImage';
 import { WhatsAppIcon } from '@/components/common/WhatsAppIcon';
@@ -83,7 +84,7 @@ export default function PropertyOwnerDashboardPage() {
 
   return (
     <div className="bg-surface-bg pb-12 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 space-y-6">
         {isGuest && (
           <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3">
@@ -110,6 +111,9 @@ export default function PropertyOwnerDashboardPage() {
             </Link>
           </div>
         )}
+
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
 
         {/* Property Owner Hero Header */}
         <MembershipActivationBanner

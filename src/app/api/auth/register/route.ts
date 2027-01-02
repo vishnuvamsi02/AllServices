@@ -46,8 +46,9 @@ export async function POST(request: Request) {
     if (parsed.data.couponCode && parsed.data.couponCode.trim()) {
       const couponCheck = await validateSignupCoupon(parsed.data.couponCode, parsed.data.role);
       if (!couponCheck.valid || !couponCheck.code || !couponCheck.benefitLabel) {
+        const exactError = couponCheck.error === 'Coupon Is Expired' ? 'Coupon Is Expired' : 'Coupon Is Invalid';
         return NextResponse.json(
-          { error: couponCheck.error || 'Invalid or expired coupon code.' },
+          { error: exactError },
           { status: 400 }
         );
       }

@@ -2396,6 +2396,32 @@ export async function performAdminRewardAction(
 // Notifications, Support Tickets, Promo Ads & Properties
 // ---------------------------------------------------------------------------
 
+export function pushOfferBroadcastNotifications(params: {
+  title: string;
+  message: string;
+  targetRoles: UserRole[];
+  actionUrl?: string;
+}) {
+  const store = getStore();
+  const roles = params.targetRoles.length > 0
+    ? params.targetRoles
+    : (['customer', 'provider', 'business', 'property_owner', 'village_admin'] as UserRole[]);
+
+  const nowTs = Date.now();
+  const created = roles.map((r, idx) => ({
+    id: `notif_offer_${nowTs}_${idx}`,
+    userId: 'all',
+    userRole: r,
+    title: params.title,
+    message: params.message,
+    type: 'reward' as const,
+    timestamp: 'Just now',
+    read: false,
+    actionUrl: params.actionUrl || '/services',
+  }));
+  store.notifications = [...created, ...store.notifications];
+}
+
 export function listNotificationsForUser(user: AppUser): AppNotification[] {
   const store = getStore();
   if (user.role === 'super_admin') {

@@ -90,7 +90,7 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-5">
+      <div className="max-w-3xl mx-auto px-2.5 sm:px-6 space-y-5">
         {/* Vibrant Summary Banner */}
         <div className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-primary to-[#134E4A] text-white p-5 sm:p-6 shadow-xl border border-white/10 relative overflow-hidden">
           <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none" />
@@ -199,7 +199,7 @@ export default function OrdersPage() {
                 >
                   {/* Status Strip Header */}
                   <div
-                    className={`px-4 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
+                    className={`px-2.5 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
                       isCompleted
                         ? 'bg-gradient-to-r from-emerald-50/90 via-white to-teal-50/60'
                         : 'bg-gradient-to-r from-blue-50/70 via-white to-slate-50'

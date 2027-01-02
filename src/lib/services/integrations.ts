@@ -33,6 +33,7 @@ export async function sendTransactionalEmail(params: {
   to: string;
   subject: string;
   html: string;
+  text?: string;
 }): Promise<IntegrationDispatchResult> {
   const status = getThirdPartyStatus();
   if (!status.emailResend) {
@@ -56,6 +57,7 @@ export async function sendTransactionalEmail(params: {
         to: params.to,
         subject: params.subject,
         html: params.html,
+        ...(params.text ? { text: params.text } : {}),
       }),
     });
 

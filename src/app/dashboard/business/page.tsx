@@ -10,6 +10,7 @@ import { MembershipLeadsPanel } from '@/components/dashboard/MembershipLeadsPane
 import { MembershipActivationBanner } from '@/components/dashboard/MembershipActivationBanner';
 import { PromoteBusinessSection } from '@/components/dashboard/PromoteBusinessSection';
 import { RedeemCustomerCouponCard } from '@/components/rewards/RedeemCustomerCouponCard';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { CompleteJobModal } from '@/components/common/CompleteJobModal';
 import { CustomSelect } from '@/components/common/CustomSelect';
 import {
@@ -79,7 +80,7 @@ export default function BusinessDashboardPage() {
 
   return (
     <div className="bg-surface-bg pb-12 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Guest Mode Alert Banner */}
         {isGuest && (
@@ -108,6 +109,9 @@ export default function BusinessDashboardPage() {
             </Link>
           </div>
         )}
+
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
 
         {/* Business Banner */}
         <MembershipActivationBanner role="business" />

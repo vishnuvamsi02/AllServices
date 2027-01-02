@@ -131,7 +131,7 @@ export default function MonthlyRewardsPage() {
 
   return (
     <div className="bg-surface-bg pb-16 pt-4 sm:pt-6 min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Breadcrumb & Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

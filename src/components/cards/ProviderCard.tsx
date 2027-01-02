@@ -196,8 +196,8 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
           )}
         </div>
 
-        {/* Clean Action Buttons (No phone numbers rendered in text) */}
-        <div className="mt-auto p-4 pt-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-3 gap-2">
+        {/* Clean Action Buttons (Stacks cleanly on narrow 320px phones; 3-column on sm+) */}
+        <div className="mt-auto p-3 sm:p-4 pt-3 bg-slate-50/80 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() =>
@@ -214,7 +214,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
               })
             }
             aria-label={`Call ${provider.name}`}
-            className="btn-shimmer btn-cta-glow min-h-[42px] px-2.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            className="btn-shimmer btn-cta-glow min-h-[42px] px-2.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
             <span>{t('common.callNow')}</span>
@@ -239,7 +239,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
               })
             }
             aria-label={`WhatsApp ${provider.name}`}
-            className="btn-cta-glow min-h-[42px] px-2.5 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+            className="btn-cta-glow min-h-[42px] px-2.5 py-2 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-extrabold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{t('common.whatsapp')}</span>
@@ -248,7 +248,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({ provider }) => {
           <button
             type="button"
             onClick={() => setEnquiryModalOpen(true)}
-            className="btn-cta-glow min-h-[42px] px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1"
+            className="col-span-2 sm:col-span-1 btn-cta-glow min-h-[42px] px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-extrabold rounded-xl flex items-center justify-center gap-1 whitespace-nowrap"
           >
             <Send className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>{isTelugu ? 'బుక్' : 'Book'}</span>

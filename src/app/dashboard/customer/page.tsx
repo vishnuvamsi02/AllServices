@@ -10,6 +10,7 @@ import { ProviderCard } from '@/components/cards/ProviderCard';
 import { BusinessCard } from '@/components/cards/BusinessCard';
 import { ChooseRewardSection } from '@/components/rewards/ChooseRewardSection';
 import { AvailableRewardsSection } from '@/components/rewards/AvailableRewardsSection';
+import { SpecialOffersBanner } from '@/components/offers/SpecialOffersBanner';
 import { MonthlyRewardProgressWidget } from '@/components/home/MonthlyRewardProgressWidget';
 import { ColorfulRewardIcon } from '@/components/common/ColorfulRewardIcon';
 import { CalendarMonthFilter } from '@/components/common/CalendarMonthFilter';
@@ -185,7 +186,7 @@ export default function CustomerDashboardPage() {
 
   return (
     <div className="bg-surface-bg pb-16 pt-4 sm:pt-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Guest Mode Alert Banner */}
         {isGuest && (
@@ -266,6 +267,9 @@ export default function CustomerDashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Dynamic Targeted Special Offers & Discounts */}
+        <SpecialOffersBanner compact />
 
         {/* Unified Monthly Loyalty Tracker Card */}
         <div className="mb-6">
@@ -471,39 +475,67 @@ export default function CustomerDashboardPage() {
                   No completed vehicle services recorded yet this month.
                 </div>
               ) : (
-                <div className="overflow-x-auto no-scrollbar scrollbar-none">
-                  <table className="w-full text-left text-xs min-w-[580px]">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider">
-                        <th className="py-2.5 px-3">#</th>
-                        <th className="py-2.5 px-3">Booking ID</th>
-                        <th className="py-2.5 px-3">Service</th>
-                        <th className="py-2.5 px-3">Provider</th>
-                        <th className="py-2.5 px-3">Date</th>
-                        <th className="py-2.5 px-3">Provider Confirmed</th>
-                        <th className="py-2.5 px-3">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                      {progress.completions.map((r, idx) => (
-                        <tr key={r.bookingId} className="hover:bg-slate-50/80">
-                          <td className="py-3 px-3 font-bold text-slate-900">#{idx + 1}</td>
-                          <td className="py-3 px-3 font-mono font-bold text-slate-600">{r.bookingId}</td>
-                          <td className="py-3 px-3 font-bold text-slate-900">{r.serviceName}</td>
-                          <td className="py-3 px-3 text-slate-600">{r.providerName}</td>
-                          <td className="py-3 px-3 text-slate-500">{r.completedAt}</td>
-                          <td className="py-3 px-3">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
-                              <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                              Provider Verified
-                            </span>
-                          </td>
-                          <td className="py-3 px-3 font-black text-slate-900">₹{r.actualAmount}</td>
+                <>
+                  {/* Mobile Stacked Cards (Zero Horizontal Scroll) */}
+                  <div className="md:hidden space-y-2.5">
+                    {progress.completions.map((r, idx) => (
+                      <div key={r.bookingId} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-bold text-slate-900 break-words min-w-0">
+                            #{idx + 1} · {r.serviceName}
+                          </span>
+                          <span className="font-black text-slate-900 shrink-0 tabular-nums">₹{r.actualAmount}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-600">
+                          <span className="truncate">{r.providerName}</span>
+                          <span className="font-mono font-bold text-slate-500">{r.bookingId}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-200/70">
+                          <span className="text-[11px] text-slate-500">{r.completedAt}</span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                            <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                            Provider Verified
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto no-scrollbar scrollbar-none">
+                    <table className="w-full text-left text-xs min-w-[580px]">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider">
+                          <th className="py-2.5 px-3">#</th>
+                          <th className="py-2.5 px-3">Booking ID</th>
+                          <th className="py-2.5 px-3">Service</th>
+                          <th className="py-2.5 px-3">Provider</th>
+                          <th className="py-2.5 px-3">Date</th>
+                          <th className="py-2.5 px-3">Provider Confirmed</th>
+                          <th className="py-2.5 px-3">Amount</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                        {progress.completions.map((r, idx) => (
+                          <tr key={r.bookingId} className="hover:bg-slate-50/80">
+                            <td className="py-3 px-3 font-bold text-slate-900">#{idx + 1}</td>
+                            <td className="py-3 px-3 font-mono font-bold text-slate-600">{r.bookingId}</td>
+                            <td className="py-3 px-3 font-bold text-slate-900">{r.serviceName}</td>
+                            <td className="py-3 px-3 text-slate-600">{r.providerName}</td>
+                            <td className="py-3 px-3 text-slate-500">{r.completedAt}</td>
+                            <td className="py-3 px-3">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                                Provider Verified
+                              </span>
+                            </td>
+                            <td className="py-3 px-3 font-black text-slate-900">₹{r.actualAmount}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
 
@@ -744,7 +776,7 @@ export default function CustomerDashboardPage() {
                       className="card-interactive animate-fade-up bg-white rounded-3xl border border-slate-200/90 shadow-card hover:shadow-xl transition-all duration-300 overflow-hidden"
                     >
                       {/* Top Gradient Status Header */}
-                      <div className={`px-4 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
+                      <div className={`px-2.5 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2 ${
                         isCompleted ? 'bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/50' : 'bg-gradient-to-r from-slate-50 via-white to-blue-50/40'
                       }`}>
                         <div className="flex items-center gap-2 flex-wrap">

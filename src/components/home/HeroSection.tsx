@@ -73,13 +73,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
         <div className="absolute bottom-0 left-0 -ml-24 -mb-24 w-96 h-96 rounded-full bg-secondary/10 blur-3xl" />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Bar: Single-Line Space-Efficient Header */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 mb-3">
-          {/* Brand + Location */}
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Link href="/" className="flex items-center gap-2 group shrink-0" title="A to Z Services Marketplace">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-800 flex items-center justify-center text-white font-black text-xs sm:text-sm tracking-tighter shadow-xs group-hover:scale-105 transition-transform">
+      <div className="relative max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+        {/* Top Bar: Clean single-line on sm+, wraps location pill onto sleek row 2 on <640px phones */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 mb-3 min-w-0">
+          {/* Brand + Location (Location wraps below on <sm so 320px phones never crush it) */}
+          <div className="contents sm:flex sm:items-center sm:gap-2 sm:min-w-0 sm:flex-1">
+            <Link href="/" className="order-1 flex items-center gap-2 group shrink-0" title="A to Z Services Marketplace">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary to-indigo-800 flex items-center justify-center text-white font-black text-[11px] sm:text-sm tracking-tighter shadow-xs group-hover:scale-105 transition-transform">
                 A2Z
               </div>
               <div className="hidden lg:block">
@@ -93,16 +93,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
             </Link>
 
             {/* Local Area Location Trigger */}
-            <div className="relative min-w-0">
+            <div className="order-3 sm:order-2 relative w-full sm:w-auto sm:flex-1 sm:max-w-xs min-w-0">
               <button
                 type="button"
                 onClick={() => setShowVillagePicker(!showVillagePicker)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-primary/40 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[38px] max-w-full group"
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-primary/40 shadow-xs transition-all text-slate-800 text-xs sm:text-sm font-bold min-h-[38px] w-full min-w-0 group"
               >
                 <span className="w-5 h-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <MapPin className="w-3.5 h-3.5 fill-primary/15 group-hover:scale-110 transition-transform" />
                 </span>
-                <span className="truncate max-w-[125px] xs:max-w-[165px] sm:max-w-xs">{displayName}</span>
+                <span className="truncate flex-1 text-left min-w-0">{displayName}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-500 shrink-0 transition-transform duration-200 ${showVillagePicker ? 'rotate-180 text-primary' : ''}`} />
               </button>
 
@@ -291,7 +291,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
               <button
                 type="button"
                 onClick={() => setShowVehicleModal(true)}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
+                className="hidden sm:order-3 sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 shadow-xs text-xs font-bold text-slate-800 transition-all group shrink-0"
                 title="Manage Saved Vehicles for Auto Services"
               >
                 <Bike className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
@@ -302,7 +302,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ mode }) => {
           </div>
 
           {/* Right Action: Platform Earnings (Providers/Businesses) + Rewards + Notifications + Language + Profile */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PlatformEarningsPill compact />
             {isLoggedIn && role === 'customer' && (
               <Link

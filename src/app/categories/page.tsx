@@ -70,7 +70,7 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-5">
+      <div className="max-w-4xl mx-auto px-2.5 sm:px-6 pt-5">
         
         {/* Search Input */}
         <div className="relative mb-4">

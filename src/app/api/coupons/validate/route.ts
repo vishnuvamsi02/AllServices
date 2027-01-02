@@ -4,7 +4,7 @@ import { validateSignupCoupon } from '@/lib/db/coupons';
 import { checkRateLimit, extractClientIp, rateLimitErrorResponse } from '@/lib/security/rateLimit';
 
 const validateSchema = z.object({
-  code: z.string().trim().min(1, 'Please enter a coupon code.').max(40),
+  code: z.string().trim().min(1, 'Coupon Is Invalid').max(40),
   role: z.enum(['customer', 'provider']).optional(),
 });
 
@@ -17,30 +17,22 @@ export async function POST(request: Request) {
     const raw = await request.json();
     const parsed = validateSchema.safeParse(raw);
     if (!parsed.success) {
-      return NextResponse.json(
-        { valid: false, error: parsed.error.issues[0]?.message || 'Invalid coupon code.' },
-        { status: 400 }
-      );
+      return NextResponse.json({ valid: false, error: 'Coupon Is Invalid' }, { status: 400 });
     }
 
     const res = await validateSignupCoupon(parsed.data.code, parsed.data.role);
     if (!res.valid) {
-      return NextResponse.json(
-        { valid: false, error: res.error || 'Invalid or expired coupon code.' },
-        { status: 400 }
-      );
+      const exactError = res.error === 'Coupon Is Expired' ? 'Coupon Is Expired' : 'Coupon Is Invalid';
+      return NextResponse.json({ valid: false, error: exactError }, { status: 400 });
     }
 
     return NextResponse.json({
       valid: true,
       code: res.code,
-      benefitLabel: res.benefitLabel,
-      description: res.description,
+      benefitLabel: 'Coupon Applied Successfully',
+      message: 'Coupon Applied Successfully',
     });
   } catch {
-    return NextResponse.json(
-      { valid: false, error: 'Unable to validate coupon code right now.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ valid: false, error: 'Coupon Is Invalid' }, { status: 500 });
   }
 }

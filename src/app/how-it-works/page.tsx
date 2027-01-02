@@ -11,7 +11,7 @@ export default function HowItWorksPage() {
 
   return (
     <div className="bg-surface-bg pb-10 pt-4 sm:pt-6">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 text-primary text-xs font-bold uppercase tracking-wider mb-2">

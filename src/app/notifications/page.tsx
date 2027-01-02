@@ -97,7 +97,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen py-6 sm:py-8 pb-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto px-2.5 sm:px-6">
         {/* Top Hero Card */}
         <div className="bg-gradient-to-br from-slate-900 via-primary to-indigo-900 text-white rounded-3xl p-5 sm:p-7 shadow-xl border border-white/10 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

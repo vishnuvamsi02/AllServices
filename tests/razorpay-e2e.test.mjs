@@ -1582,40 +1582,32 @@ test('E2E: Signup Coupon Codes, Customer/Provider Only Registration & LOYAL-XXXX
   const rand = Math.floor(1000 + Math.random() * 8999);
   const ipHdr = { 'x-forwarded-for': '10.99.2.1' };
 
-  // 1. Validate signup coupon API: valid, role-locked, expired, and invalid
-  const vValid = await fetch(`${BASE}/api/coupons/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...ipHdr },
-    body: JSON.stringify({ code: 'welcome10', role: 'customer' }),
-  });
-  assert.equal(vValid.status, 200);
-  const vValidData = await vValid.json();
-  assert.equal(vValidData.valid, true);
-  assert.equal(vValidData.code, 'WELCOME10');
-  assert.ok(vValidData.benefitLabel);
+  // 1. Validate signup coupon API: ONLY WELCOME100 (case-insensitive) is accepted; all others return 'Coupon Is Invalid'
+  for (const okVariant of ['WELCOME100', 'welcome100', 'Welcome100', '  welcome100  ']) {
+    const vValid = await fetch(`${BASE}/api/coupons/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...ipHdr },
+      body: JSON.stringify({ code: okVariant, role: 'customer' }),
+    });
+    assert.equal(vValid.status, 200, `Expected ${okVariant} to be valid`);
+    const vValidData = await vValid.json();
+    assert.equal(vValidData.valid, true);
+    assert.equal(vValidData.code, 'WELCOME100');
+    assert.equal(vValidData.message, 'Coupon Applied Successfully');
+  }
 
-  const vRoleLock = await fetch(`${BASE}/api/coupons/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...ipHdr },
-    body: JSON.stringify({ code: 'PROLAUNCH', role: 'customer' }),
-  });
-  assert.equal(vRoleLock.status, 400);
+  for (const badCode of ['WELCOME10', 'WELCOME101', 'HELLO100', 'PROLAUNCH', 'LOCAL50', 'BOGUS999']) {
+    const vBad = await fetch(`${BASE}/api/coupons/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...ipHdr },
+      body: JSON.stringify({ code: badCode, role: 'customer' }),
+    });
+    assert.equal(vBad.status, 400, `Expected ${badCode} to be rejected`);
+    const vBadData = await vBad.json();
+    assert.equal(vBadData.error, 'Coupon Is Invalid');
+  }
 
-  const vExpired = await fetch(`${BASE}/api/coupons/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...ipHdr },
-    body: JSON.stringify({ code: 'EXPIRED2025', role: 'customer' }),
-  });
-  assert.equal(vExpired.status, 400);
-
-  const vInvalid = await fetch(`${BASE}/api/coupons/validate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...ipHdr },
-    body: JSON.stringify({ code: 'BOGUS999', role: 'customer' }),
-  });
-  assert.equal(vInvalid.status, 400);
-
-  // 2. Registration with invalid/expired coupon rejected (400)
+  // 2. Registration with invalid coupon rejected (400) with exact message 'Coupon Is Invalid'
   const badCouponReg = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...ipHdr },
@@ -1626,12 +1618,13 @@ test('E2E: Signup Coupon Codes, Customer/Provider Only Registration & LOYAL-XXXX
       password: 'Password@123',
       confirmPassword: 'Password@123',
       role: 'customer',
-      couponCode: 'EXPIRED2025',
+      couponCode: 'WELCOME101',
     }),
   });
   assert.equal(badCouponReg.status, 400);
+  assert.equal((await badCouponReg.json()).error, 'Coupon Is Invalid');
 
-  // 3. Registration with valid coupon WELCOME10 succeeds and saves appliedCouponCode on user
+  // 3. Registration with valid coupon WELCOME100 (lowercase) succeeds and saves appliedCouponCode = WELCOME100
   const okCustReg = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...ipHdr },
@@ -1642,16 +1635,16 @@ test('E2E: Signup Coupon Codes, Customer/Provider Only Registration & LOYAL-XXXX
       password: 'Password@123',
       confirmPassword: 'Password@123',
       role: 'customer',
-      couponCode: 'WELCOME10',
+      couponCode: 'welcome100',
     }),
   });
   assert.equal(okCustReg.status, 201);
   const okCustData = await okCustReg.json();
-  assert.equal(okCustData.user.appliedCouponCode, 'WELCOME10');
+  assert.equal(okCustData.user.appliedCouponCode, 'WELCOME100');
   assert.ok(okCustData.user.appliedCouponBenefit);
   const custCookie = okCustReg.headers.get('set-cookie');
 
-  // 4. Registration for Provider with PROLAUNCH succeeds
+  // 4. Registration for Provider with Welcome100 succeeds
   const okProvReg = await fetch(`${BASE}/api/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...ipHdr },
@@ -1662,12 +1655,12 @@ test('E2E: Signup Coupon Codes, Customer/Provider Only Registration & LOYAL-XXXX
       password: 'Password@123',
       confirmPassword: 'Password@123',
       role: 'provider',
-      couponCode: 'PROLAUNCH',
+      couponCode: 'Welcome100',
     }),
   });
   assert.equal(okProvReg.status, 201);
   const okProvData = await okProvReg.json();
-  assert.equal(okProvData.user.appliedCouponCode, 'PROLAUNCH');
+  assert.equal(okProvData.user.appliedCouponCode, 'WELCOME100');
   const provCookie = okProvReg.headers.get('set-cookie');
 
   // 5. Demo customer (cust_101) logs in -> verifies reward eligibility & claims a unique LOYAL-XXXXXX code
@@ -2060,5 +2053,177 @@ test('E2E: Admin Reward Management (Free Coffee), Assigned Provider Snapshot, St
     fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(cust.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
     fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(provA.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
     fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(provB.id)}`, { method: 'DELETE', headers: { Cookie: admCookie } }),
+  ]);
+});
+
+test('E2E: Super Admin Special Offers & Discounts — Role, Area & Combined Targeting, RBAC & Live Status Toggle', async () => {
+  const rand = Math.floor(1000 + Math.random() * 8999);
+  const ipHdr = { 'x-forwarded-for': '10.99.4.1' };
+  const futureIso = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  // Super Admin login
+  const saRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'super_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(saRes.status, 200);
+  const saCookie = saRes.headers.get('set-cookie');
+
+  // Local Admin login (must NOT be allowed to create/manage statewide special offers)
+  const vaRes = await fetch(`${BASE}/api/auth/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adminRole: 'village_admin', villageId: 'v_kaza', mode: 'demo_switch' }),
+  });
+  assert.equal(vaRes.status, 200);
+  const vaCookie = vaRes.headers.get('set-cookie');
+
+  // Create Customer (v_chinchinaada) and Provider (v_kaza)
+  const createCust = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({
+      fullName: `QA Offer Cust ${rand}`,
+      email: `qa_oc_${rand}@example.com`,
+      phone: `901100${rand}`,
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+      role: 'customer',
+      villageId: 'v_chinchinaada',
+    }),
+  });
+  assert.equal(createCust.status, 201);
+  const custData = await createCust.json();
+  const custCookie = createCust.headers.get('set-cookie');
+
+  const createProv = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...ipHdr },
+    body: JSON.stringify({
+      fullName: `QA Offer Prov ${rand}`,
+      email: `qa_op_${rand}@example.com`,
+      phone: `902200${rand}`,
+      password: 'Password@123',
+      confirmPassword: 'Password@123',
+      role: 'provider',
+      villageId: 'v_kaza',
+    }),
+  });
+  assert.equal(createProv.status, 201);
+  const provData = await createProv.json();
+  const provCookie = createProv.headers.get('set-cookie');
+
+  // 1. RBAC: Customer, Provider, and Local Admin cannot access admin scope or create offers (403)
+  for (const cookie of [custCookie, provCookie, vaCookie]) {
+    const adminListBlock = await fetch(`${BASE}/api/special-offers?scope=admin`, { headers: { Cookie: cookie } });
+    assert.equal(adminListBlock.status, 403);
+    const createBlock = await fetch(`${BASE}/api/special-offers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
+      body: JSON.stringify({
+        title: 'Unauthorized Offer',
+        discountLabel: '99% OFF',
+        targetAudience: 'all',
+        expiresAt: futureIso,
+      }),
+    });
+    assert.equal(createBlock.status, 403);
+  }
+
+  // 2. Super Admin creates 4 targeted offers
+  const mkOffer = async (body) => {
+    const r = await fetch(`${BASE}/api/special-offers`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: saCookie },
+      body: JSON.stringify(body),
+    });
+    assert.equal(r.status, 201);
+    return (await r.json()).offer;
+  };
+
+  const offerAll = await mkOffer({
+    title: `QA All Users ${rand}`,
+    description: 'Platform-wide discount',
+    discountType: 'percentage',
+    discountLabel: '10% OFF',
+    promoCode: `ALL${rand}`,
+    targetAudience: 'all',
+    expiresAt: futureIso,
+  });
+
+  const offerProvOnly = await mkOffer({
+    title: `QA Providers Only ${rand}`,
+    description: 'Zero commission bonus for providers',
+    discountType: 'flat',
+    discountLabel: '₹200 OFF',
+    targetAudience: 'roles',
+    targetRoles: ['provider'],
+    expiresAt: futureIso,
+  });
+
+  const offerKazaOnly = await mkOffer({
+    title: `QA Kaza Only ${rand}`,
+    description: 'Local offer in Kaza',
+    discountType: 'percentage',
+    discountLabel: '15% OFF',
+    targetAudience: 'areas',
+    targetAreaIds: ['v_kaza'],
+    expiresAt: futureIso,
+  });
+
+  const offerChinchCust = await mkOffer({
+    title: `QA Chinchinaada Customers ${rand}`,
+    description: 'Exclusive customer deal in Chinchinaada',
+    discountType: 'custom',
+    discountLabel: 'FREE VISIT',
+    targetAudience: 'roles_and_areas',
+    targetRoles: ['customer'],
+    targetAreaIds: ['v_chinchinaada'],
+    expiresAt: futureIso,
+  });
+
+  // 3. Verify strict dynamic targeting
+  const guestKaza = await fetch(`${BASE}/api/special-offers?villageId=v_kaza`).then((r) => r.json());
+  assert.ok(guestKaza.items.some((o) => o.id === offerAll.id));
+  assert.ok(guestKaza.items.some((o) => o.id === offerKazaOnly.id));
+  assert.ok(!guestKaza.items.some((o) => o.id === offerProvOnly.id));
+  assert.ok(!guestKaza.items.some((o) => o.id === offerChinchCust.id));
+
+  const custChinch = await fetch(`${BASE}/api/special-offers?villageId=v_chinchinaada`, {
+    headers: { Cookie: custCookie },
+  }).then((r) => r.json());
+  assert.ok(custChinch.items.some((o) => o.id === offerAll.id));
+  assert.ok(custChinch.items.some((o) => o.id === offerChinchCust.id));
+  assert.ok(!custChinch.items.some((o) => o.id === offerProvOnly.id));
+  assert.ok(!custChinch.items.some((o) => o.id === offerKazaOnly.id));
+
+  const provKaza = await fetch(`${BASE}/api/special-offers?villageId=v_kaza`, {
+    headers: { Cookie: provCookie },
+  }).then((r) => r.json());
+  assert.ok(provKaza.items.some((o) => o.id === offerAll.id));
+  assert.ok(provKaza.items.some((o) => o.id === offerProvOnly.id));
+  assert.ok(provKaza.items.some((o) => o.id === offerKazaOnly.id));
+  assert.ok(!provKaza.items.some((o) => o.id === offerChinchCust.id));
+
+  // 4. Pausing offerAll immediately removes it from targeted accounts
+  const pauseRes = await fetch(`${BASE}/api/special-offers`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Cookie: saCookie },
+    body: JSON.stringify({ id: offerAll.id, status: 'paused' }),
+  });
+  assert.equal(pauseRes.status, 200);
+  const afterPause = await fetch(`${BASE}/api/special-offers?villageId=v_kaza`, {
+    headers: { Cookie: provCookie },
+  }).then((r) => r.json());
+  assert.ok(!afterPause.items.some((o) => o.id === offerAll.id));
+
+  // 5. Cleanup all 4 test offers & 2 test accounts
+  await Promise.all([
+    ...[offerAll.id, offerProvOnly.id, offerKazaOnly.id, offerChinchCust.id].map((id) =>
+      fetch(`${BASE}/api/special-offers?id=${encodeURIComponent(id)}`, { method: 'DELETE', headers: { Cookie: saCookie } })
+    ),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(custData.user.id)}`, { method: 'DELETE', headers: { Cookie: saCookie } }),
+    fetch(`${BASE}/api/admin/users?userId=${encodeURIComponent(provData.user.id)}`, { method: 'DELETE', headers: { Cookie: saCookie } }),
   ]);
 });

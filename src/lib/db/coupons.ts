@@ -48,56 +48,18 @@ interface CouponStore {
   redeemLocks: Set<string>; // Single-flight lock to prevent concurrent double redemption
 }
 
+export const ACTIVE_SIGNUP_COUPON_CODE = 'WELCOME100';
+
 const DEFAULT_SIGNUP_COUPONS: SignupCouponRecord[] = [
   {
-    code: 'WELCOME10',
-    description: 'New member welcome offer',
-    benefitLabel: '10% Welcome Savings (up to ₹300)',
+    code: 'WELCOME100',
+    description: 'Welcome offer for new accounts',
+    benefitLabel: 'Coupon Applied Successfully',
     isActive: true,
     maxUses: null,
     usedCount: 0,
     allowedRoles: ['customer', 'provider'],
     expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    code: 'LOCAL50',
-    description: 'Local area launch invitation coupon',
-    benefitLabel: '₹50 Launch Credit on your first booking',
-    isActive: true,
-    maxUses: null,
-    usedCount: 0,
-    allowedRoles: ['customer', 'provider'],
-    expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    code: 'REFER50',
-    description: 'Referral bonus invitation code',
-    benefitLabel: '₹50 Referral Welcome Bonus',
-    isActive: true,
-    maxUses: null,
-    usedCount: 0,
-    allowedRoles: ['customer', 'provider'],
-    expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    code: 'PROLAUNCH',
-    description: 'Provider onboarding promo coupon',
-    benefitLabel: 'Priority Profile Listing Boost',
-    isActive: true,
-    maxUses: null,
-    usedCount: 0,
-    allowedRoles: ['provider'],
-    expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    code: 'EXPIRED2025',
-    description: 'Expired test coupon',
-    benefitLabel: '₹100 Old Offer',
-    isActive: true,
-    maxUses: null,
-    usedCount: 0,
-    allowedRoles: ['customer', 'provider'],
-    expiresAt: '2025-01-01T00:00:00.000Z',
   },
 ];
 
@@ -130,7 +92,8 @@ export function normalizeCouponCode(raw?: string | null): string {
 }
 
 // ---------------------------------------------------------------------------
-// Signup Coupon Validation & Application
+// Signup Coupon Validation & Application (Strictly WELCOME100 ONLY)
+// Separate from loyalty reward LOYAL-XXXXXX coupons.
 // ---------------------------------------------------------------------------
 export async function validateSignupCoupon(
   rawCode: string | undefined | null,
@@ -141,6 +104,7 @@ export async function validateSignupCoupon(
   code?: string;
   benefitLabel?: string;
   description?: string;
+  message?: string;
   error?: string;
 }> {
   const code = normalizeCouponCode(rawCode);
@@ -148,8 +112,17 @@ export async function validateSignupCoupon(
     return { valid: true };
   }
 
+  // Strictly accept ONLY WELCOME100 during public registration
+  if (code !== ACTIVE_SIGNUP_COUPON_CODE) {
+    return { valid: false, error: 'Coupon Is Invalid' };
+  }
+
   const store = getCouponStore();
-  let coupon = store.signupCoupons.get(code) || null;
+  // Ensure WELCOME100 is always initialized even across hot reloads preserving old globalThis store
+  if (!store.signupCoupons.has(ACTIVE_SIGNUP_COUPON_CODE)) {
+    store.signupCoupons.set(ACTIVE_SIGNUP_COUPON_CODE, { ...DEFAULT_SIGNUP_COUPONS[0] });
+  }
+  let coupon = store.signupCoupons.get(ACTIVE_SIGNUP_COUPON_CODE) || null;
 
   const db = await getDb();
   if (db) {
@@ -157,57 +130,55 @@ export async function validateSignupCoupon(
       const { data } = await db
         .from('signup_coupons')
         .select('*')
-        .eq('code', code)
+        .eq('code', ACTIVE_SIGNUP_COUPON_CODE)
         .maybeSingle();
       if (data) {
         coupon = {
           code: data.code,
           description: data.description || '',
-          benefitLabel: data.benefit_label,
+          benefitLabel: data.benefit_label || 'Coupon Applied Successfully',
           isActive: Boolean(data.is_active),
           maxUses: data.max_uses ?? null,
           usedCount: Number(data.used_count || 0),
           allowedRoles: Array.isArray(data.allowed_roles) ? data.allowed_roles : ['customer', 'provider'],
           expiresAt: data.expires_at || null,
         };
-        store.signupCoupons.set(code, coupon);
+        store.signupCoupons.set(ACTIVE_SIGNUP_COUPON_CODE, coupon);
       }
     } catch {
-      // Fallback to in-memory seed store if migration 018 not yet applied
+      // Fallback to in-memory seed store if migration 018/020 not yet applied
     }
   }
 
   if (!coupon || !coupon.isActive) {
-    return { valid: false, error: `Coupon code "${code}" is invalid or no longer active.` };
+    return { valid: false, error: 'Coupon Is Expired' };
   }
 
   if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() <= Date.now()) {
-    return { valid: false, error: `Coupon code "${code}" has expired.` };
+    return { valid: false, error: 'Coupon Is Expired' };
   }
 
   if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
-    return { valid: false, error: `Coupon code "${code}" has reached its maximum usage limit.` };
+    return { valid: false, error: 'Coupon Is Expired' };
   }
 
   if (role && !coupon.allowedRoles.includes(role)) {
-    return {
-      valid: false,
-      error: `Coupon code "${code}" is only valid for ${coupon.allowedRoles.join(' / ')} registrations.`,
-    };
+    return { valid: false, error: 'Coupon Is Invalid' };
   }
 
   if (userId) {
     const key = `${code}::${userId}`;
     if (store.signupRedemptions.has(key)) {
-      return { valid: false, error: `Coupon code "${code}" has already been applied to this account.` };
+      return { valid: false, error: 'Coupon Is Invalid' };
     }
   }
 
   return {
     valid: true,
-    code: coupon.code,
-    benefitLabel: coupon.benefitLabel,
+    code: ACTIVE_SIGNUP_COUPON_CODE,
+    benefitLabel: 'Coupon Applied Successfully',
     description: coupon.description,
+    message: 'Coupon Applied Successfully',
   };
 }
 

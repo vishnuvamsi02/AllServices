@@ -63,7 +63,7 @@ export default function BusinessDetailPage() {
 
   return (
     <div className="bg-surface-bg min-h-screen py-8 sm:py-12">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto px-2.5 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <button

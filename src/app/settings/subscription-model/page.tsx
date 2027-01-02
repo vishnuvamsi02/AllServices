@@ -141,7 +141,7 @@ export default function SubscriptionModelPage() {
         </div>
         {isCustomer && (
           <span className="px-3 py-1 rounded-full bg-[#0F172A] text-amber-300 text-[10px] font-black uppercase tracking-wider">
-            PRO • INCLUDED
+            PRO
           </span>
         )}
       </div>

@@ -37,7 +37,7 @@ export default function RootLayout({
               <RouteAuthGuard />
               <MarketplaceProvider>
                 <Navbar />
-                <main className="flex-1 px-2 sm:px-0 pb-24 sm:pb-28">
+                <main className="flex-1 w-full min-w-0 pb-24 sm:pb-28">
                   {children}
                 </main>
                 <Footer />

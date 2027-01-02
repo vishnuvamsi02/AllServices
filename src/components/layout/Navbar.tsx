@@ -163,14 +163,14 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="flex items-center justify-center gap-0.5 xl:gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            <nav className="flex items-center justify-start xl:justify-center gap-0.5 xl:gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar px-1">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`px-2 xl:px-2.5 py-1.5 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-all ${
+                    className={`px-1.5 xl:px-2.5 py-1.5 rounded-xl text-[11px] xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-all ${
                       isActive
                         ? 'bg-primary/10 text-primary font-bold'
                         : 'text-slate-600 hover:text-primary hover:bg-slate-50'

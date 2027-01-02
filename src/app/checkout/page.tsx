@@ -439,7 +439,7 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FFFDF5] via-[#FFFCF4] to-[#F4FAF7] py-6 sm:py-10 px-4 sm:px-6 pb-28">
+    <div className="min-h-screen bg-gradient-to-br from-[#FFFDF5] via-[#FFFCF4] to-[#F4FAF7] py-6 sm:py-10 px-2.5 sm:px-6 pb-28">
       <div className="max-w-5xl mx-auto space-y-7">
         {/* Branded Checkout Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
